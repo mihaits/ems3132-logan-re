@@ -2009,7 +2009,7 @@ void crank_phase_state_reset(void)
 //////// flash_program_copy @ 13dde4  size 52
 // callers: 1192b0 1229fe 119bac
 
-/* [med/nvm_immo] program len bytes from src into flash dst */
+/* [med/nvm] program len bytes from src into flash dst */
 
 void flash_program_copy(undefined2 param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4)
 
@@ -2034,7 +2034,7 @@ void flash_program_copy(undefined2 param_1,undefined2 param_2,undefined2 param_3
 //////// flash_erase_page @ 13de18  size 32
 // callers: 1192b0
 
-/* [med/nvm_immo] erase an EEPROM sub-page/bank */
+/* [med/nvm] erase an EEPROM sub-page/bank */
 
 void flash_erase_page(undefined2 param_1,undefined2 param_2)
 

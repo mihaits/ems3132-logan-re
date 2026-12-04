@@ -14,7 +14,7 @@ vehicles, no bypass procedure, no key or seed/key algorithm.
 | --- | --- |
 | `IMMO_BRIEF.md` | the brief the immobilizer pass was run under (scope limits) |
 | `SESSION_HANDOVER.md` | that session's hand-over note |
-| `FIRMWARE_section12.md` | the summary that used to be `re/FIRMWARE.md` §12 |
+| `FIRMWARE_section12.md` | the full summary behind the stub in `re/FIRMWARE.md` §12 |
 | `subsys/immo_full.md`, `subsys/nvm_immo.md` | full subsystem docs (nvm_immo §1–2 also exist, without immobilizer detail, as `re/subsys/nvm.md`) |
 | `names/` | immobilizer name files (non-immobilizer entries were copied to `re/names/nvm.json`) |
 | `ledger/explained_immo.tsv` | byte explanations for the immobilizer bytes (the default ledger is 0 unexplained without it) |

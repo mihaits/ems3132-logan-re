@@ -2,7 +2,7 @@
 
 Input: the 256 KB flash image and the call list produced by the Ghidra script
 TableRefs.java (TSV: site, function, routine, r12 source, r13 source).
-Output: tables.json (all tables with axes and data) on stdout summary.
+Output: the JSON file named on the command line (re/tables/e2_tables.json), plus a summary on stdout.
 
 Memory model (from the reset code): flash at 0x100000; DPP0=0x42, DPP1=0x44,
 DPP2=0x43, DPP3=3. A 16-bit data address therefore maps to

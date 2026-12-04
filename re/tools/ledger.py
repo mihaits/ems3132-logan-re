@@ -1,7 +1,7 @@
 """Byte ledger for the whole 256 KB E2 image: every byte gets an explanation or is listed as unexplained.
 
 Layers (first match wins, in this order):
-  explicit  re/ledger/explained.tsv   start end category note   (hand/agent-written explanations, file offsets)
+  explicit  re/ledger/explained_*.tsv   start end category note   (hand/agent-written explanations, file offsets)
   code      re/coverage_ghidra.tsv     instruction bytes (function entry)
   table     tables/e2_tables.json      table data + axis bytes
   scalar    tables/scalars.json        calibration scalars read by code

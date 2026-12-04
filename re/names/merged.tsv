@@ -1098,9 +1098,9 @@ cal	002fcb	can_cal_lamp_cnt	[low/b13] NM lamp ramp sub-count threshold (=3)
 cal	002fcc	can_fault_age_init	[final/zz_resolved] 0x11BA92: value loaded into NVM CAN fault aging counters E634..E63A on a fault event
 cal	002fcd	diag_cnt_floor	[low/b14] [low/diag] floor the decay in diag_cnt_decay_floor clamps to (38)
 cal	002fce	diag_cnt_decay_step	[low/b14] [low/diag] decrement step in diag_cnt_decay_floor (3)
-cal	003005	immo_penalty_inc_a	[med/b15] [med/nvm_immo] immo fault-penalty step added when no/mismatch code (=0x40); note: overlaps high byte of record-id word at 0x3004
-cal	003006	immo_penalty_dec	[med/b15] [med/nvm_immo] immo fault-penalty step subtracted on matching code (=0x10)
-cal	003007	immo_penalty_inc_b	[med/b15] [med/nvm_immo] immo fault-penalty step added on non-reject mismatch (=0x10)
+cal	003005	immo_penalty_inc_a	[med/b15] immo fault-penalty step added when no/mismatch code (=0x40); note: overlaps high byte of record-id word at 0x3004
+cal	003006	immo_penalty_dec	[med/b15] immo fault-penalty step subtracted on matching code (=0x10)
+cal	003007	immo_penalty_inc_b	[med/b15] immo fault-penalty step added on non-reject mismatch (=0x10)
 cal	00300a	start_feature_e009_val	[low/b20] value written to E009 by 128632 (=23)
 cal	00300b	immo_lamp_rpm_lo	[low/b21] [low/immo] rpm-byte window low bound for immo lamp blink
 cal	00300c	immo_lamp_rpm_hi	[low/b21] [low/immo] rpm-byte window high bound for immo lamp blink
@@ -2711,7 +2711,7 @@ ram	003ef4	boot_download_region_desc	[med/g_boot] DATA: download descriptor {0x2
 ram	00c000	diag_capture_status	[low/b36] status byte written by capture drivers (0x10/0x20)
 ram	00e000	cksum_req_crc	[med/diag_comm_boot] checksum RoutineControl: expected CRC-16 (word), compared by kwp_checksum_routine
 ram	00e004	cksum_req_start	[med/diag_comm_boot] checksum RoutineControl: start far-pointer of range
-ram	00e007	immo_ref_runtime	[med/b15] [med/nvm_immo] runtime copy of immo reference const (cal 0x3008); gate in state machine
+ram	00e007	immo_ref_runtime	[med/b15] runtime copy of immo reference const (cal 0x3008); gate in state machine
 ram	00e008	cksum_req_end	[med/diag_comm_boot] checksum RoutineControl: end address (len = end-start+1)
 ram	00e009	start_feature_e009	[low/b20] start-time feature byte set to cal 0x300A (23) or 0 by 128632
 ram	00e00a	pump_timer	[med/sensors_idle_ac] fuel pump run timer
@@ -3484,10 +3484,10 @@ ram	00e592	lam_factor_dev	[med/b27] |lam_factor - (lam_factor_hi_prev<<8)| switc
 ram	00e59a	inj_extra_pulse	[med/b34] per-cyl asynchronous accel tip-in injection pulse
 ram	00e59c	sens_tps_adc_w	[low/b34] throttle ADC descriptor result word
 ram	00e5d0	immo_alt_authorize_code	[med/b37] [med/immo] alt-immo coded authorize byte: 0x0F=authorized, 0xF0=locked
-ram	00e5d2	immo_compare_mode	[high/b15] [high/nvm_immo] selects immo compare sub-handler: 1=learn,2=compare,3=relearn
-ram	00e5da	immo_shift_reg_save	[med/b15] [med/nvm_immo] saved copy of immo_shift_reg (e5d8) across frame-decode calls
-ram	00e5e0	immo_rx_byte_count	[med/b15] [med/nvm_immo] received-byte counter in frame decode (states 3/4)
-ram	00e5e1	immo_rx_bit_count	[med/b15] [med/nvm_immo] bit counter within a received byte (frame decode state 3)
+ram	00e5d2	immo_compare_mode	[high/b15] selects immo compare sub-handler: 1=learn,2=compare,3=relearn
+ram	00e5da	immo_shift_reg_save	[med/b15] saved copy of immo_shift_reg (e5d8) across frame-decode calls
+ram	00e5e0	immo_rx_byte_count	[med/b15] received-byte counter in frame decode (states 3/4)
+ram	00e5e1	immo_rx_bit_count	[med/b15] bit counter within a received byte (frame decode state 3)
 ram	00e5e2	immo_challenge_buf	[med/b36] immobilizer challenge buffer (6+ bytes from timer/sensors)
 ram	00e5e7	immo_alt_resp_alt	[low/b37] [low/immo] alt-immo response bytes E5E7-E5EC (direct copy into TX buffer)
 ram	00e5ee	immo_response_c	[low/b36] immobilizer computed response word (part 3)
@@ -3613,7 +3613,7 @@ ram	00e788	idle_stepper_pos_p2	[low/b08] stepper phase index pos+2 shadow
 ram	00e78b	idle_stepper_ph1_idx	[low/b08] stepper drive table index, phase group 1 (triplet e78b..e78d)
 ram	00e78e	idle_stepper_ph2_idx	[low/b08] stepper drive table index, phase group 2 (triplet e78e..e790)
 ram	00e791	crank_phase_saved	[med/crank_isr] segment/phase kept across stop for no-cam phase guess
-ram	00e796	immo_fault_penalty	[med/b15] [med/nvm_immo] immo plausibility fault penalty counter; steps cal 0x3005-7; saturates 0xFF -> locked/DTC
+ram	00e796	immo_fault_penalty	[med/b15] immo plausibility fault penalty counter; steps cal 0x3005-7; saturates 0xFF -> locked/DTC
 ram	00e797	immo_auth_counter	[med/b36] driving-authorization attempt counter (EEPROM-backed)
 ram	00e79e	immo_seed	[med/b36] immobilizer challenge seed / running state word
 ram	00e7a4	immo_auth_state_a	[low/b36] immo authorization handshake byte A
@@ -3625,7 +3625,7 @@ ram	00e7b2	os_run_marker_chk	[high/os] = marker-0x6393
 ram	00e7b6	nvm_write_guard_lo	[med/b21] [med/nvm] flash write-in-progress guard low byte (set around nvm_restore_all)
 ram	00e7b7	nvm_write_guard_hi	[med/b21] [med/nvm] flash write-in-progress guard high byte
 ram	00e7c0	nvm_sensor_adapt_block	[med/nvm] 64-byte NVM block, sensor/fuel adaptation values
-ram	00e7c2	boot_poweron_count_nv	[med/b15] [med/nvm_immo] NV power-on counter word (0xE780 block) incremented in boot mode
+ram	00e7c2	boot_poweron_count_nv	[med/b15] NV power-on counter word (0xE780 block) incremented in boot mode
 ram	00e7c4	crank_accel_adapt_a	[med/b20] NVM-stored crank-accel adaptive A (E7C0 block)
 ram	00e7c6	crank_accel_adapt_b	[med/b20] NVM-stored crank-accel adaptive B (E7C0 block)
 ram	00e7c8	crank_accel_adapt_c	[med/b20] NVM-stored crank-accel adaptive C (E7C0 block)
@@ -3783,7 +3783,7 @@ ram	00f880	idle_stepper_step_interval	[low/b08] CC19 stepper step interval added
 ram	00f88a	eep_write_counter	[high/nvm] u32 monotonic snapshot counter (newest = highest)
 ram	00f88e	eep_counter_complement	[high/nvm] u32 footer value = 0x5CB4A746 - counter
 ram	00f892	eep_active_data_ptr	[high/nvm] u32 pointer to active snapshot data/record area
-ram	00f894	eep_active_data_ptr_hi	[med/b15] [med/nvm_immo] high/page-cross part paired with eep_active_data_ptr (f892)
+ram	00f894	eep_active_data_ptr_hi	[med/b15] high/page-cross part paired with eep_active_data_ptr (f892)
 ram	00f896	eep_desc_cursor	[med/nvm] descriptor-table walk cursor during save/restore
 ram	00f898	cc7_high_time	[med/b10] CC7/P2.7 captured high duration (T1 counts)
 ram	00f89a	cc7_low_time	[med/b10] CC7/P2.7 captured low duration (T1 counts)
@@ -3986,7 +3986,7 @@ ram	00fd04	os_task_overrun	[high/os] task overrun flags (activated while pending
 ram	00fd06	boot_mode_bits	[high/b00] .4 boot loader active (set 0x3246; NOT app-present), .6 stopCommunication requested, .8 entered boot from app via requestSeed, .9 post-response action pending, .13 rx frame complete, .14 cleared by trap 0x61
 ram	00fd08	kline_rx_flags	[high/b02] .0 frame reception in progress
 ram	00fd0a	diag_session_flags	[high/b00] .0 seed issued, .1 level 0x82 unlocked (programming), .2 cal+EEPROM erased ok, .3 program erased ok, .4 erase done this session, .5 post-erase CRC verified, .6 security access entered, .7 erase incl. program area, .8 level 0xFE unlocked
-ram	00fd14	sys_status_fd14	[med/b15] [med/nvm_immo] system status word; bit15 = immo start-inhibit (set by immo_update_start_inhibit)
+ram	00fd14	sys_status_fd14	[med/b15] system status word; bit15 = immo start-inhibit (set by immo_update_start_inhibit)
 ram	00fd16	flags_fd16	[final/zz_resolved] shared flags: .0-.2 immobiliser init (0x121E62, not analysed here), .3-.9/.14 KWP comm/actuator/session (0x1228xx-0x124476, .9 StopCommunication), .10-.15 crank phase test (0x1250A6), .4 cleared by 0x1287A8
 ram	00fd1e	flags_fd1e	[final/zz_resolved] system/engine state flags: .0/.1/.4 output-stage diag (0x1287A8/0x1286F2), .5 RID 0xA1, .6 after-run (pwr_state_machine), .12 running/rpm valid, .13/.14 cranking (0x1296FC), others set across 0x128xxx/0x129xxx
 ram	00fd20	fuel_cut_flags	[med/b34] fuel-cut flags: .0 overrun cut, .7 rev-limit cut, .8 flood clear
@@ -3996,7 +3996,7 @@ ram	00fd3e	diag_status_word2	[med/b29] diagnostic monitor status: .0 slow latch,
 ram	00fd40	dtc_control_word	[med/b29] DTC control: .1 run-enable, .2 MIL-on request
 ram	00fd44	inj_seq_flags	[low/b31] [low/inj] injection-sequencing status word (bits 8..15 here); may hold other bits
 ram	00fd46	fuel_start_flags	[low/b31] [low/fuel] start/after-start/restart state word (bits 0..6 class, 7/8 cool SM, 9..13 restart)
-ram	00fd48	eep_flags_fd48	[low/b15] [low/nvm_immo] EEPROM status flags; bit3 tested in immo key-on manager
+ram	00fd48	eep_flags_fd48	[low/b15] EEPROM status flags; bit3 tested in immo key-on manager
 ram	00fd4a	inj_cyl_flags_a	[med/b34] injection per-cyl enable/status: .5 prime-batt applied, .6 prime req, .7-.10 cyl enable, .11-.14 resume re-enable, .15 fuel-zero
 ram	00fd4c	fuel_film_flags	[med/b34] fuel/wall-film state: .0 base valid, .1 common valid, .2 prime valid, .3 resume done, .4 run, .5 small pulse, .6 angle valid, .7 min-clamp, .8 start, .9 as-film, .10/.11 accel/decel dir, .12 film reset, .13 power-on, .14 rpm gate, .15 tip-in
 ram	00fd4e	fuel_enrich_flags	[med/b34] enrichment flags: .0 after-start active, .1 after-start normal(not hot), .2 vote held, .8 after-start enable
@@ -4013,7 +4013,7 @@ ram	00fd64	ign_coil_dwell_flags	[med/b07] coil dwell/spark-guard state flags: co
 ram	00fd66	inj_mode_flags	[high/b07] injection mode flags: .4 PW word select, .8 actuator test, .10 360 deg swap, .11/.12
 ram	00fd6a	flags_fd6a	[final/zz_resolved] multi-subsystem flags: .0/.2/.6/.8 crank sync (0x1136E8, 0x113138, 0x131FF0 rpm substitute), .3-.7 priming (0x138AB8/0x138B36, .7 inhibits prime), .9 0x12FFE8, .11 CC28 pulse mode, .12-.14 CC28 gauge source (0x1163BC, 0x13DB60)
 ram	00fd6c	eng_throttle_flags	[low/b34] throttle/sync flags: .5 closed throttle, .6 full throttle, .7 running/synced
-ram	00fd70	diag_lamp_status	[low/b15] [low/nvm_immo] diag/telltale status word; bit4 = immo fault indicator
+ram	00fd70	diag_lamp_status	[low/b15] diag/telltale status word; bit4 = immo fault indicator
 ram	00fd74	diag_flags_fd74	[low/b16] flag word; bit 0x8 read as RoutineControl RID 0xA2 feedback (123dc2)
 ram	00fd7a	status_fd7a	[low/b15] [low/diag] status word; bit8 mirrors ff_capture_flags(fdd2) bit2
 ram	00fd9c	dtc_status_array_2	[med/diag_comm_boot] base of fault-status bit words (indexed by table 0x111178); confirmed copies at 0xFDE4/FDE8/FDEC/FDF0
@@ -4034,7 +4034,7 @@ ram	00fdd4	dtc_ff_control_word	[med/b29] freeze-frame / DTC storage control bits
 ram	00fdda	diag_fault_flags	[low/b15] [low/diag] diagnostic fault flags; bit3 set when a stored fault is captured (FUN_12a26e)
 ram	00fde4	dtc_status_confirmed	[high/b29] confirmed-status word array FDE4/FDE8/FDEC/FDF0 (stride 4)
 ram	00fde6	dtc_status_pending	[high/b29] pending/aging status word array FDE6/FDEA/FDEE/FDF2 (stride 4)
-ram	00fdf8	immo_status2_flags	[med/b15] [med/nvm_immo] immo status flags: bit0 code-integrity, bit1 penalty/locked
+ram	00fdf8	immo_status2_flags	[med/b15] immo status flags: bit0 code-integrity, bit1 penalty/locked
 ram	00fdfa	nvm_status_word	[med/nvm] 2-byte NVM status word (saved in group A)
 ram	00fdfc	engine_authorize_flags	[high/nvm] bit0=authorized, bit1=learn-pending; redundant with e7a0-e7a3
 ram	00fdfe	kline_proto_flags	[high/b00] .0 5-baud init address 0x7A (programming link, required for security access), .1 address 0xFA, .2 address 0x33 (ISO 9141/OBD)

@@ -114,5 +114,5 @@ to decide whether to wipe the learned code and relearn.
 
 > **Quarantine note.** The immobilizer part of the original document (input line, frame decode, compare/learn,
 > authorisation, inhibit, lamp) and the decoded immobilizer record values live in
-> `quarantine/immobilizer/subsys/nvm.md` and `immo_full.md`. They are excluded from the default context on
+> `quarantine/immobilizer/subsys/nvm_immo.md` and `immo_full.md`. They are excluded from the default context on
 > purpose; see `quarantine/immobilizer/README.md`.

@@ -8,8 +8,8 @@ the nitrous is armed.
 | File | Contents |
 | --- | --- |
 | [BUILD_PLAN.md](BUILD_PLAN.md) | the owner's build plan (hardware, shot sizing, BOM, phases, risks), updated 4 Dec 2026 with the RE results |
-| [PATCH_RETARD.md](PATCH_RETARD.md) | the retard patch design (moved from `re/subsys/ignition.md` §4): patch point 0x12B954–0x12B969, the sketch, knock interaction |
-| [FIRMWARE_NOTES.md](FIRMWARE_NOTES.md) | what the firmware means for the plan (moved from `re/FIRMWARE.md` §16): patch point, arming input options, fuel levers, knock, checksum |
+| [PATCH_RETARD.md](PATCH_RETARD.md) | the retard patch design: patch point 0x12B954–0x12B969, the sketch, knock interaction |
+| [FIRMWARE_NOTES.md](FIRMWARE_NOTES.md) | what the firmware means for the plan : patch point, arming input options, fuel levers, knock, checksum |
 
 **Relies on.** `../../re/subsys/ignition.md` §2.3 (final per-cylinder advance 0x12B8B4) and §2.5 (knock control);
 `../../re/FIRMWARE.md` §6 (ignition), §7 (fuel), §9.1/§9.3 (spare inputs, pin 18), §15 (cal 0x0D1F spare bytes), §18

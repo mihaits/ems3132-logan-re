@@ -31,10 +31,11 @@ You are picking up a finished static reverse-engineering of an EMS3132 engine EC
 - Addresses: functions/program `0x11xxxx–0x13xxxx` (file = addr − 0x100000); boot `0x00xxxx`; "cal 0xNNNN" =
   calibration offset (file 0x8000 + off); RAM/SFR 16-bit (`0xE26C`, `0xFD6C.5` = bit 5).
 - New names: add `re/names/<area>.json` (`{"functions"|"ram"|"cal": {"0xaddr": {"name","desc","conf"}}}`, snake_case
-  with a subsystem prefix), then `python -I re/tools/merge_names.py`. Applying them to Ghidra and re-exporting is in
+  with a subsystem prefix), then `python -I re/tools/merge_names.py` and `python -I re/tools/gen_names_md.py` (rebuilds `re/NAMES.md`). Applying them to Ghidra and re-exporting is in
   `re/FIRMWARE.md` §20 (Ghidra install paths are machine-specific: `re/tools/ghidra/run.ps1`).
 - New byte explanations: `re/ledger/explained_<area>.tsv` (start, end, category, note; file offsets), then
   `python -I re/tools/ledger.py` must still report 0 unexplained.
+- No stale references: after moving or renaming anything, `python -I re/tools/check_refs.py` must print nothing.
 - Writing: plain technical English, tables over prose, no padding.
 
 ## Starting a new subproject

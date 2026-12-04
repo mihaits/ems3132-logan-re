@@ -2,7 +2,7 @@
 
 Complete reverse-engineering reference for the 256 KB flash image
 `firmware/extracted/logan16_S110140011A_E2_full.bin`. **Static analysis only.** Nothing in this document has been
-measured on the car, and no image has been flashed. Final consolidation of the first pass (kept in the original working folder, not in this tree),
+measured on the car, and no image has been flashed. Final consolidation of the first pass,
 the per-function docs (`re/fn_docs/b00..b40.md`), the byte-gap decodes (`re/gaps/g_*.md`), the subsystem docs (`re/subsys/*.md`)
 and the four deep-dives (`re/questions/q_*.md`).
 
@@ -873,7 +873,7 @@ pointer/descriptor/data tables, headers and stamps.
 - **Exports are already done**: nothing below needs Ghidra unless names change.
 - **Exports**: `re/export_named/` (C per 16 KB block, disassembly, functions.tsv, callgraph.tsv, memrefs.tsv).
 - **Query**: `python -I re/tools/q.py fn|xref|callers|callees|grep|cal|flash|tree …`.
-- **Renaming**: edit `re/names/<area>.json` → `python -I re/tools/merge_names.py` (adjudicated overrides in
+- **Renaming**: edit `re/names/<area>.json` → `python -I re/tools/merge_names.py` + `gen_names_md.py` (adjudicated overrides in
   `names/zz_resolved.json`, conf `final`; reasoning in `names/conflicts_resolution.md`) → `ApplyNames.java merged.tsv` (without `-readOnly`) → `ExportAll.java
   re/export_named` → `cd re/tables && python -I gen_docs.py ../../firmware/extracted/<image>`. ApplyNames applies 1581 functions and 2484 labels
   with **0 failures**. (The two entries that first failed, `kline_init_state_jmptbl` at boot 0x39A and
@@ -884,5 +884,5 @@ pointer/descriptor/data tables, headers and stamps.
 
 ## 21. Tooling
 
-Moved to `../projects/`: the live-data logger (`projects/logger/`, design + script) and the reader/flasher design
+Lives in `../projects/`: the live-data logger (`projects/logger/`, design + script) and the reader/flasher design
 (`projects/dumper_flasher/`). Nothing has been flashed from this work.

@@ -1,7 +1,7 @@
 # Immobilizer — full decode (EMS3132, Dacia Logan K7M, S110140011A "E2")
 
 Read-only static analysis of one firmware image
-(`full_dumps/extracted/logan16_S110140011A_E2_full.bin`). Functional documentation of the
+(`firmware/extracted/logan16_S110140011A_E2_full.bin`). Functional documentation of the
 owner's own ECU, for understanding and for the donor-ECU repair-feasibility question in §9.
 This file **supersedes the immobilizer section (§3) of `nvm_immo.md`**; the EEPROM/NVM
 container (§1–2 of `nvm_immo.md`) is unchanged and still authoritative. Addresses are flash

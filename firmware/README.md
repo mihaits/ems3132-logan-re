@@ -10,8 +10,6 @@ be taken before any modification (see `../projects/dumper_flasher/`).
 | `archives/` | the original .rar downloads of those images |
 | `reference/` | three stock 32 KB calibration-only files (E2/E3/E4), used for cross-checking |
 
-The early analysis notes that used to follow here (first look at spark tables, candidate axes) are superseded by
-`../re/FIRMWARE.md` and were left out of this tree.
 
 ## reference/ — 32 KB calibration files
 

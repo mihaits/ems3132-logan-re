@@ -1,6 +1,6 @@
 # Immobilizer completeness pass — DONE
 
-Outputs: `re/subsys/immo_full.md`, `re/names/immo_full.json`, `re/ledger/explained_immo.tsv`.
+Outputs: `quarantine/immobilizer/subsys/immo_full.md`, `quarantine/immobilizer/names/immo_full.json`, `quarantine/immobilizer/ledger/explained_immo.tsv`.
 `immo_full.md` supersedes §3 of `nvm_immo.md`.
 
 Key results (all evidence in immo_full.md):
@@ -22,4 +22,4 @@ Key results (all evidence in immo_full.md):
 NVM block, NOT an immobilizer-only block. Immo owns only e795-e79d (file 0x41a3-0x41ad per
 snapshot). e786-e791 = idle-stepper learned positions (CC19), e780/e781 = block checksum,
 e79e/e79f = a 0x13c7xx subsystem value. The nvm ledger lines calling 0x418e-0x41ad
-"nvm_immo_block" are over-broad; the immo-owned subset is in explained_immo.tsv.
+"shared NVM block" (formerly named nvm_immo_block) cover the whole 32-byte block; the immo-owned subset is in explained_immo.tsv.

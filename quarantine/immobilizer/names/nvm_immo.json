@@ -1,75 +1,343 @@
 {
-  "functions": {
-    "0x119c62": {"name": "eep_page_is_blank", "desc": "returns 1 if a flash region is all 0xFF (erased)", "conf": "high"},
-    "0x119cac": {"name": "eep_scan_pages", "desc": "fill bank sub-page blank-status arrays f6e4/f6ec, find newest valid snapshot", "conf": "high"},
-    "0x119c28": {"name": "eep_find_newest", "desc": "index of newest written sub-page in a bank", "conf": "med"},
-    "0x1192b0": {"name": "nvm_restore_all", "desc": "read newest EEPROM snapshot, verify footer/CRC, copy descriptor blocks back to RAM", "conf": "high"},
-    "0x1197e0": {"name": "nvm_save_all", "desc": "build a new snapshot (counter+blocks+complement footer) and program it to next blank sub-page", "conf": "high"},
-    "0x13dde4": {"name": "flash_program_copy", "desc": "program len bytes from src into flash dst", "conf": "med"},
-    "0x13de18": {"name": "flash_erase_page", "desc": "erase an EEPROM sub-page/bank", "conf": "med"},
-    "0x13e12e": {"name": "flash_crc_accumulate", "desc": "running checksum/CRC over a block for snapshot validation", "conf": "med"},
-    "0x13e134": {"name": "flash_read_far", "desc": "far flash-read helper (register-passed args)", "conf": "low"},
-    "0x119bac": {"name": "eep_write_word", "desc": "write one 16-bit record into active snapshot (bounds-checked, used by immo); needs 0x65ACF05A unlock", "conf": "med"},
-    "0x12260a": {"name": "eep_record_present", "desc": "record valid when word equals its mirror copy at +4", "conf": "high"},
-    "0x137ce8": {"name": "nvm_powerdown_save", "desc": "shutdown/background task: save group B then group A, run immo authorize-integrity check", "conf": "med"},
-    "0x116d18": {"name": "immo_line_sample_isr", "desc": "CC27 ISR; samples immo line P2.10 into shift register f89c, self-reloads for fixed interval", "conf": "high"},
-    "0x121ba4": {"name": "immo_frame_decode", "desc": "decode immo bit frame from f89c; detect 0x1ff sync; assemble received code into e5d4", "conf": "high"},
-    "0x122570": {"name": "immo_get_bit", "desc": "decode a bit from 3 line samples of the shift register", "conf": "med"},
-    "0x1219c0": {"name": "immo_state_machine", "desc": "periodic immo comm/compare step over states e34c, flags fd0e", "conf": "med"},
-    "0x122292": {"name": "immo_learn_compare", "desc": "stability double-read, reject sentinels, learn code -> e79a and ~code -> e79c, set fd0e.0x400", "conf": "high"},
-    "0x122066": {"name": "immo_key_on_manager", "desc": "key-on immo manager: virgin/relearn handling, key-count e795/e642, EEPROM persist", "conf": "high"},
-    "0x122540": {"name": "immo_frame_restart", "desc": "reset bit engine, clear e5d4, arm reception (fd0e|0x200)", "conf": "med"},
-    "0x122492": {"name": "immo_set_locked", "desc": "set locked/not-authorized state (clear authorize bits, e7a0=1/e7a1=2)", "conf": "high"},
-    "0x12247c": {"name": "immo_set_authorized", "desc": "set authorized state (fdfc|1, fd6e|0x400, e7a0=2/e7a1=3)", "conf": "high"},
-    "0x12244e": {"name": "immo_finalize", "desc": "finalize compare pass; cal 0x337 bit2 / e79a==0 handling", "conf": "med"},
-    "0x121ddc": {"name": "immo_authorize_integrity_check", "desc": "anti-tamper: verify redundant coded authorize flags e7a0-e7a3 vs fdfc, flag fault on mismatch", "conf": "high"},
-    "0x124306": {"name": "immo_is_authorized", "desc": "getter: fdfc.0 when immo enabled else e798.0; feeds KWP immo status and engine-enable", "conf": "med"},
-    "0x1389e6": {"name": "immo_periodic_task", "desc": "scheduled task entry that drives the immo state machine", "conf": "med"}
+ "functions": {
+  "0x119c62": {
+   "name": "eep_page_is_blank",
+   "desc": "returns 1 if a flash region is all 0xFF (erased)",
+   "conf": "high"
   },
-  "ram": {
-    "0xf6e4": {"name": "eep_bankA_subpage_status", "desc": "8 bytes; 0xFF=blank 0x00=written for bank A sub-pages", "conf": "high"},
-    "0xf6ec": {"name": "eep_bankB_subpage_status", "desc": "8 bytes; blank/written status for bank B sub-pages", "conf": "high"},
-    "0xf88a": {"name": "eep_write_counter", "desc": "u32 monotonic snapshot counter (newest = highest)", "conf": "high"},
-    "0xf88e": {"name": "eep_counter_complement", "desc": "u32 footer value = 0x5CB4A746 - counter", "conf": "high"},
-    "0xf892": {"name": "eep_active_data_ptr", "desc": "u32 pointer to active snapshot data/record area", "conf": "high"},
-    "0xf896": {"name": "eep_desc_cursor", "desc": "descriptor-table walk cursor during save/restore", "conf": "med"},
-    "0xfd58": {"name": "eep_status_flags", "desc": "EEPROM health flags (0x1000 CRC-ok, 0x2000/0x4000 err/virgin, 0x0800 range err)", "conf": "med"},
-    "0xfcd0": {"name": "flash_unlock_key", "desc": "4-byte 65 AC F0 5A unlock written before flash program, cleared after", "conf": "high"},
-    "0xf89c": {"name": "immo_line_sample_reg", "desc": "16-bit shift register of P2.10 immo-line samples (CC27)", "conf": "high"},
-    "0xe5d4": {"name": "immo_rx_code", "desc": "assembled received immobilizer code word", "conf": "high"},
-    "0xe5d6": {"name": "immo_rx_code_prev", "desc": "previous received code for double-read stability", "conf": "high"},
-    "0xe5d8": {"name": "immo_shift_reg", "desc": "frame-decode bit shift register", "conf": "high"},
-    "0xe5dc": {"name": "immo_bit_state", "desc": "frame bit-decoder sub-state (switch 0..7)", "conf": "med"},
-    "0xe5de": {"name": "immo_bit_count", "desc": "received bit counter", "conf": "med"},
-    "0xe5df": {"name": "immo_bit_timer", "desc": "bit timing countdown", "conf": "med"},
-    "0xe34c": {"name": "immo_comm_state", "desc": "immobilizer communication state (1,2,...)", "conf": "med"},
-    "0xfd0e": {"name": "immo_flags", "desc": "central immo state flags (0x200 rx-arm, 0x40 got-code, 0x80 mismatch, 0x400 learned, 0x10 passed)", "conf": "high"},
-    "0xfd0c": {"name": "immo_line_flags", "desc": "immo bit-engine/line flags", "conf": "med"},
-    "0xe79a": {"name": "immo_code_stored", "desc": "learned immobilizer code (0x298D in this image); persisted in EEPROM e780 block", "conf": "high"},
-    "0xe79c": {"name": "immo_code_stored_inv", "desc": "one's-complement of learned code (0xD672) integrity copy", "conf": "high"},
-    "0xfdfc": {"name": "engine_authorize_flags", "desc": "bit0=authorized, bit1=learn-pending; redundant with e7a0-e7a3", "conf": "high"},
-    "0xfd6e": {"name": "immo_status_word", "desc": "bit10 (0x400) = authorize copy of fdfc.0", "conf": "med"},
-    "0xe7a0": {"name": "immo_authorize_coded_a0", "desc": "coded authorize mirror (locked=1 / authorized=2)", "conf": "high"},
-    "0xe7a1": {"name": "immo_authorize_coded_a1", "desc": "coded authorize mirror (locked=2 / authorized=3)", "conf": "high"},
-    "0xe7a2": {"name": "immo_authorize_coded_a2", "desc": "coded authorize mirror (second redundant pair)", "conf": "med"},
-    "0xe7a3": {"name": "immo_authorize_coded_a3", "desc": "coded authorize mirror (second redundant pair)", "conf": "med"},
-    "0xe795": {"name": "immo_key_count", "desc": "learned-key/code count = 0x11 - leadingzeros(~code)", "conf": "med"},
-    "0xe642": {"name": "immo_key_count_eep", "desc": "EEPROM-mirrored key count", "conf": "med"},
-    "0xe798": {"name": "immo_disabled_authorize", "desc": "authorize source when immo disabled (cal 0x341 bit5)", "conf": "med"},
-    "0xe794": {"name": "immo_timeout", "desc": "immo comm timeout countdown", "conf": "low"},
-    "0xe61e": {"name": "nvm_adapt_block", "desc": "352-byte main learned-adaptation block (saved group A/B)", "conf": "high"},
-    "0xfdd0": {"name": "nvm_block_dtc", "desc": "42-byte internal-RAM NVM block (DTC/fault & key-cycle counters, init by 0x11a00a)", "conf": "med"},
-    "0xe780": {"name": "nvm_immo_block", "desc": "32-byte NVM block holding learned immo code at +0x1a (e79a) and complement (e79c)", "conf": "high"},
-    "0xfdfa": {"name": "nvm_status_word", "desc": "2-byte NVM status word (saved in group A)", "conf": "med"},
-    "0xe7c0": {"name": "nvm_sensor_adapt_block", "desc": "64-byte NVM block, sensor/fuel adaptation values", "conf": "med"}
+  "0x119cac": {
+   "name": "eep_scan_pages",
+   "desc": "fill bank sub-page blank-status arrays f6e4/f6ec, find newest valid snapshot",
+   "conf": "high"
   },
-  "cal": {
-    "0x0341": {"name": "immo_option_byte", "desc": "immo options; bit5 (0x20)=1 disables immobilizer (=0x1210 here, immo active)", "conf": "high"},
-    "0x0337": {"name": "immo_option2", "desc": "secondary immo option, bit2 used by immo finalize (=0xC504)", "conf": "med"},
-    "0x3000": {"name": "immo_sentinel_virgin", "desc": "reject/virgin sentinel code 0x7000", "conf": "med"},
-    "0x3002": {"name": "immo_sentinel_reject", "desc": "reject sentinel code 0x7FFF", "conf": "med"},
-    "0x3004": {"name": "immo_eep_record_id", "desc": "immo EEPROM record id 0x404E", "conf": "med"},
-    "0x3008": {"name": "immo_ref_const", "desc": "default/reference constant 0x0375 (-> e007)", "conf": "low"},
-    "0x3009": {"name": "immo_min_code_bits", "desc": "minimum valid code-bit count 0x17", "conf": "low"}
+  "0x119c28": {
+   "name": "eep_find_newest",
+   "desc": "index of newest written sub-page in a bank",
+   "conf": "med"
+  },
+  "0x1192b0": {
+   "name": "nvm_restore_all",
+   "desc": "read newest EEPROM snapshot, verify footer/CRC, copy descriptor blocks back to RAM",
+   "conf": "high"
+  },
+  "0x1197e0": {
+   "name": "nvm_save_all",
+   "desc": "build a new snapshot (counter+blocks+complement footer) and program it to next blank sub-page",
+   "conf": "high"
+  },
+  "0x13dde4": {
+   "name": "flash_program_copy",
+   "desc": "program len bytes from src into flash dst",
+   "conf": "med"
+  },
+  "0x13de18": {
+   "name": "flash_erase_page",
+   "desc": "erase an EEPROM sub-page/bank",
+   "conf": "med"
+  },
+  "0x13e12e": {
+   "name": "flash_crc_accumulate",
+   "desc": "running checksum/CRC over a block for snapshot validation",
+   "conf": "med"
+  },
+  "0x13e134": {
+   "name": "flash_read_far",
+   "desc": "far flash-read helper (register-passed args)",
+   "conf": "low"
+  },
+  "0x119bac": {
+   "name": "eep_write_word",
+   "desc": "write one 16-bit record into active snapshot (bounds-checked, used by immo); needs 0x65ACF05A unlock",
+   "conf": "med"
+  },
+  "0x12260a": {
+   "name": "eep_record_present",
+   "desc": "record valid when word equals its mirror copy at +4",
+   "conf": "high"
+  },
+  "0x137ce8": {
+   "name": "nvm_powerdown_save",
+   "desc": "shutdown/background task: save group B then group A, run immo authorize-integrity check",
+   "conf": "med"
+  },
+  "0x116d18": {
+   "name": "immo_line_sample_isr",
+   "desc": "CC27 ISR; samples immo line P2.10 into shift register f89c, self-reloads for fixed interval",
+   "conf": "high"
+  },
+  "0x121ba4": {
+   "name": "immo_frame_decode",
+   "desc": "decode immo bit frame from f89c; detect 0x1ff sync; assemble received code into e5d4",
+   "conf": "high"
+  },
+  "0x122570": {
+   "name": "immo_get_bit",
+   "desc": "decode a bit from 3 line samples of the shift register",
+   "conf": "med"
+  },
+  "0x1219c0": {
+   "name": "immo_state_machine",
+   "desc": "periodic immo comm/compare step over states e34c, flags fd0e",
+   "conf": "med"
+  },
+  "0x122292": {
+   "name": "immo_learn_compare",
+   "desc": "stability double-read, reject sentinels, learn code -> e79a and ~code -> e79c, set fd0e.0x400",
+   "conf": "high"
+  },
+  "0x122066": {
+   "name": "immo_key_on_manager",
+   "desc": "key-on immo manager: virgin/relearn handling, key-count e795/e642, EEPROM persist",
+   "conf": "high"
+  },
+  "0x122540": {
+   "name": "immo_frame_restart",
+   "desc": "reset bit engine, clear e5d4, arm reception (fd0e|0x200)",
+   "conf": "med"
+  },
+  "0x122492": {
+   "name": "immo_set_locked",
+   "desc": "set locked/not-authorized state (clear authorize bits, e7a0=1/e7a1=2)",
+   "conf": "high"
+  },
+  "0x12247c": {
+   "name": "immo_set_authorized",
+   "desc": "set authorized state (fdfc|1, fd6e|0x400, e7a0=2/e7a1=3)",
+   "conf": "high"
+  },
+  "0x12244e": {
+   "name": "immo_finalize",
+   "desc": "finalize compare pass; cal 0x337 bit2 / e79a==0 handling",
+   "conf": "med"
+  },
+  "0x121ddc": {
+   "name": "immo_authorize_integrity_check",
+   "desc": "anti-tamper: verify redundant coded authorize flags e7a0-e7a3 vs fdfc, flag fault on mismatch",
+   "conf": "high"
+  },
+  "0x124306": {
+   "name": "immo_is_authorized",
+   "desc": "getter: fdfc.0 when immo enabled else e798.0; feeds KWP immo status and engine-enable",
+   "conf": "med"
+  },
+  "0x1389e6": {
+   "name": "immo_periodic_task",
+   "desc": "scheduled task entry that drives the immo state machine",
+   "conf": "med"
   }
+ },
+ "ram": {
+  "0xf6e4": {
+   "name": "eep_bankA_subpage_status",
+   "desc": "8 bytes; 0xFF=blank 0x00=written for bank A sub-pages",
+   "conf": "high"
+  },
+  "0xf6ec": {
+   "name": "eep_bankB_subpage_status",
+   "desc": "8 bytes; blank/written status for bank B sub-pages",
+   "conf": "high"
+  },
+  "0xf88a": {
+   "name": "eep_write_counter",
+   "desc": "u32 monotonic snapshot counter (newest = highest)",
+   "conf": "high"
+  },
+  "0xf88e": {
+   "name": "eep_counter_complement",
+   "desc": "u32 footer value = 0x5CB4A746 - counter",
+   "conf": "high"
+  },
+  "0xf892": {
+   "name": "eep_active_data_ptr",
+   "desc": "u32 pointer to active snapshot data/record area",
+   "conf": "high"
+  },
+  "0xf896": {
+   "name": "eep_desc_cursor",
+   "desc": "descriptor-table walk cursor during save/restore",
+   "conf": "med"
+  },
+  "0xfd58": {
+   "name": "eep_status_flags",
+   "desc": "EEPROM health flags (0x1000 CRC-ok, 0x2000/0x4000 err/virgin, 0x0800 range err)",
+   "conf": "med"
+  },
+  "0xfcd0": {
+   "name": "flash_unlock_key",
+   "desc": "4-byte 65 AC F0 5A unlock written before flash program, cleared after",
+   "conf": "high"
+  },
+  "0xf89c": {
+   "name": "immo_line_sample_reg",
+   "desc": "16-bit shift register of P2.10 immo-line samples (CC27)",
+   "conf": "high"
+  },
+  "0xe5d4": {
+   "name": "immo_rx_code",
+   "desc": "assembled received immobilizer code word",
+   "conf": "high"
+  },
+  "0xe5d6": {
+   "name": "immo_rx_code_prev",
+   "desc": "previous received code for double-read stability",
+   "conf": "high"
+  },
+  "0xe5d8": {
+   "name": "immo_shift_reg",
+   "desc": "frame-decode bit shift register",
+   "conf": "high"
+  },
+  "0xe5dc": {
+   "name": "immo_bit_state",
+   "desc": "frame bit-decoder sub-state (switch 0..7)",
+   "conf": "med"
+  },
+  "0xe5de": {
+   "name": "immo_bit_count",
+   "desc": "received bit counter",
+   "conf": "med"
+  },
+  "0xe5df": {
+   "name": "immo_bit_timer",
+   "desc": "bit timing countdown",
+   "conf": "med"
+  },
+  "0xe34c": {
+   "name": "immo_comm_state",
+   "desc": "immobilizer communication state (1,2,...)",
+   "conf": "med"
+  },
+  "0xfd0e": {
+   "name": "immo_flags",
+   "desc": "central immo state flags (0x200 rx-arm, 0x40 got-code, 0x80 mismatch, 0x400 learned, 0x10 passed)",
+   "conf": "high"
+  },
+  "0xfd0c": {
+   "name": "immo_line_flags",
+   "desc": "immo bit-engine/line flags",
+   "conf": "med"
+  },
+  "0xe79a": {
+   "name": "immo_code_stored",
+   "desc": "learned immobilizer code (0x298D in this image); persisted in EEPROM e780 block",
+   "conf": "high"
+  },
+  "0xe79c": {
+   "name": "immo_code_stored_inv",
+   "desc": "one's-complement of learned code (0xD672) integrity copy",
+   "conf": "high"
+  },
+  "0xfdfc": {
+   "name": "engine_authorize_flags",
+   "desc": "bit0=authorized, bit1=learn-pending; redundant with e7a0-e7a3",
+   "conf": "high"
+  },
+  "0xfd6e": {
+   "name": "immo_status_word",
+   "desc": "bit10 (0x400) = authorize copy of fdfc.0",
+   "conf": "med"
+  },
+  "0xe7a0": {
+   "name": "immo_authorize_coded_a0",
+   "desc": "coded authorize mirror (locked=1 / authorized=2)",
+   "conf": "high"
+  },
+  "0xe7a1": {
+   "name": "immo_authorize_coded_a1",
+   "desc": "coded authorize mirror (locked=2 / authorized=3)",
+   "conf": "high"
+  },
+  "0xe7a2": {
+   "name": "immo_authorize_coded_a2",
+   "desc": "coded authorize mirror (second redundant pair)",
+   "conf": "med"
+  },
+  "0xe7a3": {
+   "name": "immo_authorize_coded_a3",
+   "desc": "coded authorize mirror (second redundant pair)",
+   "conf": "med"
+  },
+  "0xe795": {
+   "name": "immo_key_count",
+   "desc": "learned-key/code count = 0x11 - leadingzeros(~code)",
+   "conf": "med"
+  },
+  "0xe642": {
+   "name": "immo_key_count_eep",
+   "desc": "EEPROM-mirrored key count",
+   "conf": "med"
+  },
+  "0xe798": {
+   "name": "immo_disabled_authorize",
+   "desc": "authorize source when immo disabled (cal 0x341 bit5)",
+   "conf": "med"
+  },
+  "0xe794": {
+   "name": "immo_timeout",
+   "desc": "immo comm timeout countdown",
+   "conf": "low"
+  },
+  "0xe61e": {
+   "name": "nvm_adapt_block",
+   "desc": "352-byte main learned-adaptation block (saved group A/B)",
+   "conf": "high"
+  },
+  "0xfdd0": {
+   "name": "nvm_block_dtc",
+   "desc": "42-byte internal-RAM NVM block (DTC/fault & key-cycle counters, init by 0x11a00a)",
+   "conf": "med"
+  },
+  "0xe780": {
+   "name": "nvm_shared_block",
+   "desc": "32-byte NVM block holding learned immo code at +0x1a (e79a) and complement (e79c)",
+   "conf": "high"
+  },
+  "0xfdfa": {
+   "name": "nvm_status_word",
+   "desc": "2-byte NVM status word (saved in group A)",
+   "conf": "med"
+  },
+  "0xe7c0": {
+   "name": "nvm_sensor_adapt_block",
+   "desc": "64-byte NVM block, sensor/fuel adaptation values",
+   "conf": "med"
+  }
+ },
+ "cal": {
+  "0x0341": {
+   "name": "immo_option_byte",
+   "desc": "immo options; bit5 (0x20)=1 disables immobilizer (=0x1210 here, immo active)",
+   "conf": "high"
+  },
+  "0x0337": {
+   "name": "immo_option2",
+   "desc": "secondary immo option, bit2 used by immo finalize (=0xC504)",
+   "conf": "med"
+  },
+  "0x3000": {
+   "name": "immo_sentinel_virgin",
+   "desc": "reject/virgin sentinel code 0x7000",
+   "conf": "med"
+  },
+  "0x3002": {
+   "name": "immo_sentinel_reject",
+   "desc": "reject sentinel code 0x7FFF",
+   "conf": "med"
+  },
+  "0x3004": {
+   "name": "immo_eep_record_id",
+   "desc": "immo EEPROM record id 0x404E",
+   "conf": "med"
+  },
+  "0x3008": {
+   "name": "immo_ref_const",
+   "desc": "default/reference constant 0x0375 (-> e007)",
+   "conf": "low"
+  },
+  "0x3009": {
+   "name": "immo_min_code_bits",
+   "desc": "minimum valid code-bit count 0x17",
+   "conf": "low"
+  }
+ }
 }

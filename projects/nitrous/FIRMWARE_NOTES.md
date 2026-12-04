@@ -1,4 +1,4 @@
-# Nitrous: what the firmware means for the plan (moved from re/FIRMWARE.md §16; design only)
+# Nitrous: what the firmware means for the plan (design only)
 
 Section references (§x) point into `../../re/FIRMWARE.md`.
 
@@ -6,7 +6,7 @@ Section references (§x) point into `../../re/FIRMWARE.md`.
 1. **Retard patch point: 0x12B954-0x12B969** (22 bytes) inside `ign_final_advance` 0x12B8B4. The original bytes
    implement the cal 0x353 fixed-advance override, dead in this calibration, so they can be replaced in place. At
    that point r9 = each cylinder's advance after knock retard, before the 0..255 clamp, in crank, run and idle
-   modes. Sketch (ignition.md §4): `jnb <armed bit>, 0x12B96A` · `movbz r4, 0x0D1F` · `sub r9, r4` · `jmpr 0x12B96A`
+   modes. Sketch ([PATCH_RETARD.md](PATCH_RETARD.md)): `jnb <armed bit>, 0x12B96A` · `movbz r4, 0x0D1F` · `sub r9, r4` · `jmpr 0x12B96A`
    · NOP fill. Cal 0x0D1F holds N steps of 0.375°. The retard shows up in OBD PID 0x0E and in LID 0xA4/0xAA (E0FB),
    so it can be verified with the logger.
 2. **Arming input**: the "armed bit" in the `jnb` must come from a pin. Options: (a) pin 18 / ch10 with a patch at

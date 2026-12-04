@@ -5,8 +5,8 @@ ECU image has **no unexplained bytes and no assumed-and-skipped branches**. This
 owner's own 20-year-old ECU, for understanding and for a possible donor-ECU repair. Static analysis; read-only.
 
 ## Context
-- Image: `full_dumps/extracted/logan16_S110140011A_E2_full.bin`. Tools: `re/tools/q.py`. Memory map: `re/CONTEXT.md`.
-- Prior partial work: `re/subsys/nvm_immo.md` (record layout, compare/learn functions, enable bit, stored values).
+- Image: `firmware/extracted/logan16_S110140011A_E2_full.bin`. Tools: `re/tools/q.py`. Memory map: `re/CONTEXT.md`.
+- Prior partial work: `quarantine/immobilizer/subsys/nvm_immo.md` (record layout, compare/learn functions, enable bit, stored values).
 - The main byte-ledger workflow deliberately left the immobilizer bytes in the EEPROM area (file 0x4000-0x7FFF)
   marked only as "immobilizer data block" — finish decoding them here.
 
@@ -26,6 +26,6 @@ multi-ECU immobilizer-defeat kit, or anything whose purpose is other people's ve
 code and documenting the check is in scope; a reusable theft/defeat tool is not.
 
 ## Output
-`re/subsys/immo_full.md` (supersedes the immobilizer section of `nvm_immo.md`) and `re/names/immo_full.json`
-(same format as the other name files). Also write `re/ledger/explained_immo.tsv` (start/end/category/note, file offsets)
+`quarantine/immobilizer/subsys/immo_full.md` (supersedes the immobilizer section of `nvm_immo.md`) and `quarantine/immobilizer/names/immo_full.json`
+(same format as the other name files). Also write `quarantine/immobilizer/ledger/explained_immo.tsv` (start/end/category/note, file offsets)
 so the ledger can account for those bytes. Keep the writing plain and technical.

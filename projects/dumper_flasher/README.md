@@ -6,7 +6,7 @@
 
 | File | Contents |
 | --- | --- |
-| [FIRMWARE_s21_tooling.md](FIRMWARE_s21_tooling.md) | tooling feasibility moved from `re/FIRMWARE.md` §21: logger link (superseded by `../logger/`), generic OBD-II, reader and flasher paths |
+| [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md) | generic OBD-II feasibility, reader paths, flasher paths |
 | `../logger/LOGGER_DESIGN.md` §7 | the dumper/reflasher path at high level |
 
 **Key facts from the RE** (`../../re/FIRMWARE.md` §2, §13):

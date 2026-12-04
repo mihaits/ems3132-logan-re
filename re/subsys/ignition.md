@@ -176,7 +176,7 @@ table 0x22FB = 0, so it is **inactive**.
 
 ## 4. Patch analysis
 
-Moved to `../../projects/nitrous/PATCH_RETARD.md` (modification design, not part of the reference).
+The patch design based on this chain is in `../../projects/nitrous/PATCH_RETARD.md` (modification work, not part of the reference).
 
 ## 5. Open questions
 - Exact zero (raw 61.3 vs 63 = TDC): timing light at a fixed-advance state.

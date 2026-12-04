@@ -36,11 +36,11 @@ complement footer at `base+0x3FC`. Σlen = 0x160+0x2A+0x20+0x02+0x40 = 0x1EC (49
 | 0x000 | 4 | `write_counter` | header | u32 LE monotonic counter; RAM src `eep_write_counter 0xf88a`. Highest = active snapshot. |
 | 0x004 | 0x160 (352) | `blk_e61e` | nvm_record | copy of RAM `nvm_adapt_block 0xE61E` (main learned adaptation). |
 | 0x164 | 0x02A (42) | `blk_fdd0` | nvm_record | copy of RAM `nvm_block_dtc 0xFDD0` (DTC/fault & key-cycle counters, init `0x11a00a`). |
-| 0x18E | 0x020 (32) | `blk_e780` | nvm_record | **immobilizer data block** = copy of RAM `nvm_immo_block 0xE780` (see §4). |
+| 0x18E | 0x020 (32) | `blk_e780` | nvm_record | **shared NVM block** = copy of RAM `nvm_shared_block 0xE780`: checksum, idle-stepper learn, immobilizer bytes e795-e79d (§4, quarantined) |
 | 0x1AE | 0x002 (2) | `blk_fdfa` | nvm_record | copy of RAM `nvm_status_word 0xFDFA` (EEPROM status word). |
 | 0x1B0 | 0x040 (64) | `blk_e7c0` | nvm_record | copy of RAM `nvm_sensor_adapt_block 0xE7C0` (sensor/fuel adaptation). |
 | 0x1F0 | 2 | `payload_crc16` | checksum_stamp | CRC-16 over counter+blocks (496 B from base). |
-| 0x1F2 | up to .. | `immo_record_area` | nvm_record | discrete word+mirror records (see §5); `eep_active_data_ptr=base+0x1F2`. |
+| 0x1F2 | up to .. | `immo_record_area` | nvm_record | discrete word+mirror records (§5, quarantined); `eep_active_data_ptr=base+0x1F2`. |
 | 0x1F2..0x3FB remainder | — | — | (erased) | 0xFF fill, counted `erased`. |
 | 0x3FC | 4 | `validity_footer` | checksum_stamp | u32 = `0x5CB4A746 − counter` (see §3). |
 

@@ -139,7 +139,7 @@ indirection (the decompiler prints "Could not recover jumptable"), only the thre
 as literals, but the whole 0x11224-0x113CD body is the backing store for them.
 
 `0x539C` also appears in code (13c000.c) but is **not** a pointer into this pool — it is the
-immobilizer NV-checksum complement constant (`nv_checksum_sum()+nvm_immo_block == 0x539c`); listed
+shared-NVM-block checksum constant (`nv_checksum_sum()+nvm_shared_block == 0x539c`); listed
 here only to note it was excluded.
 
 ---

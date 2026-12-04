@@ -2,7 +2,7 @@
 
 **Scope.** Read-only live-data logging over the OBD2 socket with a cheap Bluetooth ELM327. Nothing here writes ECU
 memory, actuates outputs, clears codes or touches security access. Everything below comes from the static RE
-(`re/FIRMWARE.md` §8, §13, §14; `projects/dumper_flasher/FIRMWARE_s21_tooling.md`; `re/questions/q_kwp_app.md`; `re/questions/q_units.md`) and is **untested on the
+(`re/FIRMWARE.md` §8, §13, §14; `projects/dumper_flasher/TOOLING_FEASIBILITY.md`; `re/questions/q_kwp_app.md`; `re/questions/q_units.md`) and is **untested on the
 car**. Items marked **[CAR]** need a capture or measurement before the values are trusted.
 
 Companion script: [`logger.py`](logger.py) (pyserial only).
@@ -22,7 +22,7 @@ Companion script: [`logger.py`](logger.py) (pyserial only).
 | Timing | Boot/shared driver constants: **30 ms** (inter-byte/P2-class), **200 ms**, **2000 ms** (idle → link dropped). Tester should keep P3 ≥ 55 ms between ECU reply and next request (ISO default), and send something at least every **~1.5 s** when idle. | q_kwp_app §1 — med |
 | Keep-alive | `3E` → `7E`, no parameter. Any valid request also resets the idle timer, so a continuous poll loop needs no explicit TesterPresent. | `kwp_svc_tester_present` 0x1229DC — high |
 | Security | **None needed.** The application service table has **no SID 0x27**. All live LIDs (0xA0–0xCF, 0x80–0x82) are access `0x0F` → readable in any session. | q_kwp_app §3, §4.2 — high |
-| Generic OBD-II Mode 01 | Handlers and PIDs exist (0C rpm, 0B MAP, 05 ECT, 0F IAT, 11 TPS, 0E advance, 14/15 O2, 06/07 trims, 0D speed). But cal `0x033C.0 = 0` disables the auxiliary OBD TX queue; whether answers come back is **[CAR]**. | FIRMWARE §14.3; FIRMWARE_s21_tooling.md §21.2 |
+| Generic OBD-II Mode 01 | Handlers and PIDs exist (0C rpm, 0B MAP, 05 ECT, 0F IAT, 11 TPS, 0E advance, 14/15 O2, 06/07 trims, 0D speed). But cal `0x033C.0 = 0` disables the auxiliary OBD TX queue; whether answers come back is **[CAR]**. | FIRMWARE §14.3; TOOLING_FEASIBILITY.md §1 |
 
 ### What a stock ELM327 can and cannot do
 

@@ -6330,7 +6330,7 @@ void aux_mode_reset(void)
 //////// nvm_powerdown_save @ 137ce8  size 560
 // callers: 128ae4
 
-/* [med/nvm_immo] shutdown/background task: save group B then group A, run immo authorize-integrity
+/* [med/nvm] shutdown/background task: save group B then group A, run immo authorize-integrity
    check */
 
 void nvm_powerdown_save(void)

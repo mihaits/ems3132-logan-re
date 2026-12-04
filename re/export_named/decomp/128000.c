@@ -2352,7 +2352,7 @@ void nvm_fdd2_clear_variant(short param_1)
 //////// engine_run_gate @ 1296fc  size 774
 // callers: 138780
 
-/* [high/immo_full] crank/run state machine (e35c): advances to run and sets fuel-pump latch
+/* [high/nvm] crank/run state machine (e35c): advances to run and sets fuel-pump latch
    immo_status_word.0x8000 only when immo disabled OR authorized */
 
 byte engine_run_gate(void)

@@ -1,4 +1,4 @@
-# FIRMWARE.md §12 — immobilizer summary (moved here from re/FIRMWARE.md)
+# Immobilizer summary (full version of the stub in re/FIRMWARE.md §12)
 
 
 Full decode: [subsys/immo_full.md](subsys/immo_full.md) (names in `names/immo_full.json`). Summary, purpose and I/O

@@ -20,7 +20,7 @@ the top). Agents: read [`CLAUDE.md`](CLAUDE.md) first.
 | `re/names/` | symbol name sources (`*.json`) and the merged list `merged.tsv`; `NAMES.md` is the readable index |
 | `re/export_named/` | Ghidra export with names applied: C and disassembly per 16 KB block, functions/callgraph/memrefs TSVs |
 | `re/tables/` | all 266 lookup tables (`TABLES.md`, one CSV each), calibration scalars |
-| `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `quarantine_split.py`, `ghidra/` scripts |
+| `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `quarantine_split.py`, `check_refs.py`, `ghidra/` scripts |
 | `projects/logger/` | **subproject**: OBD2 / K-line live-data logger (design + runnable script, untested on the car) |
 | `projects/dumper_flasher/` | **subproject**: ECU backup read and flashing (design notes only) |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch design (analysis only) |
@@ -52,5 +52,3 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 - **Dumper/flasher:** design notes only.
 - **Nitrous retard patch:** design only; nothing assembled or flashed.
 
-The original working folder (one level up, `../re/`, `../tables/`, …) is left untouched as an archive of the raw
-process (first-pass exports, orchestration notes, briefs). This tree is the clean, current copy.

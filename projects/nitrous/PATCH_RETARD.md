@@ -1,4 +1,4 @@
-# Timing-retard patch design (moved from re/subsys/ignition.md §4; analysis only, nothing flashed)
+# Timing-retard patch design (analysis only, nothing flashed)
 
 Context: `../../re/subsys/ignition.md` §2.3 (final per-cylinder advance 0x12B8B4) and §2.5 (knock control).
 
@@ -28,6 +28,6 @@ this calibration (0x353 = 0), so they can be replaced in place without a trampol
   modes and changes E0BF, which also feeds E101..E106 (torque model). Less clean.
 - Flash/cal checksum handling after patching is not analysed here.
 - Nitrous-specific risk noted: if a cylinder knocks with fast retard >= 27 (10.1 deg) at high load, the ECU drops that
-  cylinder to a fixed 5.25 deg retard until reset (section 2.5). Consider raising the base retard rather than relying
+  cylinder to a fixed 5.25 deg retard until reset (`re/subsys/ignition.md` §2.5). Consider raising the base retard rather than relying
   on knock control under nitrous.
 
