@@ -1,0 +1,46 @@
+{
+ "functions": {
+  "0x27a": {
+   "name": "kwp_command_table",
+   "desc": "DATA: boot KWP2000 service-param table, 6-byte entries {match_key w, len/flags w, handler_ptr w}, ~40 entries 0x27A-0x369; scanned by boot dispatcher after service lookup",
+   "conf": "high"
+  },
+  "0x36a": {
+   "name": "kwp_service_dispatch_map",
+   "desc": "DATA: 8x6-byte {service_id b, flag b, subtable_off w, seg w=0} mapping KWP SID 0x21/27/31/34/35/3D/82/3E -> first entry in kwp_command_table 0x27A; walked by FUN_0004B8 (SID at RAM 0xFC1D)",
+   "conf": "high"
+  },
+  "0x3ba": {
+   "name": "asc0_rx_state_table",
+   "desc": "DATA: 7 word rx-state handlers (0x3428..0x35A8) for asc0_rx_isr 0x3406, indexed by asc0_rx_state 0xFC66 (<=6)",
+   "conf": "high"
+  },
+  "0x3c8": {
+   "name": "asc0_tx_state_table",
+   "desc": "DATA: 8 word tx-state handlers (0x35CC..0x3670) for asc0_tx_isr 0x35AA, indexed by asc0_tx_state 0xFC67 (<=7)",
+   "conf": "high"
+  },
+  "0x3f20": {
+   "name": "boot_ecu_id_strings",
+   "desc": "DATA: readEcuIdentification ASCII pool (FOIX, S120151001B0, S110140011A0 sw-id, 866050087, S120161004Z9, S120150001A0) copied by kwp_handler_9b0 0x9B0 for LIDs 0x9A/0x9B/0x9C",
+   "conf": "high"
+  },
+  "0x2dba": {
+   "name": "boot_cmp32_helper",
+   "desc": "boot 32-bit subtract/compare-with-borrow helper; range 0x2DBA-0x2E6F includes a branch (0x2E18-0x2E2B) Ghidra left undecoded",
+   "conf": "low"
+  }
+ },
+ "ram": {
+  "0x39a": {
+   "name": "kline_init_state_jmptbl",
+   "desc": "DATA: 16 word jump targets for kline_init_sm 0x1E0C, indexed by kline_init_state 0xFC5D (shl#1; add#0x39A; jmpi)",
+   "conf": "high"
+  },
+  "0x3ef4": {
+   "name": "boot_download_region_desc",
+   "desc": "DATA: download descriptor {0x2716,0x0001,base=0x00000000,limit=0x36BD,0}; block-count limit 0x36BD checked vs FC84 in tp_state_machine 0x2810",
+   "conf": "med"
+  }
+ }
+}

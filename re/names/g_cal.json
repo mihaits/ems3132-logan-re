@@ -1,0 +1,16 @@
+{
+  "cal": {
+    "0x005e": {"name": "cal_override_list_0", "desc": "[low/os] override/pointer-list block #0 {count,ptr[]}, iterated by FUN_13c762, blank-checked by FUN_13c6e8; empty in E2", "conf": "med"},
+    "0x00b0": {"name": "cal_override_list_1", "desc": "[low/os] override/pointer-list block #1 (82B); config pair at 0x8080/0x8082 read by init FUN_11a422; empty", "conf": "med"},
+    "0x0102": {"name": "cal_override_list_2", "desc": "[low/os] override/pointer-list block #2 {count,ptr[]} per FUN_13c762/FUN_13c6e8; empty", "conf": "med"},
+    "0x0154": {"name": "cal_override_list_3", "desc": "[low/os] override/pointer-list block #3 {count,ptr[]} per FUN_13c762/FUN_13c6e8; empty", "conf": "med"},
+    "0x01a6": {"name": "cal_override_list_4", "desc": "[low/os] override/pointer-list block #4; applied by FUN_13c762(0x1A6,0x10); empty", "conf": "med"},
+    "0x01f8": {"name": "cal_override_list_5", "desc": "[low/os] override/pointer-list block #5 {count,ptr[]} per FUN_13c762/FUN_13c6e8; empty", "conf": "med"},
+    "0x1787": {"name": "ign_crank_param_block", "desc": "[med/ignition] cranking parameter record block (byte/word fields), read by FUN_134382", "conf": "med"},
+    "0x1906": {"name": "ign_crank_step_records", "desc": "[med/ignition] table of 3-byte records (03 NN 00), index/step descriptor, read by FUN_134382", "conf": "med"},
+    "0x1afb": {"name": "ign_crank_adv_axis", "desc": "[med/ignition] 12-point monotonic breakpoint axis (22..FF) for the map at cal 0x1b07", "conf": "med"},
+    "0x235d": {"name": "ign_altmode_cfg_record", "desc": "[med/ignition] alt-mode config/ID record (ASCII '001', words, 0xE000-range pointers), read by FUN_13c668", "conf": "low"},
+    "0x2912": {"name": "idle_load_seq_table", "desc": "[med/fuel] idle/load word-record sequence table, records delimited by 0xFFFF; read by FUN_1333d2/FUN_133d2c/FUN_1350ce", "conf": "med"},
+    "0x7fe0": {"name": "cal_cksum_record_e2", "desc": "[high/diag] flash-tool calibration checksum stamp {word0=0xF5FF, 0x0001, start=0x10805E, end=0x10FFCF}; word0 read by tp_state_machine 0x2810, not recomputed by firmware", "conf": "high"}
+  }
+}

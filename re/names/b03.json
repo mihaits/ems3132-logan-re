@@ -1,0 +1,217 @@
+{
+ "functions": {
+  "0x3646": {
+   "name": "kwp_tx_st6_frame_done",
+   "desc": "ASC0 tx state 6: after last (checksum) byte sent: tx IE off, timestamp FCAC, tx state=2, clear hdr regs, enable rx+REN, activate task 11",
+   "conf": "high"
+  },
+  "0x3670": {
+   "name": "kwp_tx_st7_idle",
+   "desc": "ASC0 tx state 7 (clamp target, never set): bare ret",
+   "conf": "high"
+  },
+  "0x3672": {
+   "name": "isr_trap61_kwp_rx_hdr_reset",
+   "desc": "trap 0x61 (from kline_init_sm): in ASC0 bank 0xFCD6 clear RL0/RH0/RL1 header shift regs, clear dead flag FD06.14",
+   "conf": "high"
+  },
+  "0x368a": {
+   "name": "isr_vec02_nmi_boot",
+   "desc": "boot trap 2 (NMI) entry: jmpr 0x369A (+dead reti)",
+   "conf": "high"
+  },
+  "0x368e": {
+   "name": "isr_vec04_stkof_boot",
+   "desc": "boot trap 4 (stack overflow) entry: jmpr 0x369A (+dead reti)",
+   "conf": "high"
+  },
+  "0x3692": {
+   "name": "isr_vec06_stkuf_boot",
+   "desc": "boot trap 6 (stack underflow) entry: jmpr 0x369A (+dead reti)",
+   "conf": "high"
+  },
+  "0x3696": {
+   "name": "isr_vec0a_classb_boot",
+   "desc": "boot trap 0xA (class B hw trap) entry: jmpr 0x369A (+dead reti)",
+   "conf": "high"
+  },
+  "0x369a": {
+   "name": "boot_hwtrap_record_reset",
+   "desc": "common hw-trap handler: DPP3=3, 0xE7FE=TFR, WDTCON=0xFF00 (32us), delay, srst (WDT reset normally first)",
+   "conf": "high"
+  },
+  "0xe000": {
+   "name": "boot_ramcode_entry",
+   "desc": "RAM 0xE000 entry of flash program/erase routine copied from boot 0x2FC0/0x30F8 by 0x24CC/0x269C; no bytes in image",
+   "conf": "med"
+  },
+  "0x110214": {
+   "name": "isr_vec01_reserved_hang",
+   "desc": "app vector 0x01 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110218": {
+   "name": "isr_vec02_nmi_app_unused",
+   "desc": "app vector 0x02: JMPS self; unreachable (boot vector 2 handled in boot block)",
+   "conf": "high"
+  },
+  "0x11021c": {
+   "name": "isr_vec03_reserved_hang",
+   "desc": "app vector 0x03 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110220": {
+   "name": "isr_vec04_stkof_app_unused",
+   "desc": "app vector 0x04: JMPS self; unreachable (boot vector 4 handled in boot block)",
+   "conf": "high"
+  },
+  "0x110224": {
+   "name": "isr_vec05_reserved_hang",
+   "desc": "app vector 0x05 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x11022c": {
+   "name": "isr_vec07_reserved_hang",
+   "desc": "app vector 0x07 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110230": {
+   "name": "isr_vec08_reserved_hang",
+   "desc": "app vector 0x08 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110234": {
+   "name": "isr_vec09_reserved_hang",
+   "desc": "app vector 0x09 (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x11023c": {
+   "name": "isr_vec0b_reserved_hang",
+   "desc": "app vector 0x0B (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110240": {
+   "name": "isr_vec0c_reserved_hang",
+   "desc": "app vector 0x0C (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110244": {
+   "name": "isr_vec0d_reserved_hang",
+   "desc": "app vector 0x0D (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110248": {
+   "name": "isr_vec0e_reserved_hang",
+   "desc": "app vector 0x0E (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x11024c": {
+   "name": "isr_vec0f_reserved_hang",
+   "desc": "app vector 0x0F (reserved trap): JMPS self; no TRAP uses it, WDT reset if entered",
+   "conf": "high"
+  },
+  "0x110250": {
+   "name": "isr_vec10_cc0_redirect",
+   "desc": "app vector 0x10: JMPS 0x1164EC",
+   "conf": "high"
+  },
+  "0x110254": {
+   "name": "isr_vec11_cc1_redirect",
+   "desc": "app vector 0x11: JMPS 0x114E86",
+   "conf": "high"
+  },
+  "0x110258": {
+   "name": "isr_vec12_cc2_redirect",
+   "desc": "app vector 0x12: JMPS 0x115432",
+   "conf": "high"
+  },
+  "0x11025c": {
+   "name": "isr_vec13_cc3_unused_hang",
+   "desc": "app vector 0x13: JMPS self; interrupt never enabled",
+   "conf": "high"
+  },
+  "0x110260": {
+   "name": "isr_vec14_cc4_redirect",
+   "desc": "app vector 0x14: JMPS 0x116C6A",
+   "conf": "high"
+  },
+  "0x110264": {
+   "name": "isr_vec15_cc5_unused_hang",
+   "desc": "app vector 0x15: JMPS self; interrupt never enabled",
+   "conf": "high"
+  },
+  "0x110268": {
+   "name": "isr_vec16_cc6_redirect",
+   "desc": "app vector 0x16: JMPS 0x11686A",
+   "conf": "high"
+  },
+  "0x11026c": {
+   "name": "isr_vec17_cc7_redirect",
+   "desc": "app vector 0x17: JMPS 0x11778C",
+   "conf": "high"
+  },
+  "0x110270": {
+   "name": "isr_vec18_cc8_redirect",
+   "desc": "app vector 0x18: JMPS 0x115A70",
+   "conf": "high"
+  },
+  "0x110274": {
+   "name": "isr_vec19_cc9_redirect",
+   "desc": "app vector 0x19: JMPS 0x115AC4",
+   "conf": "high"
+  },
+  "0x110278": {
+   "name": "isr_vec1a_cc10_unused_hang",
+   "desc": "app vector 0x1A: JMPS self; interrupt never enabled",
+   "conf": "high"
+  },
+  "0x11027c": {
+   "name": "isr_vec1b_cc11_redirect",
+   "desc": "app vector 0x1B: JMPS 0x11433A",
+   "conf": "high"
+  },
+  "0x110280": {
+   "name": "isr_vec1c_cc12_redirect",
+   "desc": "app vector 0x1C: JMPS 0x11443C",
+   "conf": "high"
+  },
+  "0x110284": {
+   "name": "isr_vec1d_cc13_redirect",
+   "desc": "app vector 0x1D: JMPS 0x114136",
+   "conf": "high"
+  },
+  "0x110288": {
+   "name": "isr_vec1e_cc14_redirect",
+   "desc": "app vector 0x1E: JMPS 0x114238",
+   "conf": "high"
+  },
+  "0x11028c": {
+   "name": "isr_vec1f_cc15_redirect",
+   "desc": "app vector 0x1F: JMPS 0x114058",
+   "conf": "high"
+  },
+  "0x110290": {
+   "name": "isr_vec20_t0_unused_hang",
+   "desc": "app vector 0x20: JMPS self; interrupt never enabled",
+   "conf": "high"
+  },
+  "0x110294": {
+   "name": "isr_vec21_t1_redirect",
+   "desc": "app vector 0x21: JMPS 0x1163B0",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xe7fe": {
+   "name": "os_hwtrap_tfr_record",
+   "desc": "TFR copy written by hw-trap handler 0x369A before reset; last word of NVM block 0xE7C0 (write breaks 0xE780 checksum); never read by address",
+   "conf": "high"
+  },
+  "0xfcd6": {
+   "name": "kwp_asc0_regbank",
+   "desc": "ASC0 ISR register bank (scxt CP): RL0 fmt/count, RH0 target, RL1 source, RH1 checksum, R2 buffer ptr",
+   "conf": "high"
+  }
+ },
+ "cal": {}
+}

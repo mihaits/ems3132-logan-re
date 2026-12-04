@@ -1,0 +1,18 @@
+12036	1205b	descriptor	interp 2D-map descriptor records (axis ptrs + inline clamp arrays); feed lib_interp2d_u8 0x13e49a path, fuel wall-film group selected by fuel_wallfilm_params 0x13a2b8
+1205c	12077	pointer_table	fuel_wallfilm_map_ptr_tbl: 14 cal map-body pointers 0x9ec7..0x9fa8 (+0x19), read as *(0x11205a+idx) by fuel_wallfilm_params 0x13a2b8, interpolated by lib_interp2d_u8 0x13e49a into 0xe25b/e25c/e25d/e25e
+12078	120d1	descriptor	interp 2D-map descriptor records (self-referential ptrs into block + inline signed clamp/limit words e.g. 0xff80,0xffe7); consumed by lib_interp2d_u8 0x13e49a callers
+120d6	120e5	data_table	immo_sbox_tbl_lo: 16-byte substitution table indexed by low nibble, used by immobilizer response calc FUN_13c7e4 0x13c7e4 via FUN_13cc5e 0x13cc5e
+120e6	120f5	data_table	immo_sbox_tbl_hi: 16-byte substitution table indexed by high nibble, used by immobilizer response calc FUN_13c7e4 0x13c7e4 via FUN_13cc5e 0x13cc5e
+120f8	12125	data_table	dtc_clear_adapt_target_tbl (byte[60] base 0x1120f6): per-fault index into adaptive block 0xe651 (0xff=none); used by fault-driven adaptive clear FUN_129fc8 0x129fc8
+12137	1216d	data_table	dtc_fault_statusword_idx_tbl (byte[60] base 0x112132): per-fault index 0..4 into 5-word status array 0xfdda; used by FUN_129fc8 0x129fc8
+12170	12171	data_table	dtc_fault_bitmask_tbl (word[60] base 0x11216e): per-fault bit mask within 0xfdda status word; used by FUN_129fc8 0x129fc8 and FUN_13835a 0x13835a
+12176	121e5	data_table	dtc_fault_bitmask_tbl (word[60] base 0x11216e): per-fault bit mask within 0xfdda status word; used by FUN_129fc8 0x129fc8, FUN_12a060/12a1a4/12a2de
+121e8	1222f	data_table	dtc_status_bitmask_tbl (word[37] base 0x1121e6): per-fault bit mask within 0xfd9c status array; used by dtc_monitor 0x134504 and FUN_13462e 0x13462e
+12232	12251	pointer_table	diag_counter_block_start_tbl (word[19] base 0x112230): RAM start addresses (0xe000..0xe076) of byte down-counter blocks aged by lib_decrement_block 0x138f1a; driven by FUN_138e5e 0x138e5e (32ms) / FUN_138ed4 0x138ed4 (8ms)
+1225c	12277	pointer_table	diag_counter_block_end_tbl (word[19] base 0x112256): RAM end addresses paired with start_tbl 0x112230 (len = end-start); used by FUN_138e5e 0x138e5e / FUN_138ed4 0x138ed4
+13f6c	13f6f	other	instruction bytes inside isr_t6_gap_tooth 0x113f5e (size 132); linear code-coverage gap, not data
+1bd16	1bd17	other	trailing word (fb 88) at end of isr_trap66_fatal_reset 0x11bcfe body before erased flash
+1fffc	1ffff	checksum_stamp	32-bit stamp 0x00dbca9b at end of lower 128KB bank (0x1ffff); identical to 0x3fffc; written by programming tool, not read at startup (no startup checksum; tester-driven CRC uses supplied ranges per diag doc)
+3dd9e	3dda5	other	instruction bytes inside os_power_off_voltage_low 0x13dd96 (size 52); linear code-coverage gap, not data
+3ea06	3ea07	other	trailing word (db 00) immediately after lib_shl3_s16_sat 0x13e9e8 body before erased flash
+3fffc	3ffff	checksum_stamp	32-bit stamp 0x00dbca9b at end of image/upper 128KB bank (0x3ffff); identical to 0x1fffc; written by programming tool, not read at startup

@@ -1,0 +1,28 @@
+00226	0022d	pointer_table	boot_far_ptr_table slots -> 0x33D0 (rets stub) x2; far ptrs {off,seg=0} called by app via table at 0x200 (see 11846e/1192b0/13dc1e)
+00232	0023d	pointer_table	boot_far_ptr_table slots -> 0x33D2 (byte-clear stub) x2, 0x3F28; part of far-ptr table at 0x200 (offset word + seg word 0)
+0024e	00251	unused_constant	isolated far pointer {off=0x004C, seg=0x0011} = 0x11004C (points at IRQ vector slot file 0x4c); no code ref, spare/unused slot in erased 0x240-0x270 gap
+00262	00265	unused_constant	isolated far pointer {off=0x801E, seg=0x0010} = 0x10801E (points at cal ID string "111RE.."); no code ref, spare/unused slot
+0027a	002ae	data_table	kwp_command_table @0x27A: 6-byte entries {match_key w, len/flags w, handler_ptr w}; boot KWP2000 service params; scanned via service->subtable map (FUN_0004b8)
+002b1	002fe	data_table	kwp_command_table @0x27A (cont): entries for keys 0xF8-0xFF,0x19A-0x19C,0x0E00,0x81,0x82,0xFD,0xFE,0x0A00 -> handlers 0x89C/0x9B0/0x135E/0xB02/0xBF8
+00301	00369	data_table	kwp_command_table @0x27A (cont): keys 0x0A00,0x0881,0x82,0x1FA,0x0E00,0x0882,0x83,0x88,0x80,0x600 -> handlers 0xCD4/0xD6A/0xE06/0xEDA/0xFCA/0x10CA/0x115C/0x1258/0x133C/0x134E
+0036c	003c5	pointer_table	three tables: kwp_service_dispatch_table @0x36A (8x6 {sid,flag,off w,seg w} sid 0x21/27/31/34/35/3D/82/3E -> entry in 0x27A table; used by FUN_0004b8); kline_init_state_jmptbl @0x39A (16 words, indexed by 0xFC5D in kline_init_sm 0x1E0C); asc0_rx_state_table @0x3BA (7 words, asc0_rx_isr 0x3406)
+003c8	003d5	pointer_table	asc0_tx_state_table @0x3C8: 8 word state handlers (0x35CC..0x3670) indexed by 0xFC67 in asc0_tx_isr 0x35AA
+013f2	01405	other	kwp_get_seed code body @0x13F2 (security-access seed generator, called by kwp_security_access 0xB02); Ghidra failed to disassemble (coverage 'none'); real C167 code
+01408	0142f	other	kwp_get_seed code body @0x13F2 (cont); undecoded by Ghidra; security-access seed routine
+02e18	02e2b	other	undecoded code block inside boot arithmetic helper FUN_002dba (0x2DBA); Ghidra decoded only one branch, this alternate branch (ends cb 00 ret) left as data
+033f0	03405	other	kwp_key_buf6 code body @0x33F0 (builds 6-byte buffer for security key CRC; called by kwp_key_algo 0x1714); Ghidra failed to disassemble; real C167 code
+0368c	0368d	other	RETI stub (0xFB 0x88) in ISR trampoline block 0x368A-0x3699; jmpr instrs at 0x368A/8E/92/96 branch to common handler 0x369A; Ghidra alignment gap
+03690	03691	other	RETI stub (0xFB 0x88) in ISR trampoline block 0x368A-0x3699 (Ghidra alignment gap)
+03694	03695	other	RETI stub (0xFB 0x88) in ISR trampoline block 0x368A-0x3699 (Ghidra alignment gap)
+03698	03699	other	RETI stub (0xFB 0x88) in ISR trampoline block 0x368A-0x3699 (Ghidra alignment gap)
+03d76	03d87	descriptor	boot ECU-id/parameter descriptor record ("H72"+001, ptr 0x6332, 0xF0E1); read by boot KWP handlers FUN_000816/kwp_rw_param 0x89C/kwp_security_access 0xB02/kwp_handler_bf8 0xBF8 (refs @0x3D72/74)
+03d8e	03da1	descriptor	boot ECU-id descriptor record with ASCII "FOIX" + date 06 01 15; read by kwp_rw_param 0x89C (ref @0x3D8C) / FUN_000816
+03da5	03dd3	descriptor	boot ECU-id/supplier descriptor record: "001", far ptr 0x13F6, ASCII "pU-MOS(NXR)", date 06 02 08; read by kwp_security_access 0xB02 (refs @0x3DA2/A3) and FUN_00100a (@0x3DA4)
+03ef6	03ef7	descriptor	boot_download_region_desc field (word 0x0001) @0x3EF4 record {0x2716,0x0001,0x00000000,0x36BD,0}; download base/limit (0x36BD block-count limit) read by tp_state_machine 0x2810
+03f20	03f27	string_id	ECU-id ASCII "FOIX    " (supplier/project), readEcuIdentification LID 0x9B field1, copied by kwp_handler_9b0 0x9B0 @0xA1A (len 8)
+03f50	03f5b	string_id	ECU-id ASCII "S120151001B0" (Siemens sw part no), LID 0x9B field2, copied by kwp_handler_9b0 @0xA2C (len 0xC)
+03f74	03f91	string_id	ECU-id ASCII "S120161004A2","S110140011A0"(sw id),"866050087"(Renault part); LID 0x9B fields @0x3F80/0x3F8C copied by kwp_handler_9b0 0x9B0; also app reader 13cb36
+03f95	03fa1	string_id	ECU-id ASCII "   0601001504" (part of 0x3F98 string "0601001504 5113"); LID 0x9A field copied by kwp_handler_9b0 @0x9F6 (len 0xE)
+03fa5	03fb1	string_id	ECU-id ASCII "S120161004Z9"; readEcuIdentification LID 0x9C field1, copied by kwp_handler_9b0 0x9B0 @0xA6C (len 0xC)
+03fda	03fe5	string_id	ECU-id ASCII "S120150001A0"; LID 0x9C field2, copied by kwp_handler_9b0 0x9B0 @0xA7E (len 0xC)
+03fe9	03fff	string_id	app signature ASCII "RE1001" repeated (expected application header tag); read by tp_state_machine 0x2810 @0x3FE6/E7 during block download validation

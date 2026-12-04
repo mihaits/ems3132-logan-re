@@ -1,0 +1,14 @@
+# gap g_prog11a: program flash 0x11000-0x117FF (DTC attribute/translation tables, diag jump-table pool, KWP RDLI source-address pool, KWP service handler table head)
+# file offsets, inclusive end
+11100	1113b	data_table	fault_report_id -> chained/sub fault_report_id (0xff=none); read by fault engine FUN_12a1a4 (128000.c:3562) which re-calls dtc_report_fault 0x13462e; 60 entries
+1113c	11177	data_table	fault_report_id -> freeze-frame fault code passed to dtc_freeze_frame_capture 0x1227c0 (FUN_12a1a4 128000.c:3557); multi-section (a0..d1, then f0..f8 tail at 0x11170 pointed by 0xE464=0x5170, 130000.c:5634); 60 entries
+11178	1119c	data_table	dtc fault_id -> status-word index 0..3 into dtc_status_array 0xFD9C; read by dtc_monitor 0x134504 (134000.c:599); 37 entries
+1119d	111c1	data_table	dtc fault_id/scan-slot -> external Renault DTC display code byte; stored to dtc_latched_code 0xE200 (dtc_scan_and_latch 0x13835a) and 0xE6A6 (dtc_report_fault 0x13462e, 134000.c:821); 37 entries
+111c2	111e6	data_table	dtc fault_id -> monitor-type flag (0x80=counter,0x40=memory,0x20=sample-now); read by dtc_monitor 0x134504 (134000.c:620); 37 entries
+111e7	11222	descriptor	dtc_scan_list: 30 x 2-byte records {scan_slot_idx@even-1, internal_fault_id@even}; iterated 0..0x1d by dtc_scan_and_latch 0x13835a (138000.c:426); slot idx -> code table 0x11119d, fault id -> status/mask tables 0x112132/0x11216e
+11223	11223	padding	0xff filler between dtc_scan_list and the diag jump-table pool
+11224	113cd	pointer_table	diag_jumptable_pool: 16-bit little-endian code offsets OR'd with segment base 0x120000 (|0x120000), grouped into indexed jump tables for KWP/diag state machines; confirmed bases 0x52cc=file112cc (8-way, 124000.c:1607), 0x52dc=file112dc (16-way, 124000.c:1624), 0x530a=file1130a (5-way, 12c000.c:767); filler entry 0x47cc -> 0x1247cc
+113ce	113df	descriptor	ADC conversion descriptor consumed by adc_convert_desc 0x12B13A (called as adc_convert_desc(0x53ce,...) 120000.c:1395)
+113e0	117f3	pointer_table	kwp_rdli_source_ptr_pool: 16-bit little-endian source byte-addresses; per-LID blocks selected by the 32-entry record table at 0x111840 {LID,access,len@+2,ptr@+4}; each entry read as one response byte by kwp_rdli_emit_block FUN_122bd4 (0x122bd4, response SID 0x61 / service 0x21); 0x53de = null sentinel pointing to the zero word at file 0x113de
+117f4	117f7	data_table	kwp_session_subfn_codes {0xC0,0xB0,0xA0,0x80}: the 4 diagnostic-session sub-function codes, scanned by FUN_122a8e (120000.c:4538)
+117fa	117fd	pointer_table	far handler pointer 1e 2c 12 00 = 0x00122c1e (seg 0x12 off 0x2c1e) of KWP application service-handler record 0 (id 0x10); table base 0x1117f8 stride 6, far-called by the application dispatcher FUN_122a44/0x122868 (120000.c:4481)

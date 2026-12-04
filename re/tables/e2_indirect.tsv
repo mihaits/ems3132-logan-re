@@ -1,0 +1,23 @@
+13a344	13a2b8	map2d_b	#0x1ec7	?
+13a344	13a2b8	map2d_b	#0x1ee0	?
+13a344	13a2b8	map2d_b	#0x1ef9	?
+13a344	13a2b8	map2d_b	#0x1f12	?
+13a344	13a2b8	map2d_b	#0x1f2b	?
+13a344	13a2b8	map2d_b	#0x1f44	?
+13a344	13a2b8	map2d_b	#0x1f5d	?
+13a344	13a2b8	map2d_b	#0x1f76	?
+13a344	13a2b8	map2d_b	#0x1f8f	?
+13a344	13a2b8	map2d_b	#0x1fa8	?
+130648	13062a	map1d_b	#0x15ae	?
+130648	13062a	map1d_b	#0x15c2	?
+138c2a	desc5fe2	rowaxis_w	#0x5afe	[0xf982]
+138c2b	desc5fe2	map1d_w	#0x5fa0	?
+138c12	desc6036	rowaxis_w	#0x5afe	[0xf982]
+138c13	desc6036	map1d_w	#0x5ff4	?
+138cec	desc6048	rowaxis_w	#0x2e24	[0xf98c]
+138ced	desc6048	map1d_w	#0x2e68	?
+12d6e6	12d574	eq1d_b	#0x1178	#0x5ac2	0xe078	?
+12d6e6	12d574	eq1d_b	#0x1181	#0x5ac2	0xe078	?
+12d6e6	12d574	eq1d_b	#0x118a	#0x5ac2	0xe078	?
+12d6e6	12d574	eq1d_b	#0x1193	#0x5ac2	0xe078	?
+13ab80	13aa00	rowidx2d_b	#0x2089	#0x5ac2	0xe26b	?

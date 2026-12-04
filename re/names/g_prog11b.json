@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "0x122a44": {"name": "kwp_find_service", "desc": "scans the 12-entry KWP2000 service dispatch table @0x1117f8 (stride 6) for a matching SID", "conf": "high"},
+    "0x122abc": {"name": "kwp_rdbli_find", "desc": "readDataByLocalIdentifier: validates localId via range table 0x111a1c then searches descriptor table 0x111840", "conf": "high"},
+    "0x122c96": {"name": "kwp_rdbli_respond", "desc": "builds readDataByLocalIdentifier response from the 0x111840 descriptor (dataptr16,len) via 0x122bd4", "conf": "med"},
+    "0x124272": {"name": "kwp_mem_range_check", "desc": "validates a read/writeMemoryByAddress range against RAM region table 0x111a28 (9) or flash table 0x111a70 (4)", "conf": "high"},
+    "0x124342": {"name": "kwp_resp_dispatch", "desc": "scans positive-response/session dispatch table 0x111a90 (8x {sid,subfn,ptr32}) for kwp_resp_sid", "conf": "high"},
+    "0x123406": {"name": "kwp_write_data", "desc": "writeDataByLocalIdentifier (SID 0x3b) handler; uses sub-table 0x111900", "conf": "med"},
+    "0x123634": {"name": "kwp_svc_11", "desc": "SID 0x11 (ecuReset/comms) handler; uses sub-table 0x111910", "conf": "med"},
+    "0x123706": {"name": "kwp_start_routine", "desc": "startRoutineByLocalIdentifier (SID 0x31) handler; uses 10-byte sub-table 0x111930", "conf": "med"},
+    "0x123816": {"name": "kwp_stop_routine", "desc": "stopRoutineByLocalIdentifier (SID 0x32) handler; uses sub-table 0x11196c", "conf": "med"},
+    "0x1238d0": {"name": "kwp_io_control", "desc": "inputOutputControlByLocalIdentifier (SID 0x30) handler; uses map 0x111974 -> descriptor pool 0x111ec6", "conf": "med"},
+    "0x12875c": {"name": "out_fault_apply", "desc": "loops 22 records of fault-reaction table 0x111b42 (stride 0x22) and masks output words", "conf": "high"},
+    "0x1287a8": {"name": "fault_react", "desc": "evaluates fault-reaction table 0x111b42, sets/clears status bits and logs DTCs via 0x12a1a4", "conf": "high"}
+  }
+}

@@ -1,0 +1,53 @@
+8004	8059	string_id	Software/calibration identification ASCII ('F000F005RE1F00F0...S120146075E0F0'); Renault part/version id block, precedes the CRC-covered calibration (starts 0x805E). Not read by application control code; boot download/handshake touches tail word 0x805A (tp_state_machine 0x2810).
+805c	805d	padding	0xFF FF filler ending the ID-string block before the first real calibration word at 0x805E (cal_cksum start=0x10805E).
+8060	807f	descriptor	Body of override/pointer-list block #1 (base 0x805E). FUN_13c762 reads word[0] as a count then that many pointer words; FUN_13c6e8 (task9 @138780) checks the 6 block-headers are all zero. Blank (count=0) in this calibration.
+8084	80af	descriptor	Tail of block #1 / header area of block #2 (base 0x80B0). Config word pair at 0x8080/0x8082 read by init FUN_11a422; rest zero. Empty pointer-list, blank in this cal (readers FUN_13c6e8/FUN_13c762/FUN_11a422).
+80b2	8101	descriptor	Body of override/pointer-list block #2 (base 0x80B0); {count,ptr[]} iterated by FUN_13c762, blank-checked by FUN_13c6e8. Empty (zero) in this cal.
+8104	8153	descriptor	Body of override/pointer-list block #3 (base 0x8102); {count,ptr[]} per FUN_13c762/FUN_13c6e8. Empty (zero).
+8156	81a5	descriptor	Body of override/pointer-list block #4 (base 0x8154); {count,ptr[]} per FUN_13c762/FUN_13c6e8. Empty (zero).
+81a8	81f7	descriptor	Body of override/pointer-list block #5 (base 0x81A6; FUN_13c762(0x1A6,0x10) applies it). {count,ptr[]}. Empty (zero).
+81fa	8249	descriptor	Body of override/pointer-list block #6 (base 0x81F8); {count,ptr[]} per FUN_13c762/FUN_13c6e8. Empty (zero); trailing 0x824A-0x825D is erased 0xFF.
+82ab	82ae	data_table	Lambda-adaptation parameter bytes between thresholds DAT_1082A9/B0 read by lam_adapt (0x1212C4); small descending constants (band/temperature step set).
+82b2	82b5	data_table	lam_adapt (0x1212C4) parameter bytes near DAT_1082B0 (band limits); descending constants 1A 15 12 11.
+82b9	82ba	data_table	lam_adapt (0x1212C4) parameter bytes before DAT_1082BB enable byte.
+89de	89e0	data_table	Alternate VE-map region cells (after fuel_ve_map_alt 0x0923) read by FUN_128452 (0x128452, fuel).
+8a8b	8a8b	data_table	Single terminating cell between fuel_corr_e352_map (0x0A3A) and next fuel table (0x0A8C); fuel correction map data.
+8bad	8bf3	data_table	Full-load/enrichment parameter array (after fuel_fullload_hyst 0x0BA2) read by FUN_1296AA (fuel); bit/level pattern 55 40 40 18 10 04...
+8bf6	8c07	data_table	Fuel parameter bytes (after fuel_fullload_hyst) read by FUN_128F94 (0x128F94, fuel).
+8d22	8d22	data_table	Per-cylinder spare offset byte, body of ign_spare_cyl_offsets (0x0D1F) read by ign_final_advance (0x12B8B4).
+8f4a	8f4f	data_table	Body cells of ign_dwell_map_alt (0x0EF5) read by dwell_calc (0x12BDF4); constant 0x10 column.
+8f58	8f5d	data_table	ign_dwell_map_alt (0x0EF5) region cells read by ign_antijerk_idle_corr (0x12BF68).
+8fdf	8fe5	data_table	ign_dwell_map_alt (0x0EF5) tail cells, referenced in dwell code (0x108FDF appears in decomp); dwell_calc (0x12BDF4).
+9272	9272	data_table	Idle-speed target table cell near idle_target_min (0x1271) read by FUN_12E084 (idle).
+92db	9301	data_table	Knock per-RPM-index arrays knk_ratio_offset[20] (0x12DA) and knk_ratio_gain[20] (0x12EE) bodies, read by knk_eval_cylinder (0x12E90C).
+940c	9419	data_table	Body of knk_hiload_thr[20] (0x1406) load-threshold-per-RPM array (knock adaptive-zone select); used by knock retard logic (0x12F292).
+941d	9420	data_table	Tail of knk_recovery_delays[5] (0x141C) plus transient-delay bytes, read by knk_recovery_delay_set (0x12F266).
+942b	9479	data_table	knk_window_start_cyl[20x?] (0x142A) per-cylinder window-start array and the three retard-step maps knk_step_map_lo (0x1309 body)/mid (0x135A)/hi (0x13AB), interpolated by lib_interp2d_u8 in knk_retard_control (0x12F292).
+9483	9496	data_table	Body of knk_window_len[20] (0x1483) knock integration-window length per RPM index, used by knock chip setup (0x12EF34).
+94b5	94bb	data_table	Per-cylinder knock frequency/gain offset arrays knk_freq_cyl_ofs (0x14B4)/knk_gain_cyl_ofs (0x14B8) bodies read by knk_chip_param_calc (0x12EF34).
+9520	9533	data_table	Body of knk_int_tc (0x1520) knock integrator time-constant table, read by knk_chip_param_calc (0x12EF34).
+96f3	972d	data_table	Body of load_pred_curve (0x16E7) and following load map data (descending curve then 0x40/0x20/0x60 plateaus) read by load_transient_model (0x131BB6, E42E prediction).
+9787	97c3	data_table	Cranking/ignition parameter record block (after ign_crank_adv_fixed 0x175B) read by FUN_134382 (ignition); mixed byte/word fields.
+9906	9973	descriptor	Table of 3-byte records (mostly '03 NN 00') after ign_crank_adv_fixed, read by FUN_134382 (ignition); index/step descriptor sequence.
+9afb	9b06	data_table	12-point monotonic breakpoint axis (22 2A 32 3A 42 4A 55 60 6B 86 BC FF) preceding table 0x1B07; axis for an ignition/crank map.
+a2e0	a2e3	data_table	Tail of inj_deadtime_batt curve (0x2297, dead time vs battery, descending 75 4F 3A 2D 10 07) read by FUN_13BEC4 (fuel) before table 0x22E4.
+a35d	a371	descriptor	Configuration/ID record (contains ASCII '001', words and 0xE000-range pointers) after ign_altmode_enable_map (0x22FB), read by FUN_13C668 (ignition alt-mode).
+a378	a37b	descriptor	Second configuration record field in the FUN_13C668 (0x13C668) block (48 37 32 ...).
+a524	a527	data_table	A/C pressure diagnostic limit words around ac_press_diag_min (0x2524) read by ac_torque_estimate (0x120B60).
+a52c	a53d	data_table	A/C / torque parameter word array (0x252A base) read by FUN_120DA0 (0x120DA0); 0x10A52C referenced in decomp.
+a542	a543	data_table	A/C parameter word after 0x2540 read by FUN_120ED6 (0x120ED6).
+a73e	a741	data_table	Tail words of lam_purge_flow_map (0x2582, purge flow RPMxMAP) read by FUN_12958E (fuel/purge).
+a750	a757	data_table	Rev-limiter margin parameter words near fuel_revlim_warn (0x274C) read by fuel_cut_logic (0x129A26).
+a7cc	a7db	data_table	Per-cylinder knock ratio-threshold arrays knk_threshold_alt (0x27CC)/knk_threshold (0x27D4) bodies read by knk_eval_cylinder (0x12E90C).
+a87c	a87f	data_table	Body of lam_int_window_hi (0x2834) integrator-boost window-end vs coolant table read by lam_read_sensors (0x13105C).
+a882	a889	data_table	Further lam integrator-window table cells (0x2880 base) read by lam_read_sensors (0x13105C).
+a912	a939	descriptor	Idle/load state-sequence table of word records separated by 0xFFFF terminators (after load_iac_area 0x28D8) read by FUN_1333D2 (0x1333D2) and FUN_133D2C (idle/load control).
+a940	a947	descriptor	Continuation of the FFFF-delimited word-record sequence (0x1333D2 / 0x133D2C).
+a94c	a955	descriptor	Continuation of the FFFF-delimited word-record sequence (0x1333D2 / 0x133D2C).
+a95a	a95b	descriptor	Continuation record in the idle/load sequence table (0x2958 base, FUN_1350CE 0x1350CE).
+a95e	a963	descriptor	Final records of the idle/load sequence table (FUN_1350CE 0x1350CE).
+ae1c	ae23	data_table	Map header/row-axis region (before row axis 0x2E24) around 0x2E1A read by FUN_137F18 (0x137F18); repeated word 83 F3 3E 06.
+af97	afbd	data_table	Crank-sync tooth-ratio parameter array (after sync_tooth_ratio_max 0x2F66) read by FUN_11A09E (0x11A09E, crank sync).
+afd0	afeb	data_table	Crank-sync parameter record (0x2FCE base) read by FUN_11BC6C (0x11BC6C); mixed byte/word fields.
+ffcc	ffcf	checksum_stamp	Final 4 programmed calibration bytes (9B CA DB 00) at the region end (cal_cksum end=0x10FFCF); isolated in erased flash, written by the external flash tool, not read by firmware.
+ffe2	ffeb	checksum_stamp	Body of the flash-tool calibration checksum record at 0xFFE0: 0x0001, start=0x10805E, end=0x10FFCF. word0 (0xF5FF) at 0xFFE0 is touched by boot tp_state_machine (0x2810); fields written by the external tool, not recomputed/enforced by firmware.

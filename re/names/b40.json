@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "0x13e7cc": {"name": "lib_ret_stub_13e7cc", "desc": "[os] lone RETS, no callers; padding/dead stub between library fns", "conf": "high"},
+    "0x13e916": {"name": "lib_ret_stub_13e916", "desc": "[os] lone RETS, no callers; padding/dead stub between library fns", "conf": "high"},
+    "0x13e9c8": {"name": "lib_ret_stub_13e9c8", "desc": "[os] lone RETS, no callers; padding/dead stub between library fns", "conf": "high"}
+  },
+  "ram": {},
+  "cal": {}
+}

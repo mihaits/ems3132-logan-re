@@ -1,0 +1,29 @@
+10000	1000f	header	app software-ID header: ASCII "RE1F0000" dataset-id (repeated) + 0xFFFF pad; start of the application flash header block; boot tp_state_machine 0x002810 reads header word @0x110010
+10012	1002b	descriptor	app segment/block table: u16 count=3 then 3x{start_addr32,end_addr32} = 0x110210-0x11FFFF, 0x120000-0x12FFFF, 0x130000-0x13FFFF (program segments 0x11-0x13); programming/download range descriptor; boot 0x002810
+10030	1006f	string_id	repeated dataset/part-number ASCII header strings: "RE1F0000", "S120147031A0111", "RE100F000111" (software/supplier/version ids, informational); boot 0x002810 reads word @0x110070
+10122	10122	string_id	middle byte (0x42) of the 3-byte VIN trailer 0x110121-0x110123; sentinel 0x5C @0x110123 is checked (==0x5C) by kwp read/write-data-by-LID 0x122d1e and 0x123406 to gate the VIN at 0x110110
+10210	10213	pointer_table	app interrupt-redirect vector table entry 0 (base 0x110210, 4B JMPS stubs): JMPS 0x13DE3E = reti stub; boot CPU vectors JMPS into this table
+10228	1022b	pointer_table	app vector table unused slot index 6: JMPS 0x110228 (jumps to itself -> watchdog reset); taken only if that IRQ ever fires
+10238	1023b	pointer_table	app vector table unused slot index 10: JMPS 0x110238 (self-jump -> watchdog reset)
+10412	10413	padding	unused filler word 0xFFFF between the RAM-test preserve-boundary pointers [0x110410]=0xE77E (ext RAM top) and [0x110414]=0xFDF8 (int RAM top); both read by boot reset 0x0019F4
+10436	10439	pointer_table	boot->app far-pointer callback table (base 0x110416) entry [8] = &0x13DE38 (rets dummy callback); table head [0]=app init 0x118576
+1048e	10499	pointer_table	second boot->app callback table (base 0x110472, 18 far ptrs) entries [7..9] = &0x13DE38 (rets dummy callbacks)
+104b2	104b9	pointer_table	callback table 0x110472 entries [16..17] = &0x13DE3A (rets dummy callbacks)
+104f2	10503	descriptor	crank pre-sync acquisition table: {check_fn_off,action_fn_off} word pairs (0x1130B0/0x1130CA/0x1130D4/0x113138/0x1131EE/0x113578/0x1135A6...); walked by isr_cc24_tooth_scheduler 0x113000, started by isr_trap5f_sync_reset 0x1140C0 (r8=0x44F4)
+10504	10581	descriptor	crank synced per-tooth schedule table A: 21x6B {tooth u16 1..60, check_fn_off, action_fn_off} (fns in seg 0x11, e.g. tooth15 action 0x1136E8); isr_cc24_tooth_scheduler 0x113000
+10582	105ff	descriptor	crank per-tooth schedule table rev-B (teeth 61..120), 21x6B same {tooth,check_off,action_off} layout; isr_cc24_tooth_scheduler 0x113000
+10602	10607	descriptor	ADC injected-conversion descriptor table (base 0x110600, 4B {channel_word,dest}): {0x9000->0xF910 crank-sync MAP},{0x2000->0xF906 knock}; ADEINT ISR 0x1140D2
+10614	10615	pointer_table	injection/angle-event dispatch jump-table entry (offset 0x4DC6 -> 0x114DC6); table base 0x110608, 16-bit code offsets seg 0x11
+10626	10627	pointer_table	same dispatch jump-table entry (offset 0x5382 -> 0x115382)
+10634	106a5	pointer_table	tail of the injection/angle-event dispatch jump table 0x110608 (16-bit seg-0x11 code offsets, handlers 0x114552..0x117914); isr_cc25_inj_scheduler 0x11453E (per-cyl r8=0x4608/0x460A/0x460E), XP1 dispatcher 0x114CEA (default 0x110612), PWM ISR 0x1178D0 (0x11069E)
+106a6	106e9	pointer_table	OS task table (base 0x1106A6, 17 far ptrs x4B): bit15 0x13866A ... bit0 0x138738, entry16 0x118090 (alarm cb); os_scheduler_loop 0x11845E far-calls [0x1106A6+4i]
+106f0	106fb	pointer_table	OS level-1 alarm callback table (base 0x1106EC) entries [1..3]: 0x1180BC(16ms),0x1180FE(64ms),NULL; os_tick 0x1182A8
+10702	10705	pointer_table	OS level-2 alarm callback table (base 0x1106FE) entry [1]: 0x1181C0 (512ms); os_tick 0x1182A8
+1070e	1074d	pointer_table	OS job-queue dispatch table (base 0x11070E, 16 far ptrs x4B): job0 0x138992 ... job8 0x138AA0, 9-15 dummy 0x138AAC; os_scheduler_loop [0x11070E+4*id]
+1074e	1076d	data_table	OS priority clear-mask table (base 0x11074E, 16x u16: 0x7FFF,0xBFFF..0xFFFE); AND-mask that clears the dispatched highest-priority task bit in os_task_pending; os_scheduler_loop 0x11845E
+1076e	107a9	descriptor	CAN message-object config/dispatch table (base 0x11076E, 10x6B {cal_cfg_ptr 0x2F9x, msgobj 0xEF10+16n, handler_off 0x47xx}); CAN init / can_hw_config 0x11A422
+107aa	10847	descriptor	CAN per-object 16B descriptor records (records at 0x1107AC+16n; handler-offset field at +0x0C indexed by can_if_handler 0x11A1EC base 0x1107B8); embeds RX-decoder far ptrs 0x11B43E-0x11B686; leading 2B zero pad at 0x1107AA
+10848	10867	pointer_table	CAN per-object RX-handler word-offset table (base 0x110848; 0x476E..0x47A4 seg-0x11 offsets, 0x0000=inactive object); can_hw_config 0x11A422 [0x110848+2n], RX pollers 0x11A6C8/0x11A71A base 0x11084A
+10868	10887	data_table	CAN priority single-bit clear-mask table (base 0x110868, 16x u16 0x7FFF..0xFFFE); can_pop_highest_bit 0x11A6A4 indexes it by leading-zero count to select/clear highest pending RX object
+10888	1088f	padding	8 zero bytes (reserved/alignment) after the CAN clear-mask table, before the CAN node-id/dispatch block
+10892	108a1	pointer_table	CAN application-command dispatch jump table (base 0x110892, 8x u16 -> 0x11A9E6/0x11AA00/0x11AA12/0x11AA24/0x11AA46/0x11AA68/0x11AA88/0x11AA8C); can_app_cmd_dispatch 0x11A9D2 (idx*2+0x4892, jmpi); this is the table b13.md listed as "not located"

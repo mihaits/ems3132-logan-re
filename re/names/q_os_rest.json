@@ -1,0 +1,18 @@
+{
+ "functions": {
+  "0x1287a8": {"name": "out_stage_diag_task0", "desc": "[med/os] OS task bit 0 body (via 0x138738, 3 phases 0xE508): walks output-stage descriptor table cal 0x1B42 (0x22-byte entries, active count 0xE0C1, staged 7/14/22), updates each low-side output's commanded state and latches diagnostic result bits; paired with the CC22 serial output sequencer", "conf": "med"},
+  "0x117ddc": {"name": "pwr_supply_sync_ok_flag", "desc": "[med/os] 16 ms helper: sets FD62.5 when supply-voltage threshold counter 0xF8F6 is satisfied and engine synced (sync_status.8), via debounce 0xF754; clears it otherwise", "conf": "med"},
+  "0x0024cc": {"name": "boot_flash_program", "desc": "[med/diag_comm_boot] page-0 service [0x20E]: magic-gated AM29F200 program; requires 0xFCD0 in {'S','e'}, 0xFCD1 in {0xAC,0x96}, 0xFCD2=0xF0, 0xFCD3=0x5A ('S'=full buffer, 'e'=masked/single word); called by app flash_program_copy 0x13DDE4", "conf": "med"},
+  "0x00269c": {"name": "boot_eep_erase", "desc": "[med/diag_comm_boot] page-0 service [0x20A]: magic-gated EEPROM-emulation sub-page/bank erase (same 0xFCD0..3 unlock as boot_flash_program); called by app flash_erase_page 0x13DE18", "conf": "med"},
+  "0x118560": {"name": "os_idle_boot_tp_poll", "desc": "[high/os] idle-loop tail: with no task/tick pending and queues A/B/C empty, far-calls page-0 service [0x206]=tp_state_machine 0x2810 (deep-idle K-line/transport-protocol poll)", "conf": "high"}
+ },
+ "ram": {
+  "0x00f97e": {"name": "adc_ign_key_volt", "desc": "[high/os] ADC channel 13 result = ignition/key-line voltage (10-bit); CC26 1 ms ISR debounces it vs 0x8E into FD62.4 (ignition-off detect)", "conf": "high"},
+  "0x00f90e": {"name": "adc_ign_key_volt_copy", "desc": "[high/os] CC26 ISR copy of 0xF97E (ignition key voltage, masked 0x3FF) used for the ignition-off debounce", "conf": "high"},
+  "0x00e34e": {"name": "pwr_state", "desc": "[high/os] ECU power/key state machine state (pwr_state_machine 0x128BAA): 0 init, 1 run, 2 afterrun, 3 shutdown+NV-save then os_power_off", "conf": "high"},
+  "0x00e0c1": {"name": "out_stage_count", "desc": "[med/os] number of active output-stage descriptor entries processed by out_stage_diag_task0 (7/14/22 across the 3 phases)", "conf": "med"}
+ },
+ "cal": {
+  "0x1b42": {"name": "out_stage_descriptor_table", "desc": "[med/os] output-stage descriptor table, 0x22-byte entries, read by out_stage_diag_task0 0x1287A8 (channel bit-masks + command/fault byte pointers for the low-side outputs)", "conf": "med"}
+ }
+}

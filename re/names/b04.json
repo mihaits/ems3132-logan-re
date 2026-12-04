@@ -1,0 +1,206 @@
+{
+ "functions": {
+  "0x110298": {
+   "name": "isr_vec22_t2_unused",
+   "desc": "vector 0x22 T2INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x11029c": {
+   "name": "isr_vec23_t3_unused",
+   "desc": "vector 0x23 T3INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102a0": {
+   "name": "isr_vec24_t4_pec_only",
+   "desc": "vector 0x24 T4INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102a4": {
+   "name": "isr_vec25_t5",
+   "desc": "vector 0x25 T5INT redirect: JMPS 0x113FE6 (isr_t5_stall_watchdog)",
+   "conf": "high"
+  },
+  "0x1102a8": {
+   "name": "isr_vec26_t6",
+   "desc": "vector 0x26 T6INT redirect: JMPS 0x113F5E (isr_t6_gap_tooth)",
+   "conf": "high"
+  },
+  "0x1102ac": {
+   "name": "isr_vec27_crint_pec_only",
+   "desc": "vector 0x27 CRINT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102b0": {
+   "name": "isr_vec28_adc_pec_only",
+   "desc": "vector 0x28 ADCINT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102b4": {
+   "name": "isr_vec29_adc_inject",
+   "desc": "vector 0x29 ADEINT redirect: JMPS 0x1140D2 (adc_isr_inject_done)",
+   "conf": "high"
+  },
+  "0x1102b8": {
+   "name": "isr_vec2a_s0t_dead",
+   "desc": "vector 0x2A S0TINT: dead stub (boot vector goes elsewhere), self-loop",
+   "conf": "high"
+  },
+  "0x1102bc": {
+   "name": "isr_vec2b_s0r_dead",
+   "desc": "vector 0x2B S0RINT: dead stub (boot vector goes elsewhere), self-loop",
+   "conf": "high"
+  },
+  "0x1102c0": {
+   "name": "isr_vec2c_s0e_unused",
+   "desc": "vector 0x2C S0EINT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102c4": {
+   "name": "isr_vec2d_ssc_tx",
+   "desc": "vector 0x2D SSCTINT redirect: JMPS 0x115FA4 ((unnamed 0x115FA4))",
+   "conf": "high"
+  },
+  "0x1102c8": {
+   "name": "isr_vec2e_ssc_rx",
+   "desc": "vector 0x2E SSCRINT redirect: JMPS 0x115FE2 ((unnamed 0x115FE2))",
+   "conf": "high"
+  },
+  "0x1102cc": {
+   "name": "isr_vec2f_ssc_err",
+   "desc": "vector 0x2F SSCEINT redirect: JMPS 0x115FFE ((unnamed 0x115FFE))",
+   "conf": "high"
+  },
+  "0x1102d0": {
+   "name": "isr_vec30_cc16_unused",
+   "desc": "vector 0x30 CC16INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102d4": {
+   "name": "isr_vec31_cc17",
+   "desc": "vector 0x31 CC17INT redirect: JMPS 0x113EC6 (isr_cc17_phase_capture)",
+   "conf": "high"
+  },
+  "0x1102d8": {
+   "name": "isr_vec32_cc18_unused",
+   "desc": "vector 0x32 CC18INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102dc": {
+   "name": "isr_vec33_cc19",
+   "desc": "vector 0x33 CC19INT redirect: JMPS 0x11698C (idle_stepper_isr_cc19)",
+   "conf": "high"
+  },
+  "0x1102e0": {
+   "name": "isr_vec34_cc20",
+   "desc": "vector 0x34 CC20INT redirect: JMPS 0x116CDE (isr_cc20_freq_capture)",
+   "conf": "high"
+  },
+  "0x1102e4": {
+   "name": "isr_vec35_cc21_unused",
+   "desc": "vector 0x35 CC21INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102e8": {
+   "name": "isr_vec36_cc22",
+   "desc": "vector 0x36 CC22INT redirect: JMPS 0x116E82 (isr_cc22_out_sequencer)",
+   "conf": "high"
+  },
+  "0x1102ec": {
+   "name": "isr_vec37_cc23_unused",
+   "desc": "vector 0x37 CC23INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x1102f0": {
+   "name": "isr_vec38_cc24",
+   "desc": "vector 0x38 CC24INT redirect: JMPS 0x113000 (isr_cc24_tooth_scheduler)",
+   "conf": "high"
+  },
+  "0x1102f4": {
+   "name": "isr_vec39_cc25",
+   "desc": "vector 0x39 CC25INT redirect: JMPS 0x11453E (isr_cc25_inj_scheduler)",
+   "conf": "high"
+  },
+  "0x1102f8": {
+   "name": "isr_vec3a_cc26",
+   "desc": "vector 0x3A CC26INT redirect: JMPS 0x11614C (isr_cc26_tick_1ms)",
+   "conf": "high"
+  },
+  "0x1102fc": {
+   "name": "isr_vec3b_cc27",
+   "desc": "vector 0x3B CC27INT redirect: JMPS 0x116D18 (immo_line_sample_isr)",
+   "conf": "high"
+  },
+  "0x110300": {
+   "name": "isr_vec3c_cc28",
+   "desc": "vector 0x3C CC28INT redirect: JMPS 0x1163BC (isr_cc28_dash_output)",
+   "conf": "high"
+  },
+  "0x110304": {
+   "name": "isr_vec3d_t7_unused",
+   "desc": "vector 0x3D T7INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x110308": {
+   "name": "isr_vec3e_t8",
+   "desc": "vector 0x3E T8INT redirect: JMPS 0x1163B6 (isr_t8_overflow)",
+   "conf": "high"
+  },
+  "0x11030c": {
+   "name": "isr_vec3f_pwm",
+   "desc": "vector 0x3F PWMINT redirect: JMPS 0x1178D0 (isr_pwm_dispatch)",
+   "conf": "high"
+  },
+  "0x110310": {
+   "name": "isr_vec40_xp0_can",
+   "desc": "vector 0x40 XP0INT redirect: JMPS 0x1177FC (isr_xp0_can)",
+   "conf": "high"
+  },
+  "0x110314": {
+   "name": "isr_vec41_xp1",
+   "desc": "vector 0x41 XP1INT redirect: JMPS 0x114CEA (isr_xp1_inj_prime)",
+   "conf": "high"
+  },
+  "0x110318": {
+   "name": "isr_vec42_xp2",
+   "desc": "vector 0x42 XP2INT redirect: JMPS 0x114A0C (isr_xp2_inj_update)",
+   "conf": "high"
+  },
+  "0x11031c": {
+   "name": "isr_vec43_xp3_unused",
+   "desc": "vector 0x43 XP3INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x110320": {
+   "name": "isr_vec44_cc29_unused",
+   "desc": "vector 0x44 CC29INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x110324": {
+   "name": "isr_vec45_cc30",
+   "desc": "vector 0x45 CC30INT redirect: JMPS 0x116CA4 (isr_cc30_freq_capture)",
+   "conf": "high"
+  },
+  "0x110328": {
+   "name": "isr_vec46_cc31_unused",
+   "desc": "vector 0x46 CC31INT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x11032c": {
+   "name": "isr_vec47_s0tb_unused",
+   "desc": "vector 0x47 S0TBINT: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  },
+  "0x110330": {
+   "name": "isr_vec48_trap_cc19_init",
+   "desc": "vector 0x48 software TRAP #0x48 redirect: JMPS 0x11692A (os_trap48_cc19_init)",
+   "conf": "high"
+  },
+  "0x110334": {
+   "name": "isr_vec49_unused",
+   "desc": "vector 0x49 software TRAP #0x49: unused, JMPS-to-self trap (watchdog reset)",
+   "conf": "high"
+  }
+ },
+ "ram": {},
+ "cal": {}
+}

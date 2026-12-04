@@ -1,0 +1,206 @@
+{
+ "functions": {
+  "0x110338": {
+   "name": "os_vec4a_unused",
+   "desc": "vector 0x4a redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11033c": {
+   "name": "os_vec4b_unused",
+   "desc": "vector 0x4b redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110340": {
+   "name": "os_vec4c_unused",
+   "desc": "vector 0x4c redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110344": {
+   "name": "os_vec4d_unused",
+   "desc": "vector 0x4d redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110348": {
+   "name": "os_vec4e_unused",
+   "desc": "vector 0x4e redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11034c": {
+   "name": "os_vec4f_unused",
+   "desc": "vector 0x4f redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110350": {
+   "name": "os_vec50_unused",
+   "desc": "vector 0x50 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110354": {
+   "name": "os_vec51_unused",
+   "desc": "vector 0x51 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110358": {
+   "name": "os_vec52_unused",
+   "desc": "vector 0x52 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11035c": {
+   "name": "os_vec53_unused",
+   "desc": "vector 0x53 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110360": {
+   "name": "os_vec54_unused",
+   "desc": "vector 0x54 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110364": {
+   "name": "os_vec55_unused",
+   "desc": "vector 0x55 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110368": {
+   "name": "os_vec56_unused",
+   "desc": "vector 0x56 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11036c": {
+   "name": "os_vec57_unused",
+   "desc": "vector 0x57 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110370": {
+   "name": "os_vec58_unused",
+   "desc": "vector 0x58 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110374": {
+   "name": "os_vec59_unused",
+   "desc": "vector 0x59 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110378": {
+   "name": "os_vec5a_unused",
+   "desc": "vector 0x5a redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11037c": {
+   "name": "os_vec5b_unused",
+   "desc": "vector 0x5b redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110380": {
+   "name": "os_vec5c_unused",
+   "desc": "vector 0x5c redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110384": {
+   "name": "os_vec5d_unused",
+   "desc": "vector 0x5d redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110388": {
+   "name": "os_vec5e_unused",
+   "desc": "vector 0x5e redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x11038c": {
+   "name": "isr_vec5f_sync_reset",
+   "desc": "vector 0x5f redirect: JMPS 0x1140c0 (isr_trap5f_sync_reset) - reset tooth-table pointer to pre-sync list 0x1104F4 (crank sync)",
+   "conf": "high"
+  },
+  "0x110390": {
+   "name": "os_vec60_cc22_seq_start",
+   "desc": "vector 0x60 redirect: JMPS 0x116d42 (os_trap60_cc22_seq_start) - preload register bank 0xFAE0 and arm the CC22 output sequencer",
+   "conf": "high"
+  },
+  "0x110394": {
+   "name": "os_vec61_unused",
+   "desc": "vector 0x61 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x110398": {
+   "name": "os_vec62_spi_diag_debounce",
+   "desc": "vector 0x62 redirect: JMPS 0x116d60 (os_trap62_spi_diag_debounce) - debounce SPI driver status bits 0xF8E0->0xF8E2",
+   "conf": "high"
+  },
+  "0x11039c": {
+   "name": "isr_vec63_knock_init",
+   "desc": "vector 0x63 redirect: JMPS 0x116812 (isr_trap63_knock_init) - initialise the knock measurement window at sync",
+   "conf": "high"
+  },
+  "0x1103a0": {
+   "name": "isr_vec64_fatal_reset",
+   "desc": "vector 0x64 redirect: JMPS 0x11bcca (isr_trap64_fatal_reset) - store error code 0xE631 and execute SRST software reset",
+   "conf": "high"
+  },
+  "0x1103a4": {
+   "name": "isr_vec65_fatal_reset",
+   "desc": "vector 0x65 redirect: JMPS 0x11bce4 (isr_trap65_fatal_reset) - store error code 0xE62E and execute SRST software reset",
+   "conf": "high"
+  },
+  "0x1103a8": {
+   "name": "isr_vec66_fatal_reset",
+   "desc": "vector 0x66 redirect: JMPS 0x11bcfe (isr_trap66_fatal_reset) - store error code 0xE62F and execute SRST software reset",
+   "conf": "high"
+  },
+  "0x1103ac": {
+   "name": "os_vec67_unused",
+   "desc": "vector 0x67 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103b0": {
+   "name": "os_vec68_unused",
+   "desc": "vector 0x68 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103b4": {
+   "name": "os_vec69_unused",
+   "desc": "vector 0x69 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103b8": {
+   "name": "os_vec6a_unused",
+   "desc": "vector 0x6a redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103bc": {
+   "name": "os_vec6b_unused",
+   "desc": "vector 0x6b redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103c0": {
+   "name": "os_vec6c_unused",
+   "desc": "vector 0x6c redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103c4": {
+   "name": "os_vec6d_unused",
+   "desc": "vector 0x6d redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103c8": {
+   "name": "os_vec6e_unused",
+   "desc": "vector 0x6e redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103cc": {
+   "name": "os_vec6f_unused",
+   "desc": "vector 0x6f redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103d0": {
+   "name": "os_vec70_unused",
+   "desc": "vector 0x70 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  },
+  "0x1103d4": {
+   "name": "os_vec71_unused",
+   "desc": "vector 0x71 redirect slot, unused: JMPS to self (endless loop -> watchdog reset)",
+   "conf": "high"
+  }
+ },
+ "ram": {},
+ "cal": {}
+}

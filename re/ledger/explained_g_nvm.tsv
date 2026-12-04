@@ -1,0 +1,81 @@
+04000	04003	header	NVM snapshot write-counter u32 LE =0x00001A91; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+04004	04163	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+04164	0418d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0418e	041ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+041ae	041af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+041b0	041ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+041f0	041f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+041f2	043fb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+043fc	043ff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CB5; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+06000	06003	header	NVM snapshot write-counter u32 LE =0x00001A89; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+06004	06163	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+06164	0618d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0618e	061ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+061ae	061af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+061b0	061ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+061f0	061f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+061f2	063fb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+063fc	063ff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CBD; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+06400	06403	header	NVM snapshot write-counter u32 LE =0x00001A8A; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+06404	06563	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+06564	0658d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0658e	065ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+065ae	065af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+065b0	065ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+065f0	065f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+065f2	067fb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+067fc	067ff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CBC; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+06800	06803	header	NVM snapshot write-counter u32 LE =0x00001A8B; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+06804	06963	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+06964	0698d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0698e	069ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+069ae	069af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+069b0	069ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+069f0	069f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+069f2	06bfb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+06bfc	06bff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CBB; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+06c00	06c03	header	NVM snapshot write-counter u32 LE =0x00001A8C; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+06c04	06d63	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+06d64	06d8d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+06d8e	06dad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+06dae	06daf	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+06db0	06def	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+06df0	06df1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+06df2	06ffb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+06ffc	06fff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CBA; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+07000	07003	header	NVM snapshot write-counter u32 LE =0x00001A8D; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+07004	07163	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+07164	0718d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0718e	071ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+071ae	071af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+071b0	071ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+071f0	071f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+071f2	073fb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+073fc	073ff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CB9; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+07400	07403	header	NVM snapshot write-counter u32 LE =0x00001A8E; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+07404	07563	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+07564	0758d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0758e	075ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+075ae	075af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+075b0	075ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+075f0	075f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+075f2	077fb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+077fc	077ff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CB8; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+07800	07803	header	NVM snapshot write-counter u32 LE =0x00001A8F; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+07804	07963	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+07964	0798d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+0798e	079ad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+079ae	079af	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+079b0	079ef	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+079f0	079f1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+079f2	07bfb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+07bfc	07bff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CB7; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0
+07c00	07c03	header	NVM snapshot write-counter u32 LE =0x00001A90; newest-wins (eep_scan_pages 0x119cac / eep_find_newest 0x119c28); written by nvm_restore_all 0x1192b0 & nvm_save_all 0x1197e0 from RAM eep_write_counter 0xf88a
+07c04	07d63	nvm_record	copy of RAM main-adaptation block 0xE61E (nvm_adapt_block, 352B); restored to RAM by nvm_restore_all 0x1192b0, saved by nvm_save_all 0x1197e0 via descriptor table 0x111f4e
+07d64	07d8d	nvm_record	copy of RAM block 0xFDD0 (nvm_block_dtc, 42B; DTC/fault & key-cycle counters, init 0x11a00a); descriptor 0x111f4e/0x111f72
+07d8e	07dad	nvm_record	immobilizer data block = copy of RAM 0xE780 (nvm_immo_block, 32B): word[0]=E7C0 checksum complement (nv_checksum_check 0x13df1c), immo code+complement inside (not decoded); descriptor 0x111f4e
+07dae	07daf	nvm_record	copy of RAM 0xFDFA (nvm_status_word, 2B EEPROM status); descriptor 0x111f4e
+07db0	07def	nvm_record	copy of RAM sensor/fuel adaptation block 0xE7C0 (nvm_sensor_adapt_block, 64B); descriptor 0x111f4e; read by fuel calc 0x120ed6/0x1212c4/0x121610
+07df0	07df1	checksum_stamp	payload CRC-16 over counter+blocks (496B from base); computed via flash_crc_accumulate 0x13e12e, compared in nvm_restore_all 0x1192b0 (sets status 0x1000 when OK)
+07df2	07ffb	nvm_record	discrete immo record area (word + mirror at +4) at eep_active_data_ptr=base+0x1f2; written by eep_write_word 0x119bac, checked by eep_record_present 0x12260a; remainder 0xFF erased/unused
+07ffc	07fff	checksum_stamp	validity footer u32 =0x5CB4A746-counter =0x5CB48CB6; written from RAM eep_counter_complement 0xf88e, verified by nvm_restore_all 0x1192b0

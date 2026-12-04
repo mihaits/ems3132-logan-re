@@ -1,0 +1,833 @@
+{
+ "functions": {
+  "0x1250a6": {
+   "name": "crank_phase_test",
+   "desc": "no-cam 720-deg phase verification state machine, per-180deg",
+   "conf": "high"
+  },
+  "0x125a9a": {
+   "name": "crank_phase_test_init",
+   "desc": "init-list2 hook: reset test, count phase-in-doubt start E6F0",
+   "conf": "high"
+  },
+  "0x125aca": {
+   "name": "crank_phase_test_keyon",
+   "desc": "key-on hook: reset test + refresh option mirrors",
+   "conf": "high"
+  },
+  "0x125ad4": {
+   "name": "crank_phase_stats_clear",
+   "desc": "clear phase stat counters E6E4..E6F8, sync counters E720/E722",
+   "conf": "high"
+  },
+  "0x125b14": {
+   "name": "diag_option_mirror_update",
+   "desc": "build diag option-status bytes E0A3/E0A4 from cal",
+   "conf": "high"
+  },
+  "0x125b4e": {
+   "name": "crank_phase_test_reset",
+   "desc": "put phase test back to initial state (state 0x10)",
+   "conf": "high"
+  },
+  "0x125bd0": {
+   "name": "crank_phase_test_conditions",
+   "desc": "per-event: compute enable/part-load/idle steady flags FD18",
+   "conf": "high"
+  },
+  "0x125e78": {
+   "name": "crank_phase_acc_add",
+   "desc": "E310 = sat16(E310 + r12) signed",
+   "conf": "high"
+  },
+  "0x125e8c": {
+   "name": "crank_phase_acc_sub",
+   "desc": "E310 = sat16(E310 - r12) signed",
+   "conf": "high"
+  },
+  "0x125ea0": {
+   "name": "fan_init",
+   "desc": "init-list1 hook: calls fan_reset",
+   "conf": "high"
+  },
+  "0x125ea6": {
+   "name": "lamp_coolant_keyon",
+   "desc": "key-on bulb check of coolant over-temp warning lamp",
+   "conf": "high"
+  },
+  "0x125ed0": {
+   "name": "fan_keyoff_hold",
+   "desc": "key-off: request ECU power hold for fan after-run",
+   "conf": "high"
+  },
+  "0x125ede": {
+   "name": "fan_afterrun_flag_clear",
+   "desc": "clear FDD2.4 fan-after-run-started flag",
+   "conf": "high"
+  },
+  "0x125ee2": {
+   "name": "fan_control",
+   "desc": "cooling-fan state machine E0B0 incl after-run + fan idle-up E314",
+   "conf": "high"
+  },
+  "0x126210": {
+   "name": "lamp_coolant_logic",
+   "desc": "coolant over-temp warning lamp request FD70.9",
+   "conf": "high"
+  },
+  "0x126288": {
+   "name": "lamp_coolant_can_flag",
+   "desc": "coolant over-temp hysteresis -> FD54.0 for CAN message",
+   "conf": "high"
+  },
+  "0x1262bc": {
+   "name": "fan_afterrun_start",
+   "desc": "decide/start fan after-run when engine stopped",
+   "conf": "high"
+  },
+  "0x12630e": {
+   "name": "fan_reset",
+   "desc": "fan module reset: clear timers/state/requests",
+   "conf": "high"
+  },
+  "0x126330": {
+   "name": "fan_output",
+   "desc": "copy logical fan requests to SPI output image FDB4",
+   "conf": "high"
+  },
+  "0x126372": {
+   "name": "lamp_coolant_output",
+   "desc": "coolant-lamp request -> FDB4.8 output image",
+   "conf": "high"
+  },
+  "0x12638e": {
+   "name": "os_init_stub_12638e",
+   "desc": "empty init hook (single rets)",
+   "conf": "high"
+  },
+  "0x126390": {
+   "name": "lam_purge_keyon",
+   "desc": "purge key-on: reset + arm PWM0 interrupt",
+   "conf": "high"
+  },
+  "0x12639e": {
+   "name": "lam_purge_keyoff",
+   "desc": "purge key-off: lam_purge_reset",
+   "conf": "high"
+  },
+  "0x1263a4": {
+   "name": "lam_purge_init",
+   "desc": "purge init-list2 hook: lam_purge_reset",
+   "conf": "high"
+  },
+  "0x1263aa": {
+   "name": "lam_purge_control",
+   "desc": "canister-purge controller: mode/state/flow/duty",
+   "conf": "high"
+  },
+  "0x126916": {
+   "name": "lam_purge_adapt_fast",
+   "desc": "32ms purge adaptation step (concentration + valve ramp)",
+   "conf": "high"
+  },
+  "0x126948": {
+   "name": "lam_purge_adapt_slow",
+   "desc": "512ms purge adaptation step (complement of fast)",
+   "conf": "high"
+  },
+  "0x126988": {
+   "name": "lam_purge_learn",
+   "desc": "fast vapour-concentration learning at a lambda event",
+   "conf": "high"
+  },
+  "0x126a9e": {
+   "name": "lam_purge_reset",
+   "desc": "full purge reset (flows/state/factors/flags/PWM)",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xe312": {
+   "name": "crank_phase_test_state",
+   "desc": "phase-test state machine 0x10..0x90",
+   "conf": "high"
+  },
+  "0xe310": {
+   "name": "crank_phase_sum",
+   "desc": "signed accumulated per-180deg crank accel over the two windows",
+   "conf": "high"
+  },
+  "0xe30e": {
+   "name": "crank_phase_acc_ref",
+   "desc": "reference crank-accel sample latched at window start",
+   "conf": "high"
+  },
+  "0xe0a5": {
+   "name": "crank_phase_event_cnt",
+   "desc": "settle/measure event countdown (per 180deg)",
+   "conf": "high"
+  },
+  "0xe0a6": {
+   "name": "crank_phase_retry_pl",
+   "desc": "part-load retry counter",
+   "conf": "med"
+  },
+  "0xe0a7": {
+   "name": "crank_phase_retry_idle",
+   "desc": "idle retry counter",
+   "conf": "med"
+  },
+  "0xe0a8": {
+   "name": "crank_phase_ref_adv",
+   "desc": "reference spark-advance snapshot",
+   "conf": "med"
+  },
+  "0xe0a9": {
+   "name": "crank_phase_ref_map",
+   "desc": "reference MAP/load snapshot",
+   "conf": "med"
+  },
+  "0xe0aa": {
+   "name": "crank_phase_ref_pw",
+   "desc": "reference injection PW high-byte snapshot",
+   "conf": "med"
+  },
+  "0xe0ab": {
+   "name": "crank_phase_ref_rpm32",
+   "desc": "reference RPM/32 snapshot",
+   "conf": "med"
+  },
+  "0xe0ac": {
+   "name": "crank_phase_cyl_adv",
+   "desc": "advance of current cylinder during test",
+   "conf": "low"
+  },
+  "0xe0ad": {
+   "name": "crank_phase_inj_base",
+   "desc": "injection-angle base offset (teeth)",
+   "conf": "med"
+  },
+  "0xe0ae": {
+   "name": "crank_phase_inj_ramp",
+   "desc": "injection-angle phase-flip ramp accumulator (teeth, to 60)",
+   "conf": "high"
+  },
+  "0xe0a3": {
+   "name": "diag_option_status0",
+   "desc": "diag option-status byte 0 (cal 0x340 + phase-source bit6)",
+   "conf": "high"
+  },
+  "0xe0a4": {
+   "name": "diag_option_status1",
+   "desc": "diag option-status byte 1 (cal 0x342 + no-cam bit3)",
+   "conf": "high"
+  },
+  "0xe6e4": {
+   "name": "crank_phase_cnt_pl_ok",
+   "desc": "NVM counter: part-load phase confirmed",
+   "conf": "high"
+  },
+  "0xe6e6": {
+   "name": "crank_phase_cnt_idle_ok",
+   "desc": "NVM counter: idle phase confirmed",
+   "conf": "high"
+  },
+  "0xe6e8": {
+   "name": "crank_phase_cnt_pl_wrong",
+   "desc": "NVM counter: part-load phase wrong",
+   "conf": "high"
+  },
+  "0xe6ea": {
+   "name": "crank_phase_cnt_idle_wrong",
+   "desc": "NVM counter: idle phase wrong",
+   "conf": "high"
+  },
+  "0xe6ec": {
+   "name": "crank_phase_cnt_inconcl_pl",
+   "desc": "NVM counter: inconclusive part-load",
+   "conf": "high"
+  },
+  "0xe6ee": {
+   "name": "crank_phase_cnt_inconcl_idle",
+   "desc": "NVM counter: inconclusive idle",
+   "conf": "high"
+  },
+  "0xe6f0": {
+   "name": "crank_phase_cnt_doubt",
+   "desc": "NVM counter: phase-in-doubt starts after stall/resync",
+   "conf": "high"
+  },
+  "0xe6f2": {
+   "name": "crank_phase_cnt_event_pl0",
+   "desc": "NVM counter: part-load result after event, FD1A.1=0",
+   "conf": "med"
+  },
+  "0xe6f4": {
+   "name": "crank_phase_cnt_event_pl1",
+   "desc": "NVM counter: part-load result after event, FD1A.1=1",
+   "conf": "med"
+  },
+  "0xe6f6": {
+   "name": "crank_phase_cnt_event_idle0",
+   "desc": "NVM counter: idle result after event, FD1A.1=0",
+   "conf": "med"
+  },
+  "0xe6f8": {
+   "name": "crank_phase_cnt_event_idle1",
+   "desc": "NVM counter: idle result after event, FD1A.1=1",
+   "conf": "med"
+  },
+  "0xe720": {
+   "name": "crank_sync_agree_cnt",
+   "desc": "sync phase-agreement counter (cleared with stats)",
+   "conf": "med"
+  },
+  "0xe722": {
+   "name": "crank_sync_disagree_cnt",
+   "desc": "sync phase-disagreement counter",
+   "conf": "med"
+  },
+  "0xe33a": {
+   "name": "crank_accel_180",
+   "desc": "per-180deg crank acceleration sample (from 0x1280FA)",
+   "conf": "high"
+  },
+  "0xe033": {
+   "name": "fan_on_delay_timer",
+   "desc": "fan low/high switch on/off delay timer (64ms group)",
+   "conf": "med"
+  },
+  "0xe055": {
+   "name": "fan_afterrun_window",
+   "desc": "fan after-run monitor window timer (16.4s group)",
+   "conf": "med"
+  },
+  "0xe056": {
+   "name": "fan_afterrun_timer",
+   "desc": "fan after-run run timer (16.4s group)",
+   "conf": "med"
+  },
+  "0xe05a": {
+   "name": "fan_switchon_startup_timer",
+   "desc": "fan idle-up startup timer (16ms group, ~1s)",
+   "conf": "med"
+  },
+  "0xe1f8": {
+   "name": "pwr_hold_refcount",
+   "desc": "ECU power-hold reference count read by pwr_state_machine",
+   "conf": "high"
+  },
+  "0xe2a0": {
+   "name": "crank_phase_map_comp",
+   "desc": "part-load MAP+baro compensation (debug, no reader)",
+   "conf": "low"
+  },
+  "0xe324": {
+   "name": "lam_purge_state",
+   "desc": "canister-purge state machine 0x10..0x40",
+   "conf": "high"
+  },
+  "0xe2a1": {
+   "name": "lam_purge_state_lo",
+   "desc": "copy of purge-state low byte (read by 0x126B1A)",
+   "conf": "med"
+  },
+  "0xe326": {
+   "name": "lam_purge_lam_ref",
+   "desc": "lambda-factor reference for vapour learning",
+   "conf": "med"
+  },
+  "0xe318": {
+   "name": "lam_purge_flow_req",
+   "desc": "requested purge flow from map 0x2582",
+   "conf": "med"
+  },
+  "0xe31c": {
+   "name": "lam_purge_flow",
+   "desc": "current purge flow",
+   "conf": "med"
+  },
+  "0xe31e": {
+   "name": "lam_purge_ramp",
+   "desc": "valve-opening ramp value",
+   "conf": "med"
+  },
+  "0xe316": {
+   "name": "lam_purge_idle_air",
+   "desc": "purge air feed-forward for idle controller",
+   "conf": "med"
+  },
+  "0xe328": {
+   "name": "lam_purge_pwm_scale",
+   "desc": "purge PWM scale word (from cal 0x26F6/0x26F8)",
+   "conf": "low"
+  },
+  "0xe0b8": {
+   "name": "lam_purge_factor_raw",
+   "desc": "purge fuel-correction factor (0xFF = none)",
+   "conf": "med"
+  },
+  "0xe0b9": {
+   "name": "lam_purge_flow_scaled",
+   "desc": "purge flow used as learn divisor",
+   "conf": "med"
+  },
+  "0xe0bb": {
+   "name": "lam_purge_open_delay",
+   "desc": "purge valve open-delay timer (cal 0x372)",
+   "conf": "med"
+  },
+  "0xe0bc": {
+   "name": "lam_purge_pwm_freq",
+   "desc": "purge PWM frequency selector",
+   "conf": "med"
+  },
+  "0xe04c": {
+   "name": "lam_purge_relearn_timer",
+   "desc": "purge re-learn timer (4.096s group)",
+   "conf": "med"
+  },
+  "0xe04d": {
+   "name": "lam_purge_learn_min_timer",
+   "desc": "purge learn minimum-time timer",
+   "conf": "med"
+  },
+  "0xe04e": {
+   "name": "lam_purge_learn_max_timer",
+   "desc": "purge learn maximum-time timer",
+   "conf": "med"
+  },
+  "0xe04f": {
+   "name": "lam_purge_holdoff_timer",
+   "desc": "purge learn hold-off timer",
+   "conf": "med"
+  },
+  "0xe0b5": {
+   "name": "lam_purge_timer_copy0",
+   "desc": "frozen copy of a purge timer",
+   "conf": "low"
+  },
+  "0xe0b6": {
+   "name": "lam_purge_timer_copy1",
+   "desc": "frozen copy of a purge timer",
+   "conf": "low"
+  },
+  "0xe0b7": {
+   "name": "lam_purge_timer_copy2",
+   "desc": "frozen copy of a purge timer",
+   "conf": "low"
+  },
+  "0xe0b4": {
+   "name": "lam_purge_learn_remainder",
+   "desc": "learn-step amount cut off by the clamp",
+   "conf": "med"
+  },
+  "0xe322": {
+   "name": "lam_purge_ramp_step",
+   "desc": "valve-ramp step size",
+   "conf": "low"
+  },
+  "0xe0ba": {
+   "name": "lam_purge_ramp_target",
+   "desc": "valve-ramp target (<<8)",
+   "conf": "low"
+  }
+ },
+ "cal": {
+  "0x030e": {
+   "name": "crank_phase_idle_cold_temp",
+   "desc": "coolant thr (128=40C) for extended idle settle",
+   "conf": "med"
+  },
+  "0x031e": {
+   "name": "crank_phase_settle_events_pl",
+   "desc": "settle events (x4) part-load",
+   "conf": "med"
+  },
+  "0x031f": {
+   "name": "crank_phase_settle_events_idle",
+   "desc": "settle events (x4) idle",
+   "conf": "med"
+  },
+  "0x0320": {
+   "name": "crank_phase_settle_b_pl",
+   "desc": "second settle length part-load (x4)",
+   "conf": "low"
+  },
+  "0x0321": {
+   "name": "crank_phase_settle_b_idle",
+   "desc": "second settle length idle (x4)",
+   "conf": "low"
+  },
+  "0x0322": {
+   "name": "crank_phase_meas_events_pl",
+   "desc": "measurement window events (x4) part-load =24",
+   "conf": "med"
+  },
+  "0x0323": {
+   "name": "crank_phase_meas_events_idle",
+   "desc": "measurement window events (x4) idle =4",
+   "conf": "med"
+  },
+  "0x0324": {
+   "name": "crank_phase_max_retry_pl",
+   "desc": "max part-load retries before give-up =10",
+   "conf": "med"
+  },
+  "0x0325": {
+   "name": "crank_phase_max_retry_idle",
+   "desc": "max idle retries =10",
+   "conf": "med"
+  },
+  "0x0326": {
+   "name": "crank_phase_tester_min_coolant",
+   "desc": "min coolant for tester start (96=20C)",
+   "conf": "med"
+  },
+  "0x0327": {
+   "name": "crank_phase_min_rpm32",
+   "desc": "min RPM/32 to allow phase flip (44=1408rpm)",
+   "conf": "med"
+  },
+  "0x0328": {
+   "name": "crank_phase_min_map",
+   "desc": "min MAP to allow phase flip (72)",
+   "conf": "med"
+  },
+  "0x0329": {
+   "name": "crank_phase_ramp_step_num",
+   "desc": "injection ramp step numerator (3 teeth)",
+   "conf": "low"
+  },
+  "0x032a": {
+   "name": "crank_phase_ramp_step_den",
+   "desc": "injection ramp step denominator (3)",
+   "conf": "low"
+  },
+  "0x0339": {
+   "name": "crank_phase_opts",
+   "desc": "phase-test option bits .1/.2/.3/.4/.6/.7",
+   "conf": "med"
+  },
+  "0x2546": {
+   "name": "crank_phase_confirm_thr_pl",
+   "desc": "sum threshold confirm part-load (240)",
+   "conf": "high"
+  },
+  "0x2548": {
+   "name": "crank_phase_confirm_thr_idle",
+   "desc": "sum threshold confirm idle (200)",
+   "conf": "high"
+  },
+  "0x254a": {
+   "name": "crank_phase_wrong_thr_pl",
+   "desc": "sum threshold wrong part-load (-190)",
+   "conf": "high"
+  },
+  "0x254c": {
+   "name": "crank_phase_wrong_thr_idle",
+   "desc": "sum threshold wrong idle (-200)",
+   "conf": "high"
+  },
+  "0x030b": {
+   "name": "crank_phase_cond_min_coolant",
+   "desc": "min coolant for part-load steady (96=20C)",
+   "conf": "med"
+  },
+  "0x030c": {
+   "name": "crank_phase_idle_coolant_lo",
+   "desc": "idle coolant window low (255=disabled here)",
+   "conf": "med"
+  },
+  "0x030d": {
+   "name": "crank_phase_idle_coolant_hi",
+   "desc": "idle coolant window high (255)",
+   "conf": "med"
+  },
+  "0x030f": {
+   "name": "crank_phase_baro_num",
+   "desc": "MAP baro compensation numerator (0)",
+   "conf": "low"
+  },
+  "0x0310": {
+   "name": "crank_phase_baro_den",
+   "desc": "MAP baro compensation (0)",
+   "conf": "low"
+  },
+  "0x0311": {
+   "name": "crank_phase_map_comp_gain",
+   "desc": "E2A0 MAP+E7F8 compensation gain /256",
+   "conf": "low"
+  },
+  "0x0312": {
+   "name": "crank_phase_map_lo",
+   "desc": "MAP steady window low (64)",
+   "conf": "med"
+  },
+  "0x0313": {
+   "name": "crank_phase_map_hi",
+   "desc": "MAP steady window high (255)",
+   "conf": "med"
+  },
+  "0x0314": {
+   "name": "crank_phase_rpm32_lo",
+   "desc": "RPM/32 steady window low (44=1408rpm)",
+   "conf": "med"
+  },
+  "0x0315": {
+   "name": "crank_phase_idle_rpm_tol",
+   "desc": "idle RPM/32 tolerance vs target (2)",
+   "conf": "med"
+  },
+  "0x0316": {
+   "name": "crank_phase_rpm32_hi",
+   "desc": "RPM/32 steady window high (125=4000rpm)",
+   "conf": "med"
+  },
+  "0x0317": {
+   "name": "crank_phase_vss_max",
+   "desc": "max E282 (vss nv ratio) for steady (152)",
+   "conf": "med"
+  },
+  "0x0318": {
+   "name": "crank_phase_lam_lo",
+   "desc": "mean-lambda-high window low (0x55)",
+   "conf": "med"
+  },
+  "0x0319": {
+   "name": "crank_phase_lam_hi",
+   "desc": "mean-lambda-high window high (0xAA)",
+   "conf": "med"
+  },
+  "0x031a": {
+   "name": "crank_phase_lam_min",
+   "desc": "min lam_factor high byte (0)",
+   "conf": "low"
+  },
+  "0x031b": {
+   "name": "crank_phase_drpm_max",
+   "desc": "max |delta RPM/32| vs snapshot (16)",
+   "conf": "med"
+  },
+  "0x031c": {
+   "name": "crank_phase_dpw_frac",
+   "desc": "max |delta PW| as fraction /256",
+   "conf": "med"
+  },
+  "0x031d": {
+   "name": "crank_phase_dadv_max",
+   "desc": "max |delta advance| (53=19.9deg)",
+   "conf": "med"
+  },
+  "0x032b": {
+   "name": "crank_phase_dmap_curve",
+   "desc": "max |delta MAP| vs MAP curve",
+   "conf": "med"
+  },
+  "0x2544": {
+   "name": "crank_phase_dacc_max",
+   "desc": "max |E33A-E30E| (5000)",
+   "conf": "med"
+  },
+  "0x254e": {
+   "name": "crank_phase_afterstart_max",
+   "desc": "max after-start enrichment E55C for idle (7500)",
+   "conf": "med"
+  },
+  "0x0354": {
+   "name": "lamp_coolant_bulbcheck_time",
+   "desc": "key-on lamp bulb-check time (23 x128ms)",
+   "conf": "med"
+  },
+  "0x0357": {
+   "name": "fan_coolant_off",
+   "desc": "low-fan off coolant threshold (218=96.3C)",
+   "conf": "med"
+  },
+  "0x0359": {
+   "name": "fan_afterrun_hyst",
+   "desc": "after-run coolant hysteresis (6)",
+   "conf": "med"
+  },
+  "0x035a": {
+   "name": "fan_afterrun_monitor_time",
+   "desc": "after-run monitor window (12 x16.4s ~197s)",
+   "conf": "med"
+  },
+  "0x035c": {
+   "name": "fan_afterrun_max_time",
+   "desc": "after-run max run time (38 x16.4s ~10.4min)",
+   "conf": "med"
+  },
+  "0x035d": {
+   "name": "fan_afterrun_fault_time",
+   "desc": "after-run run time with coolant-sensor fault (11 x16.4s)",
+   "conf": "med"
+  },
+  "0x035e": {
+   "name": "fan_low_off_delay",
+   "desc": "low-fan off delay (3 x64ms)",
+   "conf": "med"
+  },
+  "0x035f": {
+   "name": "fan_low_on_delay",
+   "desc": "low-fan on delay (2 x64ms)",
+   "conf": "med"
+  },
+  "0x0364": {
+   "name": "lamp_coolant_on_offset",
+   "desc": "lamp-on coolant offset above fan_coolant_on (+32)",
+   "conf": "med"
+  },
+  "0x0365": {
+   "name": "lamp_coolant_off_offset",
+   "desc": "lamp-off coolant offset above fan_coolant_on (+29)",
+   "conf": "med"
+  },
+  "0x036c": {
+   "name": "lamp_coolant_rpm_thr",
+   "desc": "RPM/32 threshold for FD84.8 (94=3008rpm)",
+   "conf": "med"
+  },
+  "0x0350": {
+   "name": "lam_purge_fixed_duty_opt",
+   "desc": "option: .0 forces fixed duty cal word 0x257A",
+   "conf": "low"
+  },
+  "0x036d": {
+   "name": "lam_purge_relearn_decr",
+   "desc": "holdoff decrement while valve off (1)",
+   "conf": "low"
+  },
+  "0x036e": {
+   "name": "lam_purge_learn_min_time",
+   "desc": "learn minimum-time reload (15)",
+   "conf": "med"
+  },
+  "0x036f": {
+   "name": "lam_purge_learn_max_time",
+   "desc": "learn maximum-time reload (60)",
+   "conf": "med"
+  },
+  "0x0370": {
+   "name": "lam_purge_holdoff_time",
+   "desc": "learn hold-off reload (60)",
+   "conf": "med"
+  },
+  "0x0371": {
+   "name": "lam_purge_relearn_time",
+   "desc": "re-learn timer reload (30)",
+   "conf": "med"
+  },
+  "0x0372": {
+   "name": "lam_purge_open_delay_time",
+   "desc": "valve open-delay reload (63 x64ms ~4s)",
+   "conf": "med"
+  },
+  "0x0374": {
+   "name": "lam_purge_min_coolant",
+   "desc": "min coolant to allow purge (160=60C)",
+   "conf": "med"
+  },
+  "0x0375": {
+   "name": "lam_purge_min_iat",
+   "desc": "min IAT to allow purge (80=10C)",
+   "conf": "med"
+  },
+  "0x0377": {
+   "name": "lam_purge_idle_coolant_thr",
+   "desc": "idle-purge coolant threshold (255=never)",
+   "conf": "med"
+  },
+  "0x0378": {
+   "name": "lam_purge_idle_iat_thr",
+   "desc": "idle-purge IAT threshold (255=never)",
+   "conf": "med"
+  },
+  "0x037b": {
+   "name": "lam_purge_adapt_gain",
+   "desc": "concentration adaptation gain /4096",
+   "conf": "med"
+  },
+  "0x037e": {
+   "name": "lam_purge_partload_load_max",
+   "desc": "max load (E164+E7F8) for part-load purge (255)",
+   "conf": "med"
+  },
+  "0x0397": {
+   "name": "lam_purge_pwm_freq_idle",
+   "desc": "purge PWM frequency idle (8)",
+   "conf": "med"
+  },
+  "0x0398": {
+   "name": "lam_purge_pwm_freq_run",
+   "desc": "purge PWM frequency running (20)",
+   "conf": "med"
+  },
+  "0x0399": {
+   "name": "lam_purge_run_rpm32",
+   "desc": "RPM/32 running threshold (9=288rpm)",
+   "conf": "med"
+  },
+  "0x039a": {
+   "name": "lam_purge_run_rpm32_hyst",
+   "desc": "running threshold hysteresis (0)",
+   "conf": "low"
+  },
+  "0x039b": {
+   "name": "lam_purge_idle_air_gain",
+   "desc": "idle-air E316 gain (69) /256",
+   "conf": "med"
+  },
+  "0x038d": {
+   "name": "lam_purge_learn_step_gain",
+   "desc": "learn step gain x RPM/32 (8)",
+   "conf": "med"
+  },
+  "0x038e": {
+   "name": "lam_purge_learn_step_max",
+   "desc": "learn step clamp max (100)",
+   "conf": "med"
+  },
+  "0x038f": {
+   "name": "lam_purge_learn_lam_thr",
+   "desc": "learn lambda-shift threshold (24)",
+   "conf": "med"
+  },
+  "0x0390": {
+   "name": "lam_purge_learn_lam_thr2",
+   "desc": "learn lambda-shift threshold 2 x256 (24)",
+   "conf": "med"
+  },
+  "0x257a": {
+   "name": "lam_purge_fixed_duty",
+   "desc": "fixed-duty word when opt 0x350.0 (0)",
+   "conf": "low"
+  },
+  "0x257c": {
+   "name": "lam_purge_closed_duty_idle",
+   "desc": "closed/idle valve duty word (787)",
+   "conf": "med"
+  },
+  "0x257e": {
+   "name": "lam_purge_closed_duty_run",
+   "desc": "closed valve duty while running (1967)",
+   "conf": "med"
+  },
+  "0x26f4": {
+   "name": "lam_purge_fixed_step",
+   "desc": "fixed-mode concentration step word (0)",
+   "conf": "low"
+  },
+  "0x26f6": {
+   "name": "lam_purge_pwm_scale_off",
+   "desc": "PWM scale word, engine not running (1024)",
+   "conf": "low"
+  },
+  "0x26f8": {
+   "name": "lam_purge_pwm_scale_run",
+   "desc": "PWM scale word, engine running (2570)",
+   "conf": "low"
+  }
+ }
+}

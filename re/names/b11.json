@@ -1,0 +1,20 @@
+{
+  "functions": {
+    "0x117f3a": {"name": "inj_pins_set_high", "desc": "[high/inj] drive injector pins P2.11-14 (0x800/0x1000/0x2000/0x4000) high = inactive (active-low injectors off)", "conf": "high"},
+    "0x117f44": {"name": "inj_cc_int_disable", "desc": "[high/inj] clear IE bit (0x40) of CC13IC/CC14IC/CC11IC/CC12IC (injector compare interrupts off)", "conf": "high"},
+    "0x117f4e": {"name": "inj_cc_int_enable", "desc": "[high/inj] set IE bit (0x40) of CC13IC/CC14IC/CC11IC/CC12IC (injector compare interrupts on)", "conf": "high"},
+    "0x117fa0": {"name": "lib_hysteresis_u16", "desc": "[med/lib] Schmitt/hysteresis comparator: state->1 if val>on_thr, ->0 if val<=off_thr; returns state, sets PSW.USR0", "conf": "med"},
+    "0x117fbe": {"name": "os_stub_ret", "desc": "[high/os] empty return stub (no callers)", "conf": "high"},
+    "0x118574": {"name": "os_stub_ret2", "desc": "[high/os] empty return stub (no callers)", "conf": "high"},
+    "0x11870e": {"name": "out_driver_reinit_request", "desc": "[med/out] re-init ignition outputs (117d78) and set out_driver_flags.0 = SPI driver re-init pending", "conf": "med"},
+    "0x118716": {"name": "out_driver_reinit_sync", "desc": "[med/out] when out_driver_flags.0 set and crank synced (sync_status.9), set os_flags.15 and clear out_driver_flags.0", "conf": "med"},
+    "0x118724": {"name": "out_spi_refresh_4ms", "desc": "[med/out] 4 ms SPI low-side driver refresh: build status (11878c), build command/fault image (11883e), send out_driver_image (117b32), trap 0x62; manages out_driver_flags and refresh counter 0xF752", "conf": "med"}
+  },
+  "ram": {
+    "0xfd5c": {"name": "out_driver_flags", "desc": "[med/out] SPI low-side output-driver transfer/control state flags (.0 re-init pending, .7/.12/.13 refresh-phase, .14 cleared by hw_init_ssc)", "conf": "med"},
+    "0xfd5e": {"name": "out_driver_hold_flags", "desc": "[med/out] shutdown output-hold request bits: .12 keep main relay (image 0x800), .10 keep fuel pump (image 0x1000) on during power-down", "conf": "med"},
+    "0xfdae": {"name": "hw_spi_status", "desc": "[med/out] SSC/SPI driver status word; bit 0x1000 = transfer in progress (busy), 0x10 state bit", "conf": "med"},
+    "0xf752": {"name": "out_spi_refresh_cnt", "desc": "[med/out] SPI output-driver refresh countdown (reload 0x21 = 33 x 4 ms ~= 132 ms) in out_spi_refresh_4ms", "conf": "med"}
+  },
+  "cal": {}
+}

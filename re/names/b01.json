@@ -1,0 +1,338 @@
+{
+ "functions": {
+  "0xe06": {
+   "name": "kwp_checksum_routine",
+   "desc": "SID 0x31 routine 0xFA (boot only, needs FD0A.8): check 'MT' at RAM E012, crc16_a001(init=word E012, [farptr E004 .. word E008]) == word E000 -> resp 71 FA 01, fcb2=2 (run RAM routine E014); else NRC 0x22/0x40",
+   "conf": "high"
+  },
+  "0xeda": {
+   "name": "kwp_flash_write_block",
+   "desc": "SID 0x34 sub 0x81/0x82: program <=48 bytes to flash cal [0x8000,0xFFEF] (0x82 also program 0x10000-0x3FFFF); frame CCITT residue 0xF0B8; needs FD0A.1 + erased FD0A.2/.3; resp 74 02/04/0A (was kwp_transfer_data: not SID 0x36)",
+   "conf": "high"
+  },
+  "0xfca": {
+   "name": "kwp_write_prog_record",
+   "desc": "SID 0x34 sub 0x83: write 48-byte programming record into first free of 7 slots at boot flash 0x3DA4 (+0x2D=0x5C valid), then set cal 0x7FF2=0xF0 (programmed); resp 74 02/04/08",
+   "conf": "high"
+  },
+  "0x10ca": {
+   "name": "kwp_write_sec_param",
+   "desc": "SID 0x34 sub 0x88: program the 2-byte security parameter word at boot flash 0x3D72/0x3D73; resp 74 02/04",
+   "conf": "high"
+  },
+  "0x115c": {
+   "name": "kwp_read_memory",
+   "desc": "SID 0x35 sub 0x80 (requestUpload): read N<=48 bytes from cal [0x8000,0xFFEF], [0xFFF0,0xFFF7] or program [0x10000,0x3FFFF]; resp 75 80 addr N data ~crc16_ccitt; needs FD0A.1 (+app hook 0x11049E in app mode). Was mislabelled flash program/erase",
+   "conf": "high"
+  },
+  "0x1258": {
+   "name": "kwp_write_ram",
+   "desc": "SID 0x3D writeMemoryByAddress: write <=48 bytes to RAM 0xE000-0xE1FF (RAM-routine download area); needs FD0A.8; resp 7D",
+   "conf": "high"
+  },
+  "0x133c": {
+   "name": "kwp_stop_communication",
+   "desc": "SID 0x82 stopCommunication: resp C2, set FD06.6 -> session ends after response (boot: CPU reset)",
+   "conf": "high"
+  },
+  "0x134e": {
+   "name": "kwp_tester_present",
+   "desc": "SID 0x3E testerPresent: resp 7E",
+   "conf": "high"
+  },
+  "0x135e": {
+   "name": "kwp_nrc_subfn_not_supported",
+   "desc": "catch-all sub-table entry: NRC 0x12",
+   "conf": "high"
+  },
+  "0x1368": {
+   "name": "boot_job_erase_flash",
+   "desc": "post-response job 1 (fcb2==1, after 31 81 8x F0 5A): copy fc20/fc21 to unlock fcd2/fcd3, erase cal 0x8000-0xFFFF + NVM 0x4000-0x7FFF (+program 0x10000-0x3FFFF if FD0A.7); invalidates cal 0x7FF2; status fcb0 1/2/4/8",
+   "conf": "high"
+  },
+  "0x13e8": {
+   "name": "boot_job_exec_ram_routine",
+   "desc": "post-response job 2 (fcb2==2): jmps 0x00E014, run the RAM routine downloaded by SID 0x3D and verified by 0xE06",
+   "conf": "high"
+  },
+  "0x13ec": {
+   "name": "boot_ret_stub_13ec",
+   "desc": "unreferenced lone ret (padding/empty function)",
+   "conf": "high"
+  },
+  "0x13ee": {
+   "name": "boot_job_handover_done",
+   "desc": "post-response job 3 (fcb2==3): clear FD06.8 (app->boot K-line hand-over finished)",
+   "conf": "high"
+  },
+  "0x13f2": {
+   "name": "kwp_get_seed",
+   "desc": "security-access seed generator (function level): from ms counter FC96 and boot-flash constant word 0x3DA2/3 (=0x13F6, not a buffer); seed in FCB6/FCB8, returned r4/r5",
+   "conf": "med"
+  },
+  "0x1476": {
+   "name": "kwp_key_calc_lvl1",
+   "desc": "computes expected level-1 key (sub 0x81/0x82) into FCBE/FCC0 from seed FCB6/FCB8 and param word 0x3D72 (function level). Was kwp_seed_helper: it computes the key, not the seed",
+   "conf": "high"
+  },
+  "0x1534": {
+   "name": "kwp_key_check_lvl1",
+   "desc": "compare received key r12/r13 with FCC0/FCBE; RL4=1 if equal (sendKey 0x82)",
+   "conf": "high"
+  },
+  "0x1558": {
+   "name": "kwp_key_lvl1_mix_a",
+   "desc": "level-1 key mixing step A (function level): FCC2 -> FCC4 using saturating lib ops",
+   "conf": "high"
+  },
+  "0x15da": {
+   "name": "kwp_key_lvl1_mix_b",
+   "desc": "level-1 key mixing step B (function level): FCC2 -> FCC4 using saturating lib ops",
+   "conf": "high"
+  },
+  "0x165a": {
+   "name": "lib_mul_sat_s16",
+   "desc": "saturating multiply r12(signed)*r13(unsigned) -> r4 clamped to 0x8000..0x7FFF",
+   "conf": "high"
+  },
+  "0x16a2": {
+   "name": "lib_div_s32_s16_sat",
+   "desc": "saturating signed divide r13:r12 / r14 -> r4 (0x7FFF/0x8000 on overflow or /0)",
+   "conf": "high"
+  },
+  "0x16de": {
+   "name": "boot_rets_stub_16de",
+   "desc": "unreferenced lone rets (padding/empty function)",
+   "conf": "high"
+  },
+  "0x16e0": {
+   "name": "lib_sub_sat_s16",
+   "desc": "saturating signed subtract r4 = r12 - r13",
+   "conf": "high"
+  },
+  "0x16fc": {
+   "name": "lib_add_sat_s16",
+   "desc": "saturating signed add r4 = r12 + r13",
+   "conf": "high"
+  },
+  "0x1712": {
+   "name": "boot_rets_stub_1712",
+   "desc": "unreferenced lone rets (padding/empty function)",
+   "conf": "high"
+  },
+  "0x1714": {
+   "name": "kwp_key_algo",
+   "desc": "computes expected level-2 key (sub 0xFD/0xFE) into FCCA/FCCC (intermediates FCC6/FCC8) (function level)",
+   "conf": "high"
+  },
+  "0x18a0": {
+   "name": "kwp_key_check_lvl2",
+   "desc": "compare received key r12/r13 with FCCA/FCCC; RL4=1 if equal (sendKey 0xFE)",
+   "conf": "high"
+  },
+  "0x18b4": {
+   "name": "kwp_key_xform2",
+   "desc": "level-2 key helper: pack 4 byte args into 32-bit (byte-order variant 2) (function level)",
+   "conf": "high"
+  },
+  "0x1900": {
+   "name": "kwp_key_xform1",
+   "desc": "level-2 key helper: pack 4 byte args into 32-bit (byte-order variant 1) (function level)",
+   "conf": "high"
+  },
+  "0x194c": {
+   "name": "kwp_key_xform0",
+   "desc": "level-2 key helper: pack 4 byte args into 32-bit (byte-order variant 0) (function level)",
+   "conf": "high"
+  },
+  "0x1998": {
+   "name": "lib_popcount32",
+   "desc": "count set bits of r13:r12 -> RL4",
+   "conf": "high"
+  },
+  "0x19c2": {
+   "name": "boot_decide",
+   "desc": "cal 0x7FF2 in F0..FE -> fc19=0x10, far-jump app init 0x118576 (ptr 0x110416); else fc19=0x30, boot_main_loop",
+   "conf": "high"
+  },
+  "0x19ee": {
+   "name": "boot_software_reset",
+   "desc": "srst (from boot session end 0x5EE and from flash write with bad unlock pair 0x2E70)",
+   "conf": "high"
+  },
+  "0x19f4": {
+   "name": "boot_reset_entry",
+   "desc": "reset vector: CP/DPP/SYSCON/ADDRSEL/BUSCON/stack init, GPR test, SYSCON verify, WDT 0xB601, int RAM F626-FDF8 + ext RAM E000-E77E march test (clears), byte-lane test EF17-EFFE; status r15 -> FCA8/FCAA; jmpa boot_decide",
+   "conf": "high"
+  },
+  "0x1d76": {
+   "name": "boot_reti_stub_1d76",
+   "desc": "unreferenced lone reti (unused default ISR stub)",
+   "conf": "high"
+  },
+  "0x1d78": {
+   "name": "kline_io_setup",
+   "desc": "K-line pins/ASC0 setup: S0CON=1, P3.7/P3.11 inputs, TXD P3.10 high output, S0RIC=8/S0TIC=9; decide session resume (FD06.B) from FDFE.3+FD06.A; skipped while FD06.8; then kline_io_setup2",
+   "conf": "high"
+  },
+  "0x1da6": {
+   "name": "kline_io_setup2",
+   "desc": "resume live session at 10417 Bd (state 13, rx 4, tx 2, 5.1 s timeout) if FD06.B, else end session (FDFE.3) or restart idle detection (204 ms)",
+   "conf": "high"
+  },
+  "0x1df2": {
+   "name": "kline_init_tick",
+   "desc": "4 ms K-line tick (boot loop / app task9 hook via API 0x216): session timeout prescaler 0x249E, one-shot delay fc64 -> kline_init_sm",
+   "conf": "high"
+  },
+  "0x1e0c": {
+   "name": "kline_init_sm",
+   "desc": "K-line link-layer state machine (16 states, table 0x39A): idle detect, 5-baud address on P3.11+P3.7 (0x7A/0xFA/0x33), sync 55 + keybytes D0|E9 8F, ~addr ack, session timeout, request->dispatch->response turnaround, stopComm; triggered by 4 ms delay or task bit 11",
+   "conf": "high"
+  },
+  "0x244a": {
+   "name": "kline_session_end",
+   "desc": "end K-line session: disable ASC0 rx/tx ints, session-end hook (boot: clear E7A0-E7BF/FDFC-FDFF and SRST), clear FDFE.3/fc62/fc63/FD00.11/FD06.8, state 0",
+   "conf": "high"
+  },
+  "0x2480": {
+   "name": "kline_restart_detect",
+   "desc": "abort link attempt: disable ASC0 ints, clear FD00.11, state 0, fc5e=P3.7, fc64=r12 (4 ms ticks)",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xfc5e": {
+   "name": "kline_sample_acc",
+   "desc": "5-baud sample accumulator: low nibble = P3.7 high count, high nibble = P3.11 high count (also idle-line level)",
+   "conf": "high"
+  },
+  "0xfc5f": {
+   "name": "kline_5baud_bitidx",
+   "desc": "5-baud decode: low nibble bit index 0..9, high nibble sample count within bit",
+   "conf": "high"
+  },
+  "0xfc60": {
+   "name": "kline_5baud_addr_k",
+   "desc": "5-baud address byte decoded from P3.11 (RXD0); inverted copy sent as ack",
+   "conf": "high"
+  },
+  "0xfc61": {
+   "name": "kline_5baud_addr_p37",
+   "desc": "5-baud address byte decoded from P3.7; must equal fc60",
+   "conf": "high"
+  },
+  "0xfc62": {
+   "name": "kline_session_presc",
+   "desc": "session timeout prescaler, 4 ms ticks, reload 0x3F (256 ms)",
+   "conf": "high"
+  },
+  "0xfc63": {
+   "name": "kline_session_timeout",
+   "desc": "session timeout in 256 ms units (0x14 = 5.12 s, 1 = 256 ms); 0 -> session end",
+   "conf": "high"
+  },
+  "0xfc65": {
+   "name": "kline_rx_byte",
+   "desc": "last handshake byte received by ASC0 rx states 1/3 (0x55 sync / keybyte checks)",
+   "conf": "med"
+  },
+  "0xfc68": {
+   "name": "kline_fc68",
+   "desc": "set to 0x0F when app has more response data (FD06.7) before state 15; consumer not traced in this batch",
+   "conf": "low"
+  },
+  "0xfcaa": {
+   "name": "boot_reset_status_copy",
+   "desc": "second copy of the reset self-test status word (same value as FCA8)",
+   "conf": "high"
+  },
+  "0xfcb0": {
+   "name": "boot_erase_status",
+   "desc": "erase job status returned by 31 81 01: 1 busy, 2 done, 4 cal/NVM erase failed, 8 program erase failed",
+   "conf": "high"
+  },
+  "0xfcb2": {
+   "name": "boot_post_resp_job",
+   "desc": "job run after response sent (FUN_000624): 1 erase flash, 2 execute RAM routine E014, 3 end app->boot hand-over",
+   "conf": "high"
+  },
+  "0xfcb6": {
+   "name": "kwp_seed_w0",
+   "desc": "security seed word 0 (kwp_get_seed)",
+   "conf": "med"
+  },
+  "0xfcb8": {
+   "name": "kwp_seed_w1",
+   "desc": "security seed word 1 (kwp_get_seed)",
+   "conf": "med"
+  },
+  "0xfcba": {
+   "name": "kwp_key1_tmp0",
+   "desc": "level-1 key calculation intermediate",
+   "conf": "med"
+  },
+  "0xfcbc": {
+   "name": "kwp_key1_tmp1",
+   "desc": "level-1 key calculation intermediate",
+   "conf": "med"
+  },
+  "0xfcbe": {
+   "name": "kwp_key1_exp_hi",
+   "desc": "expected level-1 key, high word (compared by 0x1534)",
+   "conf": "high"
+  },
+  "0xfcc0": {
+   "name": "kwp_key1_exp_lo",
+   "desc": "expected level-1 key, low word",
+   "conf": "high"
+  },
+  "0xfcc2": {
+   "name": "kwp_key1_mix_in",
+   "desc": "input word of level-1 mixing steps 0x1558/0x15DA",
+   "conf": "high"
+  },
+  "0xfcc4": {
+   "name": "kwp_key1_mix_out",
+   "desc": "output word of level-1 mixing steps 0x1558/0x15DA",
+   "conf": "high"
+  },
+  "0xfcd2": {
+   "name": "flash_unlock_key_user",
+   "desc": "bytes 2-3 of flash unlock key (fcd2/fcd3), copied from request 31 81 8x F0 5A; flash write resets CPU unless F0 5A",
+   "conf": "high"
+  },
+  "0xfd06": {
+   "name": "boot_mode_bits",
+   "desc": "boot/K-line bits: .4 running in boot loader loop, .5 broadcast frame, .6 stopComm requested, .7 app has more response, .8 app->boot hand-over, .9 post-response job pending, .A/.B session resume, .D frame received",
+   "conf": "med"
+  },
+  "0xfd08": {
+   "name": "kline_link_flags",
+   "desc": "K-line link flags: .0 frame reception in progress, .1/.2 set when app multi-response path is entered",
+   "conf": "med"
+  },
+  "0xfd0a": {
+   "name": "diag_session_flags",
+   "desc": "boot KWP access flags: .0 seed issued, .1 level-1 granted, .2 cal+NVM erased, .3 program erased, .4 erase started, .5 record write allowed, .6 seed requested, .7 also erase program, .8 level-2 granted",
+   "conf": "high"
+  },
+  "0xfdfe": {
+   "name": "kline_proto_flags",
+   "desc": "K-line address/session: .0 address 0x7A, .1 address 0xFA/other, .2 address 0x33 (OBD, app only), .3 session open",
+   "conf": "high"
+  },
+  "0xe014": {
+   "name": "boot_ram_routine_entry",
+   "desc": "entry point of tester-downloaded RAM routine (jumped to by 0x13E8)",
+   "conf": "high"
+  }
+ },
+ "cal": {
+  "0x7ff2": {
+   "name": "boot_app_valid_flag",
+   "desc": "app-valid byte: F0..FE run app; written 0x00 by erase (0x1368/0x7E0) and 0xF0 by record write (0xFCA/0x7BC)",
+   "conf": "high"
+  }
+ }
+}

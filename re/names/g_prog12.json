@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "0x129fc8": {"name": "dtc_clear_adapt_on_fault", "desc": "clears adaptive block 0xE651 entries for faults set in 0xFDDA, via parallel tables 0x1120F6/0x112132/0x11216E", "conf": "high"},
+    "0x138f1a": {"name": "lib_decrement_block", "desc": "saturating down-counter: decrement each nonzero byte in RAM range [ptr, ptr+len)", "conf": "high"},
+    "0x138e5e": {"name": "os_age_counter_blocks_32ms", "desc": "32ms task: ages RAM counter blocks via lib_decrement_block using pointer tables 0x112230/0x112256", "conf": "high"},
+    "0x138ed4": {"name": "os_age_counter_blocks_8ms", "desc": "8ms task: ages selected RAM counter blocks via lib_decrement_block (tables 0x112230/0x112256)", "conf": "med"},
+    "0x13c7e4": {"name": "immo_response_compute", "desc": "immobilizer rolling-response computation over 0xE5xx state using nibble sbox tables 0x1120D6/0x1120E6 and helper 0x13CC5E (purpose/IO only)", "conf": "med"},
+    "0x13cc5e": {"name": "immo_sbox_mix", "desc": "immobilizer helper: combines an sbox table byte with a state word (purpose/IO only)", "conf": "low"}
+  },
+  "cal": {
+    "0x1ec7": {"name": "fuel_wallfilm_maps_base", "desc": "base of 14 coolant-banded wall-film 2D map bodies (0x9EC7..0x9FA8, step 0x19) selected via ptr table 0x11205C by fuel_wallfilm_params 0x13A2B8", "conf": "med"}
+  }
+}

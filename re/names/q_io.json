@@ -1,0 +1,45 @@
+{
+  "functions": {
+    "0x13105c": {"name": "lam_o2_read_sensors", "desc": "reads upstream O2 ch7 (0xF98A) and downstream/cat O2 ch5 (0xF98E), rich/lean switch FD30.14 vs cal 0x34E, O2 range DTC 0x10/0x11/0x14", "conf": "high"},
+    "0x1302e4": {"name": "lam_controller", "desc": "closed-loop lambda PI dispatcher; regulates on upstream ch7 switch flag; downstream ch5 (E15D) only in forced-excursion/cat-test branch vs cal 0x15FE-0x1601", "conf": "high"},
+    "0x1315ac": {"name": "lam_heater_control", "desc": "O2 heater 1/2 control; heater resistance from ADC ch0/ch1 feedback (0xF90A/0xF90C) ratioed vs battery snap 0xF908; DTC 0x29/0x2B", "conf": "med"},
+    "0x12b43e": {"name": "adc_ch12_threshold_input", "desc": "option-gated (cal 0x338.2) thresholded analog input on ADC ch12 (0xF980), 2.25V hysteresis, on/off durations; sets FD26.6/.9 to select alternate spark map", "conf": "med"},
+    "0x115b18": {"name": "isr_ign_coil_adc_diag", "desc": "trap ISR sampling ADC ch3 (0xF992) coil primary/flyback feedback around P2.1/P2.2 coil edges -> 0xF954/0xF956/0xF958", "conf": "med"},
+    "0x116f48": {"name": "hw_spi_out_build", "desc": "packs out_driver_image (0xFDB4) into 4 tagged nibbles F740-F743 + trailer and queues the SSC output-driver frame", "conf": "high"},
+    "0x12fe4a": {"name": "out_aux_fdb4_9", "desc": "optional aux on/off output FD70.10 -> FDB4.9; gated by cal 0x33E.6 (=0 here, disabled); engine-running and RPM<cal 0x28EA when enabled; not the O2 heater", "conf": "low"},
+    "0x1163bc": {"name": "isr_cc28_cluster_output", "desc": "CC28/P7.4 instrument-cluster output: fuel-consumption pulse train (count 0xF6FC) or PWM (0xE378/0xE37A)", "conf": "med"},
+    "0x12b24a": {"name": "out_fuel_consumption_pulses", "desc": "computes P7.4 pulse count 0xF6FC = fuel accumulator (0xE36A/0xE36C) / out_fuel_pulse_div", "conf": "med"},
+    "0x117f58": {"name": "io_debounce_p2_inputs", "desc": "debounces P2 switch inputs (mask 0x3A8: P2.3/5/7/8/9; P2.7/P2.8 inverted) into 0xFDB6", "conf": "high"},
+    "0x11a422": {"name": "can_init", "desc": "C167 CAN (0xEF00) init: CR=0x74B, BTR=0x2B01 (~250kbit/s), global masks; configures 10 message objects (mask 0x639F) from descriptor tables prog 0x110848/0x11076E; IDs in cal 0x2F96+", "conf": "high"},
+    "0x11a832": {"name": "can_service", "desc": "CAN (re)configuration / message service entry, called from task 2 (0x11A12A); invokes can_init and per-object helpers", "conf": "med"},
+    "0x11b618": {"name": "can_rx_vehicle_speed", "desc": "CAN message object 4 (ID 0x77A) receive -> vehicle speed 0xF7A2; used only when cal 0x341.6=1 (inactive here, wired VSS used)", "conf": "med"}
+  },
+  "ram": {
+    "0x00f98a": {"name": "adc_ch7_o2_up", "desc": "ADC ch7 = UPSTREAM/pre-cat/closed-loop-control O2 sensor (desc 0x5E4A -> 0xE40E -> E15E); drives rich/lean switch vs cal 0x34E. (Corrects prior 'second O2' label)", "conf": "high"},
+    "0x00f98e": {"name": "adc_ch5_o2_down", "desc": "ADC ch5 = DOWNSTREAM/post-cat/catalyst-monitor O2 sensor (desc 0x5E5C -> 0xE408 -> E15D); used in cat-test branch vs cal 0x15FE/0x15FF. (Corrects prior 'upstream' label)", "conf": "high"},
+    "0x00e15e": {"name": "lam_o2_up", "desc": "upstream O2 byte (from ch7 0xF98A); closed-loop control sensor, compared to cal 0x34E", "conf": "high"},
+    "0x00e15d": {"name": "lam_o2_down", "desc": "downstream/cat-monitor O2 byte (from ch5 0xF98E)", "conf": "high"},
+    "0x00e15f": {"name": "lam_o2_up_diag", "desc": "upstream O2 (0xE40E high byte) used for range diagnostics / DTC 0x10", "conf": "med"},
+    "0x00f998": {"name": "adc_ch0_o2htr_fb1", "desc": "ADC ch0 = O2 heater-1 current/voltage feedback (snap 0xF90A; desc 0x5E88 -> 0xE414; heater resistance, DTC 0x29)", "conf": "med"},
+    "0x00f996": {"name": "adc_ch1_o2htr_fb2", "desc": "ADC ch1 = O2 heater-2 current/voltage feedback (snap 0xF90C; heater resistance, DTC 0x2B)", "conf": "med"},
+    "0x00f992": {"name": "adc_ch3_coil_fb", "desc": "ADC ch3 = ignition coil primary/flyback feedback, sampled around coil edges -> 0xF954/0xF956/0xF958", "conf": "med"},
+    "0x00f980": {"name": "adc_ch12_thresh_in", "desc": "ADC ch12 = option-gated 2.25V thresholded digital-level input (alt spark map select)", "conf": "low"},
+    "0x00f90a": {"name": "adc_ch0_snap", "desc": "CC26-ISR snapshot of ADC ch0 (O2 heater-1 feedback) for heater resistance calc", "conf": "med"},
+    "0x00f90c": {"name": "adc_ch1_snap", "desc": "CC26-ISR snapshot of ADC ch1 (O2 heater-2 feedback)", "conf": "med"},
+    "0x00f908": {"name": "adc_batt_snap", "desc": "CC26-ISR snapshot of ADC ch8 battery, reference for O2 heater resistance ratio", "conf": "med"},
+    "0x00fdb4": {"name": "out_driver_image", "desc": "16-bit SPI smart-driver output image; bits 8-14 used (lamp/aux/AC-clutch/main-relay/fuel-pump/fan-lo/fan-hi), sent over SSC via 0x116F48", "conf": "high"},
+    "0x00fdb6": {"name": "io_p2_debounced", "desc": "debounced P2 switch inputs (bits 3,5,7,8,9; 7&8 inverted) from 0x117F58", "conf": "high"},
+    "0x00f6fc": {"name": "out_fuel_pulse_count", "desc": "P7.4/CC28 fuel-consumption pulse count to instrument cluster", "conf": "med"},
+    "0x00f7a2": {"name": "vss_can_speed_raw", "desc": "vehicle speed received on CAN object 4 (0.01 km/h?); only when cal 0x341.6=1", "conf": "low"}
+  },
+  "cal": {
+    "0x034e": {"name": "lam_o2_switch_threshold", "desc": "upstream O2 rich/lean switching threshold (46); compared to lam_o2_up (ch7)", "conf": "high"},
+    "0x15fe": {"name": "lam_o2_down_hi", "desc": "downstream/cat O2 upper threshold (forced-excursion/cat-monitor branch of lam_controller)", "conf": "med"},
+    "0x15ff": {"name": "lam_o2_down_lo", "desc": "downstream/cat O2 lower threshold (cat-monitor branch)", "conf": "med"},
+    "0x1600": {"name": "lam_o2_down_hi2", "desc": "downstream O2 forced-excursion end threshold (high)", "conf": "low"},
+    "0x1601": {"name": "lam_o2_down_lo2", "desc": "downstream O2 forced-excursion end threshold (low)", "conf": "low"},
+    "0x5e4a": {"name": "adc_desc_o2_up", "desc": "ADC descriptor for upstream O2 ch7 (raw*128)", "conf": "high"},
+    "0x5e5c": {"name": "adc_desc_o2_down", "desc": "ADC descriptor for downstream O2 ch5 (raw*128)", "conf": "high"},
+    "0x2f96": {"name": "can_msg_ids", "desc": "CAN message-object identifier table (10 x 32-bit): obj1=0x1AE,2=0x201,3=0x0FA,4=0x77A(speed RX),5=0x633,8=0x386,9=0x49A,10=0x022,14=0x102,15=0x60E", "conf": "med"}
+  }
+}
