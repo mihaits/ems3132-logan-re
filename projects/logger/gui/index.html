@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logan Live Data</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --series: #2a78d6; --series-fill: rgba(42,120,214,0.10); --hi: #eb6834;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --btn: #ecebe6; --btn-ink: #0b0b0b; --accent: #2a78d6; --accent-ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --series: #3987e5; --series-fill: rgba(57,135,229,0.14); --hi: #d95926;
+    --btn: #2a2a28; --btn-ink: #f0efec; --accent: #3987e5; --accent-ink: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --series: #3987e5; --series-fill: rgba(57,135,229,0.14); --hi: #d95926;
+  --btn: #2a2a28; --btn-ink: #f0efec; --accent: #3987e5; --accent-ink: #0b0b0b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--ring); position: sticky; top: 0; background: var(--page); z-index: 2; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 600; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+input, select, button { font: inherit; color: var(--btn-ink); background: var(--btn); border: 1px solid var(--ring); border-radius: 6px; padding: 5px 9px; }
+input#port { width: 190px; font-family: ui-monospace, monospace; font-size: 13px; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+button.rec-on { background: var(--critical); color: #fff; border-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+label.chk { display: flex; gap: 4px; align-items: center; color: var(--ink-2); }
+.pill { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--ring); color: var(--ink-2); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+main { padding: 12px 16px 40px; display: grid; gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; min-height: 74px; }
+.tile .k { color: var(--ink-2); font-size: 12px; }
+.tile .v { font-size: 26px; font-weight: 600; line-height: 1.15; margin-top: 2px; }
+.tile .u { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+.tile.big .v { font-size: 38px; }
+.tile.na .v { color: var(--muted); }
+.flags { display: flex; flex-wrap: wrap; gap: 8px; }
+.flag { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink-2); }
+.flag .ic { font-weight: 700; width: 1em; text-align: center; color: var(--muted); }
+.flag.on { color: var(--ink); }
+.flag.on .ic { color: var(--good); }
+.row { display: grid; grid-template-columns: 1fr 340px; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.chart { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 8px 10px 6px; }
+.chart .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.chart .t { font-weight: 600; font-size: 13px; }
+.chart .rd { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .rd b { color: var(--ink); font-size: 13px; }
+.chart canvas { display: block; width: 100%; height: 120px; touch-action: none; }
+.panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; }
+.panel h2 { font-size: 13px; margin: 0 0 8px; font-weight: 600; }
+.bits { display: grid; gap: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+.bits .br { display: grid; grid-template-columns: 54px repeat(8, 1fr); gap: 3px; align-items: center; }
+.bits .lbl { color: var(--ink-2); }
+.bit { height: 24px; border-radius: 4px; border: 1px solid var(--ring); display: grid; place-items: center; color: var(--muted); position: relative; }
+.bit.one { background: var(--series); color: #fff; border-color: transparent; }
+.bit.chg { box-shadow: 0 0 0 2px var(--hi); }
+.bit .n { position: absolute; bottom: -1px; right: 2px; font-size: 9px; opacity: .75; }
+.legend { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.info { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink-2); word-break: break-all; }
+.info b { color: var(--ink); font-family: system-ui, sans-serif; }
+#log { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink-2); max-height: 140px; overflow: auto; white-space: pre-wrap; }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 4px 9px; color: var(--ink-2); }
+.seg button.sel { background: var(--btn); color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Logan live data</h1>
+  <div class="ctl">
+    <input id="port" placeholder="bt:MAC or /dev/ttyUSB0" title="Adapter: bt:&lt;MAC&gt;, /dev/ttyUSB0 or COMx">
+    <select id="ver" title="Decode table"><option value="e2">E2 (car)</option><option value="e3">E3</option></select>
+    <label class="chk"><input type="checkbox" id="mock"> mock</label>
+    <button id="conn" class="primary">Connect</button>
+  </div>
+  <div class="ctl">
+    <select id="preset" title="LIDs polled"></select>
+    <button id="rec" disabled>● Record</button>
+  </div>
+  <div class="status">
+    <span class="pill"><span class="dot" id="ldot"></span><span id="link">idle</span></span>
+    <span class="pill" id="rate">– req/s</span>
+    <span class="pill" id="errs">0 errors</span>
+    <button id="theme" title="Toggle theme">◐</button>
+  </div>
+</header>
+<main>
+  <section class="tiles" id="tiles"></section>
+  <section class="flags" id="flags"></section>
+  <div class="row">
+    <section>
+      <div class="hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="color:var(--ink-2);font-size:12px">Hover a chart to read every chart at that moment</span>
+        <span class="seg" id="win"></span>
+      </div>
+      <div class="charts" id="charts"></div>
+    </section>
+    <aside style="display:grid;gap:14px">
+      <div class="panel">
+        <h2>Flag bits (raw, live)</h2>
+        <div class="bits" id="bits"></div>
+        <div class="legend">Filled = 1. Orange ring = changed in the last 5 s; small number = toggles since connect. A2/A3 byte 0 bit 3 = P2.8 candidate (FD6C.3 on E2).</div>
+      </div>
+      <div class="panel">
+        <h2>ECU</h2>
+        <div class="info" id="ecu">not connected</div>
+      </div>
+      <div class="panel">
+        <h2>Log</h2>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+const TILES = [
+  ["rpm", "RPM", "", 0, true], ["speed", "Speed", "km/h", 0], ["map", "MAP", "kPa", 0], ["tps", "Throttle", "%", 1],
+  ["ect", "Coolant", "°C", 1], ["iat", "Intake air", "°C", 1], ["batt", "Battery", "V", 2], ["o2_up", "O2 front", "V", 2],
+  ["lam_factor", "Fuel correction", "×", 3], ["adv", "Spark adv.", "° BTDC", 1], ["inj_ms", "Injection", "ms", 2],
+  ["idle_target", "Idle target", "rpm", 0], ["lam_adapt_mul", "Adapt mul", "%", 1], ["idle_step_hi", "Idle stepper", "raw", 0],
+];
+// [key, title, unit, decimals, base range (grows with the data)]
+const CHARTS = [
+  ["rpm", "RPM", "", 0, [0, 3000]], ["map", "MAP", "kPa", 0, [20, 100]], ["tps", "Throttle", "%", 1, [0, 100]],
+  ["o2_up", "O2 front", "V", 2, [0, 1]], ["lam_factor", "Fuel correction", "×", 3, [0.85, 1.15]],
+  ["adv", "Spark advance", "° BTDC", 1, [0, 30]], ["inj_ms", "Injection time", "ms", 2, [0, 6]],
+  ["speed", "Speed", "km/h", 0, [0, 60]], ["ect", "Coolant", "°C", 1, [0, 100]], ["batt", "Battery", "V", 2, [11, 15]],
+];
+const FLAGS = [["running", "Engine running"], ["closed_loop", "Closed loop"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"]];
+const BIT_NAMES = { "A2.0.3": "P2.8?", "A2.0.5": "closed thr", "A2.0.6": "full thr", "A2.0.7": "running", "A2.2.7": "closed loop" };
+let WIN = 60;
+const buf = [];            // {t, v}
+let hoverT = null;
+let state = {};
+const $ = id => document.getElementById(id);
+
+// ---------- theme
+const root = document.documentElement;
+try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  drawAll();
+};
+
+// ---------- tiles, flags, charts skeleton
+for (const [k, label, unit, , big] of TILES) {
+  const d = document.createElement("div");
+  d.className = "tile na" + (big ? " big" : ""); d.id = "tile-" + k;
+  d.innerHTML = '<div class="k"></div><div class="v">–<span class="u"></span></div>';
+  d.querySelector(".k").textContent = label; d.querySelector(".u").textContent = unit;
+  $("tiles").appendChild(d);
+}
+for (const [k, label] of FLAGS) {
+  const d = document.createElement("span");
+  d.className = "flag"; d.id = "flag-" + k;
+  d.innerHTML = '<span class="ic">–</span><span></span>';
+  d.lastChild.textContent = label;
+  $("flags").appendChild(d);
+}
+for (const [k, label, unit] of CHARTS) {
+  const d = document.createElement("div");
+  d.className = "chart"; d.id = "chart-" + k; d.hidden = true;
+  d.innerHTML = '<div class="hd"><span class="t"></span><span class="rd"></span></div><canvas></canvas>';
+  d.querySelector(".t").textContent = label + (unit ? " (" + unit + ")" : "");
+  const cv = d.querySelector("canvas");
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); hoverT = xToT((e.clientX - r.left) / r.width); drawAll(); });
+  cv.addEventListener("pointerleave", () => { hoverT = null; drawAll(); });
+  $("charts").appendChild(d);
+}
+for (const s of [30, 60, 120, 300]) {
+  const b = document.createElement("button");
+  b.textContent = s < 120 ? s + " s" : s / 60 + " min";
+  b.className = s === WIN ? "sel" : "";
+  b.onclick = () => { WIN = s; [...$("win").children].forEach(x => x.classList.toggle("sel", x === b)); drawAll(); };
+  $("win").appendChild(b);
+}
+
+// ---------- charts
+function css(v) { return getComputedStyle(root).getPropertyValue(v).trim(); }
+function tNow() { return buf.length ? buf[buf.length - 1].t : Date.now() / 1000; }
+function xToT(fx) { return tNow() - WIN + fx * WIN; }
+function nearest(t) {
+  let best = null, bd = Infinity;
+  for (const s of buf) { const d = Math.abs(s.t - t); if (d < bd) { bd = d; best = s; } }
+  return bd < 3 ? best : null;
+}
+function fmt(v, dp) { return v == null || v === "" ? "–" : Number(v).toFixed(dp); }
+
+function drawChart(k, dp, base) {
+  const box = $("chart-" + k), cv = box.querySelector("canvas");
+  const pts = buf.filter(s => s.v[k] != null && s.t >= tNow() - WIN);
+  if (!buf.some(s => s.v[k] != null)) { box.hidden = true; return; }
+  box.hidden = false;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const L = 44, R = 6, T = 6, B = 18, pw = W - L - R, ph = H - T - B;
+  let [lo, hi] = base;
+  for (const s of pts) { lo = Math.min(lo, s.v[k]); hi = Math.max(hi, s.v[k]); }
+  const t1 = tNow(), t0 = t1 - WIN;
+  const X = t => L + (t - t0) / WIN * pw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ph;
+  g.font = "11px system-ui, sans-serif"; g.textBaseline = "middle"; g.fillStyle = css("--muted");
+  g.strokeStyle = css("--grid"); g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3, y = Math.round(Y(v)) + 0.5;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    g.textAlign = "right"; g.fillText(fmt(v, hi - lo < 3 ? 2 : hi - lo < 30 ? 1 : 0), L - 6, y);
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let i = 0; i <= 4; i++) { const x = L + pw * i / 4; g.textAlign = i === 4 ? "right" : "center"; g.fillText(i === 4 ? "now" : "-" + Math.round(WIN * (4 - i) / 4) + " s", x, T + ph + 4); }
+  g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(L, T + ph + 0.5); g.lineTo(W - R, T + ph + 0.5); g.stroke();
+  if (pts.length) {
+    g.beginPath();
+    pts.forEach((s, i) => { const x = X(s.t), y = Y(s.v[k]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.lineTo(X(pts[pts.length - 1].t), T + ph); g.lineTo(X(pts[0].t), T + ph); g.closePath();
+    g.fillStyle = css("--series-fill"); g.fill();
+    g.beginPath();
+    pts.forEach((s, i) => { const x = X(s.t), y = Y(s.v[k]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.strokeStyle = css("--series"); g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+  }
+  const rd = box.querySelector(".rd");
+  const s = hoverT != null ? nearest(hoverT) : buf[buf.length - 1];
+  if (hoverT != null && s && s.v[k] != null) {
+    const x = Math.round(X(s.t)) + 0.5;
+    g.strokeStyle = css("--ink-2"); g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
+    g.beginPath(); g.arc(X(s.t), Y(s.v[k]), 4.5, 0, 7); g.fillStyle = css("--series"); g.fill();
+    g.lineWidth = 2; g.strokeStyle = css("--surface"); g.stroke();
+  }
+  rd.textContent = "";
+  if (s && s.v[k] != null) {
+    const b = document.createElement("b"); b.textContent = fmt(s.v[k], dp);
+    rd.append(b, document.createTextNode(hoverT != null ? "  at " + (s.t - tNow()).toFixed(1) + " s" : "  now"));
+  }
+}
+let pending = false;
+function drawAll() {
+  if (pending) return; pending = true;
+  requestAnimationFrame(() => { pending = false; for (const [k, , , dp, base] of CHARTS) drawChart(k, dp, base); });
+}
+window.addEventListener("resize", drawAll);
+
+// ---------- bit grid
+const bitHist = {};     // key -> {last, changedAt, n}
+function renderBits(raw) {
+  const host = $("bits");
+  const rows = [];
+  for (const lid of ["A2", "A3"]) {
+    if (!raw[lid]) continue;
+    const n = lid === "A2" ? 7 : 10;
+    for (let i = 0; i < n; i++) rows.push([lid, i, parseInt(raw[lid].substr(2 * i, 2), 16)]);
+  }
+  const now = Date.now();
+  if (host.childElementCount !== rows.length) {
+    host.textContent = "";
+    for (const [lid, i] of rows) {
+      const r = document.createElement("div"); r.className = "br";
+      const l = document.createElement("span"); l.className = "lbl"; l.textContent = lid + " b" + i; r.appendChild(l);
+      for (let b = 7; b >= 0; b--) {
+        const c = document.createElement("span"); c.className = "bit"; c.id = "bit-" + lid + "-" + i + "-" + b;
+        c.title = lid + " byte " + i + " bit " + b + (BIT_NAMES[lid + "." + i + "." + b] ? " = " + BIT_NAMES[lid + "." + i + "." + b] : "");
+        c.textContent = b; r.appendChild(c);
+      }
+      host.appendChild(r);
+    }
+  }
+  for (const [lid, i, byte] of rows) {
+    for (let b = 7; b >= 0; b--) {
+      const key = lid + "." + i + "." + b, v = (byte >> b) & 1, h = bitHist[key] || (bitHist[key] = { last: v, changedAt: 0, n: 0 });
+      if (v !== h.last) { h.last = v; h.changedAt = now; h.n++; }
+      const c = $("bit-" + lid + "-" + i + "-" + b);
+      c.classList.toggle("one", !!v); c.classList.toggle("chg", now - h.changedAt < 5000);
+      c.textContent = BIT_NAMES[key] ? "•" : b;
+      if (h.n) { const s = document.createElement("span"); s.className = "n"; s.textContent = h.n; c.appendChild(s); }
+    }
+  }
+}
+
+// ---------- live data
+function onSample(s) {
+  buf.push({ t: s.t, v: s.v });
+  while (buf.length && buf[0].t < s.t - 300) buf.shift();
+  for (const [k, , , dp] of TILES) {
+    const el = $("tile-" + k), v = s.v[k];
+    el.classList.toggle("na", v == null);
+    el.querySelector(".v").firstChild.nodeValue = fmt(v, dp);
+  }
+  for (const [k] of FLAGS) {
+    const el = $("flag-" + k), v = s.v[k];
+    el.classList.toggle("on", v === 1);
+    el.querySelector(".ic").textContent = v == null ? "–" : v ? "✓" : "○";
+  }
+  $("rate").textContent = s.rate.toFixed(1) + " req/s · " + s.cycle_ms + " ms/cycle";
+  if (state.rec) $("rec").textContent = "■ Stop (" + s.rec_rows + " rows)";
+  renderBits(s.raw);
+  drawAll();
+}
+function bcd(hex) { return hex.replace(/\s/g, "").slice(0, 10); }
+function onState(st) {
+  state = st;
+  const live = st.link === "live", busy = st.link === "connecting";
+  $("link").textContent = st.link + (st.mock ? " (mock)" : "");
+  $("ldot").style.background = live ? css("--good") : st.link === "error" ? css("--critical") : busy ? css("--warning") : css("--muted");
+  $("conn").textContent = live || busy ? "Disconnect" : "Connect";
+  $("conn").className = live || busy ? "" : "primary";
+  $("conn").disabled = busy;
+  $("rec").disabled = !live;
+  $("rec").className = st.rec ? "rec-on" : "";
+  $("rec").textContent = st.rec ? "■ Stop (" + st.rec_rows + " rows)" : "● Record";
+  $("preset").disabled = !!st.rec;
+  $("errs").textContent = st.errors + (st.errors === 1 ? " error" : " errors");
+  if (document.activeElement !== $("port") && st.port) $("port").value = st.port;
+  $("ver").value = st.ver; $("mock").checked = st.mock; $("preset").value = st.preset;
+  const e = $("ecu"); e.textContent = "";
+  const add = (k, v) => { const b = document.createElement("b"); b.textContent = k + " "; e.append(b, document.createTextNode(v), document.createElement("br")); };
+  if (st.adapter) add("Adapter", st.adapter);
+  if (st.vin) add("VIN", st.vin);
+  if (st.ident) { add("Software", bcd(st.ident)); add("Ident", st.ident); }
+  add("TPS zero / WOT", st.tps_closed + " / " + st.tps_wot);
+  if (st.rec) add("Recording", st.rec);
+  if (!e.childNodes.length) e.textContent = "not connected";
+  if (st.msg) {
+    const l = $("log");
+    if (!l.lastChild || l.lastChild.textContent !== st.msg) {
+      const d = document.createElement("div"); d.textContent = st.msg; l.appendChild(d);
+      while (l.childNodes.length > 60) l.removeChild(l.firstChild);
+      l.scrollTop = l.scrollHeight;
+    }
+  }
+}
+function cmd(o) { return fetch("/api/cmd", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }); }
+$("conn").onclick = () => {
+  if (state.link === "live" || state.link === "connecting") return cmd({ op: "disconnect" });
+  buf.length = 0;
+  cmd({ op: "connect", port: $("port").value.trim(), ver: $("ver").value, mock: $("mock").checked, preset: $("preset").value });
+};
+$("rec").onclick = () => cmd({ op: "record" });
+$("preset").onchange = () => { buf.length = 0; cmd({ op: "preset", preset: $("preset").value }); };
+
+fetch("/api/state").then(r => r.json()).then(j => {
+  for (const [name, lids] of Object.entries(j.presets)) {
+    const o = document.createElement("option"); o.value = name; o.textContent = name + " (" + lids.join(" ") + ")";
+    $("preset").appendChild(o);
+  }
+  onState(j.state);
+  const es = new EventSource("/events");
+  es.addEventListener("state", e => onState(JSON.parse(e.data)));
+  es.addEventListener("sample", e => onSample(JSON.parse(e.data)));
+  es.onerror = () => { $("link").textContent = "server lost"; $("ldot").style.background = css("--critical"); };
+});
+</script>
+</body>
+</html>

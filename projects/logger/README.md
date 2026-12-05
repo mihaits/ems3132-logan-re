@@ -12,6 +12,7 @@ car or a real ELM327 yet.** Values are only trustworthy after the first-run chec
 | File | Contents |
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
+| [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8). Stdlib only, works offline, `--mock` for no hardware |
 | [logger.py](logger.py) | the logger (pyserial, or `--port bt:<MAC>` for a Bluetooth adapter over RFCOMM on Linux). `--probe`, `--lids A2,A4`, `--session`, `--ver e3/e2`, `--raw`, `--mock` |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`
