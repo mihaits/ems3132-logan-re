@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+ram	0xfd3c	diag_status_word1	no match
+ram	0xfd40	dtc_control_word	no match
+cal	0x1812	diag_model_load_rpm_min	no match

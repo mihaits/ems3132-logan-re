@@ -1,0 +1,18 @@
+section	e2_addr	name	reason
+functions	0x13dd02	hw_init_cc27_sampler	no match
+functions	0x117d78	hw_ign_outputs_init	no match
+functions	0x11846e	os_dispatch	no match
+functions	0x1182a8	os_tick_alarms	no match
+functions	0x11821e	os_alarm_4s	no match
+functions	0x13de3e	os_isr_dummy_reti	no match
+functions	0x13dde4	os_boot_svc_flash_write	no match
+functions	0x138aac	os_job_dummy	no match
+functions	0x13de40	nv_write_u8_cs	no match
+functions	0x13de58	nv_write_u16_cs	no match
+functions	0x13de80	lib_store_triple_w	no match
+functions	0x13decc	lib_store_triple_b	no match
+functions	0x13dede	lib_store_pair_93_b	no match
+functions	0x13e84e	lib_mul_u16_q15_sat	no match
+ram	0xfd5a	os_flags	no match
+cal	0x025e	os_cal_025e_copy	no match
+cal	0x7ffe	os_cal_programmed_word	no match

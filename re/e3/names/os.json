@@ -1,0 +1,1820 @@
+{
+ "functions": {
+  "0x11858e": {
+   "name": "init_main",
+   "desc": "application init: HW drivers, NV restore, alarms, then scheduler loop",
+   "conf": "med",
+   "e2": "0x118576",
+   "port": "neighbour"
+  },
+  "0x11801e": {
+   "name": "hw_init_capcom_timers",
+   "desc": "T1/T8 reset+start, TxI=3 (4us), T1IC/T8IC ILVL13; T1=system time base",
+   "conf": "high",
+   "e2": "0x118058",
+   "port": "hash_L0"
+  },
+  "0x13e93c": {
+   "name": "hw_init_os_tick_cc26",
+   "desc": "CC26 compare mode1 on T8, CC26=T1+250 -> 1 ms system interrupt",
+   "conf": "high",
+   "e2": "0x13dcea",
+   "port": "neighbour"
+  },
+  "0x117924": {
+   "name": "hw_init_adc_pec",
+   "desc": "ADC auto-scan ch15..0 via PEC0 into 0xF97A.. (ch n at 0xF998-2n), ADCON=0x2AF",
+   "conf": "high",
+   "e2": "0x11795e",
+   "port": "hash_L1"
+  },
+  "0x118000": {
+   "name": "hw_init_ssc",
+   "desc": "SSC (SPI) master init SSCCON=0x4610, P3.13/P3.9 outputs, SSC int levels",
+   "conf": "high",
+   "e2": "0x11803a",
+   "port": "hash_L2"
+  },
+  "0x118d8c": {
+   "name": "hw_init_ssc_cs",
+   "desc": "P6.5 SPI chip-select output, kicks SSC TX interrupt",
+   "conf": "med",
+   "e2": "0x118cd4",
+   "port": "hash_L2"
+  },
+  "0x117fac": {
+   "name": "hw_init_ports",
+   "desc": "port P3/P4/P6/P7/P8 data/dir/open-drain init + SPI output image 0xFDB4=0x800",
+   "conf": "med",
+   "e2": "0x117fe6",
+   "port": "hash_L1"
+  },
+  "0x117c5e": {
+   "name": "hw_spi_out_build",
+   "desc": "builds SPI low-side-driver command bytes 0xF740..0xF747 from 16-bit output mask",
+   "conf": "med",
+   "e2": "0x117c98",
+   "port": "hash_L2"
+  },
+  "0x117f86": {
+   "name": "init_wait_supply",
+   "desc": "wait <=150 ms (srvwdt) until A/D ch8 (0xF988) >= 0xD5",
+   "conf": "med",
+   "e2": "0x117fc0",
+   "port": "neighbour"
+  },
+  "0x117e76": {
+   "name": "hw_outputs_off_cc11_14",
+   "desc": "CC11..CC14 (P2.11-14, injectors?) forced inactive; CC25, XP1IC/XP2IC sw-int setup",
+   "conf": "low",
+   "e2": "0x117eb0",
+   "port": "neighbour"
+  },
+  "0x11a1ec": {
+   "name": "can_init",
+   "desc": "CAN driver state init (0xF6CB.., 0xF81A)",
+   "conf": "med",
+   "e2": "0x11a11c",
+   "port": "neighbour"
+  },
+  "0x117d96": {
+   "name": "init_supply_debounce",
+   "desc": "0xF754=32, clear FD62.5",
+   "conf": "low",
+   "e2": "0x117dd0",
+   "port": "hash_L2"
+  },
+  "0x117e60": {
+   "name": "init_adc_minmax",
+   "desc": "0xF958/0xF95A=0x3FF",
+   "conf": "low",
+   "e2": "0x117e9a",
+   "port": "hash_L1"
+  },
+  "0x117946": {
+   "name": "os_stub",
+   "desc": "empty function",
+   "conf": "high",
+   "e2": "0x117980",
+   "port": "hash_L0"
+  },
+  "0x117f1e": {
+   "name": "io_debounce_p2_inputs",
+   "desc": "debounced P2 inputs (mask 0x3A8) -> 0xFDB6",
+   "conf": "med",
+   "e2": "0x117f58",
+   "port": "hash_L0"
+  },
+  "0x118cbc": {
+   "name": "init_probe_cc15_input",
+   "desc": "measures CC15/P2.15 edge period at start, sets FD06.10",
+   "conf": "low",
+   "e2": "0x118c04",
+   "port": "hash_L0"
+  },
+  "0x128700": {
+   "name": "init_engine_sw",
+   "desc": "software init: NV restore, module init lists, alarm init",
+   "conf": "med",
+   "e2": "0x128ae4",
+   "port": "neighbour"
+  },
+  "0x1387c6": {
+   "name": "init_nvram_restore",
+   "desc": "checks RAM checksum / EEPROM-emulation image and restores NV RAM",
+   "conf": "med",
+   "e2": "0x137ce8",
+   "port": "hash_L2"
+  },
+  "0x11e000": {
+   "name": "init_clear_flags_fd6c",
+   "desc": "clears flag bytes 0xFD6C..0xFD7B",
+   "conf": "med",
+   "e2": "0x120000",
+   "port": "hash_L1"
+  },
+  "0x12c516": {
+   "name": "init_modules_list1",
+   "desc": "calls ~42 module init functions",
+   "conf": "med",
+   "e2": "0x12c90c",
+   "port": "neighbour"
+  },
+  "0x12c5e8": {
+   "name": "init_modules_list2",
+   "desc": "calls ~42 module reset functions (also from 0x129D82)",
+   "conf": "med",
+   "e2": "0x12c9d6",
+   "port": "neighbour"
+  },
+  "0x13ec30": {
+   "name": "os_reset_reason_update",
+   "desc": "updates reset-reason counters 0xE62E..0xE632 from 0xE7AC pair / run marker 0xE7B0",
+   "conf": "high",
+   "e2": "0x13dffe",
+   "port": "hash_L0"
+  },
+  "0x117e14": {
+   "name": "hw_ign_outputs_off",
+   "desc": "ign outputs off (0x117D78) + driver error counters 0xE63E/0xE640",
+   "conf": "low",
+   "e2": "0x117e4e",
+   "port": "hash_L2"
+  },
+  "0x118c6c": {
+   "name": "hw_init_cc0_output",
+   "desc": "P2.0 CC0 output init (IE off)",
+   "conf": "med",
+   "e2": "0x118bb4",
+   "port": "hash_L0"
+  },
+  "0x118c82": {
+   "name": "hw_cc0_output_off",
+   "desc": "CC0 int off, mode 0, P2.0 low",
+   "conf": "med",
+   "e2": "0x118bca",
+   "port": "hash_L0"
+  },
+  "0x1179e4": {
+   "name": "hw_init_crank_timers",
+   "desc": "GPT1/GPT2, PEC1/6/7, CC24/CC17, T0/T7 tooth-counter setup (crank front-end)",
+   "conf": "med",
+   "e2": "0x117a1e",
+   "port": "hash_L1"
+  },
+  "0x1192b2": {
+   "name": "hw_init_cc6_capture",
+   "desc": "P2.6 capture rising edge (T1), CC6IC=0x54",
+   "conf": "high",
+   "e2": "0x1191fa",
+   "port": "hash_L0"
+  },
+  "0x11ca3a": {
+   "name": "hw_init_cc7_capture",
+   "desc": "P2.7 capture falling edge (T1), CC7IC=0x4F",
+   "conf": "high",
+   "e2": "0x13dd40",
+   "port": "gap_sim"
+  },
+  "0x118c04": {
+   "name": "hw_init_pwm0",
+   "desc": "PWM channel 0 on P7.0 init",
+   "conf": "med",
+   "e2": "0x118b4c",
+   "port": "hash_L0"
+  },
+  "0x118c28": {
+   "name": "hw_pwm0_off",
+   "desc": "stop PWM0, P7.0 high, PWMIC IE off",
+   "conf": "med",
+   "e2": "0x118b70",
+   "port": "hash_L0"
+  },
+  "0x118c3a": {
+   "name": "hw_init_cc28_output",
+   "desc": "P7.4 CC28 compare mode 2 on T8, CC28IC IE",
+   "conf": "med",
+   "e2": "0x118b82",
+   "port": "hash_L2"
+  },
+  "0x118830": {
+   "name": "hw_init_spi_inputs",
+   "desc": "SPI diag state init, trap 0x60 (CC22 sequencer)",
+   "conf": "low",
+   "e2": "0x118778",
+   "port": "hash_L2"
+  },
+  "0x118bc4": {
+   "name": "hw_spi_diag_reset",
+   "desc": "clears SPI driver diagnostic RAM 0xF8DA..0xF8EC and sends output image",
+   "conf": "low",
+   "e2": "0x118b0c",
+   "port": "hash_L2"
+  },
+  "0x118ebe": {
+   "name": "init_vbat_params",
+   "desc": "copies cal 0x2F6E..0x2F8E, filtered supply 0xF87A, trap 0x48",
+   "conf": "low",
+   "e2": "0x118e06",
+   "port": "hash_L2"
+  },
+  "0x118f80": {
+   "name": "vbat_params_4ms",
+   "desc": "4 ms: filters supply voltage 0xF87A, selects cal params into 0xF882..0xF886",
+   "conf": "low",
+   "e2": "0x118ec8",
+   "port": "hash_L2"
+  },
+  "0x11824e": {
+   "name": "os_init_prescalers",
+   "desc": "tick prescalers 0xF706=2, 0xF707=33, 0xF708=250",
+   "conf": "high",
+   "e2": "0x118284",
+   "port": "neighbour"
+  },
+  "0x118216": {
+   "name": "os_init_alarms",
+   "desc": "enable all tasks (FD02=0xFFFF), initial alarm counters (load spreading)",
+   "conf": "med",
+   "e2": "0x118250",
+   "port": "neighbour"
+  },
+  "0x118428": {
+   "name": "os_scheduler_loop",
+   "desc": "idle loop: tick -> priority tasks (PRIOR on FD00) -> job queues A/B/C -> boot bg service",
+   "conf": "med",
+   "e2": "0x11845e",
+   "port": "neighbour"
+  },
+  "0x118266": {
+   "name": "os_tick",
+   "desc": "4 ms tick: WDT service, task bit9, alarm/prescaler processing",
+   "conf": "high",
+   "e2": "0x11829c",
+   "port": "hash_L1"
+  },
+  "0x118044": {
+   "name": "os_tick_wdt",
+   "desc": "WDTCON=0xF101 (30.7 ms), srvwdt, activate task bit 9",
+   "conf": "high",
+   "e2": "0x11807e",
+   "port": "hash_L0"
+  },
+  "0x118056": {
+   "name": "os_alarm_100ms",
+   "desc": "alarm 0: activate task bit1, reload 25 ticks (100 ms)",
+   "conf": "high",
+   "e2": "0x118090",
+   "port": "hash_L0"
+  },
+  "0x118068": {
+   "name": "os_presc_8ms",
+   "desc": "activate task bit7 every 8 ms",
+   "conf": "high",
+   "e2": "0x1180a2",
+   "port": "hash_L0"
+  },
+  "0x118072": {
+   "name": "os_alarm_16ms",
+   "desc": "activate task bit6, reload 2 (16 ms)",
+   "conf": "high",
+   "e2": "0x1180ac",
+   "port": "hash_L0"
+  },
+  "0x118082": {
+   "name": "os_alarm_32ms",
+   "desc": "activate bits 5,4 + post job0 (queue B), 32 ms",
+   "conf": "high",
+   "e2": "0x1180bc",
+   "port": "hash_L2"
+  },
+  "0x1180c4": {
+   "name": "os_alarm_64ms",
+   "desc": "activate bit3 + post job1 (queue B), 64 ms",
+   "conf": "high",
+   "e2": "0x1180fe",
+   "port": "hash_L2"
+  },
+  "0x1180fe": {
+   "name": "os_presc_128ms",
+   "desc": "post job2 (queue B) every 128 ms",
+   "conf": "high",
+   "e2": "0x118138",
+   "port": "hash_L2"
+  },
+  "0x11812a": {
+   "name": "os_alarm_256ms",
+   "desc": "post job3 (B) + job5 (C) every 256 ms",
+   "conf": "high",
+   "e2": "0x118164",
+   "port": "hash_L2"
+  },
+  "0x118186": {
+   "name": "os_alarm_512ms",
+   "desc": "post job6 (C) every 512 ms",
+   "conf": "high",
+   "e2": "0x1181c0",
+   "port": "hash_L2"
+  },
+  "0x1181b8": {
+   "name": "os_presc_1s",
+   "desc": "post job7 (C) every 1 s",
+   "conf": "high",
+   "e2": "0x1181f2",
+   "port": "callseq"
+  },
+  "0x1183a4": {
+   "name": "os_post_job_a",
+   "desc": "post job id r12 to queue A (1 slot)",
+   "conf": "high",
+   "e2": "0x1183da",
+   "port": "hash_L2"
+  },
+  "0x1183d0": {
+   "name": "os_post_job_b",
+   "desc": "post job id r12 to queue B (8 slots)",
+   "conf": "high",
+   "e2": "0x118406",
+   "port": "neighbour"
+  },
+  "0x1183fc": {
+   "name": "os_post_job_c",
+   "desc": "post job id r12 to queue C (8 slots)",
+   "conf": "high",
+   "e2": "0x118432",
+   "port": "neighbour"
+  },
+  "0x11824c": {
+   "name": "os_idle_hook",
+   "desc": "empty idle hook",
+   "conf": "high",
+   "e2": "0x118282",
+   "port": "neighbour"
+  },
+  "0x11824a": {
+   "name": "os_stub2",
+   "desc": "empty",
+   "conf": "high",
+   "e2": "0x118280",
+   "port": "neighbour"
+  },
+  "0x116112": {
+   "name": "os_isr_cc26_1ms",
+   "desc": "1 ms CC26 ISR: tick/10ms/XP1 dividers, ADC restart, supply sampling, trap 0x7F",
+   "conf": "high",
+   "e2": "0x11614c",
+   "port": "hash_L2"
+  },
+  "0x116376": {
+   "name": "os_isr_t1_ovf",
+   "desc": "T1 overflow counter 0xF8D4",
+   "conf": "high",
+   "e2": "0x1163b0",
+   "port": "neighbour"
+  },
+  "0x11637c": {
+   "name": "os_isr_t8_ovf",
+   "desc": "T8 overflow counter 0xF8D6",
+   "conf": "high",
+   "e2": "0x1163b6",
+   "port": "neighbour"
+  },
+  "0x116cde": {
+   "name": "os_isr_cc27_p210_sampler",
+   "desc": "CC27 every 4.1 ms shifts P2.10 into byte; every 8 -> 0xF89C + task bit10",
+   "conf": "med",
+   "e2": "0x116d18",
+   "port": "hash_L1"
+  },
+  "0x114cd4": {
+   "name": "os_isr_xp1_swint",
+   "desc": "4 ms software interrupt: continuation dispatcher jmpi [r12] in bank 0xFA3E",
+   "conf": "low",
+   "e2": "0x114cea",
+   "port": "hash_L1"
+  },
+  "0x1140bc": {
+   "name": "adc_isr_inject_done",
+   "desc": "ADEINT: ADC channel-injection complete, request mask 0xF99E, descriptors 0x110600",
+   "conf": "high",
+   "e2": "0x1140d2",
+   "port": "hash_L2"
+  },
+  "0x116c6a": {
+   "name": "os_isr_cc30_period",
+   "desc": "CC30 capture: period ring buffer 0xF89E[8]",
+   "conf": "med",
+   "e2": "0x116ca4",
+   "port": "neighbour"
+  },
+  "0x1140aa": {
+   "name": "os_trap5f_bank_fa14_init",
+   "desc": "trap 0x5F: preload register bank 0xFA14 (crank ISR, r8=0x44F8)",
+   "conf": "med",
+   "e2": "0x1140c0",
+   "port": "hash_L1"
+  },
+  "0x116d08": {
+   "name": "os_trap60_cc22_seq_start",
+   "desc": "trap 0x60: preload bank 0xFAE0 r0=0x464E, arm CC22 sequencer",
+   "conf": "med",
+   "e2": "0x116d42",
+   "port": "hash_L1"
+  },
+  "0x1168f0": {
+   "name": "os_trap48_cc19_init",
+   "desc": "trap 0x48: bank 0xFAB6 init (0xE786..), arm CC19",
+   "conf": "low",
+   "e2": "0x11692a",
+   "port": "hash_L1"
+  },
+  "0x1167d8": {
+   "name": "os_trap63_cc0_rearm",
+   "desc": "trap 0x63: bank 0xFA9A, re-arm CC0 compare from 0xF8B6",
+   "conf": "low",
+   "e2": "0x116812",
+   "port": "hash_L2"
+  },
+  "0x116d26": {
+   "name": "os_trap62_spi_diag_debounce",
+   "desc": "trap 0x62: debounce SPI driver status bits 0xF8E0 -> 0xF8E2",
+   "conf": "low",
+   "e2": "0x116d60",
+   "port": "hash_L1"
+  },
+  "0x114e28": {
+   "name": "inj_trap7d_outputs_rearm",
+   "desc": "trap 0x7D: re-arm CC11..CC14 compare (mode 6/T0), P2.11-14 high",
+   "conf": "med",
+   "e2": "0x114e3e",
+   "port": "hash_L0"
+  },
+  "0x1159cc": {
+   "name": "ign_trap7e_coil_adjust",
+   "desc": "trap 0x7E: CC1/CC2 +-60 adjust, re-arm CC8/CC9",
+   "conf": "low",
+   "e2": "0x1159de",
+   "port": "hash_L2"
+  },
+  "0x115abe": {
+   "name": "os_trap7f_1ms_routine",
+   "desc": "trap 0x7F from CC26 every 1 ms: A/D 0xF992, P2.1, dwell/supply logic",
+   "conf": "low",
+   "e2": "0x115b18",
+   "port": "hash_L2"
+  },
+  "0x11d214": {
+   "name": "os_fatal_trap64",
+   "desc": "trap 0x64: store reason ptr 0xE631 in 0xE7AC/0xE7AE and SRST",
+   "conf": "high",
+   "e2": "0x11bcca",
+   "port": "hash_L0"
+  },
+  "0x11d22e": {
+   "name": "os_fatal_trap65",
+   "desc": "trap 0x65: reason 0xE62E, SRST",
+   "conf": "high",
+   "e2": "0x11bce4",
+   "port": "neighbour"
+  },
+  "0x11d248": {
+   "name": "os_fatal_trap66",
+   "desc": "trap 0x66: reason 0xE62F (invalid state), SRST",
+   "conf": "high",
+   "e2": "0x11bcfe",
+   "port": "neighbour"
+  },
+  "0x13ec0c": {
+   "name": "os_fatal_64_a",
+   "desc": "trap 0x64 wrapper",
+   "conf": "high",
+   "e2": "0x13dfda",
+   "port": "neighbour"
+  },
+  "0x13ec10": {
+   "name": "os_fatal_64_b",
+   "desc": "trap 0x64 wrapper",
+   "conf": "high",
+   "e2": "0x13dfde",
+   "port": "neighbour"
+  },
+  "0x13ec14": {
+   "name": "os_fatal_64_c",
+   "desc": "trap 0x64 wrapper",
+   "conf": "high",
+   "e2": "0x13dfe2",
+   "port": "neighbour"
+  },
+  "0x12394c": {
+   "name": "os_power_off",
+   "desc": "controlled shutdown: IRQ off, clear run marker, release P6.6 (main relay), wait low voltage, SRST",
+   "conf": "low",
+   "e2": "0x13dd62",
+   "port": "gap_sim"
+  },
+  "0x13e99c": {
+   "name": "os_power_off_voltage_low",
+   "desc": "8-sample ADC average < 0x8E ?",
+   "conf": "med",
+   "e2": "0x13dd96",
+   "port": "gap_sim"
+  },
+  "0x13e7fe": {
+   "name": "os_reset_clean",
+   "desc": "clear run marker and SRST",
+   "conf": "high",
+   "e2": "0x13dbac",
+   "port": "hash_L0"
+  },
+  "0x13e80a": {
+   "name": "os_run_marker_clear",
+   "desc": "0xE7B0/0xE7B2 = 0",
+   "conf": "high",
+   "e2": "0x13dbb8",
+   "port": "callseq"
+  },
+  "0x121030": {
+   "name": "os_srst_loop",
+   "desc": "software reset loop",
+   "conf": "med",
+   "e2": "0x13dd38",
+   "port": "gap_sim"
+  },
+  "0x13ecba": {
+   "name": "os_reset_counters_clear",
+   "desc": "clear 0xE62E..0xE633",
+   "conf": "high",
+   "e2": "0x13e088",
+   "port": "hash_L0"
+  },
+  "0x11bda0": {
+   "name": "os_wdt_reset_cnt_clear",
+   "desc": "0xE630=0",
+   "conf": "med",
+   "e2": "0x11bcc4",
+   "port": "hash_L0"
+  },
+  "0x118650": {
+   "name": "hw_outputs_safe_state",
+   "desc": "all outputs off/safe (called by boot before reprogramming, table 0x110472)",
+   "conf": "med",
+   "e2": "0x118624",
+   "port": "neighbour"
+  },
+  "0x1186ca": {
+   "name": "hw_outputs_off_powerdown",
+   "desc": "outputs off with WDT 82 ms (power down)",
+   "conf": "med",
+   "e2": "0x118698",
+   "port": "hash_L2"
+  },
+  "0x13ed60": {
+   "name": "os_far_call",
+   "desc": "push r5; push r4; rets -> far indirect call to r5:r4",
+   "conf": "high",
+   "e2": "0x13e12e",
+   "port": "hash_L0"
+  },
+  "0x11bd72": {
+   "name": "os_task11_kline",
+   "desc": "task bit11: boot K-line protocol service [0x212]=0x1E0C",
+   "conf": "high",
+   "e2": "0x11bc96",
+   "port": "hash_L0"
+  },
+  "0x11bd84": {
+   "name": "os_boot_svc_216",
+   "desc": "calls boot service [0x216] (4 ms K-line housekeeping)",
+   "conf": "med",
+   "e2": "0x11bca8",
+   "port": "hash_L0"
+  },
+  "0x13ea52": {
+   "name": "os_boot_svc_flash_20a",
+   "desc": "calls boot service [0x20A] with 2 args",
+   "conf": "med",
+   "e2": "0x13de18",
+   "port": "hash_L0"
+  },
+  "0x13e8b8": {
+   "name": "os_hook_task9_ph0",
+   "desc": "4 ms hook: boot svc 0x216, P2 debounce, SPI refresh, vbat params",
+   "conf": "med",
+   "e2": "0x13dc66",
+   "port": "hash_L0"
+  },
+  "0x13e8ce": {
+   "name": "os_hook_task7",
+   "desc": "8 ms hook: boot svc [0x222], 0x11B6CE",
+   "conf": "med",
+   "e2": "0x13dc7c",
+   "port": "hash_L0"
+  },
+  "0x13e8e8": {
+   "name": "os_hook_task6",
+   "desc": "16 ms hook: 0x117DDC, 0x119034",
+   "conf": "med",
+   "e2": "0x13dc96",
+   "port": "neighbour"
+  },
+  "0x13e8f6": {
+   "name": "os_hook_task4",
+   "desc": "32 ms hook: 0x11A09E, 0x11B76C",
+   "conf": "med",
+   "e2": "0x13dca4",
+   "port": "callseq"
+  },
+  "0x13e904": {
+   "name": "os_hook_task3",
+   "desc": "64 ms hook: 0xF772 <- cal 0x25E",
+   "conf": "med",
+   "e2": "0x13dcb2",
+   "port": "hash_L2"
+  },
+  "0x13e912": {
+   "name": "os_hook_job2",
+   "desc": "128 ms hook: 0x11B7A4",
+   "conf": "med",
+   "e2": "0x13dcc0",
+   "port": "hash_L0"
+  },
+  "0x13e922": {
+   "name": "os_hook_job6",
+   "desc": "empty hook",
+   "conf": "high",
+   "e2": "0x13dcd0",
+   "port": "callseq"
+  },
+  "0x13e928": {
+   "name": "os_hook_job7",
+   "desc": "1 s hook: decrement 0xF6D9",
+   "conf": "med",
+   "e2": "0x13dcd6",
+   "port": "neighbour"
+  },
+  "0x13e936": {
+   "name": "os_hook_job8",
+   "desc": "empty hook",
+   "conf": "high",
+   "e2": "0x13dce4",
+   "port": "callseq"
+  },
+  "0x13e870": {
+   "name": "os_hook_power_on",
+   "desc": "power-state hook: PWM0 init, boot svc [0x21E], CC outputs enable (DP2)",
+   "conf": "med",
+   "e2": "0x13dc1e",
+   "port": "hash_L2"
+  },
+  "0x13e8a2": {
+   "name": "os_hook_power_down",
+   "desc": "PWM0 off, DP2 outputs to input",
+   "conf": "med",
+   "e2": "0x13dc50",
+   "port": "hash_L0"
+  },
+  "0x1287de": {
+   "name": "pwr_state_machine",
+   "desc": "ECU power/key state machine 0xE34E (init/run/afterrun/shutdown+EEPROM write)",
+   "conf": "med",
+   "e2": "0x128baa",
+   "port": "neighbour"
+  },
+  "0x139148": {
+   "name": "os_task15_tdc",
+   "desc": "task bit15, every 180 deg crank (teeth 15/45/75/105), 2 phases",
+   "conf": "high",
+   "e2": "0x13866a",
+   "port": "neighbour"
+  },
+  "0x1391ee": {
+   "name": "os_task14_cc0",
+   "desc": "task bit14, CC0 event -> 0x12E90C",
+   "conf": "med",
+   "e2": "0x138706",
+   "port": "neighbour"
+  },
+  "0x1391f8": {
+   "name": "os_task13_tdc",
+   "desc": "task bit13, every 180 deg crank (teeth 20/50/80/110)",
+   "conf": "med",
+   "e2": "0x13870c",
+   "port": "neighbour"
+  },
+  "0x13a648": {
+   "name": "os_task12_cyl",
+   "desc": "task bit12, every 180 deg crank, per-cylinder processing (0xF777)",
+   "conf": "high",
+   "e2": "0x139b56",
+   "port": "hash_L1"
+  },
+  "0x139228": {
+   "name": "os_task10_33ms",
+   "desc": "task bit10, every 8 CC27 samples (32.8 ms) -> 0x121BA4",
+   "conf": "high",
+   "e2": "0x138732",
+   "port": "neighbour"
+  },
+  "0x139276": {
+   "name": "os_task9_4ms",
+   "desc": "task bit9, 4 ms tick, 3 phases",
+   "conf": "med",
+   "e2": "0x138780",
+   "port": "neighbour"
+  },
+  "0x1393ea": {
+   "name": "os_task8_10ms",
+   "desc": "task bit8, 10 ms from CC26",
+   "conf": "high",
+   "e2": "0x1388c2",
+   "port": "neighbour"
+  },
+  "0x13932a": {
+   "name": "os_task7_8ms",
+   "desc": "task bit7, 8 ms, 4 phases (0xE504)",
+   "conf": "high",
+   "e2": "0x138802",
+   "port": "hash_L1"
+  },
+  "0x1393f4": {
+   "name": "os_task6_16ms",
+   "desc": "task bit6, 16 ms, 3 phases",
+   "conf": "high",
+   "e2": "0x1388cc",
+   "port": "hash_L1"
+  },
+  "0x13947e": {
+   "name": "os_task5_32ms",
+   "desc": "task bit5, 32 ms",
+   "conf": "high",
+   "e2": "0x138956",
+   "port": "neighbour"
+  },
+  "0x139484": {
+   "name": "os_task4_32ms",
+   "desc": "task bit4, 32 ms",
+   "conf": "high",
+   "e2": "0x13895c",
+   "port": "hash_L0"
+  },
+  "0x1394d8": {
+   "name": "os_task3_64ms",
+   "desc": "task bit3, 64 ms",
+   "conf": "high",
+   "e2": "0x1389b0",
+   "port": "hash_L0"
+  },
+  "0x11a1fa": {
+   "name": "os_task2_can",
+   "desc": "task bit2, CAN event (XP0)",
+   "conf": "high",
+   "e2": "0x11a12a",
+   "port": "neighbour"
+  },
+  "0x1394fc": {
+   "name": "os_task1_100ms",
+   "desc": "task bit1, 100 ms",
+   "conf": "med",
+   "e2": "0x1389d4",
+   "port": "neighbour"
+  },
+  "0x13922e": {
+   "name": "os_task0_cc22",
+   "desc": "task bit0, end of CC22 sequence, 3 phases",
+   "conf": "high",
+   "e2": "0x138738",
+   "port": "hash_L1"
+  },
+  "0x1394ba": {
+   "name": "os_job0_32ms",
+   "desc": "job0, 32 ms queue B",
+   "conf": "high",
+   "e2": "0x138992",
+   "port": "hash_L0"
+  },
+  "0x1394ee": {
+   "name": "os_job1_64ms",
+   "desc": "job1, 64 ms queue B",
+   "conf": "high",
+   "e2": "0x1389c6",
+   "port": "neighbour"
+  },
+  "0x13951c": {
+   "name": "os_job2_128ms",
+   "desc": "job2, 128 ms queue B",
+   "conf": "high",
+   "e2": "0x1389e6",
+   "port": "hash_L0"
+  },
+  "0x139560": {
+   "name": "os_job3_256ms",
+   "desc": "job3, 256 ms queue B",
+   "conf": "high",
+   "e2": "0x138a2a",
+   "port": "neighbour"
+  },
+  "0x13956a": {
+   "name": "os_job5_256ms",
+   "desc": "job5, 256 ms queue C",
+   "conf": "high",
+   "e2": "0x138a34",
+   "port": "neighbour"
+  },
+  "0x139578": {
+   "name": "os_job6_512ms",
+   "desc": "job6, 512 ms queue C",
+   "conf": "high",
+   "e2": "0x138a42",
+   "port": "hash_L0"
+  },
+  "0x13959a": {
+   "name": "os_job7_1s",
+   "desc": "job7, 1 s queue C",
+   "conf": "high",
+   "e2": "0x138a64",
+   "port": "hash_L2"
+  },
+  "0x1395d6": {
+   "name": "os_job8_4s",
+   "desc": "job8, 4 s queue C",
+   "conf": "high",
+   "e2": "0x138aa0",
+   "port": "neighbour"
+  },
+  "0x1136dc": {
+   "name": "crank_tooth_act_task15",
+   "desc": "crank tooth handler: activates task bit15",
+   "conf": "med",
+   "e2": "0x1136e8",
+   "port": "hash_L2"
+  },
+  "0x113ada": {
+   "name": "crank_tooth_act_task13",
+   "desc": "crank tooth handler (reads CAPREL): activates task bit13",
+   "conf": "med",
+   "e2": "0x113ae6",
+   "port": "hash_L2"
+  },
+  "0x113a62": {
+   "name": "crank_tooth_act_task12_a",
+   "desc": "crank tooth handler: activates task bit12 (teeth 26/86)",
+   "conf": "med",
+   "e2": "0x113a6e",
+   "port": "hash_L2"
+  },
+  "0x113dec": {
+   "name": "crank_tooth_act_task12_b",
+   "desc": "crank tooth handler: activates task bit12 (teeth 56/116)",
+   "conf": "med",
+   "e2": "0x113e02",
+   "port": "hash_L2"
+  },
+  "0x13a41c": {
+   "name": "os_task12_enable_ctrl",
+   "desc": "enables/disables task bit12 via FD02.12",
+   "conf": "med",
+   "e2": "0x13992a",
+   "port": "hash_L2"
+  },
+  "0x13eb4e": {
+   "name": "nv_checksum_check",
+   "desc": "verify 0xE780 + sum(0xE7C0..0xE7FF) == 0x539C (PSW.USR0=bad)",
+   "conf": "high",
+   "e2": "0x13df1c",
+   "port": "hash_L0"
+  },
+  "0x13eb64": {
+   "name": "nv_checksum_update",
+   "desc": "recompute 0xE780",
+   "conf": "high",
+   "e2": "0x13df32",
+   "port": "hash_L0"
+  },
+  "0x13ec18": {
+   "name": "nv_checksum_sum",
+   "desc": "byte sum 0xE7C0..0xE7FF",
+   "conf": "high",
+   "e2": "0x13dfe6",
+   "port": "callseq"
+  },
+  "0x13eb74": {
+   "name": "nv_clear_e7c0",
+   "desc": "clear 0xE7C0..0xE7FF, cs=0xFFFF",
+   "conf": "high",
+   "e2": "0x13df42",
+   "port": "hash_L0"
+  },
+  "0x13eb8e": {
+   "name": "nv_clear_e780",
+   "desc": "clear 0xE780..0xE79F and 0xFDFA",
+   "conf": "high",
+   "e2": "0x13df5c",
+   "port": "hash_L0"
+  },
+  "0x13ebb8": {
+   "name": "nv_clear_e7a0",
+   "desc": "clear 0xE7A0..0xE7BF and 0xFDFC..",
+   "conf": "high",
+   "e2": "0x13df86",
+   "port": "hash_L0"
+  },
+  "0x13ebe2": {
+   "name": "nv_clear_e61e",
+   "desc": "clear 0xE61E..0xE77D and 0xFDD0..0xFDF9",
+   "conf": "high",
+   "e2": "0x13dfb0",
+   "port": "hash_L0"
+  },
+  "0x12114e": {
+   "name": "lib_check_triple_w",
+   "desc": "check triple (USR0)",
+   "conf": "med",
+   "e2": "0x13de9c",
+   "port": "gap_sim"
+  },
+  "0x13eb1e": {
+   "name": "lib_check_triple_b",
+   "desc": "check byte triple (USR0)",
+   "conf": "med",
+   "e2": "0x13deec",
+   "port": "neighbour"
+  },
+  "0x11eecc": {
+   "name": "lib_store_pair_6393",
+   "desc": "store v, v-0x6393",
+   "conf": "med",
+   "e2": "0x13de90",
+   "port": "similar"
+  },
+  "0x13eaea": {
+   "name": "lib_check_pair_6393",
+   "desc": "check [a]==[b]+0x6393 (USR0=bad)",
+   "conf": "high",
+   "e2": "0x13deb8",
+   "port": "callseq"
+  },
+  "0x13eb3a": {
+   "name": "lib_check_pair_93_b",
+   "desc": "byte pair check",
+   "conf": "high",
+   "e2": "0x13df08",
+   "port": "hash_L0"
+  },
+  "0x13e818": {
+   "name": "nv_check_eep_wrap",
+   "desc": "calls 0x118D72, returns USR0",
+   "conf": "med",
+   "e2": "0x13dbc6",
+   "port": "neighbour"
+  },
+  "0x13e828": {
+   "name": "lib_clr_usr0",
+   "desc": "clear PSW.USR0",
+   "conf": "high",
+   "e2": "0x13dbd6",
+   "port": "neighbour"
+  },
+  "0x13ed66": {
+   "name": "lib_read_far_u32",
+   "desc": "r11:r10 = *(u32 far*)r5:r4",
+   "conf": "high",
+   "e2": "0x13e134",
+   "port": "hash_L0"
+  },
+  "0x13ed50": {
+   "name": "lib_memcpy_w",
+   "desc": "copy r14 words r13->r12",
+   "conf": "high",
+   "e2": "0x13e11e",
+   "port": "hash_L0"
+  },
+  "0x13ecd0": {
+   "name": "lib_memcpy_b",
+   "desc": "copy r14 bytes r13->r12",
+   "conf": "high",
+   "e2": "0x13e09e",
+   "port": "hash_L0"
+  },
+  "0x13ed74": {
+   "name": "lib_mul32",
+   "desc": "32x32 multiply low 32 bits",
+   "conf": "high",
+   "e2": "0x13e142",
+   "port": "hash_L0"
+  },
+  "0x13ed94": {
+   "name": "lib_div_s32",
+   "desc": "signed 32/32 divide",
+   "conf": "high",
+   "e2": "0x13e162",
+   "port": "hash_L0"
+  },
+  "0x13edfa": {
+   "name": "lib_div_u32",
+   "desc": "unsigned 32/32 divide",
+   "conf": "high",
+   "e2": "0x13e1c8",
+   "port": "hash_L0"
+  },
+  "0x13ee14": {
+   "name": "lib_div_u32_long",
+   "desc": "32/32 divide helper (normalise)",
+   "conf": "high",
+   "e2": "0x13e1e2",
+   "port": "hash_L0"
+  },
+  "0x13ee6c": {
+   "name": "lib_mod_s32",
+   "desc": "signed 32-bit remainder",
+   "conf": "high",
+   "e2": "0x13e23a",
+   "port": "hash_L0"
+  },
+  "0x13ef24": {
+   "name": "lib_mod_u32",
+   "desc": "unsigned 32-bit remainder",
+   "conf": "high",
+   "e2": "0x13e2f2",
+   "port": "hash_L0"
+  },
+  "0x13ecf4": {
+   "name": "lib_rand",
+   "desc": "LCG 0x41C64E6D/0x3039, seed 0xF79C",
+   "conf": "high",
+   "e2": "0x13e0c2",
+   "port": "hash_L1"
+  },
+  "0x13ed42": {
+   "name": "lib_srand",
+   "desc": "seed 0xF79C=r12",
+   "conf": "high",
+   "e2": "0x13e110",
+   "port": "hash_L1"
+  },
+  "0x13efa4": {
+   "name": "lib_axis_search_u8_x",
+   "desc": "byte axis search X (0xF687, 0xF792/0xF794, FD52.8)",
+   "conf": "high",
+   "e2": "0x13e372",
+   "port": "hash_L2"
+  },
+  "0x13eff4": {
+   "name": "lib_axis_search_u8_y",
+   "desc": "byte axis search Y (0xF686/0xF688, 0xF78E/0xF790, FD52.9)",
+   "conf": "high",
+   "e2": "0x13e3c2",
+   "port": "hash_L2"
+  },
+  "0x13f048": {
+   "name": "lib_axis_search_u16_x",
+   "desc": "word axis search X",
+   "conf": "high",
+   "e2": "0x13e416",
+   "port": "hash_L2"
+  },
+  "0x13f1a8": {
+   "name": "lib_axis_search_u8_noint",
+   "desc": "byte axis search, index only",
+   "conf": "high",
+   "e2": "0x13e576",
+   "port": "hash_L0"
+  },
+  "0x13f096": {
+   "name": "lib_interp1d_u8",
+   "desc": "1D byte table interpolation",
+   "conf": "high",
+   "e2": "0x13e464",
+   "port": "hash_L2"
+  },
+  "0x13f0b2": {
+   "name": "lib_interp1d_u16",
+   "desc": "1D word table interpolation",
+   "conf": "high",
+   "e2": "0x13e480",
+   "port": "hash_L2"
+  },
+  "0x13f0cc": {
+   "name": "lib_interp2d_u8",
+   "desc": "2D byte map bilinear",
+   "conf": "high",
+   "e2": "0x13e49a",
+   "port": "hash_L2"
+  },
+  "0x13f11a": {
+   "name": "lib_interp2d_u16",
+   "desc": "2D word map bilinear",
+   "conf": "high",
+   "e2": "0x13e4e8",
+   "port": "hash_L2"
+  },
+  "0x13f164": {
+   "name": "lib_interp_x",
+   "desc": "a+(b-a)*fracX",
+   "conf": "high",
+   "e2": "0x13e532",
+   "port": "neighbour"
+  },
+  "0x13f186": {
+   "name": "lib_interp_y",
+   "desc": "a+(b-a)*fracY",
+   "conf": "high",
+   "e2": "0x13e554",
+   "port": "neighbour"
+  },
+  "0x13f1f8": {
+   "name": "lib_table_u16_at_index",
+   "desc": "word at searched index",
+   "conf": "high",
+   "e2": "0x13e59c",
+   "port": "hash_L0"
+  },
+  "0x13e65a": {
+   "name": "lib_interp1d_u8_equidistant",
+   "desc": "1D byte table, equidistant axis",
+   "conf": "high",
+   "e2": "0x13da38",
+   "port": "hash_L0"
+  },
+  "0x13e69a": {
+   "name": "lib_interp2d_u8_equidistant",
+   "desc": "2D byte map, equidistant axes",
+   "conf": "high",
+   "e2": "0x13da78",
+   "port": "hash_L0"
+  },
+  "0x13e746": {
+   "name": "lib_axis_save_x",
+   "desc": "save X search state",
+   "conf": "high",
+   "e2": "0x13db24",
+   "port": "neighbour"
+  },
+  "0x13e764": {
+   "name": "lib_axis_restore_x",
+   "desc": "restore X search state",
+   "conf": "high",
+   "e2": "0x13db42",
+   "port": "callseq"
+  },
+  "0x13f204": {
+   "name": "lib_add_s16_sat",
+   "desc": "signed saturating add",
+   "conf": "high",
+   "e2": "0x13e5a8",
+   "port": "hash_L0"
+  },
+  "0x13f22e": {
+   "name": "lib_add_s16_sat_pos",
+   "desc": "add clamp 0x7FFF",
+   "conf": "high",
+   "e2": "0x13e5d2",
+   "port": "hash_L0"
+  },
+  "0x13f23e": {
+   "name": "lib_add_u8_s8_sat",
+   "desc": "u8+s8 clamp 0..255",
+   "conf": "high",
+   "e2": "0x13e5e2",
+   "port": "hash_L0"
+  },
+  "0x13f25e": {
+   "name": "lib_add_u8_sat",
+   "desc": "u8+u8 clamp 255",
+   "conf": "high",
+   "e2": "0x13e602",
+   "port": "hash_L0"
+  },
+  "0x13f26c": {
+   "name": "lib_add_u16_s16_sat",
+   "desc": "u16+s16 clamp 0..0xFFFF",
+   "conf": "high",
+   "e2": "0x13e610",
+   "port": "hash_L0"
+  },
+  "0x13f290": {
+   "name": "lib_add_u16_sat",
+   "desc": "u16+u16 clamp",
+   "conf": "high",
+   "e2": "0x13e634",
+   "port": "hash_L0"
+  },
+  "0x13f2a0": {
+   "name": "lib_add_s32_sat",
+   "desc": "s32 saturating add",
+   "conf": "high",
+   "e2": "0x13e644",
+   "port": "hash_L0"
+  },
+  "0x13f2c2": {
+   "name": "lib_sub_s8_offset_sat",
+   "desc": "(a+0x80)-b clamp",
+   "conf": "high",
+   "e2": "0x13e666",
+   "port": "hash_L0"
+  },
+  "0x13f2e4": {
+   "name": "lib_sub_u8_to_s8_sat",
+   "desc": "u8-u8 -> s8 sat",
+   "conf": "high",
+   "e2": "0x13e688",
+   "port": "hash_L0"
+  },
+  "0x13f314": {
+   "name": "lib_sub_offset16_sat",
+   "desc": "0x8000+a-b sat",
+   "conf": "high",
+   "e2": "0x13e6b8",
+   "port": "hash_L0"
+  },
+  "0x13f32e": {
+   "name": "lib_sub_u16_to_s16_sat",
+   "desc": "u16-u16 -> s16 sat",
+   "conf": "high",
+   "e2": "0x13e6d2",
+   "port": "hash_L0"
+  },
+  "0x13f34c": {
+   "name": "lib_absdiff_u8",
+   "desc": "|a-b| bytes",
+   "conf": "high",
+   "e2": "0x13e6f0",
+   "port": "hash_L0"
+  },
+  "0x13f36c": {
+   "name": "lib_sub_u8_floor0",
+   "desc": "max(a-b,0) bytes",
+   "conf": "high",
+   "e2": "0x13e710",
+   "port": "hash_L0"
+  },
+  "0x13f384": {
+   "name": "lib_absdiff_u16",
+   "desc": "|a-b| words",
+   "conf": "high",
+   "e2": "0x13e728",
+   "port": "hash_L0"
+  },
+  "0x13f394": {
+   "name": "lib_sub_u16_floor0",
+   "desc": "max(a-b,0) words",
+   "conf": "high",
+   "e2": "0x13e738",
+   "port": "hash_L0"
+  },
+  "0x13f3a2": {
+   "name": "lib_sub_s16_sat",
+   "desc": "signed saturating subtract",
+   "conf": "high",
+   "e2": "0x13e746",
+   "port": "hash_L0"
+  },
+  "0x13f3c0": {
+   "name": "lib_mul_s16_u16_sat",
+   "desc": "s16*u16 -> s16 sat",
+   "conf": "high",
+   "e2": "0x13e764",
+   "port": "hash_L0"
+  },
+  "0x13f410": {
+   "name": "lib_mul_s16_u16_hi",
+   "desc": "(s16*u16)>>16",
+   "conf": "high",
+   "e2": "0x13e7b4",
+   "port": "hash_L0"
+  },
+  "0x13f42a": {
+   "name": "lib_mul_u16_q8_sat",
+   "desc": "(a*b)>>8 clamp 0x7FFF",
+   "conf": "high",
+   "e2": "0x13e7ce",
+   "port": "neighbour"
+  },
+  "0x13f452": {
+   "name": "lib_mul_u8_q8",
+   "desc": "(a*b)>>8 bytes",
+   "conf": "high",
+   "e2": "0x13e7f6",
+   "port": "neighbour"
+  },
+  "0x13f468": {
+   "name": "lib_mul_u8_q7_sat",
+   "desc": "(a*b)>>7 clamp 255",
+   "conf": "high",
+   "e2": "0x13e80c",
+   "port": "hash_L0"
+  },
+  "0x13f48e": {
+   "name": "lib_mul_u16_hi",
+   "desc": "(a*b)>>16",
+   "conf": "high",
+   "e2": "0x13e832",
+   "port": "hash_L0"
+  },
+  "0x13f496": {
+   "name": "lib_mul_u16_q12_sat",
+   "desc": "(a*b)/4096 sat",
+   "conf": "med",
+   "e2": "0x13e83a",
+   "port": "neighbour"
+  },
+  "0x13f4ee": {
+   "name": "lib_mul_u16_q8_sat16",
+   "desc": "(a*b)/256 sat",
+   "conf": "med",
+   "e2": "0x13e876",
+   "port": "neighbour"
+  },
+  "0x13f502": {
+   "name": "lib_mul_u32_u16_sat",
+   "desc": "u32*u16 sat",
+   "conf": "high",
+   "e2": "0x13e88a",
+   "port": "hash_L0"
+  },
+  "0x13f526": {
+   "name": "lib_mul_u16_q14_sat",
+   "desc": "(a*b)>>14 sat",
+   "conf": "high",
+   "e2": "0x13e8ae",
+   "port": "hash_L0"
+  },
+  "0x13f54e": {
+   "name": "lib_mul_s16_q14_sat",
+   "desc": "(s*u)/0x4000 sat",
+   "conf": "high",
+   "e2": "0x13e8d6",
+   "port": "hash_L0"
+  },
+  "0x13f590": {
+   "name": "lib_div_u16_q8",
+   "desc": "((a<<16)/b)>>8 sat",
+   "conf": "high",
+   "e2": "0x13e918",
+   "port": "callseq"
+  },
+  "0x13f5a8": {
+   "name": "lib_div_u32_u16_sat",
+   "desc": "(r13:r12)/r14 sat",
+   "conf": "high",
+   "e2": "0x13e930",
+   "port": "callseq"
+  },
+  "0x13f5c0": {
+   "name": "lib_muldiv_u16_sat",
+   "desc": "a*b/c sat",
+   "conf": "high",
+   "e2": "0x13e948",
+   "port": "callseq"
+  },
+  "0x13f5d2": {
+   "name": "lib_clamp_s16",
+   "desc": "clamp signed (x,lo,hi)",
+   "conf": "high",
+   "e2": "0x13e95a",
+   "port": "hash_L0"
+  },
+  "0x13f5e6": {
+   "name": "lib_clamp_u8",
+   "desc": "clamp bytes",
+   "conf": "high",
+   "e2": "0x13e96e",
+   "port": "hash_L0"
+  },
+  "0x13f602": {
+   "name": "lib_clamp_u16",
+   "desc": "clamp unsigned words",
+   "conf": "high",
+   "e2": "0x13e98a",
+   "port": "hash_L0"
+  },
+  "0x13f616": {
+   "name": "lib_lerp_u16",
+   "desc": "a+(b-a)*f>>16",
+   "conf": "high",
+   "e2": "0x13e99e",
+   "port": "hash_L0"
+  },
+  "0x13f630": {
+   "name": "lib_limit_u8",
+   "desc": "min(x,255)",
+   "conf": "high",
+   "e2": "0x13e9b8",
+   "port": "hash_L0"
+  },
+  "0x13f642": {
+   "name": "lib_shr_u32_sat16",
+   "desc": "u32>>n clamp 0xFFFF",
+   "conf": "high",
+   "e2": "0x13e9ca",
+   "port": "neighbour"
+  },
+  "0x13f660": {
+   "name": "lib_shl3_s16_sat",
+   "desc": "x*8 clamp +-0x8000",
+   "conf": "high",
+   "e2": "0x13e9e8",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xfd00": {
+   "name": "os_task_pending",
+   "desc": "pending task bit mask (bit15 = highest priority)",
+   "conf": "high",
+   "e2": "0xfd00",
+   "port": "operand"
+  },
+  "0xfd02": {
+   "name": "os_task_enable",
+   "desc": "task enable mask (0xFFFF after init)",
+   "conf": "high",
+   "e2": "0xfd02",
+   "port": "operand"
+  },
+  "0xfd04": {
+   "name": "os_task_overrun",
+   "desc": "task overrun flags (activated while pending)",
+   "conf": "high",
+   "e2": "0xfd04",
+   "port": "operand"
+  },
+  "0xf6fd": {
+   "name": "os_alarm_100ms_cnt",
+   "desc": "alarm 0 counter (task bit1)",
+   "conf": "high",
+   "e2": "0xf6fd",
+   "port": "operand"
+  },
+  "0xf6fe": {
+   "name": "os_alarm_l1_cnt",
+   "desc": "level-1 alarm counters [4] (16/32/64 ms), decremented every 8 ms",
+   "conf": "high",
+   "e2": "0xf6fe",
+   "port": "operand"
+  },
+  "0xf702": {
+   "name": "os_alarm_l2_cnt",
+   "desc": "level-2 alarm counters [2] (256/512 ms), decremented every 128 ms",
+   "conf": "high",
+   "e2": "0xf702",
+   "port": "operand"
+  },
+  "0xf704": {
+   "name": "os_alarm_l3_cnt",
+   "desc": "level-3 alarm counter (4 s), decremented every 1 s",
+   "conf": "high",
+   "e2": "0xf704",
+   "port": "operand"
+  },
+  "0xf706": {
+   "name": "os_presc_8ms",
+   "desc": "tick prescaler, reload 2",
+   "conf": "high",
+   "e2": "0xf706",
+   "port": "operand"
+  },
+  "0xf707": {
+   "name": "os_presc_128ms",
+   "desc": "tick prescaler, reload 32",
+   "conf": "high",
+   "e2": "0xf707",
+   "port": "operand"
+  },
+  "0xf708": {
+   "name": "os_presc_1s",
+   "desc": "tick prescaler, reload 250",
+   "conf": "high",
+   "e2": "0xf708",
+   "port": "operand"
+  },
+  "0xf709": {
+   "name": "os_qa_rd",
+   "desc": "queue A read index",
+   "conf": "high",
+   "e2": "0xf709",
+   "port": "operand"
+  },
+  "0xf70a": {
+   "name": "os_qa_wr",
+   "desc": "queue A write index",
+   "conf": "high",
+   "e2": "0xf70a",
+   "port": "operand"
+  },
+  "0xf70b": {
+   "name": "os_qb_rd",
+   "desc": "queue B read index",
+   "conf": "high",
+   "e2": "0xf70b",
+   "port": "operand"
+  },
+  "0xf70c": {
+   "name": "os_qb_wr",
+   "desc": "queue B write index",
+   "conf": "high",
+   "e2": "0xf70c",
+   "port": "operand"
+  },
+  "0xf70d": {
+   "name": "os_qc_rd",
+   "desc": "queue C read index",
+   "conf": "high",
+   "e2": "0xf70d",
+   "port": "operand"
+  },
+  "0xf70e": {
+   "name": "os_qc_wr",
+   "desc": "queue C write index",
+   "conf": "high",
+   "e2": "0xf70e",
+   "port": "operand"
+  },
+  "0xf70f": {
+   "name": "os_qa_buf",
+   "desc": "queue A buffer (1)",
+   "conf": "high",
+   "e2": "0xf70f",
+   "port": "operand"
+  },
+  "0xf710": {
+   "name": "os_qb_buf",
+   "desc": "queue B buffer [8]",
+   "conf": "high",
+   "e2": "0xf710",
+   "port": "operand"
+  },
+  "0xf718": {
+   "name": "os_qc_buf",
+   "desc": "queue C buffer [8]",
+   "conf": "high",
+   "e2": "0xf718",
+   "port": "operand"
+  },
+  "0xf720": {
+   "name": "os_cc26_div4",
+   "desc": "1ms->4ms tick divider in CC26 ISR",
+   "conf": "high",
+   "e2": "0xf720",
+   "port": "operand"
+  },
+  "0xe532": {
+   "name": "os_task15_phase",
+   "desc": "phase of task 0x13866A",
+   "conf": "high",
+   "e2": "0xe500",
+   "port": "operand"
+  },
+  "0xe534": {
+   "name": "os_task9_phase",
+   "desc": "phase of task 0x138780",
+   "conf": "high",
+   "e2": "0xe502",
+   "port": "operand"
+  },
+  "0xe536": {
+   "name": "os_task7_phase",
+   "desc": "phase of task 0x138802",
+   "conf": "high",
+   "e2": "0xe504",
+   "port": "operand"
+  },
+  "0xe538": {
+   "name": "os_task6_phase",
+   "desc": "phase of task 0x1388CC",
+   "conf": "high",
+   "e2": "0xe506",
+   "port": "operand"
+  },
+  "0xe53a": {
+   "name": "os_task0_phase",
+   "desc": "phase of task 0x138738",
+   "conf": "high",
+   "e2": "0xe508",
+   "port": "operand"
+  },
+  "0xe7ac": {
+   "name": "os_fatal_reason_ptr",
+   "desc": "pointer to reset-reason counter set by fatal trap",
+   "conf": "high",
+   "e2": "0xe7ac",
+   "port": "operand"
+  },
+  "0xe7ae": {
+   "name": "os_fatal_reason_chk",
+   "desc": "= ptr-0x6393",
+   "conf": "high",
+   "e2": "0xe7ae",
+   "port": "operand"
+  },
+  "0xe7b0": {
+   "name": "os_run_marker",
+   "desc": "=0xE630 while running, cleared on orderly shutdown",
+   "conf": "high",
+   "e2": "0xe7b0",
+   "port": "operand"
+  },
+  "0xe7b2": {
+   "name": "os_run_marker_chk",
+   "desc": "= marker-0x6393",
+   "conf": "high",
+   "e2": "0xe7b2",
+   "port": "operand"
+  },
+  "0xe62e": {
+   "name": "os_reset_cnt_trap65",
+   "desc": "fatal trap 0x65 counter",
+   "conf": "high",
+   "e2": "0xe62e",
+   "port": "operand"
+  },
+  "0xe62f": {
+   "name": "os_reset_cnt_trap66",
+   "desc": "fatal trap 0x66 (invalid state) counter",
+   "conf": "high",
+   "e2": "0xe62f",
+   "port": "operand"
+  },
+  "0xe630": {
+   "name": "os_reset_cnt_unexpected",
+   "desc": "watchdog / unexpected reset counter",
+   "conf": "high",
+   "e2": "0xe630",
+   "port": "operand"
+  },
+  "0xe631": {
+   "name": "os_reset_cnt_trap64",
+   "desc": "fatal trap 0x64 counter",
+   "conf": "high",
+   "e2": "0xe631",
+   "port": "operand"
+  },
+  "0xfca8": {
+   "name": "boot_reset_status",
+   "desc": "boot self-test result: .0 WDT reset, .1 int RAM err, .2 ext RAM err, .4 byte test err",
+   "conf": "high",
+   "e2": "0xfca8",
+   "port": "operand"
+  },
+  "0xf8f0": {
+   "name": "os_t1_ovf_cnt",
+   "desc": "T1 overflow counter",
+   "conf": "high",
+   "e2": "0xf8d4",
+   "port": "operand"
+  },
+  "0xf8f2": {
+   "name": "os_t8_ovf_cnt",
+   "desc": "T8 overflow counter",
+   "conf": "high",
+   "e2": "0xf8d6",
+   "port": "operand"
+  },
+  "0xe780": {
+   "name": "nv_checksum",
+   "desc": "checksum of preserved RAM 0xE7C0..0xE7FF (sum+cs=0x539C)",
+   "conf": "high",
+   "e2": "0xe780",
+   "port": "operand"
+  },
+  "0xf9ba": {
+   "name": "adc_inject_req",
+   "desc": "ADC injection request mask",
+   "conf": "high",
+   "e2": "0xf99e",
+   "port": "operand"
+  },
+  "0xf9c8": {
+   "name": "adc_inject_cur",
+   "desc": "current injection descriptor ptr",
+   "conf": "high",
+   "e2": "0xf9ac",
+   "port": "operand"
+  },
+  "0xf9bc": {
+   "name": "adc_scan_start_t1",
+   "desc": "T1 timestamp of last ADC scan start",
+   "conf": "med",
+   "e2": "0xf9a0",
+   "port": "operand"
+  },
+  "0xf996": {
+   "name": "adc_scan_buf",
+   "desc": "ADC scan results, ch n at 0xF998-2n (PEC0)",
+   "conf": "high",
+   "e2": "0xf97a",
+   "port": "operand"
+  },
+  "0xfdb6": {
+   "name": "hw_spi_out_image",
+   "desc": "16-bit output image for SPI low-side driver",
+   "conf": "med",
+   "e2": "0xfdb4",
+   "port": "operand"
+  },
+  "0xfdb8": {
+   "name": "io_p2_debounced",
+   "desc": "debounced P2 inputs (mask 0x3A8)",
+   "conf": "med",
+   "e2": "0xfdb6",
+   "port": "operand"
+  },
+  "0xf9b6": {
+   "name": "adc_ch8_avg4",
+   "desc": "4 ms average of A/D 0xF988 (ch8, supply?)",
+   "conf": "med",
+   "e2": "0xf99a",
+   "port": "operand"
+  },
+  "0xf9b8": {
+   "name": "adc_ch14_avg4",
+   "desc": "4 ms average of A/D 0xF97E",
+   "conf": "med",
+   "e2": "0xf99c",
+   "port": "operand"
+  },
+  "0xf8b8": {
+   "name": "io_p210_sample_byte",
+   "desc": "8 P2.10 samples taken at 4.1 ms",
+   "conf": "med",
+   "e2": "0xf89c",
+   "port": "operand"
+  },
+  "0xf7b8": {
+   "name": "lib_rand_seed",
+   "desc": "LCG seed (32-bit)",
+   "conf": "high",
+   "e2": "0xf79c",
+   "port": "operand"
+  },
+  "0xf687": {
+   "name": "lib_axis_idx_x",
+   "desc": "X axis search index",
+   "conf": "high",
+   "e2": "0xf687",
+   "port": "operand"
+  },
+  "0xf686": {
+   "name": "lib_axis_idx_y",
+   "desc": "Y axis search index",
+   "conf": "high",
+   "e2": "0xf686",
+   "port": "operand"
+  },
+  "0xf688": {
+   "name": "lib_map_cols",
+   "desc": "2D map row length",
+   "conf": "high",
+   "e2": "0xf688",
+   "port": "operand"
+  },
+  "0xf7ae": {
+   "name": "lib_frac_x_num",
+   "desc": "X interp numerator",
+   "conf": "high",
+   "e2": "0xf792",
+   "port": "operand"
+  },
+  "0xf7b0": {
+   "name": "lib_frac_x_den",
+   "desc": "X interp denominator",
+   "conf": "high",
+   "e2": "0xf794",
+   "port": "operand"
+  },
+  "0xf7aa": {
+   "name": "lib_frac_y_num",
+   "desc": "Y interp numerator",
+   "conf": "high",
+   "e2": "0xf78e",
+   "port": "operand"
+  },
+  "0xf7ac": {
+   "name": "lib_frac_y_den",
+   "desc": "Y interp denominator",
+   "conf": "high",
+   "e2": "0xf790",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

@@ -1,0 +1,21 @@
+# E3 boot block (file 0x0000-0x3FFF), scope a1. File offsets, inclusive end. Boot code 0x0000-0x3D71 is byte-identical to E2 except 0x12C6-0x12C9, 0x1A06-0x1D75, 0x23BE-0x23F9.
+0021a	0021d	pointer_table	boot export table slot 0x21A = far ptr {0x1D78, seg 0} -> kline_io_setup; read by E3 init_main at 0x1185EC (extp #0,#2; mov r4,0x21a)
+01368	013a9	code	boot_job_erase_flash 0x1368 body (bytes identical to E2; post-response job 1 called by 0x624); Ghidra E3 decoded only part of it
+013ee	013f1	code	boot_job_handover_done 0x13EE: bclr 0xFD06.8 (8E 03); ret (CB 00); called by 0x624 for fcb2==3
+03384	033c7	code	boot_t1_init 0x3384-0x3395 (T1REL/T1IC/T01CON set-up) and boot_adc_key_sample 0x3396 body (AN13 averaging); identical to E2
+033dc	033ef	code	far_call_trampoline 0x33DC (push r5; push r4; rets) and load_far_ptr 0x33E2 (reads dword at far r4:r5 into r10/r11); identical to E2
+03406	0341d	code	asc0_rx_isr 0x3406 head: scxt CP,#0xFCD6; clear S0RIR; fc66 clamp to 6; indexed call through rx state table 0x3BA; identical to E2
+03670	0368b	code	tx state 7 ret (0x3670); trap-0x61 handler 0x3672-0x3689 (scxt CP,#0xFCD6; clear RL0/RH0/RL1; bclr FD06.14; pop CP; reti); NMI slot target 0x368A jmpr cc_UC,0x369A
+0368e	0368f	code	STKOF boot trap entry 0x368E: jmpr cc_UC,0x369A (0D 05); preceded by reti stub 0x368C
+03692	03693	code	STKUF boot trap entry 0x3692: jmpr cc_UC,0x369A (0D 03)
+03696	03697	code	class-B boot trap entry 0x3696: jmpr cc_UC,0x369A (0D 01)
+0369a	036b1	code	boot_hwtrap_record_reset 0x369A: DPP3=3, MDH=TFR, store TFR at 0xE7FE, WDTCON=0xFF00, srvwdt, countdown loop then srst (0x36B8); identical to E2
+03d76	03d87	descriptor	programming-history record 0 (factory, table 0x3D74, 0x30 bytes) fields +2..+0x13 (number/date bytes, E3 values differ from E2); read by 0x816 (+9..+0xD), 0x89C, 0x78E
+03d8e	03da1	descriptor	programming-history record 0 fields +0x1A..+0x2D: ASCII "FFOIX     ", date-like bytes 07 11 18 06 17, status marker 0x5C at 0x3DA1 (+0x2D)
+03da5	03dd3	descriptor	record 0 byte 0x3DA3 (seed constant pair 0x3DA2/0x3DA3, read by 0xB56-0xB66) and programming-history record 1 0x3DA4-0x3DD3 (ASCII "FLINSECOS_", marker 0x5C at 0x3DD1); written by kwp_write_prog_record 0xFCA, read by 0x89C/0x78E
+03f50	03f5b	string_id	ASCII "S120151001AD" (E2 "S120151001B0"), LID 0x9B field 2, copied by kwp_rdlid_sw_ident 0x9B0 at 0xA2C (len 12)
+03f74	03f91	string_id	ASCII "S120161004A5" (0x3F74, no reader found), "S110140023A0" (0x3F80, E3 software id, LID 0x9B field 3), "877141290" start (0x3F8C, LID 0x9B field 4); copied by 0x9B0 at 0xA3E/0xA50; 0x3F92/0x3F93 also read by application 0x13D748
+03f95	03fa1	string_id	end of 0x3F8C field (spaces) and "07110018061734" start (0x3F98, LID 0x9A field 3, len 14, copied by 0x9B0 at 0x9F6); 0x3FA2/0x3FA3 also read by application 0x13D748
+03fa5	03fb1	string_id	last byte of the 0x3F98 field and ASCII "S120161004Z9" (0x3FA6, LID 0x9C field 1, copied by 0x9B0 at 0xA6C)
+03fda	03fe5	string_id	ASCII "S120150040A0" (E2 "S120150001A0"), LID 0x9C field 2, copied by 0x9B0 at 0xA7E
+03fe9	03fff	string_id	tail of "111RE000" x3 (0x3FE8-0x3FFF; E2 "111RE100"), tool/version tag, no boot reader found; 0x3FE6-0x3FE7 "A0" before it is the boot CRC init word (via 0x110442)

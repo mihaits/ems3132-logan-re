@@ -1,0 +1,281 @@
+{
+ "functions": {
+  "0x11fdee": {
+   "name": "obd_cond_engine_run_keyon_noimmo",
+   "desc": "predicate: 1 when (fd20.10|fd20.11) and key-on (fd6c.7) and immo not authorized",
+   "conf": "med",
+   "e2": "0x124220",
+   "port": "hash_L2"
+  },
+  "0x11fe0a": {
+   "name": "obd_cond_engine_run_keyon",
+   "desc": "predicate: 1 when (fd20.10|fd20.11) and key-on (fd6c.7)",
+   "conf": "med",
+   "e2": "0x12423c",
+   "port": "hash_L2"
+  },
+  "0x11fe1e": {
+   "name": "obd_cond_immo_gate_a",
+   "desc": "predicate: if immo_comm_state ok (124186&3==0) apply flag-0x40 immo gate (1241c0)",
+   "conf": "med",
+   "e2": "0x124250",
+   "port": "neighbour"
+  },
+  "0x11fe36": {
+   "name": "obd_cond_immo_gate_b",
+   "desc": "predicate: apply flag-0x40 immo gate (1241c0), discards result",
+   "conf": "med",
+   "e2": "0x124268",
+   "port": "neighbour"
+  },
+  "0x11fe40": {
+   "name": "diag_mem_range_check",
+   "desc": "checks a (addr32,len) request against the Read (cal 0x5a28,9 ent) or Write (cal 0x5a70,4 ent) address whitelist",
+   "conf": "high",
+   "e2": "0x124272",
+   "port": "hash_L1"
+  },
+  "0x11fed4": {
+   "name": "immo_is_authorized",
+   "desc": "getter: fdfc.0 when immo enabled else e798.0; feeds KWP immo status and engine-enable",
+   "conf": "high",
+   "e2": "0x124306",
+   "port": "hash_L1"
+  },
+  "0x12383e": {
+   "name": "obd_svc_session_abort",
+   "desc": "resets OBD/KWP service state (clears fd06.7/.6, e0a0, fd16.9, fc6a=0x7a) and, if cal 0x33c.0, queues msg via 11a9d2(3)",
+   "conf": "med",
+   "e2": "0x124320",
+   "port": "hash_L2"
+  },
+  "0x123860": {
+   "name": "obd_service_dispatch",
+   "desc": "OBD-II/ISO service dispatcher: matches request SID (fc1d) in 8-entry table 0x111a90, checks length, far-calls handler",
+   "conf": "high",
+   "e2": "0x124342",
+   "port": "hash_L2"
+  },
+  "0x123922": {
+   "name": "obd_resp_continue",
+   "desc": "multi-frame OBD response continuation: switch on e0a0 page-state, calls mode 03/06/09 paged handlers else finishes TX",
+   "conf": "med",
+   "e2": "0x124404",
+   "port": "hash_L2"
+  },
+  "0x123952": {
+   "name": "obd_resp_continue_case1",
+   "desc": "jump-table case (e0a0==1) of obd_resp_continue: calls mode03 handler 0x124900",
+   "conf": "high",
+   "e2": "0x12441c",
+   "port": "hash_L0"
+  },
+  "0x12396a": {
+   "name": "obd_resp_finish_tx",
+   "desc": "finalizes a queued OBD response: restores saved len/fc6a from f6b1/f6b2, 11a9d2(5), clears fd06.7, sets fd06.6 if StopComm pending",
+   "conf": "med",
+   "e2": "0x124434",
+   "port": "hash_L2"
+  },
+  "0x1239ac": {
+   "name": "obd_svc_stopcomm_clear",
+   "desc": "clears StopCommunication-pending flag fd16.9 and, if cal 0x33c.0, queues msg via 11a9d2(6)",
+   "conf": "med",
+   "e2": "0x124476",
+   "port": "hash_L2"
+  },
+  "0x1239be": {
+   "name": "obd_calc_pid04_load",
+   "desc": "computes OBD PID 0x04 calculated engine load byte into e09e from baro curve, e484 and divisor curve",
+   "conf": "med",
+   "e2": "0x124488",
+   "port": "hash_L2"
+  },
+  "0x123db4": {
+   "name": "obd_m01_pid00_case",
+   "desc": "Mode01 PID 0x00 case: supported-PIDs 01-20 bitmask from cal 0x2d6-0x2d9",
+   "conf": "high",
+   "e2": "0x12453a",
+   "port": "hash_L2"
+  },
+  "0x120d42": {
+   "name": "obd_m01_pid06_case",
+   "desc": "Mode01 PID 0x06 case: short-term fuel trim bank1 (lam_factor hi byte)",
+   "conf": "med",
+   "e2": "0x124696",
+   "port": "similar"
+  },
+  "0x120d4e": {
+   "name": "obd_m01_pid07_case",
+   "desc": "Mode01 PID 0x07 case: long-term fuel trim bank1 (lam_adapt_mul)",
+   "conf": "med",
+   "e2": "0x1246a8",
+   "port": "similar"
+  },
+  "0x11efa0": {
+   "name": "obd_m01_pid13_case",
+   "desc": "Mode01 PID 0x13 case: O2 sensors present (cal 0x2e1)",
+   "conf": "med",
+   "e2": "0x124738",
+   "port": "similar"
+  },
+  "0x1208b0": {
+   "name": "obd_m01_pid14_case",
+   "desc": "Mode01 PID 0x14 case: O2 sensor B1S1 voltage + STFT (12503c(1), lam_factor)",
+   "conf": "med",
+   "e2": "0x124748",
+   "port": "gap_sim"
+  },
+  "0x120624": {
+   "name": "obd_m01_pid15_case",
+   "desc": "Mode01 PID 0x15 case: O2 sensor B1S2 voltage (12503c(0))",
+   "conf": "med",
+   "e2": "0x124764",
+   "port": "gap_sim"
+  },
+  "0x123958": {
+   "name": "obd_m01_pid1c_case",
+   "desc": "Mode01 PID 0x1C case: OBD standard this vehicle conforms to (cal 0x2e0)",
+   "conf": "high",
+   "e2": "0x12477c",
+   "port": "similar"
+  },
+  "0x12f8e6": {
+   "name": "obd_m01_pid20_case",
+   "desc": "Mode01 PID 0x20 case: supported-PIDs 21-40 bitmask (cal 0x2da-0x2dd)",
+   "conf": "med",
+   "e2": "0x12478c",
+   "port": "gap_sim"
+  },
+  "0x13eab2": {
+   "name": "obd_m01_pid_unsupported_case",
+   "desc": "Mode01 default/unsupported-PID case: negative response code 2 via 124f18(2,0x41)",
+   "conf": "med",
+   "e2": "0x1247cc",
+   "port": "similar"
+  },
+  "0x123d8e": {
+   "name": "obd_mode02_read_freeze_frame",
+   "desc": "OBD-II Mode 02 (service 0x02) ReadFreezeFrameData handler; frame# must be 0, switch on PID (fc1e), resp SID 0x42",
+   "conf": "high",
+   "e2": "0x1247de",
+   "port": "hash_L1"
+  },
+  "0x120000": {
+   "name": "obd_m02_sub00_case",
+   "desc": "Mode02 PID 0x00 case: supported-PIDs bitmask from cal 0x2e2-0x2e5",
+   "conf": "med",
+   "e2": "0x124804",
+   "port": "similar"
+  },
+  "0x123dde": {
+   "name": "obd_m02_sub02_case",
+   "desc": "Mode02 PID 0x02 case: DTC that caused the stored freeze frame (e710)",
+   "conf": "med",
+   "e2": "0x12482c",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xe0b6": {
+   "name": "obd_resp_page_state",
+   "desc": "OBD multi-frame response page/state selector (switch in obd_resp_continue; cleared by dispatch/abort)",
+   "conf": "med",
+   "e2": "0xe0a0",
+   "port": "operand"
+  },
+  "0xe0b4": {
+   "name": "obd_pid04_load",
+   "desc": "Mode01 PID 0x04 calculated engine load byte (0-255)",
+   "conf": "high",
+   "e2": "0xe09e",
+   "port": "operand"
+  },
+  "0xe2cf": {
+   "name": "obd_pid04_baro_arg",
+   "desc": "~load_baro_inv, interpolation x-input used by obd_calc_pid04_load",
+   "conf": "med",
+   "e2": "0xe29f",
+   "port": "operand"
+  },
+  "0xe711": {
+   "name": "obd_ff_load",
+   "desc": "freeze-frame stored calculated load (Mode02 PID 0x04)",
+   "conf": "med",
+   "e2": "0xe68c",
+   "port": "operand"
+  },
+  "0xe712": {
+   "name": "obd_ff_stft",
+   "desc": "freeze-frame stored short-term fuel trim (Mode02 PID 0x06)",
+   "conf": "low",
+   "e2": "0xe68d",
+   "port": "operand"
+  },
+  "0xe713": {
+   "name": "obd_ff_ltft",
+   "desc": "freeze-frame stored long-term fuel trim (Mode02 PID 0x07)",
+   "conf": "low",
+   "e2": "0xe68e",
+   "port": "operand"
+  },
+  "0xe68e": {
+   "name": "obd_mil_distance_lo",
+   "desc": "Mode01 PID 0x21 distance-with-MIL low byte",
+   "conf": "med",
+   "e2": "0xe70c",
+   "port": "operand"
+  },
+  "0xe692": {
+   "name": "obd_ff_dtc",
+   "desc": "DTC (2 bytes) that triggered the stored freeze frame (Mode02 PID 0x02)",
+   "conf": "med",
+   "e2": "0xe710",
+   "port": "operand"
+  },
+  "0xf6b1": {
+   "name": "obd_saved_resp_len",
+   "desc": "saved copy of kwp_resp_ready (length) during OBD multi-frame response",
+   "conf": "med",
+   "e2": "0xf6b1",
+   "port": "operand"
+  },
+  "0xf6b2": {
+   "name": "obd_saved_resp_buf",
+   "desc": "saved copy of response/request bytes (fc1c..) during OBD multi-frame response",
+   "conf": "med",
+   "e2": "0xf6b2",
+   "port": "operand"
+  },
+  "0xfc23": {
+   "name": "kwp_resp_byte4",
+   "desc": "fifth KWP/OBD response data byte (follows fc1f-fc22)",
+   "conf": "high",
+   "e2": "0xfc23",
+   "port": "operand"
+  },
+  "0xfc6a": {
+   "name": "obd_resp_msgid",
+   "desc": "OBD response message-id/descriptor byte, set to 0x7a by service dispatch, saved/restored around multi-frame",
+   "conf": "low",
+   "e2": "0xfc6a",
+   "port": "operand"
+  },
+  "0xfd18": {
+   "name": "kwp_comm_ctrl_flags",
+   "desc": "KWP comm control word; bit9 (0x200) = StopCommunication pending (set on SID 0x82)",
+   "conf": "med",
+   "e2": "0xfd16",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x0139": {
+   "name": "obd_iso_tx_enable",
+   "desc": "flag word; bit0 enables queuing OBD responses to the comm TX path via 11a9d2 (=0 here)",
+   "conf": "med",
+   "e2": "0x033c",
+   "port": "operand"
+  }
+ }
+}

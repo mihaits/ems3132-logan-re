@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+ram	0xfc94	flash_erase_time_ms	no match
+cal	0x005a	cks_cal_crc_init	no match
+cal	0x7fe0	cks_cal_stamp	no match

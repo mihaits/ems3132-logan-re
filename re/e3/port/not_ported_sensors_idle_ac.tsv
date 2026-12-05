@@ -1,0 +1,10 @@
+section	e2_addr	name	reason
+ram	0xf994	adc_ch2	no match
+cal	0x0295	ac_request_delay	no match
+cal	0x0296	ac_fan_speed_thr	no match
+cal	0x029a	ac_fan_hold_time	no match
+cal	0x029c	ac_torque_min	no match
+cal	0x2524	ac_press_diag_min	no match
+cal	0x09e4	pump_rpm_thr	no match
+cal	0x09e5	pump_prime_time	no match
+cal	0x2e68	sens_coolant_curve	no match

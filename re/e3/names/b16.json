@@ -1,0 +1,490 @@
+{
+ "functions": {
+  "0x1220a0": {
+   "name": "kwp_neg_resp",
+   "desc": "application KWP: build negative response (save req SID to fc1e, resp_sid=0x7F, byte0=NRC, ready=3)",
+   "conf": "high",
+   "e2": "0x12299a",
+   "port": "callseq"
+  },
+  "0x1220be": {
+   "name": "kwp_svc_stop_comm",
+   "desc": "service 0x82 handler: if ready==1 set boot_mode_bits.6, resp 0xC2 (StopCommunication pos resp)",
+   "conf": "med",
+   "e2": "0x1229b8",
+   "port": "hash_L0"
+  },
+  "0x1220e2": {
+   "name": "kwp_svc_tester_present",
+   "desc": "service 0x3E TesterPresent: if ready==1 resp 0x7E else NRC 0x12",
+   "conf": "high",
+   "e2": "0x1229dc",
+   "port": "hash_L0"
+  },
+  "0x122104": {
+   "name": "diag_flash_prog_id",
+   "desc": "program 20-byte ECU-ID/programming staging buffer 0xF77A into flash (unlock key seq, flash_program_copy seg 0x11)",
+   "conf": "med",
+   "e2": "0x1229fe",
+   "port": "neighbour"
+  },
+  "0x12214a": {
+   "name": "kwp_find_service",
+   "desc": "look up request SID (fc1d) in 12-entry service table 0x1117F8 (stride 6); leaves index in e09a, returns 1 if found",
+   "conf": "high",
+   "e2": "0x122a44",
+   "port": "hash_L1"
+  },
+  "0x12217a": {
+   "name": "kwp_session_permitted",
+   "desc": "return 1 if current session mask e64a is permitted by arg mask ((e64a & mask)==e64a)",
+   "conf": "high",
+   "e2": "0x122a74",
+   "port": "hash_L1"
+  },
+  "0x122194": {
+   "name": "kwp_match_session_code",
+   "desc": "SessionControl: match req subfn against 4 session codes at 0x1117F4 {C0,B0,A0,80}, return matched index",
+   "conf": "med",
+   "e2": "0x122a8e",
+   "port": "hash_L1"
+  },
+  "0x1221c2": {
+   "name": "kwp_rdli_find_record",
+   "desc": "ReadDataByLocalId: validate LID (ranges 0x111A1C), find record in 0x111840 table, check session+immo access",
+   "conf": "med",
+   "e2": "0x122abc",
+   "port": "hash_L1"
+  },
+  "0x122270": {
+   "name": "kwp_wdli_check_mode",
+   "desc": "WriteDataByLocalId: validate transfer/mode byte (resp_byte0) against record type at 0x111903, return 0/1/2",
+   "conf": "med",
+   "e2": "0x122b6a",
+   "port": "hash_L1"
+  },
+  "0x1222da": {
+   "name": "kwp_copy_scatter_to_resp",
+   "desc": "copy count bytes into response buffer (fc1d+off) via a word pointer list in calibration (scatter-gather read)",
+   "conf": "med",
+   "e2": "0x122bd4",
+   "port": "hash_L0"
+  },
+  "0x1222fe": {
+   "name": "kwp_copy_resp_to_mem",
+   "desc": "copy count bytes from response buffer (fc1d+off) to a linear memory address (WriteMemoryByAddress payload)",
+   "conf": "med",
+   "e2": "0x122bf8",
+   "port": "hash_L0"
+  },
+  "0x122324": {
+   "name": "kwp_svc_session_control",
+   "desc": "service 0x10 StartDiagnosticSession: match session code, set session mask e64a=1<<idx, resp 0x50",
+   "conf": "high",
+   "e2": "0x122c1e",
+   "port": "hash_L1"
+  },
+  "0x12239c": {
+   "name": "kwp_svc_read_data_by_lid",
+   "desc": "service 0x21 ReadDataByLocalId (resp 0x61): handles LID 0x81 ECU-ID, 0xE0/0xE1 dynamic blocks, default measurement block",
+   "conf": "high",
+   "e2": "0x122c96",
+   "port": "hash_L1"
+  },
+  "0x1223f4": {
+   "name": "kwp_rdli_case1_nrc12",
+   "desc": "RDLI switch case 1: send NRC 0x12 (subFunctionNotSupported)",
+   "conf": "high",
+   "e2": "0x122cee",
+   "port": "hash_L0"
+  },
+  "0x122400": {
+   "name": "kwp_rdli_case2_nrc11",
+   "desc": "RDLI switch case 2: send NRC 0x11 (serviceNotSupported)",
+   "conf": "high",
+   "e2": "0x122cfa",
+   "port": "hash_L0"
+  },
+  "0x12240c": {
+   "name": "kwp_rdli_case3_nrc22",
+   "desc": "RDLI switch case 3: send NRC 0x22 (conditionsNotCorrect)",
+   "conf": "high",
+   "e2": "0x122d06",
+   "port": "hash_L0"
+  },
+  "0x122418": {
+   "name": "kwp_rdli_case4_nrc22",
+   "desc": "RDLI switch case 4: send NRC 0x22 (conditionsNotCorrect)",
+   "conf": "high",
+   "e2": "0x122d12",
+   "port": "hash_L0"
+  },
+  "0x122424": {
+   "name": "kwp_rdli_case0_read",
+   "desc": "RDLI switch case 0: LID read body (0x81 ECU-ID / 0xE0 / 0xE1 / default), builds response (duplicate of inline body in 122c96)",
+   "conf": "high",
+   "e2": "0x122d1e",
+   "port": "hash_L2"
+  },
+  "0x1226ae": {
+   "name": "kwp_svc_ddli",
+   "desc": "service 0x2C DynamicallyDefineLocalId (resp 0x6C): define identifier 0xE0 (by record) or 0xE1 (by memory list)",
+   "conf": "high",
+   "e2": "0x122fa8",
+   "port": "hash_L2"
+  },
+  "0x122a2a": {
+   "name": "kwp_svc_write_mem_by_addr",
+   "desc": "service 0x3D WriteMemoryByAddress (resp 0x7D): access-check addr range then copy payload to memory",
+   "conf": "high",
+   "e2": "0x123324",
+   "port": "hash_L1"
+  },
+  "0x122b0c": {
+   "name": "kwp_svc_write_data_by_lid",
+   "desc": "service 0x3B WriteDataByLocalId (resp 0x7B): LID 0x81 writes ECU-ID buffer F77A, else dispatch write record handler",
+   "conf": "high",
+   "e2": "0x123406",
+   "port": "hash_L2"
+  },
+  "0x122cae": {
+   "name": "kwp_svc_clear_diag",
+   "desc": "service 0x14 ClearDiagnosticInformation (resp 0x54): clears all (subfn 0xFF) or current DTCs via 138138/1381E0",
+   "conf": "high",
+   "e2": "0x1235a8",
+   "port": "hash_L1"
+  },
+  "0x122d3a": {
+   "name": "kwp_svc_ecu_reset",
+   "desc": "service 0x11 ECUReset (resp 0x51): dispatch reset record (table 0x111910, RIDs FF/80/82/83) via os_far_call",
+   "conf": "high",
+   "e2": "0x123634",
+   "port": "hash_L1"
+  },
+  "0x122e0c": {
+   "name": "kwp_svc_start_routine",
+   "desc": "service 0x31 StartRoutineByLocalId (resp 0x71): dispatch routine (table 0x111930, RIDs A0..A6) via os_far_call",
+   "conf": "high",
+   "e2": "0x123706",
+   "port": "hash_L1"
+  },
+  "0x122f1c": {
+   "name": "kwp_svc_stop_routine",
+   "desc": "service 0x32 StopRoutineByLocalId (resp 0x72): dispatch stop-routine (table 0x11196C, RID A0) via os_far_call",
+   "conf": "high",
+   "e2": "0x123816",
+   "port": "hash_L1"
+  },
+  "0x122fd6": {
+   "name": "kwp_svc_io_control",
+   "desc": "service 0x30 InputOutputControlByLocalId (resp 0x70): take/return control of output via table 0x111974 (42 LIDs)",
+   "conf": "high",
+   "e2": "0x1238d0",
+   "port": "hash_L1"
+  },
+  "0x12319e": {
+   "name": "kwp_routine_wdli81_stub",
+   "desc": "WriteDataByLocalId LID 0x81 record handler stub, returns 0 (LID 0x81 handled by inline ID path in 123406)",
+   "conf": "med",
+   "e2": "0x123a98",
+   "port": "neighbour"
+  },
+  "0x1231a2": {
+   "name": "kwp_routine_a0",
+   "desc": "RoutineControl RID 0xA0 start: actuator test, sets fdc6 bits 0-3; subfn 0/1 = activate/results",
+   "conf": "med",
+   "e2": "0x123a9c",
+   "port": "hash_L1"
+  },
+  "0x123254": {
+   "name": "kwp_routine_a0_stop",
+   "desc": "StopRoutine RID 0xA0: clear fdc6 bits 0-3 (end actuator test)",
+   "conf": "med",
+   "e2": "0x123b4e",
+   "port": "hash_L1"
+  },
+  "0x1232cc": {
+   "name": "kwp_routine_a1",
+   "desc": "RoutineControl RID 0xA1 start: set fd1e bit 0x20 actuator, report active via fd1e",
+   "conf": "med",
+   "e2": "0x123bc6",
+   "port": "hash_L2"
+  },
+  "0x12336c": {
+   "name": "kwp_routine_a3",
+   "desc": "RoutineControl RID 0xA3 start: set fd16 bit 0x80 and call 138100(0) (output/test activation)",
+   "conf": "med",
+   "e2": "0x123c66",
+   "port": "hash_L2"
+  },
+  "0x12340a": {
+   "name": "kwp_routine_a4",
+   "desc": "RoutineControl RID 0xA4 start: requires crank sync; set fd16 bit 0x4000 unless 0x400 busy",
+   "conf": "med",
+   "e2": "0x123d04",
+   "port": "hash_L2"
+  },
+  "0x1234c8": {
+   "name": "kwp_routine_a2",
+   "desc": "RoutineControl RID 0xA2 start: set fd16 bit 0x8, feedback read from fd74 bit 0x8",
+   "conf": "med",
+   "e2": "0x123dc2",
+   "port": "hash_L2"
+  },
+  "0x123576": {
+   "name": "kwp_routine_a6",
+   "desc": "RoutineControl RID 0xA6 start: set fd16 bit 0x10, clear high nibble of f730",
+   "conf": "med",
+   "e2": "0x123e70",
+   "port": "hash_L2"
+  },
+  "0x12362a": {
+   "name": "kwp_build_status_block",
+   "desc": "assemble 17-byte measurement/fault status block E089..E099 from DTC debounce/fault state for RDLI default LID",
+   "conf": "med",
+   "e2": "0x123f24",
+   "port": "hash_L1"
+  },
+  "0x11fd06": {
+   "name": "kwp_check_mem_access",
+   "desc": "validate [addr,len] against read-window (mode1) and/or write-window (mode0) cal tables; return 1 if allowed",
+   "conf": "med",
+   "e2": "0x124138",
+   "port": "hash_L0"
+  },
+  "0x11fd54": {
+   "name": "diag_immo_status_bits",
+   "desc": "pack immobilizer gate status (immo_comm_state e34c, immo_status_word fd6e) into bits for diagnostic access checks",
+   "conf": "med",
+   "e2": "0x124186",
+   "port": "hash_L1"
+  },
+  "0x11fd8e": {
+   "name": "kwp_immo_access_check",
+   "desc": "evaluate record access byte (bit6/bit5) against immo authorization (immo_is_authorized, fd6c.7); return 1 if denied-ok/allowed",
+   "conf": "med",
+   "e2": "0x1241c0",
+   "port": "hash_L1"
+  },
+  "0x11fdcc": {
+   "name": "kwp_immo_access_check_40",
+   "desc": "wrapper: kwp_immo_access_check(0x40) (immo-authorized gate)",
+   "conf": "med",
+   "e2": "0x1241fe",
+   "port": "neighbour"
+  },
+  "0x11fdd6": {
+   "name": "kwp_immo_access_gate",
+   "desc": "return allowed only if immo gate bits (124186)&3==0 and immo-authorized (1241c0(0x40))",
+   "conf": "med",
+   "e2": "0x124208",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xe09f": {
+   "name": "kwp_status_block",
+   "desc": "17-byte measurement/fault status block E089..E099 built by 123f24 for ReadDataByLocalId default LID",
+   "conf": "med",
+   "e2": "0xe089",
+   "port": "operand"
+  },
+  "0xe0b0": {
+   "name": "kwp_tbl_idx",
+   "desc": "scratch index into KWP service/record/routine dispatch tables",
+   "conf": "high",
+   "e2": "0xe09a",
+   "port": "operand"
+  },
+  "0xe0b1": {
+   "name": "kwp_ddli_e1_count",
+   "desc": "number of entries currently defined for DynamicallyDefineLocalId identifier 0xE1",
+   "conf": "med",
+   "e2": "0xe09b",
+   "port": "operand"
+  },
+  "0xe0b2": {
+   "name": "kwp_ddli_e1_id",
+   "desc": "defined-identifier marker, set 0xE1 when dynamic LID 0xE1 active, 0 when cleared",
+   "conf": "med",
+   "e2": "0xe09c",
+   "port": "operand"
+  },
+  "0xe0b3": {
+   "name": "kwp_status_immo_byte",
+   "desc": "packed immo/engine status byte (from e299, immo_disabled_authorize) in RDLI default block",
+   "conf": "low",
+   "e2": "0xe09d",
+   "port": "operand"
+  },
+  "0xe2c8": {
+   "name": "diag_immo_status_src",
+   "desc": "flag sampled into kwp_status_immo_byte (immo/engine-enable related)",
+   "conf": "low",
+   "e2": "0xe299",
+   "port": "operand"
+  },
+  "0xe308": {
+   "name": "kwp_ddli_e1_def",
+   "desc": "DynamicallyDefineLocalId 0xE1 definition array, 12 x {addr word @e2d8+4i, len word @e2da+4i}",
+   "conf": "med",
+   "e2": "0xe2d8",
+   "port": "operand"
+  },
+  "0xe338": {
+   "name": "kwp_ddli_e1_mode_mask",
+   "desc": "per-entry bitmask for DDLI 0xE1: 1=memory-address item, 0=literal/local item",
+   "conf": "med",
+   "e2": "0xe308",
+   "port": "operand"
+  },
+  "0xe50a": {
+   "name": "diag_e4d8",
+   "desc": "flag cleared when DDLI identifier 0xE0 is cleared (RDLI subfn 0xE1/mode 5)",
+   "conf": "low",
+   "e2": "0xe4d8",
+   "port": "operand"
+  },
+  "0xe634": {
+   "name": "dtc_status_blk",
+   "desc": "per-DTC status bytes E634..E63C (6-bit counters + flag bits) feeding kwp_status_block",
+   "conf": "low",
+   "e2": "0xe634",
+   "port": "operand"
+  },
+  "0xe6be": {
+   "name": "kwp_session_mask",
+   "desc": "current diagnostic session bitmask (1<<session index from 122a8e); 0 before StartDiagnosticSession",
+   "conf": "high",
+   "e2": "0xe64a",
+   "port": "operand"
+  },
+  "0xe6bf": {
+   "name": "kwp_ddli_e0_mode_mask",
+   "desc": "per-item bitmask for DynamicallyDefineLocalId identifier 0xE0 (memory-address vs literal)",
+   "conf": "med",
+   "e2": "0xe64b",
+   "port": "operand"
+  },
+  "0xe650": {
+   "name": "kwp_ddli_e0_def",
+   "desc": "DynamicallyDefineLocalId 0xE0 definition array, 4 x {addr word @e6d0+4i, 2nd word @e6d2+4i} (NVM region)",
+   "conf": "med",
+   "e2": "0xe6d0",
+   "port": "operand"
+  },
+  "0xe0eb": {
+   "name": "kwp_status_defaults",
+   "desc": "default/substitute status bytes E0D2..E0DF copied into kwp_status_block when fault not latched",
+   "conf": "low",
+   "e2": "0xe0d2",
+   "port": "operand"
+  },
+  "0xf6a4": {
+   "name": "diag_dbnc_blk",
+   "desc": "DTC debounce/state bytes F6A4..F6B0 compared (0x64/0x68/0xFF) when assembling kwp_status_block",
+   "conf": "low",
+   "e2": "0xf6a4",
+   "port": "operand"
+  },
+  "0xf7c4": {
+   "name": "diag_f7a8",
+   "desc": "word whose nonzero state sets bit7 of status byte E089",
+   "conf": "low",
+   "e2": "0xf7a8",
+   "port": "operand"
+  },
+  "0xf77a": {
+   "name": "diag_prog_id_buf",
+   "desc": "20-byte RAM staging buffer for ECU-ID/programming record; written by WriteDataByLocalId 0x81, flashed by 1229fe",
+   "conf": "med",
+   "e2": "0xf77a",
+   "port": "operand"
+  },
+  "0xf78d": {
+   "name": "diag_prog_id_marker",
+   "desc": "validity marker byte in prog-ID buffer, set 0x5C when ID written (mirrors 0x110123)",
+   "conf": "med",
+   "e2": "0xf78d",
+   "port": "operand"
+  },
+  "0xfc23": {
+   "name": "kwp_resp_byte4",
+   "desc": "response/request data byte 4 (fc1d+6)",
+   "conf": "high",
+   "e2": "0xfc23",
+   "port": "operand"
+  },
+  "0xfc24": {
+   "name": "kwp_resp_byte5",
+   "desc": "response/request data byte 5 (fc1d+7)",
+   "conf": "high",
+   "e2": "0xfc24",
+   "port": "operand"
+  },
+  "0xfc25": {
+   "name": "kwp_resp_byte6",
+   "desc": "response/request data byte 6 (fc1d+8)",
+   "conf": "high",
+   "e2": "0xfc25",
+   "port": "operand"
+  },
+  "0xfd18": {
+   "name": "diag_ctrl_flags",
+   "desc": "diagnostic/actuator-test control flag word (bits 0x8/0x10/0x20/0x80/0x100/0x400/0x4000); shared with immo state machine",
+   "conf": "med",
+   "e2": "0xfd16",
+   "port": "operand"
+  },
+  "0xfd1c": {
+   "name": "diag_flags_fd1e",
+   "desc": "flag word; bit 0x20 set by RoutineControl RID 0xA1 (123bc6)",
+   "conf": "low",
+   "e2": "0xfd1e",
+   "port": "operand"
+  },
+  "0xfd70": {
+   "name": "diag_flags_fd74",
+   "desc": "flag word; bit 0x8 read as RoutineControl RID 0xA2 feedback (123dc2)",
+   "conf": "low",
+   "e2": "0xfd74",
+   "port": "operand"
+  },
+  "0xf730": {
+   "name": "diag_f730",
+   "desc": "byte; high nibble cleared by RoutineControl RID 0xA6 (123e70)",
+   "conf": "low",
+   "e2": "0xf730",
+   "port": "operand"
+  },
+  "0xfdc8": {
+   "name": "diag_actuator_fdc6",
+   "desc": "actuator-test request bits 0-3 set/cleared by RoutineControl RID 0xA0 (123a9c/123b4e)",
+   "conf": "med",
+   "e2": "0xfdc6",
+   "port": "operand"
+  },
+  "0xfcd1": {
+   "name": "flash_unlock_key_1",
+   "desc": "flash unlock key sequence byte 1 (0x96), part of flash_unlock_key word at fcd0",
+   "conf": "med",
+   "e2": "0xfcd1",
+   "port": "operand"
+  },
+  "0xfcd2": {
+   "name": "flash_unlock_key_2",
+   "desc": "flash unlock key sequence byte 2 (0xF0)",
+   "conf": "med",
+   "e2": "0xfcd2",
+   "port": "operand"
+  },
+  "0xfcd3": {
+   "name": "flash_unlock_key_3",
+   "desc": "flash unlock key sequence byte 3 (0x5A)",
+   "conf": "med",
+   "e2": "0xfcd3",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

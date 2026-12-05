@@ -1,0 +1,1086 @@
+{
+ "functions": {
+  "0x139dd6": {
+   "name": "fuel_inj_reset_pw",
+   "desc": "zero E518/E51A/E51C/E520 and clear FD4A.5 at reset",
+   "conf": "high",
+   "e2": "0x1392da",
+   "port": "hash_L2"
+  },
+  "0x139dea": {
+   "name": "inj_calc_prime",
+   "desc": "priming pulse E234 from curves 0x1D4E/0x1D59",
+   "conf": "med",
+   "e2": "0x1392ee",
+   "port": "neighbour"
+  },
+  "0x139eda": {
+   "name": "fuel_calc_pulse",
+   "desc": "cranking fuel E51E / running fuel, vacuum corr, E518, dead time E51A, max E51C",
+   "conf": "high",
+   "e2": "0x1393e8",
+   "port": "hash_L2"
+  },
+  "0x13a018": {
+   "name": "fuel_crank_decay",
+   "desc": "decay cranking fuel E51E, EOI blend E237 ramp",
+   "conf": "med",
+   "e2": "0x139526",
+   "port": "hash_L2"
+  },
+  "0x13a08c": {
+   "name": "inj_calc_eoi_angle",
+   "desc": "end-of-injection angle E236 blend of curves 0x1D97/0x1DAB",
+   "conf": "med",
+   "e2": "0x13959a",
+   "port": "hash_L1"
+  },
+  "0x13a0de": {
+   "name": "inj_calc_extra_pulse",
+   "desc": "per-cyl accel tip-in extra injection E59A from predicted-vs-cyl load",
+   "conf": "med",
+   "e2": "0x1395ec",
+   "port": "hash_L2"
+  },
+  "0x13a162": {
+   "name": "fuel_apply_corrections",
+   "desc": "base fuel x lambda/purge + wall film x enrichment x adaptives -> E520",
+   "conf": "high",
+   "e2": "0x139670",
+   "port": "hash_L1"
+  },
+  "0x13a20a": {
+   "name": "fuel_inj_nop1",
+   "desc": "empty stub (RET) in init_modules_list1",
+   "conf": "high",
+   "e2": "0x139718",
+   "port": "neighbour"
+  },
+  "0x13a20c": {
+   "name": "inj_prime_reset_and_fire",
+   "desc": "reset inj state/arrays and fire priming pulse at key-on restart",
+   "conf": "med",
+   "e2": "0x13971a",
+   "port": "hash_L2"
+  },
+  "0x13a2aa": {
+   "name": "inj_prime_fire_poweron",
+   "desc": "fire priming pulse once at power-on (FD4A.6)",
+   "conf": "med",
+   "e2": "0x1397b8",
+   "port": "hash_L2"
+  },
+  "0x13a2ce": {
+   "name": "inj_clear_common_pulse",
+   "desc": "zero inj_pw_common E536, set FD4C.1 at power-down",
+   "conf": "high",
+   "e2": "0x1397dc",
+   "port": "callseq"
+  },
+  "0x13a2d6": {
+   "name": "inj_state_machine",
+   "desc": "injection state E534: prime/run/overrun-cut resume",
+   "conf": "med",
+   "e2": "0x1397e4",
+   "port": "hash_L2"
+  },
+  "0x13a41c": {
+   "name": "inj_start_sequence",
+   "desc": "crank-synchronous start-phase per-cylinder enable sequence",
+   "conf": "med",
+   "e2": "0x13992a",
+   "port": "hash_L2"
+  },
+  "0x13a630": {
+   "name": "fuel_pw_common_filter",
+   "desc": "first-order filter of inj_pw_common into E54A (cal 0x1EC5)",
+   "conf": "low",
+   "e2": "0x139b3e",
+   "port": "hash_L1"
+  },
+  "0x13a648": {
+   "name": "os_task12_cyl",
+   "desc": "task bit12, per-cylinder extra-injection every 180 deg",
+   "conf": "high",
+   "e2": "0x139b56",
+   "port": "hash_L1"
+  },
+  "0x13a692": {
+   "name": "inj_calc_cyl_pulses",
+   "desc": "fuel-cut gating, min pulse, per-cyl split, dead time, start/early angles",
+   "conf": "high",
+   "e2": "0x139ba0",
+   "port": "neighbour"
+  },
+  "0x13ad82": {
+   "name": "inj_capture_cyl_load",
+   "desc": "snapshot predicted load E164 into per-cyl E242..E245 per FDC2 bits",
+   "conf": "med",
+   "e2": "0x13a240",
+   "port": "hash_L1"
+  },
+  "0x13adb4": {
+   "name": "fuel_inj_nop2",
+   "desc": "empty stub (RET) in init_modules_list1",
+   "conf": "high",
+   "e2": "0x13a272",
+   "port": "neighbour"
+  },
+  "0x13adb6": {
+   "name": "fuel_wallfilm_init",
+   "desc": "reset wall-film (X-tau) model state at key-on restart",
+   "conf": "med",
+   "e2": "0x13a274",
+   "port": "hash_L2"
+  },
+  "0x13adfa": {
+   "name": "fuel_wallfilm_params",
+   "desc": "coolant-banded film mass/time-constant maps -> E258/E259/E25A",
+   "conf": "med",
+   "e2": "0x13a2b8",
+   "port": "hash_L2"
+  },
+  "0x13b0c8": {
+   "name": "fuel_calc_base",
+   "desc": "base fuel E54C from MAP/baro/density/E352/VE; wall-film transient E54E",
+   "conf": "high",
+   "e2": "0x13a586",
+   "port": "hash_L2"
+  },
+  "0x13b36e": {
+   "name": "fuel_wallfilm_update",
+   "desc": "integrate film state E554/E550, accel/decel flags, progress E260",
+   "conf": "med",
+   "e2": "0x13a82c",
+   "port": "hash_L2"
+  },
+  "0x13b51a": {
+   "name": "fuel_wallfilm_poweron",
+   "desc": "set FD4C.13 wall-film power-on flag",
+   "conf": "high",
+   "e2": "0x13a9d8",
+   "port": "callseq"
+  },
+  "0x13b51e": {
+   "name": "fuel_warmup_alt_reset",
+   "desc": "reset warm-up alt timers E074/E075, clear FD4E.0/.2",
+   "conf": "med",
+   "e2": "0x13a9dc",
+   "port": "hash_L2"
+  },
+  "0x13b534": {
+   "name": "fuel_enrich_release_vote",
+   "desc": "power-down release of enable vote counter E1F7 (via 0x12FF16)",
+   "conf": "med",
+   "e2": "0x13a9f2",
+   "port": "callseq"
+  },
+  "0x13b542": {
+   "name": "fuel_calc_enrich",
+   "desc": "after-start/warm-up/full-load enrichment E262; charge-temp density E263",
+   "conf": "med",
+   "e2": "0x13aa00",
+   "port": "hash_L2"
+  },
+  "0x13b86c": {
+   "name": "fuel_afterstart_decay",
+   "desc": "decay after-start enrichment E55C every E264 ticks",
+   "conf": "med",
+   "e2": "0x13ad2a",
+   "port": "hash_L2"
+  },
+  "0x13b8c4": {
+   "name": "load_map_init",
+   "desc": "MAP+TPS read/filter at init -> E55E/E26C/E26B, F990",
+   "conf": "med",
+   "e2": "0x13ad82",
+   "port": "hash_L1"
+  },
+  "0x13b966": {
+   "name": "fuel_inj_reset_tail",
+   "desc": "trampoline to FUN_13B614 fuel sub-init",
+   "conf": "high",
+   "e2": "0x13ae24",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xe02b": {
+   "name": "fuel_film_rpm_gate_state",
+   "desc": "wall-film RPM-gate latch byte (set from cal 0x2036 on crank)",
+   "conf": "low",
+   "e2": "0xe02b",
+   "port": "operand"
+  },
+  "0xe02c": {
+   "name": "fuel_film_crank_window",
+   "desc": "wall-film crank-window counter (curve over CLT)",
+   "conf": "med",
+   "e2": "0xe02c",
+   "port": "operand"
+  },
+  "0xe041": {
+   "name": "fuel_film_tipin_timer",
+   "desc": "big-tip-in hold counter (cal 0x200E init)",
+   "conf": "med",
+   "e2": "0xe041",
+   "port": "operand"
+  },
+  "0xe059": {
+   "name": "fuel_run_timer",
+   "desc": "engine-running time counter gating after-start enable (cal 0x346)",
+   "conf": "low",
+   "e2": "0xe059",
+   "port": "operand"
+  },
+  "0xe074": {
+   "name": "fuel_warmup_alt_timer",
+   "desc": "warm-up alternate-curve delay counter (cal 0x2087)",
+   "conf": "med",
+   "e2": "0xe074",
+   "port": "operand"
+  },
+  "0xe075": {
+   "name": "fuel_warmup_alt_hold",
+   "desc": "warm-up alternate-curve hold counter (cal 0x2088)",
+   "conf": "med",
+   "e2": "0xe075",
+   "port": "operand"
+  },
+  "0xe0cb": {
+   "name": "lam_purge_split",
+   "desc": "purge split factor 1/(1+E0B2/256) used in pair split",
+   "conf": "med",
+   "e2": "0xe0b3",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "crank_rpm_d32",
+   "desc": "RPM/32 (engine-speed axis byte)",
+   "conf": "high",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xe263": {
+   "name": "inj_prime_const_1d4c",
+   "desc": "constant mirror of cal 0x1D4C written in inj_calc_prime",
+   "conf": "low",
+   "e2": "0xe235",
+   "port": "operand"
+  },
+  "0xe266": {
+   "name": "inj_angle_early0",
+   "desc": "per-cyl early-injection start angle, cyl0 (stride 2)",
+   "conf": "med",
+   "e2": "0xe238",
+   "port": "operand"
+  },
+  "0xe267": {
+   "name": "inj_angle_start0",
+   "desc": "per-cyl injection start angle, cyl0 (stride 2)",
+   "conf": "med",
+   "e2": "0xe239",
+   "port": "operand"
+  },
+  "0xe26e": {
+   "name": "inj_resume_cyl",
+   "desc": "overrun-resume cylinder index being re-enabled",
+   "conf": "med",
+   "e2": "0xe240",
+   "port": "operand"
+  },
+  "0xe26f": {
+   "name": "inj_resume_timer",
+   "desc": "overrun-resume step countdown (curve 0x1DCE)",
+   "conf": "med",
+   "e2": "0xe241",
+   "port": "operand"
+  },
+  "0xe270": {
+   "name": "inj_load_cap0",
+   "desc": "captured predicted load E164, FDC2.0 cylinder",
+   "conf": "med",
+   "e2": "0xe242",
+   "port": "operand"
+  },
+  "0xe271": {
+   "name": "inj_load_cap1",
+   "desc": "captured predicted load E164, FDC2.1 cylinder",
+   "conf": "med",
+   "e2": "0xe243",
+   "port": "operand"
+  },
+  "0xe272": {
+   "name": "inj_load_cap2",
+   "desc": "captured predicted load E164, FDC2.2 cylinder",
+   "conf": "med",
+   "e2": "0xe244",
+   "port": "operand"
+  },
+  "0xe273": {
+   "name": "inj_load_cap3",
+   "desc": "captured predicted load E164, FDC2.3 cylinder",
+   "conf": "med",
+   "e2": "0xe245",
+   "port": "operand"
+  },
+  "0xe274": {
+   "name": "inj_src_ptr_early0",
+   "desc": "per-cyl early-pulse source RAM pointer, cyl0 (stride 4)",
+   "conf": "med",
+   "e2": "0xe246",
+   "port": "operand"
+  },
+  "0xe276": {
+   "name": "inj_src_ptr_main0",
+   "desc": "per-cyl main-pulse source RAM pointer, cyl0 (stride 4)",
+   "conf": "med",
+   "e2": "0xe248",
+   "port": "operand"
+  },
+  "0xe284": {
+   "name": "inj_start_event_cnt",
+   "desc": "start-phase event countdown (curve 0x1DD8 over CLT)",
+   "conf": "med",
+   "e2": "0xe256",
+   "port": "operand"
+  },
+  "0xe285": {
+   "name": "inj_start_delay_cnt",
+   "desc": "start-phase per-cylinder enable delay counter (cal 0x1DE1)",
+   "conf": "med",
+   "e2": "0xe257",
+   "port": "operand"
+  },
+  "0xe289": {
+   "name": "fuel_film_rate_lo",
+   "desc": "wall-film rate, lower coolant-band interp value",
+   "conf": "low",
+   "e2": "0xe25b",
+   "port": "operand"
+  },
+  "0xe28a": {
+   "name": "fuel_film_rate_hi",
+   "desc": "wall-film rate, upper coolant-band interp value",
+   "conf": "low",
+   "e2": "0xe25c",
+   "port": "operand"
+  },
+  "0xe28b": {
+   "name": "fuel_film_mass_lo",
+   "desc": "wall-film mass factor, lower coolant-band interp value",
+   "conf": "low",
+   "e2": "0xe25d",
+   "port": "operand"
+  },
+  "0xe28c": {
+   "name": "fuel_film_mass_hi",
+   "desc": "wall-film mass factor, upper coolant-band interp value",
+   "conf": "low",
+   "e2": "0xe25e",
+   "port": "operand"
+  },
+  "0xe28d": {
+   "name": "fuel_film_as_counter",
+   "desc": "after-start wall-film enrichment outer counter (cal 0x2010)",
+   "conf": "low",
+   "e2": "0xe25f",
+   "port": "operand"
+  },
+  "0xe28e": {
+   "name": "fuel_trans_progress",
+   "desc": "transient/after-start progress byte = E55A/cal 0x2016 (0..255)",
+   "conf": "med",
+   "e2": "0xe260",
+   "port": "operand"
+  },
+  "0xe28f": {
+   "name": "fuel_film_tipin_add",
+   "desc": "wall-film tip-in extra gain (curve 0x1FFD over CLT)",
+   "conf": "med",
+   "e2": "0xe261",
+   "port": "operand"
+  },
+  "0xe294": {
+   "name": "fuel_warmup_load",
+   "desc": "warm-up load trim, row of map 0x2089 (RPM x E26B)",
+   "conf": "med",
+   "e2": "0xe266",
+   "port": "operand"
+  },
+  "0xe295": {
+   "name": "fuel_warmup_load_wt",
+   "desc": "warm-up load-trim weight (curve 0x213D over CLT)",
+   "conf": "med",
+   "e2": "0xe267",
+   "port": "operand"
+  },
+  "0xe299": {
+   "name": "load_map_rel",
+   "desc": "MAP relative to baro = E26C + E7F8 (255 = ambient)",
+   "conf": "med",
+   "e2": "0xe26b",
+   "port": "operand"
+  },
+  "0xe29d": {
+   "name": "load_map_raw",
+   "desc": "unfiltered MAP high byte from ADC descriptor at init",
+   "conf": "low",
+   "e2": "0xe26f",
+   "port": "operand"
+  },
+  "0xe2ab": {
+   "name": "fuel_batt_corr",
+   "desc": "scaled battery index for cranking/priming battery curves",
+   "conf": "med",
+   "e2": "0xe27d",
+   "port": "operand"
+  },
+  "0xe2f3": {
+   "name": "fuel_dbg_crank_rpm_idx",
+   "desc": "cranking-fuel RPM axis byte (RPM-64)/4 (debug mirror)",
+   "conf": "low",
+   "e2": "0xe2c3",
+   "port": "operand"
+  },
+  "0xe2f4": {
+   "name": "inj_dbg_resume_step",
+   "desc": "overrun-resume step value (debug mirror of E241 reload)",
+   "conf": "low",
+   "e2": "0xe2c4",
+   "port": "operand"
+  },
+  "0xe2f5": {
+   "name": "inj_dbg_pair_split_map",
+   "desc": "pair-split MAP axis value = sens_map + baro term (debug)",
+   "conf": "low",
+   "e2": "0xe2c5",
+   "port": "operand"
+  },
+  "0xe2f7": {
+   "name": "fuel_dbg_fullload_clt_idx",
+   "desc": "full-load enrichment CLT axis 2*CLT-0x40 (debug mirror)",
+   "conf": "low",
+   "e2": "0xe2c7",
+   "port": "operand"
+  },
+  "0xe394": {
+   "name": "adc_conv_scratch",
+   "desc": "ADC descriptor-conversion scratch word",
+   "conf": "low",
+   "e2": "0xe364",
+   "port": "operand"
+  },
+  "0xe396": {
+   "name": "adc_conv_result",
+   "desc": "ADC descriptor-conversion result word (hi byte = value)",
+   "conf": "low",
+   "e2": "0xe366",
+   "port": "operand"
+  },
+  "0xe45e": {
+   "name": "load_map_pred_b",
+   "desc": "second predicted-MAP estimate (throttle model)",
+   "conf": "low",
+   "e2": "0xe42e",
+   "port": "operand"
+  },
+  "0xe460": {
+   "name": "load_map_pred_a",
+   "desc": "predicted-MAP estimate (throttle model)",
+   "conf": "low",
+   "e2": "0xe430",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "crank_rpm",
+   "desc": "engine speed in RPM (word)",
+   "conf": "high",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xe46e": {
+   "name": "crank_rpm_x8",
+   "desc": "engine speed x8 = 0x3938000 / 180deg time",
+   "conf": "high",
+   "e2": "0xe43e",
+   "port": "operand"
+  },
+  "0xe558": {
+   "name": "inj_pw_early_slot1",
+   "desc": "early/second injection pulse, cylinder slot1",
+   "conf": "med",
+   "e2": "0xe526",
+   "port": "operand"
+  },
+  "0xe55a": {
+   "name": "inj_pw_slot1",
+   "desc": "final injection pulse, cylinder slot1",
+   "conf": "med",
+   "e2": "0xe528",
+   "port": "operand"
+  },
+  "0xe55c": {
+   "name": "inj_pw_early_slot2",
+   "desc": "early/second injection pulse, cylinder slot2",
+   "conf": "med",
+   "e2": "0xe52a",
+   "port": "operand"
+  },
+  "0xe55e": {
+   "name": "inj_pw_slot2",
+   "desc": "final injection pulse, cylinder slot2",
+   "conf": "med",
+   "e2": "0xe52c",
+   "port": "operand"
+  },
+  "0xe560": {
+   "name": "inj_pw_early_slot3",
+   "desc": "early/second injection pulse, cylinder slot3",
+   "conf": "med",
+   "e2": "0xe52e",
+   "port": "operand"
+  },
+  "0xe562": {
+   "name": "inj_pw_slot3",
+   "desc": "final injection pulse, cylinder slot3",
+   "conf": "med",
+   "e2": "0xe530",
+   "port": "operand"
+  },
+  "0xe568": {
+   "name": "inj_pw_ref_half",
+   "desc": "reference pulse = inj_eff_pw/2 (start-slot default source)",
+   "conf": "med",
+   "e2": "0xe536",
+   "port": "operand"
+  },
+  "0xe56a": {
+   "name": "inj_pw_ref_early",
+   "desc": "reference early pulse = inj_eff_pw*cal 0x1DE2/256",
+   "conf": "med",
+   "e2": "0xe538",
+   "port": "operand"
+  },
+  "0xe56c": {
+   "name": "inj_pw_calc_early0",
+   "desc": "pre-deadtime early-pulse working buffer, cyl0 (stride 4)",
+   "conf": "med",
+   "e2": "0xe53a",
+   "port": "operand"
+  },
+  "0xe56e": {
+   "name": "inj_pw_calc_main0",
+   "desc": "pre-deadtime main-pulse working buffer, cyl0 (stride 4)",
+   "conf": "med",
+   "e2": "0xe53c",
+   "port": "operand"
+  },
+  "0xe570": {
+   "name": "inj_pw_calc_early1",
+   "desc": "pre-deadtime early-pulse working buffer, cyl1",
+   "conf": "med",
+   "e2": "0xe53e",
+   "port": "operand"
+  },
+  "0xe572": {
+   "name": "inj_pw_calc_main1",
+   "desc": "pre-deadtime main-pulse working buffer, cyl1",
+   "conf": "med",
+   "e2": "0xe540",
+   "port": "operand"
+  },
+  "0xe574": {
+   "name": "inj_pw_calc_early2",
+   "desc": "pre-deadtime early-pulse working buffer, cyl2",
+   "conf": "med",
+   "e2": "0xe542",
+   "port": "operand"
+  },
+  "0xe576": {
+   "name": "inj_pw_calc_main2",
+   "desc": "pre-deadtime main-pulse working buffer, cyl2",
+   "conf": "med",
+   "e2": "0xe544",
+   "port": "operand"
+  },
+  "0xe578": {
+   "name": "inj_pw_calc_early3",
+   "desc": "pre-deadtime early-pulse working buffer, cyl3",
+   "conf": "med",
+   "e2": "0xe546",
+   "port": "operand"
+  },
+  "0xe57a": {
+   "name": "inj_pw_calc_main3",
+   "desc": "pre-deadtime main-pulse working buffer, cyl3",
+   "conf": "med",
+   "e2": "0xe548",
+   "port": "operand"
+  },
+  "0xe57c": {
+   "name": "fuel_pw_common_filt",
+   "desc": "filtered common injection pulse (diagnostic)",
+   "conf": "low",
+   "e2": "0xe54a",
+   "port": "operand"
+  },
+  "0xe586": {
+   "name": "fuel_film_integ",
+   "desc": "wall-film mass integrator state",
+   "conf": "med",
+   "e2": "0xe554",
+   "port": "operand"
+  },
+  "0xe58a": {
+   "name": "fuel_film_as_subtimer",
+   "desc": "after-start wall-film inner reload counter (cal 0x2F14)",
+   "conf": "low",
+   "e2": "0xe558",
+   "port": "operand"
+  },
+  "0xe58c": {
+   "name": "fuel_trans_decay_cnt",
+   "desc": "transient progress free-running counter (fed to E260)",
+   "conf": "low",
+   "e2": "0xe55a",
+   "port": "operand"
+  },
+  "0xe592": {
+   "name": "load_map_w_raw",
+   "desc": "unfiltered MAP word (ADC*64) at init",
+   "conf": "med",
+   "e2": "0xe560",
+   "port": "operand"
+  },
+  "0xe5cc": {
+   "name": "inj_extra_pulse",
+   "desc": "per-cyl asynchronous accel tip-in injection pulse",
+   "conf": "med",
+   "e2": "0xe59a",
+   "port": "operand"
+  },
+  "0xe5ce": {
+   "name": "sens_tps_adc_w",
+   "desc": "throttle ADC descriptor result word",
+   "conf": "low",
+   "e2": "0xe59c",
+   "port": "operand"
+  },
+  "0xf7b6": {
+   "name": "fuel_warmup_map_sel",
+   "desc": "row selector into warm-up load map (0/1)",
+   "conf": "low",
+   "e2": "0xf79a",
+   "port": "operand"
+  },
+  "0xf7c0": {
+   "name": "load_map_filt_lim_hi",
+   "desc": "MAP filter limit (cal 0x2F1A>>6) at init",
+   "conf": "low",
+   "e2": "0xf7a4",
+   "port": "operand"
+  },
+  "0xf7c2": {
+   "name": "load_map_filt_lim_lo",
+   "desc": "MAP filter limit (cal 0x2F1C>>6) at init",
+   "conf": "low",
+   "e2": "0xf7a6",
+   "port": "operand"
+  },
+  "0xfd46": {
+   "name": "fuel_film_flags",
+   "desc": "fuel/wall-film state: .0 base valid, .1 common valid, .2 prime valid, .3 resume done, .4 run, .5 small pulse, .6 angle valid, .7 min-clamp, .8 start, .9 as-film, .10/.11 accel/decel dir, .12 film reset, .13 power-on, .14 rpm gate, .15 tip-in",
+   "conf": "med",
+   "e2": "0xfd4c",
+   "port": "operand"
+  },
+  "0xfd64": {
+   "name": "inj_prime_inhibit_flags",
+   "desc": "bit7 inhibits priming pulse (immo/crank gate)",
+   "conf": "low",
+   "e2": "0xfd6a",
+   "port": "operand"
+  },
+  "0xfdc4": {
+   "name": "crank_intake_flags",
+   "desc": "per-cylinder intake-window markers (.0-.3) triggering load capture",
+   "conf": "low",
+   "e2": "0xfdc2",
+   "port": "operand"
+  },
+  "0xfd1c": {
+   "name": "eng_run_flags",
+   "desc": "engine-mode flags; bit14 = cranking active (used batch-wide)",
+   "conf": "low",
+   "e2": "0xfd1e",
+   "port": "operand"
+  },
+  "0xfd1a": {
+   "name": "fuel_cut_flags",
+   "desc": "fuel-cut flags: .0 overrun cut, .7 rev-limit cut, .8 flood clear",
+   "conf": "med",
+   "e2": "0xfd20",
+   "port": "operand"
+  },
+  "0xfd68": {
+   "name": "eng_throttle_flags",
+   "desc": "throttle/sync flags: .5 closed throttle, .6 full throttle, .7 running/synced",
+   "conf": "low",
+   "e2": "0xfd6c",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x0143": {
+   "name": "fuel_enrich_as_runtime_ref",
+   "desc": "after-start enrichment enable runtime reference (=45)",
+   "conf": "low",
+   "e2": "0x0346",
+   "port": "operand"
+  },
+  "0x014e": {
+   "name": "inj_start_opts",
+   "desc": "start-sequence option byte; bit4 disables sequential cyl-enable (=0)",
+   "conf": "med",
+   "e2": "0x0351",
+   "port": "operand"
+  },
+  "0x1c8e": {
+   "name": "inj_prime_const_1d4c",
+   "desc": "priming constant mirrored to E235 (=13)",
+   "conf": "low",
+   "e2": "0x1d4c",
+   "port": "operand"
+  },
+  "0x1c8f": {
+   "name": "inj_prime_restart_gain",
+   "desc": "restart-factor gain in prime calc (=128)",
+   "conf": "low",
+   "e2": "0x1d4d",
+   "port": "operand"
+  },
+  "0x1cd8": {
+   "name": "inj_prime_batt_clt_thresh",
+   "desc": "CLT/IAT threshold to apply prime battery correction (=0)",
+   "conf": "med",
+   "e2": "0x1d96",
+   "port": "operand"
+  },
+  "0x1d01": {
+   "name": "inj_eoi_blend_up_rate",
+   "desc": "EOI blend E237 ramp-up step at full throttle (=4)",
+   "conf": "high",
+   "e2": "0x1dbf",
+   "port": "operand"
+  },
+  "0x1d02": {
+   "name": "inj_eoi_blend_dn_rate",
+   "desc": "EOI blend E237 ramp-down step (=2)",
+   "conf": "high",
+   "e2": "0x1dc0",
+   "port": "operand"
+  },
+  "0x1d03": {
+   "name": "inj_eoi_blend_clt_thresh",
+   "desc": "CLT threshold for EOI blend ramp-up (=176)",
+   "conf": "high",
+   "e2": "0x1dc1",
+   "port": "operand"
+  },
+  "0x1d04": {
+   "name": "inj_eoi_angle_fixed",
+   "desc": "fixed EOI angle when option 0x350.7 set (=28, 3deg)",
+   "conf": "high",
+   "e2": "0x1dc2",
+   "port": "operand"
+  },
+  "0x1d05": {
+   "name": "inj_extra_load_diff_thresh",
+   "desc": "predicted-vs-cyl load diff to trigger extra injection (=28)",
+   "conf": "med",
+   "e2": "0x1dc3",
+   "port": "operand"
+  },
+  "0x1d06": {
+   "name": "inj_extra_load_ratio",
+   "desc": "load ratio gate for extra injection (=205/256)",
+   "conf": "low",
+   "e2": "0x1dc4",
+   "port": "operand"
+  },
+  "0x1d23": {
+   "name": "inj_start_cyl_delay",
+   "desc": "start-sequence per-cylinder enable delay (=0)",
+   "conf": "med",
+   "e2": "0x1de1",
+   "port": "operand"
+  },
+  "0x1d24": {
+   "name": "inj_pw_early_factor",
+   "desc": "early/reference pulse factor E538 = eff*cal/256 (=64=0.25)",
+   "conf": "med",
+   "e2": "0x1de2",
+   "port": "operand"
+  },
+  "0x1d25": {
+   "name": "inj_start_rpm_thresh",
+   "desc": "RPM/32 threshold during start state 0x30 (=16, ~512 rpm)",
+   "conf": "med",
+   "e2": "0x1de3",
+   "port": "operand"
+  },
+  "0x1d26": {
+   "name": "inj_pair_split_baro_gain",
+   "desc": "baro weighting for pair-split MAP axis (=0)",
+   "conf": "low",
+   "e2": "0x1de4",
+   "port": "operand"
+  },
+  "0x1d29": {
+   "name": "inj_cyl_trim1",
+   "desc": "fixed per-cylinder trim, cyl1 (FD46.0 path, =128)",
+   "conf": "med",
+   "e2": "0x1de6",
+   "port": "operand"
+  },
+  "0x1d2b": {
+   "name": "inj_cyl_trim2",
+   "desc": "fixed per-cylinder trim, cyl2 (=128)",
+   "conf": "med",
+   "e2": "0x1de7",
+   "port": "operand"
+  },
+  "0x1d2d": {
+   "name": "inj_cyl_trim3",
+   "desc": "fixed per-cylinder trim, cyl3 (=144)",
+   "conf": "med",
+   "e2": "0x1de8",
+   "port": "operand"
+  },
+  "0x1dd1": {
+   "name": "inj_pair_split_fixed_b",
+   "desc": "fixed pair-split factor B (FD16.10, =108)",
+   "conf": "low",
+   "e2": "0x1e8b",
+   "port": "operand"
+  },
+  "0x1dd2": {
+   "name": "inj_pair_split_fixed_a",
+   "desc": "fixed pair-split factor A (FD16.10, =140)",
+   "conf": "low",
+   "e2": "0x1e8c",
+   "port": "operand"
+  },
+  "0x1dd3": {
+   "name": "inj_pair_split_purge_gain",
+   "desc": "purge-split scale applied with E0B3 (=128)",
+   "conf": "med",
+   "e2": "0x1e8d",
+   "port": "operand"
+  },
+  "0x1e0a": {
+   "name": "inj_pair_split_clt_thresh",
+   "desc": "CLT threshold for cold pair-split path (=128)",
+   "conf": "low",
+   "e2": "0x1ec4",
+   "port": "operand"
+  },
+  "0x1e0b": {
+   "name": "fuel_pw_common_filt_k",
+   "desc": "filter coefficient for E54A (=0 -> inert)",
+   "conf": "low",
+   "e2": "0x1ec5",
+   "port": "operand"
+  },
+  "0x1e0c": {
+   "name": "inj_test_rpm_thresh",
+   "desc": "RPM/32 threshold for test injection override (=0)",
+   "conf": "low",
+   "e2": "0x1ec6",
+   "port": "operand"
+  },
+  "0x1f54": {
+   "name": "fuel_film_tipin_init",
+   "desc": "wall-film tip-in hold counter init (=235)",
+   "conf": "med",
+   "e2": "0x200e",
+   "port": "operand"
+  },
+  "0x1f55": {
+   "name": "fuel_film_tipin_thresh",
+   "desc": "wall-film tip-in active threshold (=16)",
+   "conf": "low",
+   "e2": "0x200f",
+   "port": "operand"
+  },
+  "0x1f56": {
+   "name": "fuel_film_as_count_init",
+   "desc": "after-start wall-film outer counter init (=0)",
+   "conf": "low",
+   "e2": "0x2010",
+   "port": "operand"
+  },
+  "0x1f57": {
+   "name": "fuel_film_mass_fixed",
+   "desc": "fixed wall-film mass factor (option 0x2F18 path, =0)",
+   "conf": "low",
+   "e2": "0x2011",
+   "port": "operand"
+  },
+  "0x1f59": {
+   "name": "fuel_film_gain_fixed_dn",
+   "desc": "fixed wall-film gain, draining (=0)",
+   "conf": "low",
+   "e2": "0x2013",
+   "port": "operand"
+  },
+  "0x1f5a": {
+   "name": "fuel_film_rate_fixed_up",
+   "desc": "fixed wall-film rate, filling (=0)",
+   "conf": "low",
+   "e2": "0x2014",
+   "port": "operand"
+  },
+  "0x1f5b": {
+   "name": "fuel_film_rate_fixed_dn",
+   "desc": "fixed wall-film rate, draining (=0)",
+   "conf": "low",
+   "e2": "0x2015",
+   "port": "operand"
+  },
+  "0x1f5c": {
+   "name": "fuel_trans_progress_div",
+   "desc": "divisor for transient progress E260 = E55A/cal (=9)",
+   "conf": "low",
+   "e2": "0x2016",
+   "port": "operand"
+  },
+  "0x1f79": {
+   "name": "fuel_trans_as_scale",
+   "desc": "transient after-start scale (option 0x2F18 path, =0)",
+   "conf": "low",
+   "e2": "0x2033",
+   "port": "operand"
+  },
+  "0x1f7a": {
+   "name": "fuel_film_rpm_gate_hyst",
+   "desc": "wall-film RPM gate hysteresis (=3)",
+   "conf": "med",
+   "e2": "0x2034",
+   "port": "operand"
+  },
+  "0x1f7b": {
+   "name": "fuel_film_rpm_gate",
+   "desc": "wall-film RPM/32 gate (=26, ~832 rpm)",
+   "conf": "med",
+   "e2": "0x2035",
+   "port": "operand"
+  },
+  "0x1f7c": {
+   "name": "fuel_film_crank_gate_init",
+   "desc": "wall-film crank-gate latch init (=8)",
+   "conf": "low",
+   "e2": "0x2036",
+   "port": "operand"
+  },
+  "0x1f9f": {
+   "name": "fuel_as_hot_clt_thr",
+   "desc": "hot-restart after-start CLT threshold, no-restart-flag (=255)",
+   "conf": "med",
+   "e2": "0x2059",
+   "port": "operand"
+  },
+  "0x1fa0": {
+   "name": "fuel_as_hot_iat_thr",
+   "desc": "hot-restart after-start IAT threshold, no-restart-flag (=255)",
+   "conf": "med",
+   "e2": "0x205a",
+   "port": "operand"
+  },
+  "0x1fa1": {
+   "name": "fuel_as_hot_clt_thr2",
+   "desc": "hot-restart after-start CLT threshold, restart-flag (=192)",
+   "conf": "med",
+   "e2": "0x205b",
+   "port": "operand"
+  },
+  "0x1fa2": {
+   "name": "fuel_as_hot_iat_thr2",
+   "desc": "hot-restart after-start IAT threshold, restart-flag (=152)",
+   "conf": "med",
+   "e2": "0x205c",
+   "port": "operand"
+  },
+  "0x1fb0": {
+   "name": "fuel_as_restart_gain",
+   "desc": "restart-factor gain for after-start seed (=200)",
+   "conf": "low",
+   "e2": "0x206a",
+   "port": "operand"
+  },
+  "0x1fb1": {
+   "name": "fuel_enrich_gate_runtime_off",
+   "desc": "runtime offset for after-start enable gate (=0)",
+   "conf": "low",
+   "e2": "0x206b",
+   "port": "operand"
+  },
+  "0x1fb2": {
+   "name": "fuel_enrich_gate_clt",
+   "desc": "CLT threshold for after-start enable gate (=255)",
+   "conf": "low",
+   "e2": "0x206c",
+   "port": "operand"
+  },
+  "0x1fcd": {
+   "name": "fuel_warmup_alt_timer_init",
+   "desc": "warm-up alt-curve delay counter init (=0)",
+   "conf": "low",
+   "e2": "0x2087",
+   "port": "operand"
+  },
+  "0x1fce": {
+   "name": "fuel_warmup_alt_hold_init",
+   "desc": "warm-up alt-curve hold counter init (=128)",
+   "conf": "low",
+   "e2": "0x2088",
+   "port": "operand"
+  },
+  "0x347e": {
+   "name": "fuel_film_as_subtimer_init",
+   "desc": "after-start wall-film inner counter reload (=0)",
+   "conf": "low",
+   "e2": "0x2f14",
+   "port": "operand"
+  },
+  "0x3480": {
+   "name": "fuel_trans_map_div_thresh",
+   "desc": "predicted-MAP estimate divergence threshold word (=0)",
+   "conf": "low",
+   "e2": "0x2f16",
+   "port": "operand"
+  },
+  "0x3482": {
+   "name": "fuel_film_model_opts",
+   "desc": "wall-film model option byte; bits select fixed/alt model (=0)",
+   "conf": "med",
+   "e2": "0x2f18",
+   "port": "operand"
+  },
+  "0x3484": {
+   "name": "load_map_filt_init_hi",
+   "desc": "MAP filter limit init word (>>6 to F7A4)",
+   "conf": "low",
+   "e2": "0x2f1a",
+   "port": "operand"
+  },
+  "0x3486": {
+   "name": "load_map_filt_init_lo",
+   "desc": "MAP filter limit init word (>>6 to F7A6)",
+   "conf": "low",
+   "e2": "0x2f1c",
+   "port": "operand"
+  }
+ }
+}

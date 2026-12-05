@@ -1,0 +1,2 @@
+2b6aa	2b6eb	code	ign_mode_advance_sum 0x12B6AA head (66 bytes, E2 0x12BAA0-0x12BAE1 after relocation: mode switch on E3B2, cal 0x0B21/0x0B22 band, FD22.8); missing from the Ghidra disassembly export, verified by raw-byte compare
+302e4	30325	code	lam_controller 0x1302E4 head (66 bytes, E2 0x1302E4-0x130325 after relocation: calls 0x130F7E, FD2A.9 gate, coolant vs cal 0x149D, FD2A.15 set/clear, E2EA); missing from the Ghidra disassembly export, verified by raw-byte compare

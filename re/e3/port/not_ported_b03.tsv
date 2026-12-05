@@ -1,0 +1,5 @@
+section	e2_addr	name	reason
+functions	0xe000	boot_ramcode_entry	no match
+functions	0x110218	isr_vec02_nmi_app_unused	no match
+functions	0x110220	isr_vec04_stkof_app_unused	no match
+functions	0x11025c	isr_vec13_cc3_unused_hang	no match

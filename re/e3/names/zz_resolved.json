@@ -1,0 +1,58 @@
+{
+ "functions": {
+  "0x12fe8e": {
+   "name": "mil_lamp_timer_arm",
+   "desc": "load lamp request counters E015/E016 from cal 0x1732 (MIL/lamp state logic; formerly read as alt-ignition mode)",
+   "conf": "final"
+  },
+  "0x12fea0": {
+   "name": "mil_lamp_output_gate",
+   "desc": "if cal 0x0150 bit 0 clear run mil_lamp_output, else set FD36.2",
+   "conf": "final"
+  },
+  "0x12feb2": {
+   "name": "mil_lamp_state_calc",
+   "desc": "lamp state F68E (0 off / 1 steady / 2 flashing) from E015/E016/E438/FD3E; FDB6.9 / FD6C.10 most likely the MIL",
+   "conf": "final"
+  },
+  "0x12fefc": {
+   "name": "mil_lamp_output",
+   "desc": "on/off driver for out_driver_image bit 9 (FDB6.9), likely the MIL; enabled in E3 by cal 0x013B bit 6",
+   "conf": "final"
+  },
+  "0x12a1c8": {
+   "name": "cks_report_callback",
+   "desc": "boot CRC checker report call-back: boot/program/calibration CRC faults 0x38/0x37/0x36 via 0xFC78 state; FD56.2 forces 0x36 passed",
+   "conf": "final"
+  }
+ },
+ "ram": {
+  "0xf7b6": {
+   "name": "tbl_saved_rpm_row",
+   "desc": "saved RPM-axis row index (written 0x13E778), reused by the knock tables",
+   "conf": "final"
+  },
+  "0xe015": {
+   "name": "mil_lamp_cnt_a",
+   "desc": "lamp request counter A (init cal 0x1732)",
+   "conf": "final"
+  },
+  "0xe016": {
+   "name": "mil_lamp_cnt_b",
+   "desc": "lamp request counter B (init cal 0x1732)",
+   "conf": "final"
+  },
+  "0xf9b8": {
+   "name": "adc_ch13_key_avg4",
+   "desc": "4 ms average of A/D ch13 (key voltage)",
+   "conf": "final"
+  }
+ },
+ "cal": {
+  "0x013c": {
+   "name": "out_p85_option",
+   "desc": "option byte; bit 5 SET disables the P8.5 (downstream O2 heater) driver 0x11FFB2; bit 6 used by extmod",
+   "conf": "final"
+  }
+ }
+}

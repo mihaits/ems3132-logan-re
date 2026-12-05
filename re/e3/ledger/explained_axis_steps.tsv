@@ -1,0 +1,1 @@
+11db3	11db3	data_table	equidistant-axis step table prog 0x5DAC..0x5DB8 (E2 0x5AC2..): step byte 0x5DB3 (0x20 = 32, E2 0x5AC9) is not used by any lookup in this image; unreferenced entry of the step table (high: no reference in calls.tsv / indirect.tsv / memrefs)

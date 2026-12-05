@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+ram	0x00fd44	inj_seq_flags	no match
+cal	0x2ce1	aux_mode_map_thr	no match
+cal	0x2ce2	aux_mode_map_hyst	no match

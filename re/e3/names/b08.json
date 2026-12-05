@@ -1,0 +1,532 @@
+{
+ "functions": {
+  "0x115814": {
+   "name": "ign_coilb_spark_isr_state",
+   "desc": "CC2 ISR state: compute coil-B spark time from fire angle x tooth period, arm CC2 compare, fire if already past",
+   "conf": "med",
+   "e2": "0x115826",
+   "port": "hash_L1"
+  },
+  "0x115894": {
+   "name": "ign_coilb_dwell_isr_state",
+   "desc": "CC2 ISR state: coil-B dwell/spark sequencing around reference tooth, drives P2.2, reloads CC2",
+   "conf": "med",
+   "e2": "0x1158a6",
+   "port": "hash_L2"
+  },
+  "0x11591c": {
+   "name": "ign_coilb_dwell_start_isr_state",
+   "desc": "CC2 ISR state: compute coil-B dwell-start angle (dwell/period) and arm CC2, else trigger spark",
+   "conf": "med",
+   "e2": "0x11592e",
+   "port": "hash_L1"
+  },
+  "0x115996": {
+   "name": "os_isr_restore_psw",
+   "desc": "ISR epilogue: restore PSW from saved r6 and read PSW x3 to flush pipeline before RETI",
+   "conf": "high",
+   "e2": "0x1159a8",
+   "port": "neighbour"
+  },
+  "0x11599e": {
+   "name": "out_ign_b_test_pulse",
+   "desc": "coil B actuator-test pulse (keep)",
+   "conf": "med",
+   "e2": "0x1159b0",
+   "port": "hash_L2"
+  },
+  "0x1159cc": {
+   "name": "isr_trap7e_ign_sync_init",
+   "desc": "trap 0x7E: put CC1/CC2 in angle mode, phase-adjust by 60 teeth, arm CC8/CC9 guards (keep)",
+   "conf": "med",
+   "e2": "0x1159de",
+   "port": "hash_L2"
+  },
+  "0x115a5e": {
+   "name": "isr_cc8_dwell_limit",
+   "desc": "CC8 max-dwell guard: forced spark on coil A/B when dwell overruns (keep)",
+   "conf": "med",
+   "e2": "0x115a70",
+   "port": "neighbour"
+  },
+  "0x115a8e": {
+   "name": "isr_cc9_dwell_limit",
+   "desc": "CC9 second max-dwell guard: forced spark on coil A/B (keep)",
+   "conf": "low",
+   "e2": "0x115ac4",
+   "port": "neighbour"
+  },
+  "0x115abe": {
+   "name": "isr_trap7f_ign_coil_diag",
+   "desc": "trap 0x7F from 1 ms tick: coil primary feedback (ADC ch3) / dwell-timing diagnosis (keep)",
+   "conf": "low",
+   "e2": "0x115b18",
+   "port": "hash_L2"
+  },
+  "0x115f4a": {
+   "name": "hw_ssc_tx_isr",
+   "desc": "SSC transmit interrupt: pick highest-priority pending SPI request (0xFDAE), dispatch its handler from table 0x114636",
+   "conf": "med",
+   "e2": "0x115fa4",
+   "port": "hash_L2"
+  },
+  "0x115f88": {
+   "name": "hw_ssc_tx_cont_isr",
+   "desc": "SSC transmit interrupt continuation: call in-progress transfer handler (ptr in r1), re-trigger or clear busy",
+   "conf": "low",
+   "e2": "0x115fe2",
+   "port": "hash_L2"
+  },
+  "0x115fa4": {
+   "name": "hw_ssc_err_isr",
+   "desc": "SSC error interrupt: clear SSCCON receive/phase error bits, call device handler from table 0x114646, retrigger tx",
+   "conf": "med",
+   "e2": "0x115ffe",
+   "port": "hash_L2"
+  },
+  "0x115fc8": {
+   "name": "isr_stub_spin_a",
+   "desc": "unused interrupt/trap stub: endless self-jump (jmpr $) placeholder until watchdog reset",
+   "conf": "low",
+   "e2": "0x116022",
+   "port": "neighbour"
+  },
+  "0x115fca": {
+   "name": "isr_stub_ret_a",
+   "desc": "do-nothing interrupt stub: bare RET/RETI",
+   "conf": "low",
+   "e2": "0x116024",
+   "port": "neighbour"
+  },
+  "0x115fcc": {
+   "name": "isr_stub_spin_b",
+   "desc": "unused interrupt/trap stub: endless self-jump placeholder",
+   "conf": "low",
+   "e2": "0x116026",
+   "port": "neighbour"
+  },
+  "0x115fce": {
+   "name": "isr_stub_ret_b",
+   "desc": "do-nothing interrupt stub: bare RET",
+   "conf": "low",
+   "e2": "0x116028",
+   "port": "neighbour"
+  },
+  "0x115fd0": {
+   "name": "isr_stub_spin_c",
+   "desc": "unused interrupt/trap stub: endless self-jump placeholder",
+   "conf": "low",
+   "e2": "0x11602a",
+   "port": "neighbour"
+  },
+  "0x115fd2": {
+   "name": "isr_stub_ret_c",
+   "desc": "do-nothing interrupt stub: bare RET",
+   "conf": "low",
+   "e2": "0x11602c",
+   "port": "neighbour"
+  },
+  "0x115fd4": {
+   "name": "hw_ssc_xfer_start_p62",
+   "desc": "start SSC block transfer for P6.2 device: own register bank, reconfigure SSC (baud 0xF), set busy, load first byte of buffer 0xF740 into SSCTB",
+   "conf": "low",
+   "e2": "0x11602e",
+   "port": "neighbour"
+  },
+  "0x116010": {
+   "name": "hw_ssc_p62_rx_cb",
+   "desc": "SSC rx callback for P6.2 device: store SSCRB into buffer 0xF740.., toggle CS P6.2, send next byte or finish and raise CC22",
+   "conf": "low",
+   "e2": "0x116062",
+   "port": "neighbour"
+  },
+  "0x11605c": {
+   "name": "hw_ssc_p62_abort_cb",
+   "desc": "SSC abort/finish callback for P6.2 device: set then clear request bit, release CS P6.2, clear busy",
+   "conf": "low",
+   "e2": "0x11609e",
+   "port": "neighbour"
+  },
+  "0x116074": {
+   "name": "knk_ssc_send_frame",
+   "desc": "SSC transfer of F727..F72B to knock chip, CS P6.3 (keep)",
+   "conf": "high",
+   "e2": "0x1160ae",
+   "port": "hash_L2"
+  },
+  "0x1160a8": {
+   "name": "knk_ssc_verify_cb",
+   "desc": "SSC rx callback (knock chip P6.3): compare echoed SSCRB to expected, set retry bit on mismatch or end at frame end, release CS P6.3",
+   "conf": "low",
+   "e2": "0x1160e2",
+   "port": "hash_L2"
+  },
+  "0x1160ce": {
+   "name": "knk_ssc_retry_cb",
+   "desc": "SSC callback (knock chip P6.3): request retry (set 0xFDAE bit6), release CS P6.3, clear busy",
+   "conf": "low",
+   "e2": "0x116108",
+   "port": "neighbour"
+  },
+  "0x1160d8": {
+   "name": "hw_ssc_p65_start_cb",
+   "desc": "SSC start callback for P6.5 device: reconfigure SSC (mode 7, baud 0xF), assert CS P6.5, transmit byte 0xF6F5",
+   "conf": "low",
+   "e2": "0x116112",
+   "port": "hash_L2"
+  },
+  "0x1160fa": {
+   "name": "hw_ssc_p65_rx_cb",
+   "desc": "SSC rx callback for P6.5 device: store SSCRB into 0xF6F4, clear request, release CS P6.5, clear busy",
+   "conf": "low",
+   "e2": "0x116134",
+   "port": "hash_L2"
+  },
+  "0x116108": {
+   "name": "hw_ssc_p65_retry_cb",
+   "desc": "SSC retry callback for P6.5 device: re-set request bit, release CS P6.5, clear busy",
+   "conf": "low",
+   "e2": "0x116142",
+   "port": "neighbour"
+  },
+  "0x116112": {
+   "name": "isr_cc26_tick_1ms",
+   "desc": "CC26 1 ms tick: reload CC26, inc ms counter, arm crank/stepper/timer HW on sync-arm, K-line byte pacing, /4 to 4 ms OS tick, 10 ms task8 (keep)",
+   "conf": "high",
+   "e2": "0x11614c",
+   "port": "hash_L2"
+  },
+  "0x116376": {
+   "name": "isr_t1_overflow",
+   "desc": "T1 overflow counter 0xF8D4 (keep)",
+   "conf": "high",
+   "e2": "0x1163b0",
+   "port": "neighbour"
+  },
+  "0x11637c": {
+   "name": "isr_t8_overflow",
+   "desc": "T8 overflow counter 0xF8D6 (keep)",
+   "conf": "high",
+   "e2": "0x1163b6",
+   "port": "neighbour"
+  },
+  "0x116382": {
+   "name": "isr_cc28_dash_output",
+   "desc": "CC28/P7.4 dashboard output: pulse-train or square-wave/PWM gauge drive, period/high from 0xFA06/0xFA08 (keep)",
+   "conf": "med",
+   "e2": "0x1163bc",
+   "port": "hash_L2"
+  },
+  "0x1164b2": {
+   "name": "isr_cc0_knock_window",
+   "desc": "CC0/P2.0 knock integration window per 180 deg, advances window tooth/cyl, sends knock IC SPI config (keep)",
+   "conf": "med",
+   "e2": "0x1164ec",
+   "port": "hash_L2"
+  },
+  "0x1167d8": {
+   "name": "isr_trap63_knock_init",
+   "desc": "trap 0x63: initialise knock window (tooth/cyl) at sync and arm CC0 (keep)",
+   "conf": "med",
+   "e2": "0x116812",
+   "port": "hash_L2"
+  },
+  "0x116830": {
+   "name": "isr_cc6_speed_capture",
+   "desc": "CC6/P2.6 vehicle-speed: 8-edge period 0xF8B2 vs engine ref 0xF8B4 (keep)",
+   "conf": "med",
+   "e2": "0x11686a",
+   "port": "hash_L1"
+  },
+  "0x1168f0": {
+   "name": "os_trap48_cc19_init",
+   "desc": "trap 0x48: rebuild stepper phase indices (0xE786..0xE790), call 0x119E90, arm CC19 (keep)",
+   "conf": "low",
+   "e2": "0x11692a",
+   "port": "hash_L1"
+  },
+  "0x116952": {
+   "name": "idle_stepper_isr_cc19",
+   "desc": "stepper step ISR, position E786 (0..204), phase table prog 0x44F0 via SSC (keep)",
+   "conf": "high",
+   "e2": "0x11698c",
+   "port": "hash_L2"
+  },
+  "0x116c30": {
+   "name": "isr_cc4_freq_capture",
+   "desc": "CC4/P2.4 period capture into ring 0xF89E, period 0xF8AE, 8-entry ring via PEC5 (keep)",
+   "conf": "med",
+   "e2": "0x116c6a",
+   "port": "neighbour"
+  },
+  "0x116c6a": {
+   "name": "isr_cc30_freq_capture",
+   "desc": "CC30/P7.6 frequency capture, variant of CC4 (keep)",
+   "conf": "med",
+   "e2": "0x116ca4",
+   "port": "neighbour"
+  },
+  "0x116ca4": {
+   "name": "isr_cc20_freq_capture",
+   "desc": "CC20/P8.4 frequency capture, variant of CC4 (keep)",
+   "conf": "med",
+   "e2": "0x116cde",
+   "port": "neighbour"
+  },
+  "0x116cde": {
+   "name": "immo_line_sample_isr",
+   "desc": "CC27 ISR: sample immo line P2.10 into shift register 0xF89C, self-reload, activate task bit10 (keep)",
+   "conf": "high",
+   "e2": "0x116d18",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xfd56": {
+   "name": "ssc_state_flags",
+   "desc": "SSC/SPI driver state word: .15 dispatch busy, .14 transfer in progress, .10/.1 device requests",
+   "conf": "med",
+   "e2": "0xfd5c",
+   "port": "operand"
+  },
+  "0xfdb0": {
+   "name": "ssc_req_mask",
+   "desc": "SSC/SPI device request/priority bitmask; tx ISR LZCOUNTs high byte, callbacks set/clear per-device bits",
+   "conf": "med",
+   "e2": "0xfdae",
+   "port": "operand"
+  },
+  "0xf733": {
+   "name": "ssc_p62_state",
+   "desc": "P6.2 SSC device transfer state/pointer (register-bank arg)",
+   "conf": "low",
+   "e2": "0xf733",
+   "port": "operand"
+  },
+  "0xf740": {
+   "name": "ssc_p62_buf",
+   "desc": "P6.2 SSC device transfer buffer (bytes sent/received)",
+   "conf": "low",
+   "e2": "0xf740",
+   "port": "operand"
+  },
+  "0xf74d": {
+   "name": "ssc_p62_len",
+   "desc": "P6.2 SSC device transfer length/last-index",
+   "conf": "low",
+   "e2": "0xf74d",
+   "port": "operand"
+  },
+  "0xf6f4": {
+   "name": "ssc_p65_rx",
+   "desc": "P6.5 SSC device received byte (from SSCRB)",
+   "conf": "low",
+   "e2": "0xf6f4",
+   "port": "operand"
+  },
+  "0xf6f5": {
+   "name": "ssc_p65_tx",
+   "desc": "P6.5 SSC device byte to transmit",
+   "conf": "low",
+   "e2": "0xf6f5",
+   "port": "operand"
+  },
+  "0xfd60": {
+   "name": "ign_coil_state_flags",
+   "desc": "ignition coil scheduling flags: coil A (.0 armed,.2 dwell,.3,.10,.11,.12) and coil B (.5,.6 0x40,.7,.14 test) states",
+   "conf": "low",
+   "e2": "0xfd64",
+   "port": "operand"
+  },
+  "0xf958": {
+   "name": "ign_dwell_angle_teeth",
+   "desc": "ignition dwell angle expressed in teeth (hi byte +0x21 used by coil scheduling)",
+   "conf": "low",
+   "e2": "0xf93c",
+   "port": "operand"
+  },
+  "0xf930": {
+   "name": "ign_coilb_start_delta",
+   "desc": "coil B CC2 start-time delta added to T1",
+   "conf": "low",
+   "e2": "0xf914",
+   "port": "operand"
+  },
+  "0xf932": {
+   "name": "ign_coilb_dwell_delta",
+   "desc": "coil B CC2 dwell-time delta added to CC2",
+   "conf": "low",
+   "e2": "0xf916",
+   "port": "operand"
+  },
+  "0xf96a": {
+   "name": "ign_coilb_test_time",
+   "desc": "coil B test-pulse CC2 start timestamp",
+   "conf": "low",
+   "e2": "0xf94e",
+   "port": "operand"
+  },
+  "0xf75c": {
+   "name": "ign_coil_diag_timer",
+   "desc": "coil-diag countdown (decremented each trap 0x7F / 1 ms)",
+   "conf": "low",
+   "e2": "0xf75c",
+   "port": "operand"
+  },
+  "0xfd08": {
+   "name": "kwp_serial_flags",
+   "desc": "K-line/ASC0 serial state flags in CC26 pacing (.2 active,.1 tx pending)",
+   "conf": "low",
+   "e2": "0xfd08",
+   "port": "operand"
+  },
+  "0xfc68": {
+   "name": "kwp_tx_byte_delay",
+   "desc": "K-line inter-byte transmit delay counter (reload 0x2D), decremented in CC26",
+   "conf": "low",
+   "e2": "0xfc68",
+   "port": "operand"
+  },
+  "0xfd64": {
+   "name": "out_dash_flags",
+   "desc": "CC28 dashboard output mode flags: .11 pulse mode, .12/.13 gauge-source select",
+   "conf": "low",
+   "e2": "0xfd6a",
+   "port": "operand"
+  },
+  "0xfd26": {
+   "name": "out_dash_src_flag",
+   "desc": ".8 selects dash gauge source (engine value vs calibrated default) for CC28",
+   "conf": "low",
+   "e2": "0xfd26",
+   "port": "operand"
+  },
+  "0xfa22": {
+   "name": "out_dash_cc28_high",
+   "desc": "CC28 current output high-time (live)",
+   "conf": "low",
+   "e2": "0xfa06",
+   "port": "operand"
+  },
+  "0xfa24": {
+   "name": "out_dash_cc28_period",
+   "desc": "CC28 current output period (live)",
+   "conf": "low",
+   "e2": "0xfa08",
+   "port": "operand"
+  },
+  "0xfa26": {
+   "name": "out_dash_cc28_update_ms",
+   "desc": "ms timestamp of last CC28 gauge update (1 s cadence)",
+   "conf": "low",
+   "e2": "0xfa0a",
+   "port": "operand"
+  },
+  "0xe3a8": {
+   "name": "out_dash_gauge_period",
+   "desc": "engine-derived dash gauge period loaded into CC28",
+   "conf": "low",
+   "e2": "0xe378",
+   "port": "operand"
+  },
+  "0xe3aa": {
+   "name": "out_dash_gauge_high",
+   "desc": "engine-derived dash gauge high-time loaded into CC28",
+   "conf": "low",
+   "e2": "0xe37a",
+   "port": "operand"
+  },
+  "0xf8d6": {
+   "name": "out_dash_pulse_ctr",
+   "desc": "CC28 emitted pulse counter (pulse-train mode)",
+   "conf": "low",
+   "e2": "0xf8ba",
+   "port": "operand"
+  },
+  "0xf6fc": {
+   "name": "out_dash_pulse_target",
+   "desc": "CC28 pulse-train remaining/target count",
+   "conf": "low",
+   "e2": "0xf6fc",
+   "port": "operand"
+  },
+  "0xf8ba": {
+   "name": "crank_freq_ring",
+   "desc": "CC4/CC20/CC30 period ring buffer base (8 words)",
+   "conf": "low",
+   "e2": "0xf89e",
+   "port": "operand"
+  },
+  "0xf8cc": {
+   "name": "crank_freq_prev",
+   "desc": "previous CC4/CC20/CC30 capture timestamp",
+   "conf": "med",
+   "e2": "0xf8b0",
+   "port": "operand"
+  },
+  "0xf6f7": {
+   "name": "crank_freq_ring_idx",
+   "desc": "CC4 period ring write index (0..7)",
+   "conf": "med",
+   "e2": "0xf6f7",
+   "port": "operand"
+  },
+  "0xf6f8": {
+   "name": "vss_edge_count",
+   "desc": "CC6 vehicle-speed edge counter (0..8 window)",
+   "conf": "med",
+   "e2": "0xf6f8",
+   "port": "operand"
+  },
+  "0xf89c": {
+   "name": "idle_stepper_step_interval",
+   "desc": "CC19 stepper step interval added to CC19 compare",
+   "conf": "low",
+   "e2": "0xf880",
+   "port": "operand"
+  },
+  "0xfd24": {
+   "name": "idle_stepper_flags",
+   "desc": "CC19 stepper control flags (.14 selects move path)",
+   "conf": "low",
+   "e2": "0xfd56",
+   "port": "operand"
+  },
+  "0xf6da": {
+   "name": "idle_stepper_aux",
+   "desc": "CC19 stepper auxiliary/direction state",
+   "conf": "low",
+   "e2": "0xf6da",
+   "port": "operand"
+  },
+  "0xe787": {
+   "name": "idle_stepper_pos_p1",
+   "desc": "stepper phase index pos+1 shadow",
+   "conf": "low",
+   "e2": "0xe787",
+   "port": "operand"
+  },
+  "0xe788": {
+   "name": "idle_stepper_pos_p2",
+   "desc": "stepper phase index pos+2 shadow",
+   "conf": "low",
+   "e2": "0xe788",
+   "port": "operand"
+  },
+  "0xe78b": {
+   "name": "idle_stepper_ph1_idx",
+   "desc": "stepper drive table index, phase group 1 (triplet e78b..e78d)",
+   "conf": "low",
+   "e2": "0xe78b",
+   "port": "operand"
+  },
+  "0xe78e": {
+   "name": "idle_stepper_ph2_idx",
+   "desc": "stepper drive table index, phase group 2 (triplet e78e..e790)",
+   "conf": "low",
+   "e2": "0xe78e",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

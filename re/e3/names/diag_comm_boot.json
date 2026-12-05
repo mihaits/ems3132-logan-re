@@ -1,0 +1,561 @@
+{
+ "functions": {
+  "0x0019f4": {
+   "name": "boot_reset_entry",
+   "desc": "C167 reset vector: stack/RAM/watchdog self-test then boot_decide",
+   "conf": "med",
+   "e2": "0x19f4",
+   "port": "gap"
+  },
+  "0x0019c2": {
+   "name": "boot_decide",
+   "desc": "if boot_check_programmed()==0 set fc19=0x10 and far-jump to app (ptr@0x110416=0x118576), else fc19=0x30 and run boot_main_loop",
+   "conf": "high",
+   "e2": "0x19c2",
+   "port": "hash_L0"
+  },
+  "0x002c54": {
+   "name": "boot_check_programmed",
+   "desc": "reads cal 0x7FF2: <0xF0 ->0xFF(boot), ==0xFF ->1(boot), 0xF0..0xFE ->0(run app)",
+   "conf": "high",
+   "e2": "0x2c54",
+   "port": "hash_L0"
+  },
+  "0x0033dc": {
+   "name": "far_call_trampoline",
+   "desc": "push r5; push r4; rets -- far jump/call to seg:off held in r4(off)/r5(seg)",
+   "conf": "high",
+   "e2": "0x33dc",
+   "port": "callseq"
+  },
+  "0x0033e2": {
+   "name": "load_far_ptr",
+   "desc": "reads a 4-byte far pointer (r10=off,r11=seg) from address in r4",
+   "conf": "high",
+   "e2": "0x33e2",
+   "port": "callseq"
+  },
+  "0x00323e": {
+   "name": "boot_main_loop",
+   "desc": "boot/reprogramming loop: inits ASC0+timers, polls S0RIC/S0TIC -> asc0 rx/tx, runs kline_init and tp_state_machine, kicks watchdog",
+   "conf": "high",
+   "e2": "0x323e",
+   "port": "hash_L0"
+  },
+  "0x003384": {
+   "name": "boot_asc0_init",
+   "desc": "ASC0/port setup helper for boot_main_loop",
+   "conf": "med",
+   "e2": "0x3384",
+   "port": "callseq"
+  },
+  "0x003396": {
+   "name": "boot_tick_helper",
+   "desc": "periodic helper (P6 toggle / LED) called from boot loop",
+   "conf": "low",
+   "e2": "0x3396",
+   "port": "hash_L0"
+  },
+  "0x001e0c": {
+   "name": "kline_init_sm",
+   "desc": "K-line 5-baud slow-init / baud detection state machine (state fc5d); samples P3.7, detects keybytes 0x7A/0xFA/0x33, sets S0BG baud and P2/P3 timing",
+   "conf": "high",
+   "e2": "0x1e0c",
+   "port": "callseq"
+  },
+  "0x001df2": {
+   "name": "kline_init_tick",
+   "desc": "drives kline_init_sm on the slow timer",
+   "conf": "med",
+   "e2": "0x1df2",
+   "port": "hash_L0"
+  },
+  "0x001da6": {
+   "name": "kline_io_setup2",
+   "desc": "second K-line port/baud setup helper",
+   "conf": "low",
+   "e2": "0x1da6",
+   "port": "neighbour"
+  },
+  "0x003406": {
+   "name": "asc0_rx_isr",
+   "desc": "ASC0 receive ISR (also polled from boot loop): clears S0RIC, dispatches via rx-handler table 0x3BA[fc66], 7 states",
+   "conf": "high",
+   "e2": "0x3406",
+   "port": "hash_L0"
+  },
+  "0x0035aa": {
+   "name": "asc0_tx_isr",
+   "desc": "ASC0 transmit ISR (also polled): clears S0TIC, dispatches via tx-handler table 0x3C8[fc67], 8 states",
+   "conf": "high",
+   "e2": "0x35aa",
+   "port": "hash_L0"
+  },
+  "0x003474": {
+   "name": "asc0_rx_hdr",
+   "desc": "rx state 5: parses KWP2000 format byte (&0xC0) + length (&0x3F), tester addr 0xF1; sets fc66/fc5c",
+   "conf": "med",
+   "e2": "0x3474",
+   "port": "hash_L0"
+  },
+  "0x003504": {
+   "name": "asc0_rx_data",
+   "desc": "rx state 6: stores received bytes to download buffer 0x108000+(addr&0x3FFF); block/echo handling; timeouts",
+   "conf": "med",
+   "e2": "0x3504",
+   "port": "hash_L0"
+  },
+  "0x002810": {
+   "name": "tp_state_machine",
+   "desc": "boot transport-protocol/block-download state machine (flags fc78); per-block CRC via crc16_a001_byte over fc7a/fc7c/fc7e; block counters fc84/86/88/8a",
+   "conf": "med",
+   "e2": "0x2810",
+   "port": "hash_L0"
+  },
+  "0x002c22": {
+   "name": "crc16_a001_byte",
+   "desc": "feed one byte into a CRC-16 accumulator (poly 0xA001, reflected) stored at 0x108000+(addr&0x3FFF)",
+   "conf": "high",
+   "e2": "0x2c22",
+   "port": "hash_L0"
+  },
+  "0x002bd2": {
+   "name": "crc16_a001",
+   "desc": "CRC-16 poly 0xA001 reflected, crc16_a001(init,ptr,len); =CRC-16/ARC (init0) or /MODBUS (init 0xFFFF)",
+   "conf": "high",
+   "e2": "0x2bd2",
+   "port": "hash_L0"
+  },
+  "0x0006cc": {
+   "name": "crc16_ccitt",
+   "desc": "CRC-16 poly 0x8408 (reflected CCITT), init 0xFFFF, over download buffer 0x108000+(addr&0x3FFF); K-line block checksum",
+   "conf": "high",
+   "e2": "0x6cc",
+   "port": "hash_L0"
+  },
+  "0x000652": {
+   "name": "boot_send_response",
+   "desc": "builds/queues the K-line response frame; re-checks cal 0x7FF2 and can exit to app via far_call_trampoline",
+   "conf": "med",
+   "e2": "0x652",
+   "port": "hash_L0"
+  },
+  "0x00046c": {
+   "name": "kwp_send_neg_resp",
+   "desc": "negative response: fc1d=0x7F, fc1f=NRC(param); fc5c=3 (response ready)",
+   "conf": "high",
+   "e2": "0x46c",
+   "port": "callseq"
+  },
+  "0x000b02": {
+   "name": "kwp_security_access",
+   "desc": "service 0x27 (pos resp 0x67): subfn 0x81 requestSeed (seed via FUN_13f2/FUN_1476), subfn 0xFD sendKey (key via kwp_key_algo); grants programming -> enters boot_main_loop, fc19=0x20",
+   "conf": "high",
+   "e2": "0xb02",
+   "port": "hash_L0"
+  },
+  "0x001714": {
+   "name": "kwp_key_algo",
+   "desc": "seed->key: normalize seed, pick transform (seed_hi%3) among FUN_194c/1900/18b4, then dual crc16_a001(init 0xFFFF,6B buf from FUN_33f0), XOR -> 4-byte key in fcc6/fcc8/fcca/fccc",
+   "conf": "med",
+   "e2": "0x1714",
+   "port": "hash_L0"
+  },
+  "0x0013f2": {
+   "name": "kwp_get_seed",
+   "desc": "produces the 4-byte security-access seed (source constant/timer-derived; buffer 0x13F6)",
+   "conf": "low",
+   "e2": "0x13f2",
+   "port": "callseq"
+  },
+  "0x001476": {
+   "name": "kwp_seed_helper",
+   "desc": "seed path helper (requestSeed branch, arg 0x3F3F)",
+   "conf": "low",
+   "e2": "0x1476",
+   "port": "hash_L0"
+  },
+  "0x00194c": {
+   "name": "kwp_key_xform0",
+   "desc": "key transform variant 0 (seed%3==0)",
+   "conf": "low",
+   "e2": "0x194c",
+   "port": "hash_L0"
+  },
+  "0x001900": {
+   "name": "kwp_key_xform1",
+   "desc": "key transform variant 1 (seed%3==1)",
+   "conf": "low",
+   "e2": "0x1900",
+   "port": "hash_L0"
+  },
+  "0x0018b4": {
+   "name": "kwp_key_xform2",
+   "desc": "key transform variant 2 (seed%3==2)",
+   "conf": "low",
+   "e2": "0x18b4",
+   "port": "hash_L0"
+  },
+  "0x0033f0": {
+   "name": "kwp_key_buf6",
+   "desc": "builds the 6-byte buffer fed to crc16_a001 in kwp_key_algo",
+   "conf": "low",
+   "e2": "0x33f0",
+   "port": "callseq"
+  },
+  "0x000e06": {
+   "name": "kwp_checksum_routine",
+   "desc": "RoutineControl checksum (pos resp 0x71): verify 'MT' sig at 0xE012, crc16_a001(init=*0xE012) over [*0xE004 .. len=*0xE008-*0xE004+1], compare to *0xE000; mismatch NRC 0x22, bad sig NRC 0x40",
+   "conf": "high",
+   "e2": "0xe06",
+   "port": "hash_L0"
+  },
+  "0x000eda": {
+   "name": "kwp_transfer_data",
+   "desc": "download/transferData handler: writes payload to 0x108000 region, block CRC via crc16_ccitt",
+   "conf": "med",
+   "e2": "0xeda",
+   "port": "hash_L0"
+  },
+  "0x00089c": {
+   "name": "kwp_rw_param",
+   "desc": "boot command handler for keys 0xF0..0xFF (parameter/EEPROM-page read-write)",
+   "conf": "low",
+   "e2": "0x89c",
+   "port": "hash_L0"
+  },
+  "0x0009b0": {
+   "name": "kwp_handler_9b0",
+   "desc": "boot command handler (keys 0x19A..0x19C)",
+   "conf": "low",
+   "e2": "0x9b0",
+   "port": "hash_L0"
+  },
+  "0x000bf8": {
+   "name": "kwp_handler_bf8",
+   "desc": "boot command handler (keys 0xFD / 0x0A00)",
+   "conf": "low",
+   "e2": "0xbf8",
+   "port": "hash_L0"
+  },
+  "0x000cd4": {
+   "name": "kwp_handler_cd4",
+   "desc": "boot command handler (key 0x82)",
+   "conf": "low",
+   "e2": "0xcd4",
+   "port": "hash_L0"
+  },
+  "0x000d6a": {
+   "name": "kwp_handler_d6a",
+   "desc": "boot command handler (key 0x1FA)",
+   "conf": "low",
+   "e2": "0xd6a",
+   "port": "hash_L0"
+  },
+  "0x000fca": {
+   "name": "kwp_handler_fca",
+   "desc": "boot command handler (key 0x88)",
+   "conf": "low",
+   "e2": "0xfca",
+   "port": "hash_L0"
+  },
+  "0x0010ca": {
+   "name": "kwp_handler_10ca",
+   "desc": "boot command handler (key 0x0A00)",
+   "conf": "low",
+   "e2": "0x10ca",
+   "port": "hash_L0"
+  },
+  "0x00115c": {
+   "name": "kwp_handler_115c",
+   "desc": "boot command handler (key 0x0A00); references AM29F200 flash program/erase",
+   "conf": "low",
+   "e2": "0x115c",
+   "port": "hash_L0"
+  },
+  "0x001258": {
+   "name": "kwp_handler_1258",
+   "desc": "boot command handler (key 0x0600)",
+   "conf": "low",
+   "e2": "0x1258",
+   "port": "hash_L1"
+  },
+  "0x134964": {
+   "name": "dtc_monitor",
+   "desc": "fault/DTC debounce engine: loops 10 active faults from list 0xE6B0, reads per-fault attr tables 0x111178/0x1111C2/0x1121E6, sets status bits in 0xFD9C array",
+   "conf": "high",
+   "e2": "0x134504",
+   "port": "callseq"
+  },
+  "0x135160": {
+   "name": "dtc_check_enable_cond",
+   "desc": "maps internal enable-condition IDs (0x1E..0x24) to status-bit tests, returns PSW.C",
+   "conf": "med",
+   "e2": "0x134b84",
+   "port": "hash_L2"
+  },
+  "0x1350b2": {
+   "name": "dtc_debounce",
+   "desc": "fault debounce/counter update, reads 0xFD9C status array",
+   "conf": "low",
+   "e2": "0x134ad6",
+   "port": "hash_L2"
+  },
+  "0x13533c": {
+   "name": "dtc_confirm",
+   "desc": "confirm/latch a fault, updates stored status",
+   "conf": "low",
+   "e2": "0x134d60",
+   "port": "hash_L2"
+  },
+  "0x1354d8": {
+   "name": "dtc_update_status",
+   "desc": "per-fault status update (service 0x22/0x23 condition paths)",
+   "conf": "low",
+   "e2": "0x134efc",
+   "port": "hash_L2"
+  },
+  "0x134928": {
+   "name": "dtc_set_status",
+   "desc": "writes the 0xFD9C fault-status array",
+   "conf": "low",
+   "e2": "0x1344c8",
+   "port": "hash_L2"
+  },
+  "0x13486a": {
+   "name": "dtc_build_active_list",
+   "desc": "fills the 10-entry active-fault index list 0xE6B0",
+   "conf": "low",
+   "e2": "0x13444c",
+   "port": "callseq"
+  }
+ },
+ "ram": {
+  "0xfc19": {
+   "name": "boot_mode_flag",
+   "desc": "0x10=run app, 0x20=security granted/programming, 0x30=boot loop",
+   "conf": "high",
+   "e2": "0xfc19",
+   "port": "operand"
+  },
+  "0xfc66": {
+   "name": "asc0_rx_state",
+   "desc": "index into rx handler table 0x3BA (0..6)",
+   "conf": "high",
+   "e2": "0xfc66",
+   "port": "operand"
+  },
+  "0xfc67": {
+   "name": "asc0_tx_state",
+   "desc": "index into tx handler table 0x3C8 (0..7)",
+   "conf": "high",
+   "e2": "0xfc67",
+   "port": "operand"
+  },
+  "0xfc5d": {
+   "name": "kline_init_state",
+   "desc": "K-line slow-init state machine state (0..15)",
+   "conf": "high",
+   "e2": "0xfc5d",
+   "port": "operand"
+  },
+  "0xfc64": {
+   "name": "kline_p2_timing",
+   "desc": "computed P2/inter-byte timing for the detected baud",
+   "conf": "med",
+   "e2": "0xfc64",
+   "port": "operand"
+  },
+  "0xfc1d": {
+   "name": "kwp_resp_sid",
+   "desc": "response SID byte: 0x7F neg, 0x67 (0x27+0x40), 0x71 (0x31+0x40)",
+   "conf": "high",
+   "e2": "0xfc1d",
+   "port": "operand"
+  },
+  "0xfc1e": {
+   "name": "kwp_req_subfn",
+   "desc": "saved request sub-function/type byte",
+   "conf": "med",
+   "e2": "0xfc1e",
+   "port": "operand"
+  },
+  "0xfc1f": {
+   "name": "kwp_resp_byte0",
+   "desc": "first response data byte / NRC code when fc1d==0x7F",
+   "conf": "high",
+   "e2": "0xfc1f",
+   "port": "operand"
+  },
+  "0xfc20": {
+   "name": "kwp_resp_byte1",
+   "desc": "response data byte 1 (e.g. seed/key byte)",
+   "conf": "med",
+   "e2": "0xfc20",
+   "port": "operand"
+  },
+  "0xfc21": {
+   "name": "kwp_resp_byte2",
+   "desc": "response data byte 2",
+   "conf": "med",
+   "e2": "0xfc21",
+   "port": "operand"
+  },
+  "0xfc22": {
+   "name": "kwp_resp_byte3",
+   "desc": "response data byte 3",
+   "conf": "med",
+   "e2": "0xfc22",
+   "port": "operand"
+  },
+  "0xfc5c": {
+   "name": "kwp_resp_ready",
+   "desc": "response-pending/length flag (set to 3/6 when a response is queued)",
+   "conf": "med",
+   "e2": "0xfc5c",
+   "port": "operand"
+  },
+  "0xfc96": {
+   "name": "boot_ms_counter",
+   "desc": "free-running millisecond counter used for K-line timeouts",
+   "conf": "high",
+   "e2": "0xfc96",
+   "port": "operand"
+  },
+  "0xfcac": {
+   "name": "kline_rx_timestamp",
+   "desc": "timestamp of last rx byte (for P2/P3 timeout)",
+   "conf": "med",
+   "e2": "0xfcac",
+   "port": "operand"
+  },
+  "0xfdfe": {
+   "name": "kline_proto_flags",
+   "desc": "protocol flags: ISO9141 vs KWP2000/fast-init selection",
+   "conf": "med",
+   "e2": "0xfdfe",
+   "port": "operand"
+  },
+  "0xfd0a": {
+   "name": "diag_session_flags",
+   "desc": "diagnostic-session / access flags (bit0 session active, bit6 granted)",
+   "conf": "med",
+   "e2": "0xfd0a",
+   "port": "operand"
+  },
+  "0xfd06": {
+   "name": "boot_mode_bits",
+   "desc": "boot mode/request bits (bit4 app-present, bit9 resp-pending)",
+   "conf": "med",
+   "e2": "0xfd06",
+   "port": "operand"
+  },
+  "0xfc78": {
+   "name": "tp_state_flags",
+   "desc": "transport-protocol block-download state flags (tp_state_machine)",
+   "conf": "med",
+   "e2": "0xfc78",
+   "port": "operand"
+  },
+  "0xfc7a": {
+   "name": "tp_crc_acc0",
+   "desc": "per-block CRC-16/A001 accumulator (download region 0)",
+   "conf": "low",
+   "e2": "0xfc7a",
+   "port": "operand"
+  },
+  "0xfc7c": {
+   "name": "tp_crc_acc1",
+   "desc": "per-block CRC-16/A001 accumulator",
+   "conf": "low",
+   "e2": "0xfc7c",
+   "port": "operand"
+  },
+  "0xfc7e": {
+   "name": "tp_crc_acc2",
+   "desc": "per-block CRC-16/A001 accumulator",
+   "conf": "low",
+   "e2": "0xfc7e",
+   "port": "operand"
+  },
+  "0xfcc6": {
+   "name": "kwp_key_w0",
+   "desc": "security key word 0 (kwp_key_algo)",
+   "conf": "med",
+   "e2": "0xfcc6",
+   "port": "operand"
+  },
+  "0xfcc8": {
+   "name": "kwp_key_w1",
+   "desc": "security key word 1",
+   "conf": "med",
+   "e2": "0xfcc8",
+   "port": "operand"
+  },
+  "0xfcca": {
+   "name": "kwp_key_w2",
+   "desc": "security key word 2 (XOR-combined result)",
+   "conf": "med",
+   "e2": "0xfcca",
+   "port": "operand"
+  },
+  "0xfccc": {
+   "name": "kwp_key_w3",
+   "desc": "security key word 3 (XOR-combined result)",
+   "conf": "med",
+   "e2": "0xfccc",
+   "port": "operand"
+  },
+  "0xe000": {
+   "name": "cksum_req_crc",
+   "desc": "checksum RoutineControl: expected CRC-16 (word), compared by kwp_checksum_routine",
+   "conf": "med",
+   "e2": "0xe000",
+   "port": "operand"
+  },
+  "0xe004": {
+   "name": "cksum_req_start",
+   "desc": "checksum RoutineControl: start far-pointer of range",
+   "conf": "med",
+   "e2": "0xe004",
+   "port": "operand"
+  },
+  "0xe008": {
+   "name": "cksum_req_end",
+   "desc": "checksum RoutineControl: end address (len = end-start+1)",
+   "conf": "med",
+   "e2": "0xe008",
+   "port": "operand"
+  },
+  "0xe012": {
+   "name": "cksum_req_sig",
+   "desc": "checksum RoutineControl: 'MT' signature (0x4D 0x54), also CRC init word",
+   "conf": "med",
+   "e2": "0xe012",
+   "port": "operand"
+  },
+  "0xe736": {
+   "name": "dtc_active_list",
+   "desc": "10-entry active-fault index list consumed by dtc_monitor",
+   "conf": "high",
+   "e2": "0xe6b0",
+   "port": "operand"
+  },
+  "0xfd98": {
+   "name": "dtc_status_array",
+   "desc": "base of fault-status bit words (indexed by table 0x111178); confirmed copies at 0xFDE4/FDE8/FDEC/FDF0",
+   "conf": "med",
+   "e2": "0xfd9c",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x7ff2": {
+   "name": "boot_app_valid_flag",
+   "desc": "application-present flag; app runs only if value in 0xF0..0xFE (checked by boot_check_programmed)",
+   "conf": "high",
+   "e2": "0x7ff2",
+   "port": "operand"
+  }
+ }
+}

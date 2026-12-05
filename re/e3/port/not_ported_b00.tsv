@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+functions	0x17c	isr_vec5f_trap_sync_reset	no match
+cal	0x7fe0	cks_cal_crc_descriptor	no match
+cal	0x005a	cks_cal_crc_init	no match

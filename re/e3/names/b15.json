@@ -1,0 +1,631 @@
+{
+ "functions": {
+  "0x1211c4": {
+   "name": "immo_state_machine",
+   "desc": "periodic immo comm/compare state machine (state e34c, flags fd0e)",
+   "conf": "high",
+   "e2": "0x1219c0",
+   "port": "hash_L2"
+  },
+  "0x121294": {
+   "name": "immo_plausibility_task",
+   "desc": "1 s immo plausibility/fault-penalty task (e796 penalty, telltale fd70/fdf8)",
+   "conf": "med",
+   "e2": "0x121a90",
+   "port": "hash_L1"
+  },
+  "0x1213a0": {
+   "name": "immo_is_passed",
+   "desc": "getter: returns immo_flags(fd0e) bit4 (immo passed)",
+   "conf": "high",
+   "e2": "0x121b9c",
+   "port": "hash_L0"
+  },
+  "0x1213a8": {
+   "name": "immo_frame_decode",
+   "desc": "decode immo bit frame from f89c; detect 0x1ff sync; assemble rx code into e5d4",
+   "conf": "high",
+   "e2": "0x121ba4",
+   "port": "hash_L1"
+  },
+  "0x1215e0": {
+   "name": "immo_authorize_integrity_check",
+   "desc": "anti-tamper: verify coded authorize flags e7a0-e7a3 vs fdfc",
+   "conf": "high",
+   "e2": "0x121ddc",
+   "port": "hash_L0"
+  },
+  "0x121666": {
+   "name": "immo_init_reset",
+   "desc": "immo key-on init/reset; select compare mode e5d2; virgin/relearn handling",
+   "conf": "med",
+   "e2": "0x121e62",
+   "port": "hash_L2"
+  },
+  "0x1217d0": {
+   "name": "immo_clear_penalty",
+   "desc": "clear immo penalty/fault state by reset reason (fdf8, e796, timeout, key counts)",
+   "conf": "med",
+   "e2": "0x121fcc",
+   "port": "hash_L1"
+  },
+  "0x121816": {
+   "name": "immo_authorize_set_both",
+   "desc": "seed consistent coded authorize pattern at shutdown (e7a0=2/e7a1=3, e7a2=1/e7a3=2)",
+   "conf": "high",
+   "e2": "0x122012",
+   "port": "hash_L0"
+  },
+  "0x121834": {
+   "name": "immo_comm_request",
+   "desc": "request immo comm phase (immo_flags 0x2000, fd16.1, FUN_12ff16(2))",
+   "conf": "med",
+   "e2": "0x122030",
+   "port": "hash_L2"
+  },
+  "0x12184e": {
+   "name": "immo_force_authorized",
+   "desc": "force authorized state (fdfc|1, e7a0=2/e7a1=3, fd6e|0x400); return 2",
+   "conf": "med",
+   "e2": "0x12204a",
+   "port": "hash_L1"
+  },
+  "0x12186a": {
+   "name": "immo_key_on_manager",
+   "desc": "key-on immo manager: virgin/relearn, key count e795/e642, EEPROM persist",
+   "conf": "high",
+   "e2": "0x122066",
+   "port": "hash_L2"
+  },
+  "0x121a54": {
+   "name": "immo_set_learn_pending",
+   "desc": "set learn-pending authorize (fdfc|2, e7a2=2/e7a3=3), then os_reset_clean",
+   "conf": "med",
+   "e2": "0x122250",
+   "port": "hash_L1"
+  },
+  "0x121a72": {
+   "name": "immo_compare_dispatch",
+   "desc": "dispatch compare sub-handler by immo_compare_mode e5d2 (1/2/3)",
+   "conf": "high",
+   "e2": "0x12226e",
+   "port": "hash_L0"
+  },
+  "0x121a96": {
+   "name": "immo_learn_compare",
+   "desc": "learn mode: double-read, reject sentinels, store code e79a/~e79c, set fd0e.0x400",
+   "conf": "high",
+   "e2": "0x122292",
+   "port": "hash_L1"
+  },
+  "0x121b2c": {
+   "name": "immo_compare_step",
+   "desc": "normal compare step (mode 2): match->lock, mismatch->authorize, schedule relearn",
+   "conf": "high",
+   "e2": "0x122328",
+   "port": "hash_L1"
+  },
+  "0x121bec": {
+   "name": "immo_relearn_step",
+   "desc": "relearn/3rd-pass compare handler (mode 3)",
+   "conf": "med",
+   "e2": "0x1223e8",
+   "port": "hash_L1"
+  },
+  "0x121c52": {
+   "name": "immo_finalize",
+   "desc": "finalize compare pass; fd0e|0x100|0x800; cal 0x337 bit2 / e79a==0 authorize",
+   "conf": "med",
+   "e2": "0x12244e",
+   "port": "hash_L1"
+  },
+  "0x121c74": {
+   "name": "immo_update_start_inhibit",
+   "desc": "mirror immo_flags.0 into start-inhibit fd14 bit15",
+   "conf": "med",
+   "e2": "0x122470",
+   "port": "hash_L2"
+  },
+  "0x121c80": {
+   "name": "immo_set_authorized",
+   "desc": "set authorized (fdfc|1, fd6e|0x400, e7a0=2/e7a1=3)",
+   "conf": "high",
+   "e2": "0x12247c",
+   "port": "hash_L1"
+  },
+  "0x121c96": {
+   "name": "immo_set_locked",
+   "desc": "set locked/not-authorized (clear authorize, e7a0=1/e7a1=2); wipe+relearn if needed",
+   "conf": "high",
+   "e2": "0x122492",
+   "port": "hash_L1"
+  },
+  "0x121d44": {
+   "name": "immo_frame_restart",
+   "desc": "reset bit engine, clear e5d4, arm reception (fd0e|0x200), timer=0x65",
+   "conf": "high",
+   "e2": "0x122540",
+   "port": "hash_L0"
+  },
+  "0x121d74": {
+   "name": "immo_get_bit",
+   "desc": "decode a bit from a 3-sample group of the shift register",
+   "conf": "med",
+   "e2": "0x122570",
+   "port": "hash_L0"
+  },
+  "0x121da8": {
+   "name": "immo_decode_edge",
+   "desc": "edge/transition sub-decoder used in frame-decode state 4",
+   "conf": "med",
+   "e2": "0x1225a4",
+   "port": "hash_L0"
+  },
+  "0x121e0e": {
+   "name": "eep_record_present",
+   "desc": "record valid when word equals mirror copy at +4 (active snapshot f892)",
+   "conf": "high",
+   "e2": "0x12260a",
+   "port": "hash_L1"
+  },
+  "0x121e5a": {
+   "name": "immo_eep_wipe_records",
+   "desc": "wipe immo EEPROM records (unlock 65ACF05A) and re-arm relearn",
+   "conf": "high",
+   "e2": "0x122656",
+   "port": "hash_L0"
+  },
+  "0x11fc08": {
+   "name": "diag_poweron_count_inc",
+   "desc": "increment power-on counter e6c8/e6ca (or NV e7c2 in boot mode)",
+   "conf": "med",
+   "e2": "0x122714",
+   "port": "hash_L1"
+  },
+  "0x11fc2a": {
+   "name": "diag_counters_reset",
+   "desc": "reset run-time/power-on/DTC-env counters by reset reason",
+   "conf": "med",
+   "e2": "0x122736",
+   "port": "hash_L1"
+  },
+  "0x11fc98": {
+   "name": "diag_runtime_minute_tick",
+   "desc": "1 s tick: e2d6 seconds, rollover at 60 -> run-time minutes e6c4/e6c6",
+   "conf": "med",
+   "e2": "0x1227a4",
+   "port": "hash_L1"
+  },
+  "0x11fcb4": {
+   "name": "dtc_freeze_frame_capture",
+   "desc": "capture DTC freeze-frame snapshot into e643-e649 (once per event, fdd2.2)",
+   "conf": "med",
+   "e2": "0x1227c0",
+   "port": "hash_L1"
+  },
+  "0x121f18": {
+   "name": "dtc_ff_init",
+   "desc": "mark freeze-frame slot ready (e64a=1), clear boot_mode_bits.0x40",
+   "conf": "low",
+   "e2": "0x122812",
+   "port": "hash_L1"
+  },
+  "0x121f22": {
+   "name": "dtc_env_clear",
+   "desc": "clear DTC-environment arrays e6d4[]/e6d6[], set e64a=1/e64b=0",
+   "conf": "med",
+   "e2": "0x12281c",
+   "port": "hash_L2"
+  },
+  "0x121f6e": {
+   "name": "kwp_service_dispatch",
+   "desc": "KWP service-table dispatcher (table 0x1117f8); NRC 0x11 or far-call handler",
+   "conf": "med",
+   "e2": "0x122868",
+   "port": "hash_L1"
+  },
+  "0x121fb6": {
+   "name": "kwp_session_cleanup",
+   "desc": "KWP/diag session cleanup; clear boot/fdc6 bits, optional FUN_132788",
+   "conf": "low",
+   "e2": "0x1228b0",
+   "port": "hash_L1"
+  },
+  "0x121fce": {
+   "name": "diag_lamp_on_req",
+   "desc": "set fd16.6 and raise lamp request FUN_12ff16(2)",
+   "conf": "low",
+   "e2": "0x1228c8",
+   "port": "hash_L2"
+  },
+  "0x121fd8": {
+   "name": "diag_lamp_off_req",
+   "desc": "clear fd16.6 and lower lamp request FUN_12ff16(3)",
+   "conf": "low",
+   "e2": "0x1228d2",
+   "port": "hash_L2"
+  },
+  "0x121fe2": {
+   "name": "kwp_comm_control_reset",
+   "desc": "clear fd1e.5/fd16 comm-control and lamp state",
+   "conf": "low",
+   "e2": "0x1228dc",
+   "port": "hash_L2"
+  },
+  "0x121ff4": {
+   "name": "diag_clear_fd16_b3",
+   "desc": "clear fd16 bit3",
+   "conf": "med",
+   "e2": "0x1228ee",
+   "port": "callseq"
+  },
+  "0x121ff8": {
+   "name": "kwp_read_data_by_lid",
+   "desc": "build KWP readDataByLocalId response (items e09b, source-select e308)",
+   "conf": "med",
+   "e2": "0x1228f2",
+   "port": "hash_L1"
+  },
+  "0x12208e": {
+   "name": "stub_ret",
+   "desc": "empty stub: single return",
+   "conf": "high",
+   "e2": "0x122988",
+   "port": "neighbour"
+  },
+  "0x122090": {
+   "name": "kwp_read_id_block_53e0",
+   "desc": "KWP id-block response: copy 24 bytes via cal pointer table 0x53e0",
+   "conf": "low",
+   "e2": "0x12298a",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xe007": {
+   "name": "immo_ref_runtime",
+   "desc": "runtime copy of immo reference const (cal 0x3008); gate in state machine",
+   "conf": "med",
+   "e2": "0xe007",
+   "port": "operand"
+  },
+  "0xe5d2": {
+   "name": "immo_compare_mode",
+   "desc": "selects immo compare sub-handler: 1=learn,2=compare,3=relearn",
+   "conf": "high",
+   "e2": "0xe5d2",
+   "port": "operand"
+  },
+  "0xe5e0": {
+   "name": "immo_rx_byte_count",
+   "desc": "received-byte counter in frame decode (states 3/4)",
+   "conf": "med",
+   "e2": "0xe5e0",
+   "port": "operand"
+  },
+  "0xe5e1": {
+   "name": "immo_rx_bit_count",
+   "desc": "bit counter within a received byte (frame decode state 3)",
+   "conf": "med",
+   "e2": "0xe5e1",
+   "port": "operand"
+  },
+  "0xe5da": {
+   "name": "immo_shift_reg_save",
+   "desc": "saved copy of immo_shift_reg (e5d8) across frame-decode calls",
+   "conf": "med",
+   "e2": "0xe5da",
+   "port": "operand"
+  },
+  "0xe796": {
+   "name": "immo_fault_penalty",
+   "desc": "immo plausibility fault penalty counter; steps cal 0x3005-7; saturates 0xFF -> locked/DTC",
+   "conf": "med",
+   "e2": "0xe796",
+   "port": "operand"
+  },
+  "0xfd18": {
+   "name": "immo_comm_flags",
+   "desc": "immo/diag comm sub-state flags (bit1 comm active, bit2/4 relearn, bit6 lamp, bit7)",
+   "conf": "med",
+   "e2": "0xfd16",
+   "port": "operand"
+  },
+  "0xfdf8": {
+   "name": "immo_status2_flags",
+   "desc": "immo status flags: bit0 code-integrity, bit1 penalty/locked",
+   "conf": "med",
+   "e2": "0xfdf8",
+   "port": "operand"
+  },
+  "0xfd12": {
+   "name": "sys_status_fd14",
+   "desc": "system status word; bit15 = immo start-inhibit (set by immo_update_start_inhibit)",
+   "conf": "med",
+   "e2": "0xfd14",
+   "port": "operand"
+  },
+  "0xfd6c": {
+   "name": "diag_lamp_status",
+   "desc": "diag/telltale status word; bit4 = immo fault indicator",
+   "conf": "low",
+   "e2": "0xfd70",
+   "port": "operand"
+  },
+  "0xfdda": {
+   "name": "diag_fault_flags",
+   "desc": "[low/diag] diagnostic fault flags; bit3 set when a stored fault is captured (FUN_12a26e)",
+   "conf": "low",
+   "e2": "0xfdda",
+   "port": "operand"
+  },
+  "0xfdd2": {
+   "name": "ff_capture_flags",
+   "desc": "[med/diag] freeze-frame capture flags; bit2 = snapshot captured",
+   "conf": "med",
+   "e2": "0xfdd2",
+   "port": "operand"
+  },
+  "0xfd76": {
+   "name": "status_fd7a",
+   "desc": "[low/diag] status word; bit8 mirrors ff_capture_flags(fdd2) bit2",
+   "conf": "low",
+   "e2": "0xfd7a",
+   "port": "operand"
+  },
+  "0xfd1c": {
+   "name": "sys_mode_fd1e",
+   "desc": "[low/diag] mode/state word used by immo init and KWP comm-control reset",
+   "conf": "low",
+   "e2": "0xfd1e",
+   "port": "operand"
+  },
+  "0xfdc8": {
+   "name": "kwp_flags_fdc6",
+   "desc": "[low/diag] KWP/diag session flags (bits 0-3 cleared on session cleanup)",
+   "conf": "low",
+   "e2": "0xfdc6",
+   "port": "operand"
+  },
+  "0xfd44": {
+   "name": "eep_flags_fd48",
+   "desc": "EEPROM status flags; bit3 tested in immo key-on manager",
+   "conf": "low",
+   "e2": "0xfd48",
+   "port": "operand"
+  },
+  "0xe644": {
+   "name": "runtime_minutes_lo",
+   "desc": "[med/diag] engine run-time minutes counter, low word (inc each 60 s)",
+   "conf": "med",
+   "e2": "0xe6c4",
+   "port": "operand"
+  },
+  "0xe646": {
+   "name": "runtime_minutes_hi",
+   "desc": "[med/diag] engine run-time minutes counter, high word",
+   "conf": "med",
+   "e2": "0xe6c6",
+   "port": "operand"
+  },
+  "0xe648": {
+   "name": "poweron_count_lo",
+   "desc": "[med/diag] power-on / key-cycle counter, low word",
+   "conf": "med",
+   "e2": "0xe6c8",
+   "port": "operand"
+  },
+  "0xe64a": {
+   "name": "poweron_count_hi",
+   "desc": "[med/diag] power-on / key-cycle counter, high word",
+   "conf": "med",
+   "e2": "0xe6ca",
+   "port": "operand"
+  },
+  "0xe64c": {
+   "name": "ff_runtime_lo",
+   "desc": "[med/diag] run-time minutes snapshot copied into freeze frame, low word",
+   "conf": "med",
+   "e2": "0xe6cc",
+   "port": "operand"
+  },
+  "0xe64e": {
+   "name": "ff_runtime_hi",
+   "desc": "[med/diag] run-time minutes snapshot copied into freeze frame, high word",
+   "conf": "med",
+   "e2": "0xe6ce",
+   "port": "operand"
+  },
+  "0xe650": {
+   "name": "diag_counter_e6d0",
+   "desc": "[low/diag] counter cleared by diag_counters_reset",
+   "conf": "low",
+   "e2": "0xe6d0",
+   "port": "operand"
+  },
+  "0xe652": {
+   "name": "diag_counter_e6d2",
+   "desc": "[low/diag] counter cleared by diag_counters_reset",
+   "conf": "low",
+   "e2": "0xe6d2",
+   "port": "operand"
+  },
+  "0xe654": {
+   "name": "dtc_env_array0",
+   "desc": "[low/diag] DTC-environment word array (4 entries), cleared by dtc_env_clear",
+   "conf": "low",
+   "e2": "0xe6d4",
+   "port": "operand"
+  },
+  "0xe656": {
+   "name": "dtc_env_array1",
+   "desc": "[low/diag] DTC-environment word array (4 entries), cleared by dtc_env_clear",
+   "conf": "low",
+   "e2": "0xe6d6",
+   "port": "operand"
+  },
+  "0xe7c2": {
+   "name": "boot_poweron_count_nv",
+   "desc": "NV power-on counter word (0xE780 block) incremented in boot mode",
+   "conf": "med",
+   "e2": "0xe7c2",
+   "port": "operand"
+  },
+  "0xe306": {
+   "name": "runtime_sec_in_min",
+   "desc": "[med/diag] seconds counter 0..59 feeding runtime_minutes",
+   "conf": "med",
+   "e2": "0xe2d6",
+   "port": "operand"
+  },
+  "0xe6b7": {
+   "name": "ff_fault_id",
+   "desc": "[med/diag] freeze-frame: captured fault id (start of e643 snapshot block)",
+   "conf": "med",
+   "e2": "0xe643",
+   "port": "operand"
+  },
+  "0xe6b8": {
+   "name": "ff_throttle",
+   "desc": "[med/diag] freeze-frame: throttle byte (copy of e169)",
+   "conf": "med",
+   "e2": "0xe644",
+   "port": "operand"
+  },
+  "0xe6b9": {
+   "name": "ff_map",
+   "desc": "[med/diag] freeze-frame: MAP (copy of sens_map)",
+   "conf": "med",
+   "e2": "0xe645",
+   "port": "operand"
+  },
+  "0xe6ba": {
+   "name": "ff_coolant",
+   "desc": "[med/diag] freeze-frame: coolant temp (copy of sens_coolant)",
+   "conf": "med",
+   "e2": "0xe646",
+   "port": "operand"
+  },
+  "0xe6bb": {
+   "name": "ff_batt",
+   "desc": "[med/diag] freeze-frame: battery voltage high byte (adc_batt_filt)",
+   "conf": "med",
+   "e2": "0xe647",
+   "port": "operand"
+  },
+  "0xe6bc": {
+   "name": "ff_speed",
+   "desc": "[med/diag] freeze-frame: vehicle speed (copy of vss_speed)",
+   "conf": "med",
+   "e2": "0xe648",
+   "port": "operand"
+  },
+  "0xe6bd": {
+   "name": "ff_iat",
+   "desc": "[med/diag] freeze-frame: intake air temp (copy of sens_iat)",
+   "conf": "med",
+   "e2": "0xe649",
+   "port": "operand"
+  },
+  "0xe6be": {
+   "name": "dtc_ff_flag",
+   "desc": "[low/diag] freeze-frame slot ready/count marker (set to 1)",
+   "conf": "low",
+   "e2": "0xe64a",
+   "port": "operand"
+  },
+  "0xe6bf": {
+   "name": "dtc_ff_idx",
+   "desc": "[low/diag] freeze-frame write index (cleared to 0 with e64a)",
+   "conf": "low",
+   "e2": "0xe64b",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "sens_load_byte",
+   "desc": "[low/diag] throttle/load byte captured into freeze frame e644",
+   "conf": "low",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xf8b0": {
+   "name": "eep_active_data_ptr_hi",
+   "desc": "high/page-cross part paired with eep_active_data_ptr (f892)",
+   "conf": "med",
+   "e2": "0xf894",
+   "port": "operand"
+  },
+  "0xe0b0": {
+   "name": "kwp_svc_tbl_idx",
+   "desc": "[med/diag] index into KWP service table 0x1117f8 during dispatch",
+   "conf": "med",
+   "e2": "0xe09a",
+   "port": "operand"
+  },
+  "0xe0b1": {
+   "name": "kwp_rdbli_count",
+   "desc": "[low/diag] item count for readDataByLocalId response",
+   "conf": "low",
+   "e2": "0xe09b",
+   "port": "operand"
+  },
+  "0xe0b2": {
+   "name": "kwp_rdbli_subfn",
+   "desc": "[low/diag] readDataByLocalId sub-function/echo id",
+   "conf": "low",
+   "e2": "0xe09c",
+   "port": "operand"
+  },
+  "0xe338": {
+   "name": "kwp_rdbli_src_mask",
+   "desc": "[low/diag] per-item source-select mask (RAM vs mapped) for RDBLI builder",
+   "conf": "low",
+   "e2": "0xe308",
+   "port": "operand"
+  },
+  "0xe308": {
+   "name": "kwp_rdbli_ptr_table",
+   "desc": "[low/diag] RAM pointer table for readDataByLocalId items",
+   "conf": "low",
+   "e2": "0xe2d8",
+   "port": "operand"
+  },
+  "0xe50a": {
+   "name": "kwp_resp_pending",
+   "desc": "[low/diag] pending-response counter decremented by RDBLI builder",
+   "conf": "low",
+   "e2": "0xe4d8",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x3f85": {
+   "name": "immo_penalty_inc_a",
+   "desc": "immo fault-penalty step added when no/mismatch code (=0x40); note: overlaps high byte of record-id word at 0x3004",
+   "conf": "med",
+   "e2": "0x3005",
+   "port": "operand"
+  },
+  "0x3f86": {
+   "name": "immo_penalty_dec",
+   "desc": "immo fault-penalty step subtracted on matching code (=0x10)",
+   "conf": "med",
+   "e2": "0x3006",
+   "port": "operand"
+  },
+  "0x3f87": {
+   "name": "immo_penalty_inc_b",
+   "desc": "immo fault-penalty step added on non-reject mismatch (=0x10)",
+   "conf": "med",
+   "e2": "0x3007",
+   "port": "operand"
+  },
+  "0x0136": {
+   "name": "immo_virgin_relearn_opt",
+   "desc": "option byte; bit0 gates virgin-EEPROM relearn path in immo_init_reset (=0x00b8, bit0=0)",
+   "conf": "low",
+   "e2": "0x0339",
+   "port": "operand"
+  }
+ }
+}

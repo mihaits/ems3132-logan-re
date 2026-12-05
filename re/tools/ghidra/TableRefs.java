@@ -1,6 +1,7 @@
 // List every call to the EMS3132 axis-search / map-lookup routines in program order,
 // with the value loaded into R12 (table/axis pointer) and R13 (input) before the call.
 // Output: TSV lines "site<TAB>function<TAB>routine<TAB>r12<TAB>r13" to the file given as arg 0.
+// Optional arg 1: TSV "address<TAB>routine" replacing the built-in E2 routine addresses (for another version).
 // @category EMS3132
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -44,6 +45,13 @@ public class TableRefs extends GhidraScript {
     @Override
     protected void run() throws Exception {
         PrintWriter out = new PrintWriter(getScriptArgs()[0], "UTF-8");
+        if (getScriptArgs().length > 1) {
+            R.clear();
+            for (String l : java.nio.file.Files.readAllLines(java.nio.file.Paths.get(getScriptArgs()[1]))) {
+                String[] p = l.trim().split("\t");
+                if (p.length >= 2 && !p[0].startsWith("#")) R.put(Long.parseLong(p[0], 16), p[1]);
+            }
+        }
         int n = 0;
         InstructionIterator it = currentProgram.getListing().getInstructions(true);
         while (it.hasNext()) {

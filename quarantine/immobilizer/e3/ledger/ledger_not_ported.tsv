@@ -1,0 +1,15 @@
+area	e2_start	e2_end	category	reason	note
+immo	041a3	041a3	immo	no unique match	e795 immo_key_count = 0x11-lz(~seed); value 0x00 here; written by immo_key_on_manager 0x122066 / immo_set_locked 0x122492
+immo	041a4	041a4	immo	no unique match	e796 immo_retry_aux byte (FUN_121a90/FUN_121fcc); 0x00 here
+immo	041a5	041a5	immo	no unique match	e797 immo_disabled_keycount (immo-off branch FUN_13cc9c); 0x00 here
+immo	041a6	041a7	immo	no unique match	e798 immo_disabled_authorize word (bit0 = authorized-when-immo-disabled); 0x0001 here; read by immo_is_authorized 0x124306
+immo	041a8	041a9	immo	no unique match	e79a immo_code_stored = LEARNED IMMO CODE 0x298D (LE 8d 29); compared vs UCH reception in immo_state_machine 0x1219c0, learned by immo_learn_compare 0x122292
+immo	041aa	041ab	immo	no unique match	e79c immo_code_stored_inv = 0xD672 = ~0x298D one's-complement integrity copy
+immo	061a8	061ab	immo	no unique match	snapshot 0x6000 (cnt 1A89) copy of e79a/e79c = 0x298D / 0xD672 (immo code + complement)
+immo	065a8	065ab	immo	no unique match	snapshot 0x6400 (cnt 1A8A) copy of e79a/e79c = 0x298D / 0xD672
+immo	069a8	069ab	immo	no unique match	snapshot 0x6800 (cnt 1A8B) copy of e79a/e79c = 0x298D / 0xD672
+immo	06da8	06dab	immo	no unique match	snapshot 0x6C00 (cnt 1A8C) copy of e79a/e79c = 0x298D / 0xD672
+immo	071a8	071ab	immo	no unique match	snapshot 0x7000 (cnt 1A8D) copy of e79a/e79c = 0x298D / 0xD672
+immo	075a8	075ab	immo	no unique match	snapshot 0x7400 (cnt 1A8E) copy of e79a/e79c = 0x298D / 0xD672
+immo	079a8	079ab	immo	no unique match	snapshot 0x7800 (cnt 1A8F) copy of e79a/e79c = 0x298D / 0xD672
+immo	07da8	07dab	immo	no unique match	snapshot 0x7C00 (cnt 1A90) copy of e79a/e79c = 0x298D / 0xD672

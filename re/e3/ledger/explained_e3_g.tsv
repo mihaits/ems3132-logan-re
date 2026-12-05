@@ -1,0 +1,5 @@
+32d46	32dd1	code	diag_act_force_off 0x132D46 body (not disassembled by Ghidra); same 0x8E-byte layout as E2 0x132968, bit operands relocated (FD5E/FD60/FD62 -> FD58/FD5A/FD5C, FDB4/FDB0 -> FDB6/FDB2); jump table DPP 0x5638
+32e56	32fa3	code	diag_act_restore 0x132E56 body (not disassembled by Ghidra); same 0x150-byte layout as E2 0x132A78, bit operands relocated; jump table DPP 0x5668
+34232	34273	code	diag_clear_sensor_window 0x134232 (bclr FD38.14, bclr FD38.5, calls 0x134762, rets) + first instructions of diag_model_load 0x13423C (push r9/r8/r7, sub r0, movb RL4 0xE194, cmpb 0x1750 ...); not disassembled by Ghidra, decoded from bytes; same as E2 0x133E14
+35970	359b3	code	diag_mon_a_reset_alias1 0x135970 / alias2 0x135976 (calls 0x13597C, rets) + diag_mon_a_reset 0x13597C (clears E4DC/E4DA, FD72.4, FD3C.0, FD72.12, FD74.12, FD3A.12, E1EA; rets) + first instructions of diag_mon_a_run 0x135994; decoded from bytes, same as E2 0x135164
+35d0a	35d4b	code	lam_adapt_reset_alias1 0x135D0A / alias2 0x135D10 (calls 0x135F86, rets) + entry of lam_adapt_run 0x135D16 (push r9/r8, state dispatch on E1EE); decoded from bytes, same as E2 0x1354EA

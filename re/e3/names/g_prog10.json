@@ -1,0 +1,11 @@
+{
+ "functions": {
+  "0x11aaae": {
+   "name": "can_app_cmd_dispatch",
+   "desc": "CAN app-command dispatcher: idx 0..7 -> jmpi via 8-entry jump table at 0x110892 (handlers 0x11A9E6..0x11AA8C)",
+   "conf": "high",
+   "e2": "0x11a9d2",
+   "port": "hash_L1"
+  }
+ }
+}

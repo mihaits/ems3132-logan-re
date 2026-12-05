@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+cal	0x1840	kwp_rdli_access_tbl	no match
+cal	0x5a28	kwp_wr_addr_windows	no match
+cal	0x5a70	kwp_rd_addr_windows	no match

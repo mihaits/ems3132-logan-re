@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+cal	0x5e4a	adc_desc_o2_up	no match
+cal	0x5e5c	adc_desc_o2_down	no match
+cal	0x2f96	can_msg_ids	no match

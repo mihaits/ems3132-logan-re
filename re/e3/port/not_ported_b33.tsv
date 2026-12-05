@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+functions	0x138aae	sens_temp_reset_pair	no match
+cal	0x1d1a	coolant_hi_fd6a7	no match
+cal	0x1d1b	coolant_lo_fd6a7	no match

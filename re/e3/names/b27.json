@@ -1,0 +1,1093 @@
+{
+ "functions": {
+  "0x130812": {
+   "name": "lam_fullload_delay",
+   "desc": "full-load open-loop request FD30.0 with delay curve 0x15DE",
+   "conf": "med",
+   "e2": "0x130812",
+   "port": "hash_L2"
+  },
+  "0x1308c2": {
+   "name": "lam_on_switch_simple",
+   "desc": "O2-switch P jump without load/speed bias",
+   "conf": "med",
+   "e2": "0x1308c2",
+   "port": "hash_L2"
+  },
+  "0x13090a": {
+   "name": "lam_overrun_check",
+   "desc": "O2 lean debounce during overrun cut -> FD30.11",
+   "conf": "low",
+   "e2": "0x13090a",
+   "port": "hash_L2"
+  },
+  "0x13094c": {
+   "name": "lam_on_switch",
+   "desc": "apply P jump and load/speed bias on O2 switch",
+   "conf": "high",
+   "e2": "0x13094c",
+   "port": "hash_L2"
+  },
+  "0x130b0e": {
+   "name": "lam_integrate",
+   "desc": "lambda integrator ramp between switches",
+   "conf": "high",
+   "e2": "0x130b0e",
+   "port": "hash_L2"
+  },
+  "0x130bc4": {
+   "name": "lam_forced_excursion",
+   "desc": "forced rich/lean step (cat/2nd-O2 test), maps 0x15EA/0x15F3",
+   "conf": "low",
+   "e2": "0x130bc4",
+   "port": "hash_L1"
+  },
+  "0x130ca6": {
+   "name": "lam_on_switch_avg",
+   "desc": "symmetric O2-switch P jump with running switch mean E3DE (no bias map)",
+   "conf": "med",
+   "e2": "0x130ca6",
+   "port": "hash_L2"
+  },
+  "0x130d80": {
+   "name": "lam_forced_excursion_end",
+   "desc": "end forced excursion, fold accumulator back into lam_factor",
+   "conf": "low",
+   "e2": "0x130d80",
+   "port": "hash_L2"
+  },
+  "0x130e64": {
+   "name": "lam_calc_int_step",
+   "desc": "integrator step E2B9 from RPMxload maps 0x157B/0x1584, windowed; also purge learn",
+   "conf": "high",
+   "e2": "0x130e64",
+   "port": "hash_L2"
+  },
+  "0x130f7e": {
+   "name": "lam_test_enable",
+   "desc": "enable conditions for forced excursion FD30.12",
+   "conf": "low",
+   "e2": "0x130f7e",
+   "port": "hash_L2"
+  },
+  "0x131002": {
+   "name": "lam_clamp",
+   "desc": "clamp lam_factor_next to +/-cal 0x1607/0x1608 authority",
+   "conf": "med",
+   "e2": "0x131002",
+   "port": "hash_L1"
+  },
+  "0x131414": {
+   "name": "lam_init_stub1",
+   "desc": "empty init stub (init_modules_list1 slot)",
+   "conf": "high",
+   "e2": "0x131036",
+   "port": "neighbour"
+  },
+  "0x131416": {
+   "name": "lam_poweron_reset_flags",
+   "desc": "power-on clear of lambda status bits in FD30/FD32/FD34",
+   "conf": "high",
+   "e2": "0x131038",
+   "port": "hash_L2"
+  },
+  "0x13143a": {
+   "name": "lam_read_sensors",
+   "desc": "read both O2 ADCs, rich/lean flag FD30.14, range diag DTC 0x10/0x11/0x14",
+   "conf": "high",
+   "e2": "0x13105c",
+   "port": "hash_L2"
+  },
+  "0x131904": {
+   "name": "lam_o2_down_slew_filt",
+   "desc": "slew-limited filter of downstream O2 into E3FE (FD20.13 gate)",
+   "conf": "med",
+   "e2": "0x131526",
+   "port": "hash_L2"
+  },
+  "0x131946": {
+   "name": "lam_init_stub2",
+   "desc": "empty init stub (init_modules_list1 slot)",
+   "conf": "high",
+   "e2": "0x131568",
+   "port": "neighbour"
+  },
+  "0x131948": {
+   "name": "lam_heater_reset_both",
+   "desc": "reset both O2-heater controllers to off/preset",
+   "conf": "med",
+   "e2": "0x13156a",
+   "port": "hash_L2"
+  },
+  "0x13198a": {
+   "name": "lam_heater_control",
+   "desc": "O2 heater 1/2 manager + heater-resistance diag DTC 0x29/0x2B (4 ms)",
+   "conf": "med",
+   "e2": "0x1315ac",
+   "port": "hash_L2"
+  },
+  "0x131d1e": {
+   "name": "lam_heater2_delay_tick",
+   "desc": "decrement downstream-heater startup delay E410 per 180deg",
+   "conf": "high",
+   "e2": "0x131940",
+   "port": "neighbour"
+  },
+  "0x131d34": {
+   "name": "lam_heater1_reset",
+   "desc": "reset upstream heater state/timer to off/preset",
+   "conf": "med",
+   "e2": "0x131956",
+   "port": "hash_L2"
+  },
+  "0x131d6c": {
+   "name": "lam_heater2_reset",
+   "desc": "reset downstream heater state/timer to off/preset",
+   "conf": "high",
+   "e2": "0x13198e",
+   "port": "hash_L2"
+  },
+  "0x131d80": {
+   "name": "lam_heater1",
+   "desc": "upstream O2 heater soft-start/PWM driver -> FD72.3",
+   "conf": "med",
+   "e2": "0x1319a2",
+   "port": "hash_L2"
+  },
+  "0x131ece": {
+   "name": "lam_heater2",
+   "desc": "downstream O2 heater soft-start/PWM driver -> FD72.4",
+   "conf": "low",
+   "e2": "0x131af0",
+   "port": "hash_L2"
+  },
+  "0x131f82": {
+   "name": "load_init_capture_state",
+   "desc": "load-model init: seed FD36.0 from capture flag FDDA.12",
+   "conf": "med",
+   "e2": "0x131ba4",
+   "port": "neighbour"
+  },
+  "0x131f88": {
+   "name": "load_model_reset_thunk1",
+   "desc": "tail-call load_model_reset (init_modules_list2)",
+   "conf": "high",
+   "e2": "0x131baa",
+   "port": "neighbour"
+  },
+  "0x131f8e": {
+   "name": "load_model_reset_thunk2",
+   "desc": "tail-call load_model_reset (power-on list)",
+   "conf": "high",
+   "e2": "0x131bb0",
+   "port": "callseq"
+  },
+  "0x131f94": {
+   "name": "load_transient_model",
+   "desc": "throttle/IAC air model: area E436, air mass E434, pred MAP E164, lead E426, tip-in E165, vacuum corr E166",
+   "conf": "med",
+   "e2": "0x131bb6",
+   "port": "hash_L2"
+  },
+  "0x13227c": {
+   "name": "load_pred_filt",
+   "desc": "filter predicted load E428/E42A, pred-curve out E167, vacuum E2BC (per 180deg)",
+   "conf": "med",
+   "e2": "0x131e9e",
+   "port": "hash_L2"
+  },
+  "0x132352": {
+   "name": "load_pred_map_cmp",
+   "desc": "set/clear pred-MAP rising latch FD34.14 from E42E vs E430",
+   "conf": "med",
+   "e2": "0x131f74",
+   "port": "hash_L2"
+  },
+  "0x132368": {
+   "name": "load_pred_map",
+   "desc": "predicted MAP E430 = air mass * pred curve, limited by map 0x16C0",
+   "conf": "low",
+   "e2": "0x131f8a",
+   "port": "hash_L1"
+  },
+  "0x1323a4": {
+   "name": "load_model_reset",
+   "desc": "reset air/load model to baro full-scale refs, clear lead/vacuum/latches",
+   "conf": "high",
+   "e2": "0x131fc6",
+   "port": "hash_L2"
+  },
+  "0x1323ce": {
+   "name": "crank_stop_handler",
+   "desc": "engine-stop: mark stopped, invalidate T180, substitute coolant RPM, reload filter coef",
+   "conf": "med",
+   "e2": "0x131ff0",
+   "port": "hash_L2"
+  },
+  "0x132420": {
+   "name": "crank_calc_rpm",
+   "desc": "RPMx8 E43E=0x3938000/T180, RPM E438, axis E16A, RPM history, decel flag FD36.6",
+   "conf": "high",
+   "e2": "0x132042",
+   "port": "hash_L2"
+  },
+  "0x13253c": {
+   "name": "crank_rpm_filt",
+   "desc": "reload RPM map-filter coef F76A, blend filtered RPM E444 toward E438",
+   "conf": "med",
+   "e2": "0x13215e",
+   "port": "hash_L2"
+  },
+  "0x132584": {
+   "name": "ign_crank_advance_calc",
+   "desc": "cranking advance E16B from warm/cold curves 0x173F/0x1748 over RPM",
+   "conf": "high",
+   "e2": "0x1321a6",
+   "port": "hash_L2"
+  },
+  "0x1325ea": {
+   "name": "crank_rpm_substitute",
+   "desc": "engine not running: RPM vars = 2*table(cal 0x1733, coolant)",
+   "conf": "med",
+   "e2": "0x13220c",
+   "port": "hash_L2"
+  },
+  "0x132638": {
+   "name": "crank_stall_update",
+   "desc": "stall/resync hysteresis on FD36.5, report running status code 0x0A",
+   "conf": "med",
+   "e2": "0x13225a",
+   "port": "hash_L2"
+  },
+  "0x1326ae": {
+   "name": "crank_sync_reset_thunk1",
+   "desc": "tail-call crank_sync_reset (power-on list)",
+   "conf": "high",
+   "e2": "0x1322d0",
+   "port": "callseq"
+  },
+  "0x1326b4": {
+   "name": "crank_sync_reset_thunk2",
+   "desc": "tail-call crank_sync_reset (periodic list)",
+   "conf": "high",
+   "e2": "0x1322d6",
+   "port": "callseq"
+  },
+  "0x1326ba": {
+   "name": "crank_sync_reset_thunk3",
+   "desc": "tail-call crank_sync_reset (init_modules_list1)",
+   "conf": "high",
+   "e2": "0x1322dc",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xe06f": {
+   "name": "lam_fullload_delay_timer",
+   "desc": "full-load open-loop delay counter (curve 0x15DE)",
+   "conf": "med",
+   "e2": "0xe06f",
+   "port": "operand"
+  },
+  "0xe17e": {
+   "name": "lam_factor_hi_prev",
+   "desc": "high byte of lam_factor captured at last O2 switch",
+   "conf": "med",
+   "e2": "0xe153",
+   "port": "operand"
+  },
+  "0xe180": {
+   "name": "lam_bias_halve_flag",
+   "desc": "when !=0 the switch bias/step is applied at half (loaded from cal 0x1577)",
+   "conf": "low",
+   "e2": "0xe155",
+   "port": "operand"
+  },
+  "0xe182": {
+   "name": "lam_switch_settle_timer",
+   "desc": "post-switch settle countdown (decremented per controller pass)",
+   "conf": "med",
+   "e2": "0xe157",
+   "port": "operand"
+  },
+  "0xe184": {
+   "name": "lam_overrun_lean_cnt",
+   "desc": "count of O2-lean samples during overrun cut",
+   "conf": "med",
+   "e2": "0xe159",
+   "port": "operand"
+  },
+  "0xe185": {
+   "name": "lam_test_step",
+   "desc": "forced-excursion step magnitude byte",
+   "conf": "low",
+   "e2": "0xe15a",
+   "port": "operand"
+  },
+  "0xe186": {
+   "name": "lam_excursion_phase",
+   "desc": "forced-excursion phase/direction (0x10 rich / 0x20 lean)",
+   "conf": "low",
+   "e2": "0xe15b",
+   "port": "operand"
+  },
+  "0xe18a": {
+   "name": "lam_o2b_hi",
+   "desc": "high byte of 2nd-O2 (ch7) processed value E40E",
+   "conf": "low",
+   "e2": "0xe15f",
+   "port": "operand"
+  },
+  "0xe18c": {
+   "name": "lam_heater1_duty_cnt",
+   "desc": "upstream-heater soft-start/PWM duty counter",
+   "conf": "med",
+   "e2": "0xe161",
+   "port": "operand"
+  },
+  "0xe18d": {
+   "name": "lam_heater2_duty_cnt",
+   "desc": "downstream-heater soft-start/PWM duty counter",
+   "conf": "low",
+   "e2": "0xe162",
+   "port": "operand"
+  },
+  "0xe192": {
+   "name": "load_pred_curve_out",
+   "desc": "output of pred-curve 0x16E7 (indexed by vacuum), scales air mass to pred MAP",
+   "conf": "med",
+   "e2": "0xe167",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "crank_rpm_hi",
+   "desc": "coarse RPM = high byte of RPMx8 (E43E>>8), ~RPM/32",
+   "conf": "high",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xe195": {
+   "name": "crank_rpm_axis",
+   "desc": "RPM axis index for equidistant maps = 2*E169-0x32 clamp 0..255",
+   "conf": "high",
+   "e2": "0xe16a",
+   "port": "operand"
+  },
+  "0xe197": {
+   "name": "crank_sync_var0",
+   "desc": "crank sync working byte, cleared by crank_sync_reset 0x132594",
+   "conf": "low",
+   "e2": "0xe16c",
+   "port": "operand"
+  },
+  "0xe198": {
+   "name": "crank_sync_var1",
+   "desc": "crank sync working byte, cleared by crank_sync_reset 0x132594",
+   "conf": "low",
+   "e2": "0xe16d",
+   "port": "operand"
+  },
+  "0xe3bc": {
+   "name": "idle_valve_pos",
+   "desc": "idle-valve/stepper position feeding IAC area map (read by load_transient_model)",
+   "conf": "low",
+   "e2": "0xe38c",
+   "port": "operand"
+  },
+  "0xe40a": {
+   "name": "lam_pjump_accum",
+   "desc": "accumulated P-jump amplitude (ramped), clamped to cal 0x2A0E",
+   "conf": "med",
+   "e2": "0xe3da",
+   "port": "operand"
+  },
+  "0xe40c": {
+   "name": "lam_step_last",
+   "desc": "last applied lambda factor step",
+   "conf": "med",
+   "e2": "0xe3dc",
+   "port": "operand"
+  },
+  "0xe40e": {
+   "name": "lam_switch_avg",
+   "desc": "mean of lam_factor at lean/rich switches = (E3E6+E3E8)/2",
+   "conf": "low",
+   "e2": "0xe3de",
+   "port": "operand"
+  },
+  "0xe416": {
+   "name": "lam_factor_at_lean",
+   "desc": "lam_factor snapshot at lean->rich switch",
+   "conf": "med",
+   "e2": "0xe3e6",
+   "port": "operand"
+  },
+  "0xe418": {
+   "name": "lam_factor_at_rich",
+   "desc": "lam_factor snapshot at rich->lean switch",
+   "conf": "med",
+   "e2": "0xe3e8",
+   "port": "operand"
+  },
+  "0xe41a": {
+   "name": "lam_pjump_prev",
+   "desc": "previous proportional jump value",
+   "conf": "med",
+   "e2": "0xe3ea",
+   "port": "operand"
+  },
+  "0xe41c": {
+   "name": "lam_bias",
+   "desc": "load/speed-dependent mixture bias term (asymmetry)",
+   "conf": "med",
+   "e2": "0xe3ec",
+   "port": "operand"
+  },
+  "0xe41e": {
+   "name": "lam_excursion_accum",
+   "desc": "forced-excursion accumulated offset",
+   "conf": "low",
+   "e2": "0xe3ee",
+   "port": "operand"
+  },
+  "0xe420": {
+   "name": "lam_window_val",
+   "desc": "value compared against integrator window lo/hi",
+   "conf": "low",
+   "e2": "0xe3f0",
+   "port": "operand"
+  },
+  "0xe422": {
+   "name": "lam_factor_next",
+   "desc": "candidate lambda factor before lam_clamp",
+   "conf": "high",
+   "e2": "0xe3f2",
+   "port": "operand"
+  },
+  "0xe424": {
+   "name": "lam_bias_base",
+   "desc": "base value for lam_bias accumulation",
+   "conf": "low",
+   "e2": "0xe3f4",
+   "port": "operand"
+  },
+  "0xe428": {
+   "name": "lam_disable_timer",
+   "desc": "when 0 permits forced-excursion/test enable",
+   "conf": "low",
+   "e2": "0xe3f8",
+   "port": "operand"
+  },
+  "0xe42e": {
+   "name": "lam_o2_down_filt",
+   "desc": "slew-limited filtered downstream O2 (0x131526)",
+   "conf": "med",
+   "e2": "0xe3fe",
+   "port": "operand"
+  },
+  "0xe430": {
+   "name": "lam_rich_integral",
+   "desc": "integrated rich dwell during closed loop",
+   "conf": "low",
+   "e2": "0xe400",
+   "port": "operand"
+  },
+  "0xe432": {
+   "name": "lam_o2b_raw",
+   "desc": "ch7 O2 processed word (E364 copy)",
+   "conf": "low",
+   "e2": "0xe402",
+   "port": "operand"
+  },
+  "0xe434": {
+   "name": "lam_o2_up_val",
+   "desc": "upstream O2 processed word, lam_o2_up=high byte",
+   "conf": "med",
+   "e2": "0xe404",
+   "port": "operand"
+  },
+  "0xe436": {
+   "name": "lam_o2_down_val0",
+   "desc": "downstream O2 processed word (normal-mode path)",
+   "conf": "low",
+   "e2": "0xe406",
+   "port": "operand"
+  },
+  "0xe438": {
+   "name": "lam_o2_down_val1",
+   "desc": "downstream O2 processed word (normal-mode path)",
+   "conf": "low",
+   "e2": "0xe408",
+   "port": "operand"
+  },
+  "0xe43a": {
+   "name": "lam_o2_down_val2",
+   "desc": "downstream O2 processed word (alt-mode path)",
+   "conf": "low",
+   "e2": "0xe40a",
+   "port": "operand"
+  },
+  "0xe43c": {
+   "name": "lam_o2_down_val3",
+   "desc": "downstream O2 processed word (alt-mode path)",
+   "conf": "low",
+   "e2": "0xe40c",
+   "port": "operand"
+  },
+  "0xe43e": {
+   "name": "lam_o2b_val",
+   "desc": "2nd O2 (ch7) processed word (E366 copy)",
+   "conf": "low",
+   "e2": "0xe40e",
+   "port": "operand"
+  },
+  "0xe440": {
+   "name": "lam_heater2_delay_timer",
+   "desc": "downstream-heater startup delay (decremented per 180deg in 0x131940)",
+   "conf": "med",
+   "e2": "0xe410",
+   "port": "operand"
+  },
+  "0xe442": {
+   "name": "lam_heater2_res_adc",
+   "desc": "downstream heater resistance ADC numerator word",
+   "conf": "low",
+   "e2": "0xe412",
+   "port": "operand"
+  },
+  "0xe444": {
+   "name": "lam_heater1_res_adc",
+   "desc": "upstream heater resistance ADC denominator word",
+   "conf": "low",
+   "e2": "0xe414",
+   "port": "operand"
+  },
+  "0xe446": {
+   "name": "lam_heater1_res_adc2",
+   "desc": "upstream heater resistance ADC word",
+   "conf": "low",
+   "e2": "0xe416",
+   "port": "operand"
+  },
+  "0xe448": {
+   "name": "lam_heater2_res_adc2",
+   "desc": "downstream heater resistance ADC word",
+   "conf": "low",
+   "e2": "0xe418",
+   "port": "operand"
+  },
+  "0xe44a": {
+   "name": "lam_heater2_active",
+   "desc": "downstream heater active flag",
+   "conf": "low",
+   "e2": "0xe41a",
+   "port": "operand"
+  },
+  "0xe44c": {
+   "name": "lam_heater1_timer",
+   "desc": "upstream heater soft-start/period timer",
+   "conf": "med",
+   "e2": "0xe41c",
+   "port": "operand"
+  },
+  "0xe44e": {
+   "name": "lam_heater2_timer",
+   "desc": "downstream heater soft-start/period timer",
+   "conf": "med",
+   "e2": "0xe41e",
+   "port": "operand"
+  },
+  "0xe452": {
+   "name": "lam_heater2_res_filt",
+   "desc": "downstream heater resistance (0xFFFF = invalid)",
+   "conf": "low",
+   "e2": "0xe422",
+   "port": "operand"
+  },
+  "0xe454": {
+   "name": "lam_heater1_res_filt",
+   "desc": "filtered upstream heater resistance",
+   "conf": "med",
+   "e2": "0xe424",
+   "port": "operand"
+  },
+  "0xe458": {
+   "name": "load_pred_filt_fast",
+   "desc": "fast-filtered predicted load",
+   "conf": "low",
+   "e2": "0xe428",
+   "port": "operand"
+  },
+  "0xe45a": {
+   "name": "load_pred_filt_slow",
+   "desc": "slow-filtered predicted load",
+   "conf": "low",
+   "e2": "0xe42a",
+   "port": "operand"
+  },
+  "0xe45c": {
+   "name": "load_vacuum_amt",
+   "desc": "baro(full-scale) minus predicted MAP (manifold vacuum)",
+   "conf": "med",
+   "e2": "0xe42c",
+   "port": "operand"
+  },
+  "0xe45e": {
+   "name": "load_map_pred_lo",
+   "desc": "predicted-MAP low/working accumulator",
+   "conf": "med",
+   "e2": "0xe42e",
+   "port": "operand"
+  },
+  "0xe460": {
+   "name": "load_map_pred_hi",
+   "desc": "predicted MAP from load_pred_map (limited by curve 0x16C0)",
+   "conf": "med",
+   "e2": "0xe430",
+   "port": "operand"
+  },
+  "0xe462": {
+   "name": "load_map_pred_filt",
+   "desc": "filtered predicted MAP (coef cal 0x1730)",
+   "conf": "med",
+   "e2": "0xe432",
+   "port": "operand"
+  },
+  "0xe464": {
+   "name": "load_air_mass",
+   "desc": "air charge raw before /load_air_charge_div (-> load_air_charge)",
+   "conf": "med",
+   "e2": "0xe434",
+   "port": "operand"
+  },
+  "0xe466": {
+   "name": "load_flow_area",
+   "desc": "throttle (map 0x28B6) + IAC (map 0x28D8) effective flow area",
+   "conf": "med",
+   "e2": "0xe436",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "crank_rpm",
+   "desc": "engine RPM = RPMx8 (E43E) >> 3",
+   "conf": "high",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xe46a": {
+   "name": "crank_rpm_hist1",
+   "desc": "RPM history FIFO (prev 180deg)",
+   "conf": "med",
+   "e2": "0xe43a",
+   "port": "operand"
+  },
+  "0xe46c": {
+   "name": "crank_rpm_hist2",
+   "desc": "RPM history FIFO",
+   "conf": "med",
+   "e2": "0xe43c",
+   "port": "operand"
+  },
+  "0xe46e": {
+   "name": "crank_rpm_x8",
+   "desc": "RPMx8 = 0x3938000 / T180 (4us units)",
+   "conf": "high",
+   "e2": "0xe43e",
+   "port": "operand"
+  },
+  "0xe474": {
+   "name": "crank_rpm_filt",
+   "desc": "low-pass filtered RPM (blend in 0x13215E)",
+   "conf": "med",
+   "e2": "0xe444",
+   "port": "operand"
+  },
+  "0xe476": {
+   "name": "crank_rpm_hist3",
+   "desc": "RPM history FIFO (newest, = E438)",
+   "conf": "med",
+   "e2": "0xe446",
+   "port": "operand"
+  },
+  "0xe478": {
+   "name": "crank_rpm_hist4",
+   "desc": "RPM history FIFO",
+   "conf": "med",
+   "e2": "0xe448",
+   "port": "operand"
+  },
+  "0xe47a": {
+   "name": "crank_sync_acc0",
+   "desc": "crank sync working word, cleared by crank_sync_reset 0x132594",
+   "conf": "low",
+   "e2": "0xe44a",
+   "port": "operand"
+  },
+  "0xe47e": {
+   "name": "crank_sync_acc1",
+   "desc": "crank sync working word, cleared by crank_sync_reset 0x132594",
+   "conf": "low",
+   "e2": "0xe44e",
+   "port": "operand"
+  },
+  "0xe5c4": {
+   "name": "lam_factor_dev",
+   "desc": "|lam_factor - (lam_factor_hi_prev<<8)| switch deviation",
+   "conf": "med",
+   "e2": "0xe592",
+   "port": "operand"
+  },
+  "0xe2ec": {
+   "name": "load_vacuum",
+   "desc": "manifold vacuum byte = (full-scale - pred MAP)/cal 0x16E6",
+   "conf": "med",
+   "e2": "0xe2bc",
+   "port": "operand"
+  },
+  "0xe013": {
+   "name": "lam_heater1_diag_cnt",
+   "desc": "upstream-heater resistance diag debounce latch (DTC 0x29)",
+   "conf": "low",
+   "e2": "0xe013",
+   "port": "operand"
+  },
+  "0xe014": {
+   "name": "lam_heater2_diag_cnt",
+   "desc": "downstream-heater resistance diag debounce latch (DTC 0x2B)",
+   "conf": "low",
+   "e2": "0xe014",
+   "port": "operand"
+  },
+  "0xe038": {
+   "name": "lam_o2_up_diag_hi",
+   "desc": "upstream O2 high-range diag debounce latch",
+   "conf": "low",
+   "e2": "0xe038",
+   "port": "operand"
+  },
+  "0xe039": {
+   "name": "lam_o2_up_diag_lo",
+   "desc": "upstream O2 low-range diag debounce latch",
+   "conf": "low",
+   "e2": "0xe039",
+   "port": "operand"
+  },
+  "0xe03a": {
+   "name": "lam_o2_down_diag",
+   "desc": "downstream O2 range diag debounce latch",
+   "conf": "low",
+   "e2": "0xe03a",
+   "port": "operand"
+  },
+  "0xe053": {
+   "name": "lam_heater_time_inc_flag",
+   "desc": "guard so lam_heater_time increments once per enable",
+   "conf": "low",
+   "e2": "0xe053",
+   "port": "operand"
+  },
+  "0xe0cc": {
+   "name": "lam_purge_int_step",
+   "desc": "integrator step used while canister purge active (FD1A.13)",
+   "conf": "low",
+   "e2": "0xe0b4",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x14b5": {
+   "name": "lam_bias_halve_cal",
+   "desc": "loaded into lam_bias_halve_flag E155",
+   "conf": "low",
+   "e2": "0x1577",
+   "port": "operand"
+  },
+  "0x14b6": {
+   "name": "lam_switch_detect_thr",
+   "desc": "|lam_factor hi - prev| threshold to detect integrator-slow latch",
+   "conf": "med",
+   "e2": "0x1578",
+   "port": "operand"
+  },
+  "0x14b7": {
+   "name": "lam_ramp_rpm_gain",
+   "desc": "RPM slope used for the integrator ramp in lam_integrate",
+   "conf": "low",
+   "e2": "0x1579",
+   "port": "operand"
+  },
+  "0x14b8": {
+   "name": "lam_int_step_fixed",
+   "desc": "fixed integrator step in overrun/alt branch",
+   "conf": "low",
+   "e2": "0x157a",
+   "port": "operand"
+  },
+  "0x14ea": {
+   "name": "lam_int_boost_out",
+   "desc": "integrator-step boost factor (>>5) outside deadband",
+   "conf": "low",
+   "e2": "0x15ac",
+   "port": "operand"
+  },
+  "0x14eb": {
+   "name": "lam_int_boost_in",
+   "desc": "integrator-step boost factor (>>5) at deadband edge",
+   "conf": "low",
+   "e2": "0x15ad",
+   "port": "operand"
+  },
+  "0x14d6": {
+   "name": "lam_int_map_dev_pos",
+   "desc": "pred-MAP deviation deadband (positive)",
+   "conf": "low",
+   "e2": "0x1598",
+   "port": "operand"
+  },
+  "0x14d7": {
+   "name": "lam_int_map_dev_neg",
+   "desc": "pred-MAP deviation deadband (negative)",
+   "conf": "low",
+   "e2": "0x1599",
+   "port": "operand"
+  },
+  "0x14a0": {
+   "name": "lam_switch_settle_cal",
+   "desc": "reload value for lam_switch_settle_timer E157",
+   "conf": "low",
+   "e2": "0x1562",
+   "port": "operand"
+  },
+  "0x1517": {
+   "name": "fuel_fullload_baro_thr",
+   "desc": "full-load entry: load_baro_inv max",
+   "conf": "low",
+   "e2": "0x15d9",
+   "port": "operand"
+  },
+  "0x1518": {
+   "name": "fuel_fullload_e12b_thr",
+   "desc": "full-load entry threshold on 0xE12B",
+   "conf": "low",
+   "e2": "0x15da",
+   "port": "operand"
+  },
+  "0x1519": {
+   "name": "fuel_fullload_ect_thr",
+   "desc": "full-load entry: coolant max",
+   "conf": "low",
+   "e2": "0x15db",
+   "port": "operand"
+  },
+  "0x151a": {
+   "name": "fuel_fullload_rpm_hi",
+   "desc": "full-load entry: RPM upper bound",
+   "conf": "low",
+   "e2": "0x15dc",
+   "port": "operand"
+  },
+  "0x151b": {
+   "name": "fuel_fullload_rpm_lo",
+   "desc": "full-load entry: RPM lower bound",
+   "conf": "low",
+   "e2": "0x15dd",
+   "port": "operand"
+  },
+  "0x1526": {
+   "name": "lam_overrun_o2_lean_thr",
+   "desc": "O2 level above which overrun lean counts",
+   "conf": "low",
+   "e2": "0x15e8",
+   "port": "operand"
+  },
+  "0x1527": {
+   "name": "lam_overrun_lean_cnt_max",
+   "desc": "overrun lean count to set FD30.11",
+   "conf": "low",
+   "e2": "0x15e9",
+   "port": "operand"
+  },
+  "0x153a": {
+   "name": "lam_excursion_lim_lo",
+   "desc": "forced-excursion accumulator lower limit",
+   "conf": "low",
+   "e2": "0x15fc",
+   "port": "operand"
+  },
+  "0x153b": {
+   "name": "lam_excursion_lim_hi",
+   "desc": "forced-excursion accumulator upper limit",
+   "conf": "low",
+   "e2": "0x15fd",
+   "port": "operand"
+  },
+  "0x1540": {
+   "name": "lam_test_rpm_lo",
+   "desc": "forced-excursion enable: RPM lower bound",
+   "conf": "low",
+   "e2": "0x1602",
+   "port": "operand"
+  },
+  "0x1541": {
+   "name": "lam_test_rpm_hi",
+   "desc": "forced-excursion enable: RPM upper bound",
+   "conf": "low",
+   "e2": "0x1603",
+   "port": "operand"
+  },
+  "0x1542": {
+   "name": "lam_test_load_lo",
+   "desc": "forced-excursion enable: load lower bound",
+   "conf": "low",
+   "e2": "0x1604",
+   "port": "operand"
+  },
+  "0x1543": {
+   "name": "lam_test_load_hi",
+   "desc": "forced-excursion enable: load upper bound",
+   "conf": "low",
+   "e2": "0x1605",
+   "port": "operand"
+  },
+  "0x1544": {
+   "name": "lam_test_ect_min",
+   "desc": "forced-excursion enable: coolant minimum",
+   "conf": "low",
+   "e2": "0x1606",
+   "port": "operand"
+  },
+  "0x1545": {
+   "name": "lam_authority_hi",
+   "desc": "lambda factor upper authority (x128 about 0x8000)",
+   "conf": "med",
+   "e2": "0x1607",
+   "port": "operand"
+  },
+  "0x1546": {
+   "name": "lam_authority_lo",
+   "desc": "lambda factor lower authority (x128 about 0x8000)",
+   "conf": "med",
+   "e2": "0x1608",
+   "port": "operand"
+  },
+  "0x15b5": {
+   "name": "lam_o2_down_filt_coef",
+   "desc": "slew/filter coefficient for downstream O2 E3FE",
+   "conf": "low",
+   "e2": "0x1677",
+   "port": "operand"
+  },
+  "0x15dd": {
+   "name": "lam_heater1_period",
+   "desc": "upstream-heater PWM period count",
+   "conf": "low",
+   "e2": "0x169f",
+   "port": "operand"
+  },
+  "0x15de": {
+   "name": "lam_heater1_duty_preset",
+   "desc": "upstream-heater duty preset",
+   "conf": "low",
+   "e2": "0x16a0",
+   "port": "operand"
+  },
+  "0x15df": {
+   "name": "lam_heater1_step_up",
+   "desc": "upstream-heater soft-start increment",
+   "conf": "low",
+   "e2": "0x16a1",
+   "port": "operand"
+  },
+  "0x15e1": {
+   "name": "lam_heater2_duty_preset",
+   "desc": "downstream-heater duty preset",
+   "conf": "low",
+   "e2": "0x16a3",
+   "port": "operand"
+  },
+  "0x15e2": {
+   "name": "lam_heater2_step_up",
+   "desc": "downstream-heater soft-start increment",
+   "conf": "low",
+   "e2": "0x16a4",
+   "port": "operand"
+  },
+  "0x15e3": {
+   "name": "lam_heater_duty_top",
+   "desc": "heater duty upper endpoint",
+   "conf": "low",
+   "e2": "0x16a5",
+   "port": "operand"
+  },
+  "0x15e4": {
+   "name": "lam_heater_duty_bot",
+   "desc": "heater duty lower endpoint",
+   "conf": "low",
+   "e2": "0x16a6",
+   "port": "operand"
+  },
+  "0x15e5": {
+   "name": "lam_heater_res_filt_up",
+   "desc": "heater-resistance filter coef (rising)",
+   "conf": "low",
+   "e2": "0x16a7",
+   "port": "operand"
+  },
+  "0x15e6": {
+   "name": "lam_heater_res_filt_dn",
+   "desc": "heater-resistance filter coef (falling)",
+   "conf": "low",
+   "e2": "0x16a8",
+   "port": "operand"
+  },
+  "0x1622": {
+   "name": "load_pred_filt_coef_fast",
+   "desc": "fast predicted-load filter coefficient",
+   "conf": "med",
+   "e2": "0x16e4",
+   "port": "operand"
+  },
+  "0x1623": {
+   "name": "load_pred_blend_coef",
+   "desc": "blend coef E42E/E430 -> pred MAP",
+   "conf": "med",
+   "e2": "0x16e5",
+   "port": "operand"
+  },
+  "0x1624": {
+   "name": "load_vacuum_div",
+   "desc": "divisor turning MAP vacuum into pred-curve index",
+   "conf": "med",
+   "e2": "0x16e6",
+   "port": "operand"
+  },
+  "0x166e": {
+   "name": "load_map_pred_filt_coef",
+   "desc": "filter coef for E432 filtered pred MAP",
+   "conf": "med",
+   "e2": "0x1730",
+   "port": "operand"
+  },
+  "0x167a": {
+   "name": "crank_rpm_blend_thr",
+   "desc": "RPM below which filtered RPM E444 blends",
+   "conf": "med",
+   "e2": "0x173c",
+   "port": "operand"
+  },
+  "0x167b": {
+   "name": "crank_rpm_blend_coef",
+   "desc": "blend coefficient for filtered RPM E444",
+   "conf": "med",
+   "e2": "0x173d",
+   "port": "operand"
+  },
+  "0x169a": {
+   "name": "crank_running_rpm_thr",
+   "desc": "coarse-RPM (E169) threshold engine running vs stopped",
+   "conf": "med",
+   "e2": "0x175c",
+   "port": "operand"
+  }
+ }
+}

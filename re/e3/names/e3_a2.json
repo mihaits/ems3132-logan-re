@@ -1,0 +1,651 @@
+{
+ "functions": {
+  "0x110214": {
+   "name": "isr_vec01_reserved_hang",
+   "desc": "app redirect slot for vector 0x01: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110218": {
+   "name": "isr_vec02_nmi_app_unused",
+   "desc": "app redirect slot for vector 0x02: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11021c": {
+   "name": "isr_vec03_reserved_hang",
+   "desc": "app redirect slot for vector 0x03: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110220": {
+   "name": "isr_vec04_stkof_app_unused",
+   "desc": "app redirect slot for vector 0x04: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110224": {
+   "name": "isr_vec05_reserved_hang",
+   "desc": "app redirect slot for vector 0x05: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11022c": {
+   "name": "isr_vec07_reserved_hang",
+   "desc": "app redirect slot for vector 0x07: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110230": {
+   "name": "isr_vec08_reserved_hang",
+   "desc": "app redirect slot for vector 0x08: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110234": {
+   "name": "isr_vec09_reserved_hang",
+   "desc": "app redirect slot for vector 0x09: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11023c": {
+   "name": "isr_vec0b_reserved_hang",
+   "desc": "app redirect slot for vector 0x0B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110240": {
+   "name": "isr_vec0c_reserved_hang",
+   "desc": "app redirect slot for vector 0x0C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110244": {
+   "name": "isr_vec0d_reserved_hang",
+   "desc": "app redirect slot for vector 0x0D: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110248": {
+   "name": "isr_vec0e_reserved_hang",
+   "desc": "app redirect slot for vector 0x0E: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11024c": {
+   "name": "isr_vec0f_reserved_hang",
+   "desc": "app redirect slot for vector 0x0F: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110250": {
+   "name": "isr_vec10_cc0_redirect",
+   "desc": "app redirect slot for vector 0x10: JMPS 0x1164B2 (isr_cc0_knock_window) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110254": {
+   "name": "isr_vec11_cc1_redirect",
+   "desc": "app redirect slot for vector 0x11: JMPS 0x114E70 (isr_cc1_ign_coil_a) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110258": {
+   "name": "isr_vec12_cc2_redirect",
+   "desc": "app redirect slot for vector 0x12: JMPS 0x11541E (isr_cc2_ign_coil_b) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11025c": {
+   "name": "isr_vec13_cc3_unused_hang",
+   "desc": "app redirect slot for vector 0x13: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110260": {
+   "name": "isr_vec14_cc4_redirect",
+   "desc": "app redirect slot for vector 0x14: JMPS 0x116C30 (isr_cc4_freq_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110264": {
+   "name": "isr_vec15_cc5_unused_hang",
+   "desc": "app redirect slot for vector 0x15: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110268": {
+   "name": "isr_vec16_cc6_redirect",
+   "desc": "app redirect slot for vector 0x16: JMPS 0x116830 (isr_cc6_speed_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11026c": {
+   "name": "isr_vec17_cc7_redirect",
+   "desc": "app redirect slot for vector 0x17: JMPS 0x117752 (isr_cc7_pwm_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110270": {
+   "name": "isr_vec18_cc8_redirect",
+   "desc": "app redirect slot for vector 0x18: JMPS 0x115A5E (isr_cc8_dwell_limit) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110274": {
+   "name": "isr_vec19_cc9_redirect",
+   "desc": "app redirect slot for vector 0x19: JMPS 0x115A8E (isr_cc9_dwell_limit) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110278": {
+   "name": "isr_vec1a_cc10_unused_hang",
+   "desc": "app redirect slot for vector 0x1A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11027c": {
+   "name": "isr_vec1b_cc11_redirect",
+   "desc": "app redirect slot for vector 0x1B: JMPS 0x11432C (isr_cc11_inj2) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110280": {
+   "name": "isr_vec1c_cc12_redirect",
+   "desc": "app redirect slot for vector 0x1C: JMPS 0x114432 (isr_cc12_inj3) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110284": {
+   "name": "isr_vec1d_cc13_redirect",
+   "desc": "app redirect slot for vector 0x1D: JMPS 0x114120 (isr_cc13_inj0) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110288": {
+   "name": "isr_vec1e_cc14_redirect",
+   "desc": "app redirect slot for vector 0x1E: JMPS 0x114226 (isr_cc14_inj1) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11028c": {
+   "name": "isr_vec1f_cc15_redirect",
+   "desc": "app redirect slot for vector 0x1F: JMPS 0x114042 (isr_cc15_crank_tooth) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110290": {
+   "name": "isr_vec20_t0_unused_hang",
+   "desc": "app redirect slot for vector 0x20: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110294": {
+   "name": "isr_vec21_t1_redirect",
+   "desc": "app redirect slot for vector 0x21: JMPS 0x116376 (isr_t1_overflow) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110298": {
+   "name": "isr_vec22_t2_unused",
+   "desc": "app redirect slot for vector 0x22: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11029c": {
+   "name": "isr_vec23_t3_unused",
+   "desc": "app redirect slot for vector 0x23: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102a0": {
+   "name": "isr_vec24_t4_pec_only",
+   "desc": "app redirect slot for vector 0x24: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102a4": {
+   "name": "isr_vec25_t5",
+   "desc": "app redirect slot for vector 0x25: JMPS 0x113FD0 (isr_t5_stall_watchdog) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102a8": {
+   "name": "isr_vec26_t6",
+   "desc": "app redirect slot for vector 0x26: JMPS 0x113F48 (isr_t6_gap_tooth) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102ac": {
+   "name": "isr_vec27_crint_pec_only",
+   "desc": "app redirect slot for vector 0x27: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102b0": {
+   "name": "isr_vec28_adc_pec_only",
+   "desc": "app redirect slot for vector 0x28: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102b4": {
+   "name": "isr_vec29_adc_inject",
+   "desc": "app redirect slot for vector 0x29: JMPS 0x1140BC (adc_isr_inject_done) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102b8": {
+   "name": "isr_vec2a_s0t_dead",
+   "desc": "app redirect slot for vector 0x2A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102bc": {
+   "name": "isr_vec2b_s0r_dead",
+   "desc": "app redirect slot for vector 0x2B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102c0": {
+   "name": "isr_vec2c_s0e_unused",
+   "desc": "app redirect slot for vector 0x2C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102c4": {
+   "name": "isr_vec2d_ssc_tx",
+   "desc": "app redirect slot for vector 0x2D: JMPS 0x115F4A (hw_ssc_tx_isr) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102c8": {
+   "name": "isr_vec2e_ssc_rx",
+   "desc": "app redirect slot for vector 0x2E: JMPS 0x115F88 (hw_ssc_tx_cont_isr) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102cc": {
+   "name": "isr_vec2f_ssc_err",
+   "desc": "app redirect slot for vector 0x2F: JMPS 0x115FA4 (hw_ssc_err_isr) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102d0": {
+   "name": "isr_vec30_cc16_unused",
+   "desc": "app redirect slot for vector 0x30: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102d4": {
+   "name": "isr_vec31_cc17",
+   "desc": "app redirect slot for vector 0x31: JMPS 0x113EB0 (isr_cc17_phase_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102d8": {
+   "name": "isr_vec32_cc18_unused",
+   "desc": "app redirect slot for vector 0x32: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102dc": {
+   "name": "isr_vec33_cc19",
+   "desc": "app redirect slot for vector 0x33: JMPS 0x116952 (idle_stepper_isr_cc19) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102e0": {
+   "name": "isr_vec34_cc20",
+   "desc": "app redirect slot for vector 0x34: JMPS 0x116CA4 (isr_cc20_freq_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102e4": {
+   "name": "isr_vec35_cc21_unused",
+   "desc": "app redirect slot for vector 0x35: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102e8": {
+   "name": "isr_vec36_cc22",
+   "desc": "app redirect slot for vector 0x36: JMPS 0x116E48 (isr_cc22_out_sequencer) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102ec": {
+   "name": "isr_vec37_cc23_unused",
+   "desc": "app redirect slot for vector 0x37: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102f0": {
+   "name": "isr_vec38_cc24",
+   "desc": "app redirect slot for vector 0x38: JMPS 0x113000 (isr_cc24_tooth_scheduler) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102f4": {
+   "name": "isr_vec39_cc25",
+   "desc": "app redirect slot for vector 0x39: JMPS 0x114538 (isr_cc25_inj_scheduler) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102f8": {
+   "name": "isr_vec3a_cc26",
+   "desc": "app redirect slot for vector 0x3A: JMPS 0x116112 (isr_cc26_tick_1ms) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1102fc": {
+   "name": "isr_vec3b_cc27",
+   "desc": "app redirect slot for vector 0x3B: JMPS 0x116CDE (immo_line_sample_isr) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110300": {
+   "name": "isr_vec3c_cc28",
+   "desc": "app redirect slot for vector 0x3C: JMPS 0x116382 (isr_cc28_dash_output) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110304": {
+   "name": "isr_vec3d_t7_unused",
+   "desc": "app redirect slot for vector 0x3D: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110308": {
+   "name": "isr_vec3e_t8",
+   "desc": "app redirect slot for vector 0x3E: JMPS 0x11637C (isr_t8_overflow) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11030c": {
+   "name": "isr_vec3f_pwm",
+   "desc": "app redirect slot for vector 0x3F: JMPS 0x117896 (isr_pwm_dispatch) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110310": {
+   "name": "isr_vec40_xp0_can",
+   "desc": "app redirect slot for vector 0x40: JMPS 0x1177C2 (isr_xp0_can) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110314": {
+   "name": "isr_vec41_xp1_can2",
+   "desc": "app redirect slot for vector 0x41: JMPS 0x11D262 (FUN_11d262); E3: second CAN node 0xEE00 (E2 slot went to isr_xp1_inj_prime) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110318": {
+   "name": "isr_vec42_xp2",
+   "desc": "app redirect slot for vector 0x42: JMPS 0x114A06 (isr_xp2_inj_update) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11031c": {
+   "name": "isr_vec43_xp3_inj_prime",
+   "desc": "app redirect slot for vector 0x43: JMPS 0x114CD4 (isr_xp1_inj_prime); E3: injection software interrupt moved here from vector 0x41 [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110320": {
+   "name": "isr_vec44_cc29_unused",
+   "desc": "app redirect slot for vector 0x44: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110324": {
+   "name": "isr_vec45_cc30",
+   "desc": "app redirect slot for vector 0x45: JMPS 0x116C6A (isr_cc30_freq_capture) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110328": {
+   "name": "isr_vec46_cc31_unused",
+   "desc": "app redirect slot for vector 0x46: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11032c": {
+   "name": "isr_vec47_s0tb_unused",
+   "desc": "app redirect slot for vector 0x47: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110330": {
+   "name": "isr_vec48_trap_cc19_init_2",
+   "desc": "app redirect slot for vector 0x48: JMPS 0x1168F0 (os_trap48_cc19_init) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110334": {
+   "name": "isr_vec49_unused",
+   "desc": "app redirect slot for vector 0x49: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110338": {
+   "name": "os_vec4a_unused",
+   "desc": "app redirect slot for vector 0x4A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11033c": {
+   "name": "os_vec4b_unused",
+   "desc": "app redirect slot for vector 0x4B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110340": {
+   "name": "os_vec4c_unused",
+   "desc": "app redirect slot for vector 0x4C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110344": {
+   "name": "os_vec4d_unused",
+   "desc": "app redirect slot for vector 0x4D: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110348": {
+   "name": "os_vec4e_unused",
+   "desc": "app redirect slot for vector 0x4E: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11034c": {
+   "name": "os_vec4f_unused",
+   "desc": "app redirect slot for vector 0x4F: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110350": {
+   "name": "os_vec50_unused",
+   "desc": "app redirect slot for vector 0x50: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110354": {
+   "name": "os_vec51_unused",
+   "desc": "app redirect slot for vector 0x51: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110358": {
+   "name": "os_vec52_unused",
+   "desc": "app redirect slot for vector 0x52: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11035c": {
+   "name": "os_vec53_unused",
+   "desc": "app redirect slot for vector 0x53: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110360": {
+   "name": "os_vec54_unused",
+   "desc": "app redirect slot for vector 0x54: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110364": {
+   "name": "os_vec55_unused",
+   "desc": "app redirect slot for vector 0x55: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110368": {
+   "name": "os_vec56_unused",
+   "desc": "app redirect slot for vector 0x56: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11036c": {
+   "name": "os_vec57_unused",
+   "desc": "app redirect slot for vector 0x57: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110370": {
+   "name": "os_vec58_unused",
+   "desc": "app redirect slot for vector 0x58: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110374": {
+   "name": "os_vec59_unused",
+   "desc": "app redirect slot for vector 0x59: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110378": {
+   "name": "os_vec5a_unused",
+   "desc": "app redirect slot for vector 0x5A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11037c": {
+   "name": "os_vec5b_unused",
+   "desc": "app redirect slot for vector 0x5B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110380": {
+   "name": "os_vec5c_unused",
+   "desc": "app redirect slot for vector 0x5C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110384": {
+   "name": "os_vec5d_unused",
+   "desc": "app redirect slot for vector 0x5D: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110388": {
+   "name": "os_vec5e_unused",
+   "desc": "app redirect slot for vector 0x5E: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11038c": {
+   "name": "isr_vec5f_sync_reset",
+   "desc": "app redirect slot for vector 0x5F: JMPS 0x1140AA (isr_trap5f_sync_reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110390": {
+   "name": "os_vec60_cc22_seq_start",
+   "desc": "app redirect slot for vector 0x60: JMPS 0x116D08 (os_trap60_cc22_seq_start) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110394": {
+   "name": "os_vec61_unused",
+   "desc": "app redirect slot for vector 0x61: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110398": {
+   "name": "os_vec62_spi_diag_debounce",
+   "desc": "app redirect slot for vector 0x62: JMPS 0x116D26 (os_trap62_spi_diag_debounce) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11039c": {
+   "name": "isr_vec63_knock_init",
+   "desc": "app redirect slot for vector 0x63: JMPS 0x1167D8 (isr_trap63_knock_init) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103a0": {
+   "name": "isr_vec64_fatal_reset",
+   "desc": "app redirect slot for vector 0x64: JMPS 0x11D214 (isr_trap64_fatal_reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103a4": {
+   "name": "isr_vec65_fatal_reset",
+   "desc": "app redirect slot for vector 0x65: JMPS 0x11D22E (isr_trap65_fatal_reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103a8": {
+   "name": "isr_vec66_fatal_reset",
+   "desc": "app redirect slot for vector 0x66: JMPS 0x11D248 (isr_trap66_fatal_reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103ac": {
+   "name": "os_vec67_unused",
+   "desc": "app redirect slot for vector 0x67: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103b0": {
+   "name": "os_vec68_unused",
+   "desc": "app redirect slot for vector 0x68: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103b4": {
+   "name": "os_vec69_unused",
+   "desc": "app redirect slot for vector 0x69: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103b8": {
+   "name": "os_vec6a_unused",
+   "desc": "app redirect slot for vector 0x6A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103bc": {
+   "name": "os_vec6b_unused",
+   "desc": "app redirect slot for vector 0x6B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103c0": {
+   "name": "os_vec6c_unused",
+   "desc": "app redirect slot for vector 0x6C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103c4": {
+   "name": "os_vec6d_unused",
+   "desc": "app redirect slot for vector 0x6D: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103c8": {
+   "name": "os_vec6e_unused",
+   "desc": "app redirect slot for vector 0x6E: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103cc": {
+   "name": "os_vec6f_unused",
+   "desc": "app redirect slot for vector 0x6F: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103d0": {
+   "name": "os_vec70_unused",
+   "desc": "app redirect slot for vector 0x70: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103d4": {
+   "name": "os_vec71_unused",
+   "desc": "app redirect slot for vector 0x71: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103d8": {
+   "name": "isr_vec_72",
+   "desc": "app redirect slot for vector 0x72: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103dc": {
+   "name": "isr_vec_73",
+   "desc": "app redirect slot for vector 0x73: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103e0": {
+   "name": "isr_vec_74",
+   "desc": "app redirect slot for vector 0x74: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103e4": {
+   "name": "isr_vec_75",
+   "desc": "app redirect slot for vector 0x75: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103e8": {
+   "name": "isr_vec_76",
+   "desc": "app redirect slot for vector 0x76: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103ec": {
+   "name": "isr_vec_77",
+   "desc": "app redirect slot for vector 0x77: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103f0": {
+   "name": "isr_vec_78",
+   "desc": "app redirect slot for vector 0x78: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103f4": {
+   "name": "isr_vec_79",
+   "desc": "app redirect slot for vector 0x79: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103f8": {
+   "name": "isr_vec_7a",
+   "desc": "app redirect slot for vector 0x7A: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x1103fc": {
+   "name": "isr_vec_7b",
+   "desc": "app redirect slot for vector 0x7B: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110400": {
+   "name": "isr_vec_7c",
+   "desc": "app redirect slot for vector 0x7C: JMPS self (unused; hang -> watchdog reset) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110404": {
+   "name": "isr_vec_7d",
+   "desc": "app redirect slot for vector 0x7D: JMPS 0x114E28 (isr_trap7d_inj_init) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x110408": {
+   "name": "isr_vec_7e",
+   "desc": "app redirect slot for vector 0x7E: JMPS 0x1159CC (isr_trap7e_ign_sync_init) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  },
+  "0x11040c": {
+   "name": "isr_vec_7f",
+   "desc": "app redirect slot for vector 0x7F: JMPS 0x115ABE (isr_ign_coil_adc_diag) [E3 export name was shifted by one slot]",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0x00fdaa": {
+   "name": "os_task_pending_hi",
+   "desc": "NEW E3: second OS pending-task word; bits 15..0 -> task table 0x1106E6+4i, dispatched after FD00 is empty; clear mask table 0x11078E",
+   "conf": "high"
+  },
+  "0x00fdac": {
+   "name": "os_task_enable_hi",
+   "desc": "NEW E3: enable mask for os_task_pending_hi (set to 0xFFFF at 0x118220)",
+   "conf": "high"
+  },
+  "0x00fdae": {
+   "name": "os_task_overrun_hi",
+   "desc": "NEW E3: overrun mask for os_task_pending_hi (bor FDAE.n,FDAA.n idiom)",
+   "conf": "high"
+  },
+  "0x3f22": {
+   "name": "data_foix_string",
+   "desc": "not code: ASCII 'FOIX    ' ECU-id field (0x3F20) + erased bytes",
+   "conf": "high"
+  }
+ }
+}

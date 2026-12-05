@@ -1,0 +1,413 @@
+{
+ "functions": {
+  "0x116d08": {
+   "name": "os_trap60_cc22_seq_start",
+   "desc": "trap 0x60: select bank 0xFAE0 (r0=0x464E), arm CC22 compare for output-diag sequencer",
+   "conf": "med",
+   "e2": "0x116d42",
+   "port": "hash_L1"
+  },
+  "0x116d26": {
+   "name": "os_trap62_spi_diag_debounce",
+   "desc": "trap 0x62: debounce SPI smart-driver status bits 0xF8E0->0xF8E2 (reload 0x178)",
+   "conf": "low",
+   "e2": "0x116d60",
+   "port": "hash_L1"
+  },
+  "0x116e48": {
+   "name": "isr_cc22_out_sequencer",
+   "desc": "CC22 compare ISR: calls current step via CP pointer, finalises pass + raises task bit 0",
+   "conf": "low",
+   "e2": "0x116e82",
+   "port": "hash_L2"
+  },
+  "0x116e8e": {
+   "name": "out_diag_ch_bit9_check",
+   "desc": "output-driver diag check step for FDB4 bit9 (on/off output, maybe O2 heater)",
+   "conf": "med",
+   "e2": "0x116ec8",
+   "port": "neighbour"
+  },
+  "0x116ef6": {
+   "name": "out_diag_ch_bit9_arm",
+   "desc": "arm CC22=T8+delay for bit9 diagnostic settle",
+   "conf": "high",
+   "e2": "0x116f30",
+   "port": "neighbour"
+  },
+  "0x116f0e": {
+   "name": "out_diag_ch_bit9_spi_send",
+   "desc": "restore bit9 drive, rebuild SSC frame 0xF740.. and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x116f48",
+   "port": "neighbour"
+  },
+  "0x116f80": {
+   "name": "out_diag_ret_pad0",
+   "desc": "2-byte fall-through pad -> return trampoline 0x116FBC",
+   "conf": "high",
+   "e2": "0x116fba",
+   "port": "neighbour"
+  },
+  "0x116f82": {
+   "name": "out_diag_ret_tramp0",
+   "desc": "bit9 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x116fbc",
+   "port": "hash_L0"
+  },
+  "0x116f86": {
+   "name": "out_diag_ch_bit8_check",
+   "desc": "output-driver diag check step for FDB4 bit8 (coolant over-temp warning lamp)",
+   "conf": "med",
+   "e2": "0x116fc0",
+   "port": "neighbour"
+  },
+  "0x116fea": {
+   "name": "out_diag_ch_bit8_arm",
+   "desc": "arm CC22=T8+delay for bit8 diagnostic settle",
+   "conf": "high",
+   "e2": "0x117024",
+   "port": "neighbour"
+  },
+  "0x117002": {
+   "name": "out_diag_ch_bit8_spi_send",
+   "desc": "restore bit8 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x11703c",
+   "port": "neighbour"
+  },
+  "0x117074": {
+   "name": "out_diag_ret_pad1",
+   "desc": "2-byte fall-through pad -> return trampoline 0x1170B0",
+   "conf": "high",
+   "e2": "0x1170ae",
+   "port": "neighbour"
+  },
+  "0x117076": {
+   "name": "out_diag_ret_tramp1",
+   "desc": "bit8 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x1170b0",
+   "port": "hash_L0"
+  },
+  "0x11707a": {
+   "name": "out_diag_ch_bit10_check",
+   "desc": "output-driver diag check step for FDB4 bit10 (A/C compressor clutch relay)",
+   "conf": "high",
+   "e2": "0x1170b4",
+   "port": "neighbour"
+  },
+  "0x1170e2": {
+   "name": "out_diag_ch_bit10_arm",
+   "desc": "arm CC22=T8+delay for bit10 diagnostic settle",
+   "conf": "high",
+   "e2": "0x11711c",
+   "port": "neighbour"
+  },
+  "0x1170fa": {
+   "name": "out_diag_ch_bit10_spi_send",
+   "desc": "restore bit10 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x117134",
+   "port": "neighbour"
+  },
+  "0x11716c": {
+   "name": "out_diag_ret_pad2",
+   "desc": "2-byte fall-through pad -> return trampoline 0x1171A8",
+   "conf": "high",
+   "e2": "0x1171a6",
+   "port": "neighbour"
+  },
+  "0x11716e": {
+   "name": "out_diag_ret_tramp2",
+   "desc": "bit10 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x1171a8",
+   "port": "hash_L0"
+  },
+  "0x117172": {
+   "name": "out_diag_ch_bit14_check",
+   "desc": "output-driver diag check step for FDB4 bit14 (cooling fan high)",
+   "conf": "high",
+   "e2": "0x1171ac",
+   "port": "neighbour"
+  },
+  "0x1171da": {
+   "name": "out_diag_ch_bit14_arm",
+   "desc": "arm CC22=T8+delay for bit14 diagnostic settle",
+   "conf": "high",
+   "e2": "0x117214",
+   "port": "neighbour"
+  },
+  "0x1171f2": {
+   "name": "out_diag_ch_bit14_spi_send",
+   "desc": "restore bit14 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x11722c",
+   "port": "neighbour"
+  },
+  "0x117264": {
+   "name": "out_diag_ret_pad3",
+   "desc": "2-byte fall-through pad -> return trampoline 0x1172A0",
+   "conf": "high",
+   "e2": "0x11729e",
+   "port": "neighbour"
+  },
+  "0x117266": {
+   "name": "out_diag_ret_tramp3",
+   "desc": "bit14 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x1172a0",
+   "port": "hash_L0"
+  },
+  "0x11726a": {
+   "name": "out_diag_ch_bit13_check",
+   "desc": "output-driver diag check step for FDB4 bit13 (cooling fan low)",
+   "conf": "high",
+   "e2": "0x1172a4",
+   "port": "neighbour"
+  },
+  "0x1172d2": {
+   "name": "out_diag_ch_bit13_arm",
+   "desc": "arm CC22=T8+delay for bit13 diagnostic settle",
+   "conf": "high",
+   "e2": "0x11730c",
+   "port": "neighbour"
+  },
+  "0x1172ea": {
+   "name": "out_diag_ch_bit13_spi_send",
+   "desc": "restore bit13 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x117324",
+   "port": "neighbour"
+  },
+  "0x11735c": {
+   "name": "out_diag_ret_pad4",
+   "desc": "2-byte fall-through pad -> return trampoline 0x117398",
+   "conf": "high",
+   "e2": "0x117396",
+   "port": "neighbour"
+  },
+  "0x11735e": {
+   "name": "out_diag_ret_tramp4",
+   "desc": "bit13 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x117398",
+   "port": "hash_L0"
+  },
+  "0x117362": {
+   "name": "out_diag_ch_bit11_check",
+   "desc": "output-driver diag check step for FDB4 bit11 (main relay / power latch)",
+   "conf": "med",
+   "e2": "0x11739c",
+   "port": "neighbour"
+  },
+  "0x1173ca": {
+   "name": "out_diag_ch_bit11_arm",
+   "desc": "arm CC22=T8+delay for bit11 diagnostic settle",
+   "conf": "high",
+   "e2": "0x117404",
+   "port": "neighbour"
+  },
+  "0x1173e2": {
+   "name": "out_diag_ch_bit11_spi_send",
+   "desc": "restore bit11 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x11741c",
+   "port": "neighbour"
+  },
+  "0x117454": {
+   "name": "out_diag_ret_pad5",
+   "desc": "2-byte fall-through pad -> return trampoline 0x117490",
+   "conf": "high",
+   "e2": "0x11748e",
+   "port": "neighbour"
+  },
+  "0x117456": {
+   "name": "out_diag_ret_tramp5",
+   "desc": "bit11 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x117490",
+   "port": "hash_L0"
+  },
+  "0x11745a": {
+   "name": "out_diag_ch_bit12_check",
+   "desc": "output-driver diag check step for FDB4 bit12 (fuel pump relay)",
+   "conf": "high",
+   "e2": "0x117494",
+   "port": "neighbour"
+  },
+  "0x1174c2": {
+   "name": "out_diag_ch_bit12_arm",
+   "desc": "arm CC22=T8+delay for bit12 diagnostic settle",
+   "conf": "high",
+   "e2": "0x1174fc",
+   "port": "neighbour"
+  },
+  "0x1174da": {
+   "name": "out_diag_ch_bit12_spi_send",
+   "desc": "restore bit12 drive, rebuild SSC frame and kick SSCTIC",
+   "conf": "high",
+   "e2": "0x117514",
+   "port": "neighbour"
+  },
+  "0x11754c": {
+   "name": "out_diag_ret_pad6",
+   "desc": "2-byte fall-through pad -> return trampoline 0x117588",
+   "conf": "high",
+   "e2": "0x117586",
+   "port": "neighbour"
+  },
+  "0x11754e": {
+   "name": "out_diag_ret_tramp6",
+   "desc": "bit12 steps far-return trampoline (jmpa 0x11778A)",
+   "conf": "high",
+   "e2": "0x117588",
+   "port": "hash_L0"
+  },
+  "0x117552": {
+   "name": "out_diag_ch_p8_5_check",
+   "desc": "output diag check step for P8.5 GPIO output: snapshot pin, set busy, else tail-call 0x117636",
+   "conf": "med",
+   "e2": "0x11758c",
+   "port": "neighbour"
+  },
+  "0x11756c": {
+   "name": "out_diag_ch_p8_5_measure",
+   "desc": "P8.5 output measurement: toggle pin, read back carry, arm CC22 or restore",
+   "conf": "med",
+   "e2": "0x1175a6",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xfd56": {
+   "name": "out_diag_seq_flags",
+   "desc": "CC22 output-diag sequencer flags: .8=inhibit, .10=readback captured/retry, .13=diag mode enable, .14=SSC transfer busy",
+   "conf": "med",
+   "e2": "0xfd5c",
+   "port": "operand"
+  },
+  "0xfdb6": {
+   "name": "out_diag_state_a",
+   "desc": "per-output busy/drive shadow bits group A (bit8 lamp, bit9 output, bit14 fan high)",
+   "conf": "high",
+   "e2": "0xfd60",
+   "port": "operand"
+  },
+  "0xf900": {
+   "name": "out_driver_fault",
+   "desc": "per-output latched fault status from SPI smart driver (bit per channel: open-load/short)",
+   "conf": "med",
+   "e2": "0xf8e4",
+   "port": "operand"
+  },
+  "0xf908": {
+   "name": "out_diag_active",
+   "desc": "per-output active-measurement/diagnostic-result word, cleared at sequence start (0x116E82)",
+   "conf": "med",
+   "e2": "0xf8ec",
+   "port": "operand"
+  },
+  "0xf904": {
+   "name": "out_diag_seq_marker",
+   "desc": "output-diag sequence progress/status marker (|=0x55 at pass end, |=0x400 elsewhere)",
+   "conf": "low",
+   "e2": "0xf8e8",
+   "port": "operand"
+  },
+  "0xf8fc": {
+   "name": "out_driver_status_raw",
+   "desc": "raw status word read from SPI smart driver, debounced by trap 0x62",
+   "conf": "med",
+   "e2": "0xf8e0",
+   "port": "operand"
+  },
+  "0xf8fe": {
+   "name": "out_driver_status_deb",
+   "desc": "debounced SPI smart-driver status bits (output of trap 0x62)",
+   "conf": "med",
+   "e2": "0xf8e2",
+   "port": "operand"
+  },
+  "0xf90a": {
+   "name": "out_driver_status_deb_cnt0",
+   "desc": "debounce down-counter for status bit 0x100, reload 0x178",
+   "conf": "low",
+   "e2": "0xf8ee",
+   "port": "operand"
+  },
+  "0xf90c": {
+   "name": "out_driver_status_deb_cnt1",
+   "desc": "debounce down-counter for status bit 0x1000, reload 0x178",
+   "conf": "low",
+   "e2": "0xf8f0",
+   "port": "operand"
+  },
+  "0xf90e": {
+   "name": "out_driver_status_deb_cnt2",
+   "desc": "debounce down-counter for status bit 0x4000, reload 0x178",
+   "conf": "low",
+   "e2": "0xf8f2",
+   "port": "operand"
+  },
+  "0xf910": {
+   "name": "out_driver_status_deb_cnt3",
+   "desc": "debounce down-counter for status bit 0x400, reload 0x178",
+   "conf": "low",
+   "e2": "0xf8f4",
+   "port": "operand"
+  },
+  "0xf740": {
+   "name": "out_spi_frame_b0",
+   "desc": "SSC output frame byte 0: FDB4 nibble0 | tag 0x20",
+   "conf": "high",
+   "e2": "0xf740",
+   "port": "operand"
+  },
+  "0xf741": {
+   "name": "out_spi_frame_b1",
+   "desc": "SSC output frame byte 1: FDB4 nibble1 | tag 0x30",
+   "conf": "high",
+   "e2": "0xf741",
+   "port": "operand"
+  },
+  "0xf742": {
+   "name": "out_spi_frame_b2",
+   "desc": "SSC output frame byte 2: FDB4 nibble2 | tag 0x40",
+   "conf": "high",
+   "e2": "0xf742",
+   "port": "operand"
+  },
+  "0xf743": {
+   "name": "out_spi_frame_b3",
+   "desc": "SSC output frame byte 3: FDB4 nibble3 | tag 0x50",
+   "conf": "high",
+   "e2": "0xf743",
+   "port": "operand"
+  },
+  "0xf744": {
+   "name": "out_spi_frame_b4",
+   "desc": "SSC output frame trailer byte = 0xBF",
+   "conf": "med",
+   "e2": "0xf744",
+   "port": "operand"
+  },
+  "0xf74d": {
+   "name": "out_spi_frame_len",
+   "desc": "SSC output frame length/count = 5",
+   "conf": "med",
+   "e2": "0xf74d",
+   "port": "operand"
+  },
+  "0xfdb0": {
+   "name": "ssc_tx_ctrl",
+   "desc": "SSC/SPI transmit-trigger control bits (clear 0x10, set 0x1000 to start a frame)",
+   "conf": "med",
+   "e2": "0xfdae",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

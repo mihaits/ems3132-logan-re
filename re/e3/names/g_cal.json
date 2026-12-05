@@ -1,0 +1,18 @@
+{
+ "cal": {
+  "0x1844": {
+   "name": "ign_crank_step_records",
+   "desc": "[med/ignition] table of 3-byte records (03 NN 00), index/step descriptor, read by FUN_134382",
+   "conf": "med",
+   "e2": "0x1906",
+   "port": "operand"
+  },
+  "0x2e7a": {
+   "name": "idle_load_seq_table",
+   "desc": "[med/fuel] idle/load word-record sequence table, records delimited by 0xFFFF; read by FUN_1333d2/FUN_133d2c/FUN_1350ce",
+   "conf": "med",
+   "e2": "0x2912",
+   "port": "operand"
+  }
+ }
+}

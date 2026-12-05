@@ -1,0 +1,1709 @@
+{
+ "functions": {
+  "0x114120": {
+   "name": "inj_isr_slot0",
+   "desc": "CC13 injector ISR (P2.13): compare = T1 + F972 (or early F96A) + F762",
+   "conf": "high",
+   "e2": "0x114136",
+   "port": "neighbour"
+  },
+  "0x114226": {
+   "name": "inj_isr_slot1",
+   "desc": "CC14 injector ISR (P2.14), pulse F974/F96C",
+   "conf": "high",
+   "e2": "0x114238",
+   "port": "neighbour"
+  },
+  "0x11432c": {
+   "name": "inj_isr_slot2",
+   "desc": "CC11 injector ISR, pulse F976/F96E",
+   "conf": "med",
+   "e2": "0x11433a",
+   "port": "neighbour"
+  },
+  "0x114432": {
+   "name": "inj_isr_slot3",
+   "desc": "CC12 injector ISR, pulse F978/F970",
+   "conf": "med",
+   "e2": "0x11443c",
+   "port": "neighbour"
+  },
+  "0x12e390": {
+   "name": "inj_publish_pulses",
+   "desc": "copy E522/E524 pulses and E238/E239 angles to ISR buffers F96A/F972/F962/F966",
+   "conf": "high",
+   "e2": "0x12e776",
+   "port": "hash_L2"
+  },
+  "0x12e458": {
+   "name": "inj_clear_pulses",
+   "desc": "zero ISR pulse/angle buffers",
+   "conf": "high",
+   "e2": "0x12e83e",
+   "port": "hash_L1"
+  },
+  "0x12e360": {
+   "name": "inj_prime_publish",
+   "desc": "hand priming pulse E234 to F960",
+   "conf": "med",
+   "e2": "0x12e746",
+   "port": "hash_L2"
+  },
+  "0x139dea": {
+   "name": "inj_calc_prime",
+   "desc": "priming pulse E234 from curves 0x1D4E/0x1D59",
+   "conf": "med",
+   "e2": "0x1392ee",
+   "port": "neighbour"
+  },
+  "0x139eda": {
+   "name": "fuel_calc_pulse",
+   "desc": "cranking fuel E51E, running fuel via 139670, vacuum corr, E518, dead time E51A, max E51C",
+   "conf": "high",
+   "e2": "0x1393e8",
+   "port": "hash_L2"
+  },
+  "0x13a162": {
+   "name": "fuel_apply_corrections",
+   "desc": "base fuel x lambda/purge, + wall film, x enrichment, adaptives",
+   "conf": "high",
+   "e2": "0x139670",
+   "port": "hash_L1"
+  },
+  "0x13a692": {
+   "name": "inj_calc_cyl_pulses",
+   "desc": "fuel-cut gating, min pulse, per-cylinder split, dead time add, injection start angles",
+   "conf": "high",
+   "e2": "0x139ba0",
+   "port": "neighbour"
+  },
+  "0x13b0c8": {
+   "name": "fuel_calc_base",
+   "desc": "base fuel E54C from MAP, baro, density, E352, VE; wall-film transient E54E",
+   "conf": "high",
+   "e2": "0x13a586",
+   "port": "hash_L2"
+  },
+  "0x13adfa": {
+   "name": "fuel_wallfilm_params",
+   "desc": "coolant-banded film mass/time-constant maps -> E258/E259/E25A",
+   "conf": "med",
+   "e2": "0x13a2b8",
+   "port": "hash_L2"
+  },
+  "0x13b36e": {
+   "name": "fuel_wallfilm_update",
+   "desc": "film state E550/E554 update, after-start counters",
+   "conf": "med",
+   "e2": "0x13a82c",
+   "port": "hash_L2"
+  },
+  "0x13adb6": {
+   "name": "fuel_wallfilm_init",
+   "desc": "reset wall-film state",
+   "conf": "low",
+   "e2": "0x13a274",
+   "port": "hash_L2"
+  },
+  "0x13b542": {
+   "name": "fuel_calc_enrich",
+   "desc": "after-start, warm-up, full-load enrichment E262; charge-temp density corr E263",
+   "conf": "med",
+   "e2": "0x13aa00",
+   "port": "hash_L2"
+  },
+  "0x13b86c": {
+   "name": "fuel_afterstart_decay",
+   "desc": "after-start enrichment E55C decay",
+   "conf": "med",
+   "e2": "0x13ad2a",
+   "port": "hash_L2"
+  },
+  "0x13a2d6": {
+   "name": "inj_state_machine",
+   "desc": "injection state E534 (prime/run/overrun cut, cylinder re-enable)",
+   "conf": "med",
+   "e2": "0x1397e4",
+   "port": "hash_L2"
+  },
+  "0x13a41c": {
+   "name": "inj_start_sequence",
+   "desc": "start-phase cylinder enable sequence, event-driven pulse calc",
+   "conf": "med",
+   "e2": "0x13992a",
+   "port": "hash_L2"
+  },
+  "0x13a08c": {
+   "name": "inj_calc_eoi_angle",
+   "desc": "end-of-injection angle E236 from curves 0x1D97/0x1DAB",
+   "conf": "med",
+   "e2": "0x13959a",
+   "port": "hash_L1"
+  },
+  "0x13a018": {
+   "name": "fuel_crank_decay",
+   "desc": "decay of cranking fuel E51E, EOI blend E237",
+   "conf": "med",
+   "e2": "0x139526",
+   "port": "hash_L2"
+  },
+  "0x13c18c": {
+   "name": "inj_calc_deadtime",
+   "desc": "dead time E27E = curve 0x2297(battery)",
+   "conf": "high",
+   "e2": "0x13b64a",
+   "port": "hash_L1"
+  },
+  "0x13c272": {
+   "name": "adc_battery_filter",
+   "desc": "battery A/D F99A/F99C -> E56C/E564/E280/E27D",
+   "conf": "med",
+   "e2": "0x13b730",
+   "port": "hash_L2"
+  },
+  "0x13847a": {
+   "name": "fuel_restart_factor",
+   "desc": "hot-restart start fuel factor E1F9 (curve 0x1CC6)",
+   "conf": "low",
+   "e2": "0x13799c",
+   "port": "hash_L2"
+  },
+  "0x12962c": {
+   "name": "fuel_cut_logic",
+   "desc": "crank exit, overrun cut FD20.0, rev limiter FD20.7, flood clear FD20.8, full-load FD20.9",
+   "conf": "high",
+   "e2": "0x129a26",
+   "port": "hash_L2"
+  },
+  "0x1299c6": {
+   "name": "fuel_cut_closed_throttle",
+   "desc": "closed-throttle / low-MAP test for overrun cut",
+   "conf": "med",
+   "e2": "0x129dc0",
+   "port": "hash_L1"
+  },
+  "0x129a32": {
+   "name": "fuel_cut_entry_check",
+   "desc": "coolant and RPM-above-idle entry test",
+   "conf": "med",
+   "e2": "0x129e2c",
+   "port": "hash_L2"
+  },
+  "0x129a6a": {
+   "name": "fuel_cut_exit",
+   "desc": "leave overrun cut",
+   "conf": "high",
+   "e2": "0x129e64",
+   "port": "hash_L2"
+  },
+  "0x129a8a": {
+   "name": "fuel_fullload_detect",
+   "desc": "full-load threshold E0CE (curves 0x0B7A/0x0B8E/0x0B66) vs E164",
+   "conf": "med",
+   "e2": "0x129e84",
+   "port": "hash_L2"
+  },
+  "0x129020": {
+   "name": "fuel_corr_e352",
+   "desc": "ramped base-fuel correction E352 (map 0x0A3A, rate 0x0A8C)",
+   "conf": "low",
+   "e2": "0x129418",
+   "port": "hash_L2"
+  },
+  "0x13b8c4": {
+   "name": "load_map_init",
+   "desc": "MAP read/filter at init, E26C/E26B, A/D F990",
+   "conf": "med",
+   "e2": "0x13ad82",
+   "port": "hash_L1"
+  },
+  "0x13bad2": {
+   "name": "load_map_update",
+   "desc": "MAP filter E55E/E26C, baro learn at standstill, MAP diag",
+   "conf": "med",
+   "e2": "0x13af90",
+   "port": "hash_L2"
+  },
+  "0x13b9a8": {
+   "name": "load_baro_learn",
+   "desc": "baro learn at idle (curve 0x2267), altitude offset E26A, MAP plausibility 0x227D",
+   "conf": "med",
+   "e2": "0x13ae66",
+   "port": "hash_L2"
+  },
+  "0x131f94": {
+   "name": "load_transient_model",
+   "desc": "throttle/idle-valve air model, MAP lead E426, predicted load E164, vacuum corr E166",
+   "conf": "med",
+   "e2": "0x131bb6",
+   "port": "hash_L2"
+  },
+  "0x132368": {
+   "name": "load_pred_map",
+   "desc": "predicted MAP E430 limited by curve 0x16C0",
+   "conf": "low",
+   "e2": "0x131f8a",
+   "port": "hash_L1"
+  },
+  "0x117992": {
+   "name": "adc_read_map_init",
+   "desc": "read MAP A/D F986 (x3), F76D = adc/4",
+   "conf": "high",
+   "e2": "0x1179cc",
+   "port": "hash_L1"
+  },
+  "0x11794a": {
+   "name": "adc_read_map",
+   "desc": "read MAP A/D F986 (x3) with history",
+   "conf": "high",
+   "e2": "0x117984",
+   "port": "hash_L1"
+  },
+  "0x130026": {
+   "name": "lam_state_machine",
+   "desc": "closed-loop enable and state E3E0, open-loop full-load ramp",
+   "conf": "high",
+   "e2": "0x130026",
+   "port": "hash_L2"
+  },
+  "0x13062a": {
+   "name": "lam_calc_ol_target",
+   "desc": "open-loop / full-load lambda target E156 (curves 0x15AE/0x15C2)",
+   "conf": "med",
+   "e2": "0x13062a",
+   "port": "hash_L2"
+  },
+  "0x130812": {
+   "name": "lam_fullload_delay",
+   "desc": "full-load open-loop request FD30.0 with delay curve 0x15DE",
+   "conf": "med",
+   "e2": "0x130812",
+   "port": "hash_L2"
+  },
+  "0x13090a": {
+   "name": "lam_overrun_check",
+   "desc": "O2 lean check during overrun cut",
+   "conf": "low",
+   "e2": "0x13090a",
+   "port": "hash_L2"
+  },
+  "0x1302e4": {
+   "name": "lam_controller",
+   "desc": "PI controller dispatcher (jump/ramp/test)",
+   "conf": "high",
+   "e2": "0x1302e4",
+   "port": "hash_L2"
+  },
+  "0x130718": {
+   "name": "lam_cl_start",
+   "desc": "initialise closed loop",
+   "conf": "med",
+   "e2": "0x130718",
+   "port": "hash_L2"
+  },
+  "0x13075c": {
+   "name": "lam_calc_pjump",
+   "desc": "proportional jump E158 (curves 0x158F/0x159A/0x15A3)",
+   "conf": "high",
+   "e2": "0x13075c",
+   "port": "hash_L2"
+  },
+  "0x13094c": {
+   "name": "lam_on_switch",
+   "desc": "apply P jump and bias on O2 switch",
+   "conf": "high",
+   "e2": "0x13094c",
+   "port": "hash_L2"
+  },
+  "0x1308c2": {
+   "name": "lam_on_switch_simple",
+   "desc": "P jump without bias",
+   "conf": "med",
+   "e2": "0x1308c2",
+   "port": "hash_L2"
+  },
+  "0x130b0e": {
+   "name": "lam_integrate",
+   "desc": "integrator ramp between switches",
+   "conf": "high",
+   "e2": "0x130b0e",
+   "port": "hash_L2"
+  },
+  "0x130e64": {
+   "name": "lam_calc_int_step",
+   "desc": "integral step E2B9 = curve 0x157B * curve 0x1584",
+   "conf": "high",
+   "e2": "0x130e64",
+   "port": "hash_L2"
+  },
+  "0x131002": {
+   "name": "lam_clamp",
+   "desc": "limit lambda factor",
+   "conf": "med",
+   "e2": "0x131002",
+   "port": "hash_L1"
+  },
+  "0x130bc4": {
+   "name": "lam_forced_excursion",
+   "desc": "forced rich/lean step (cat / 2nd sensor test), maps 0x15EA/0x15F3",
+   "conf": "low",
+   "e2": "0x130bc4",
+   "port": "hash_L1"
+  },
+  "0x130d80": {
+   "name": "lam_forced_excursion_end",
+   "desc": "end of forced excursion",
+   "conf": "low",
+   "e2": "0x130d80",
+   "port": "hash_L2"
+  },
+  "0x130f7e": {
+   "name": "lam_test_enable",
+   "desc": "enable conditions for forced excursion FD30.12",
+   "conf": "low",
+   "e2": "0x130f7e",
+   "port": "hash_L2"
+  },
+  "0x13143a": {
+   "name": "lam_read_sensors",
+   "desc": "O2 A/D F98A/F98E, rich/lean flag FD30.14, sensor range diag",
+   "conf": "high",
+   "e2": "0x13105c",
+   "port": "hash_L2"
+  },
+  "0x13198a": {
+   "name": "lam_heater_control",
+   "desc": "O2 heater 1/2 control and heater resistance diag",
+   "conf": "med",
+   "e2": "0x1315ac",
+   "port": "hash_L2"
+  },
+  "0x131d80": {
+   "name": "lam_heater1",
+   "desc": "upstream heater on/off",
+   "conf": "med",
+   "e2": "0x1319a2",
+   "port": "hash_L2"
+  },
+  "0x131ece": {
+   "name": "lam_heater2",
+   "desc": "second heater on/off",
+   "conf": "low",
+   "e2": "0x131af0",
+   "port": "hash_L2"
+  },
+  "0x11f50c": {
+   "name": "lam_adapt",
+   "desc": "lambda adaptation state machine; selects E07E/E07F",
+   "conf": "med",
+   "e2": "0x1212c4",
+   "port": "hash_L2"
+  },
+  "0x11f858": {
+   "name": "lam_adapt_learn",
+   "desc": "per-band learning and LS fit to additive/multiplicative trims E7E0/E7E1",
+   "conf": "med",
+   "e2": "0x121610",
+   "port": "hash_L2"
+  },
+  "0x11fb8c": {
+   "name": "lam_adapt_init",
+   "desc": "load adaptives from EEPROM mirror",
+   "conf": "med",
+   "e2": "0x121944",
+   "port": "hash_L2"
+  },
+  "0x125dbe": {
+   "name": "lam_purge_control",
+   "desc": "canister purge control and vapour learning (map 0x2582)",
+   "conf": "med",
+   "e2": "0x1263aa",
+   "port": "callseq"
+  },
+  "0x12690e": {
+   "name": "lam_purge_factor",
+   "desc": "purge fuel factor E0B2 ramp (curve 0x037F)",
+   "conf": "med",
+   "e2": "0x126cf6",
+   "port": "neighbour"
+  },
+  "0x126534": {
+   "name": "lam_purge_learn",
+   "desc": "learn vapour concentration E320 from lambda deviation",
+   "conf": "med",
+   "e2": "0x126988",
+   "port": "neighbour"
+  },
+  "0x12664e": {
+   "name": "lam_purge_reset",
+   "desc": "reset purge state",
+   "conf": "med",
+   "e2": "0x126a9e",
+   "port": "callseq"
+  }
+ },
+ "ram": {
+  "0xe590": {
+   "name": "load_map_w",
+   "desc": "filtered MAP word (ADC*64), high byte = E26C",
+   "conf": "high",
+   "e2": "0xe55e",
+   "port": "operand"
+  },
+  "0xe7f8": {
+   "name": "load_baro_inv",
+   "desc": "255 - baro in MAP byte units, EEPROM-backed",
+   "conf": "med",
+   "e2": "0xe7f8",
+   "port": "operand"
+  },
+  "0xe18f": {
+   "name": "load_map_pred",
+   "desc": "predicted (transient) MAP byte",
+   "conf": "med",
+   "e2": "0xe164",
+   "port": "operand"
+  },
+  "0xe456": {
+   "name": "load_map_lead",
+   "desc": "signed MAP lead for transients",
+   "conf": "med",
+   "e2": "0xe426",
+   "port": "operand"
+  },
+  "0xe18e": {
+   "name": "load_air_charge",
+   "desc": "throttle-model air charge byte",
+   "conf": "low",
+   "e2": "0xe163",
+   "port": "operand"
+  },
+  "0xe191": {
+   "name": "fuel_vacuum_corr",
+   "desc": "fuel reduction proportional to (baro - E164)",
+   "conf": "low",
+   "e2": "0xe166",
+   "port": "operand"
+  },
+  "0xe298": {
+   "name": "fuel_alt_offset",
+   "desc": "altitude offset cal 0x227A * E7F8 / 256",
+   "conf": "med",
+   "e2": "0xe26a",
+   "port": "operand"
+  },
+  "0xe2f6": {
+   "name": "fuel_charge_temp",
+   "desc": "charge temperature estimate",
+   "conf": "med",
+   "e2": "0xe2c6",
+   "port": "operand"
+  },
+  "0xe291": {
+   "name": "fuel_density_corr",
+   "desc": "density correction curve 0x222E(E2C6)",
+   "conf": "med",
+   "e2": "0xe263",
+   "port": "operand"
+  },
+  "0xe382": {
+   "name": "fuel_corr_e352",
+   "desc": "ramped base-fuel correction",
+   "conf": "low",
+   "e2": "0xe352",
+   "port": "operand"
+  },
+  "0xe0d7": {
+   "name": "fuel_ve",
+   "desc": "VE map output (0x086F/0x0923)",
+   "conf": "high",
+   "e2": "0xe0be",
+   "port": "operand"
+  },
+  "0xe57e": {
+   "name": "fuel_base",
+   "desc": "base fuel quantity",
+   "conf": "high",
+   "e2": "0xe54c",
+   "port": "operand"
+  },
+  "0xe580": {
+   "name": "fuel_wallfilm",
+   "desc": "signed wall-film transient fuel",
+   "conf": "med",
+   "e2": "0xe54e",
+   "port": "operand"
+  },
+  "0xe582": {
+   "name": "fuel_film_mass",
+   "desc": "wall-film state",
+   "conf": "med",
+   "e2": "0xe550",
+   "port": "operand"
+  },
+  "0xe584": {
+   "name": "fuel_film_target",
+   "desc": "target wall film",
+   "conf": "med",
+   "e2": "0xe552",
+   "port": "operand"
+  },
+  "0xe588": {
+   "name": "fuel_film_deadband",
+   "desc": "transient deadband",
+   "conf": "low",
+   "e2": "0xe556",
+   "port": "operand"
+  },
+  "0xe286": {
+   "name": "fuel_film_mass_factor",
+   "desc": "film mass factor",
+   "conf": "med",
+   "e2": "0xe258",
+   "port": "operand"
+  },
+  "0xe287": {
+   "name": "fuel_film_rate",
+   "desc": "film time constant",
+   "conf": "med",
+   "e2": "0xe259",
+   "port": "operand"
+  },
+  "0xe288": {
+   "name": "fuel_film_gain",
+   "desc": "film gain",
+   "conf": "low",
+   "e2": "0xe25a",
+   "port": "operand"
+  },
+  "0xe58e": {
+   "name": "fuel_afterstart",
+   "desc": "after-start enrichment (decaying)",
+   "conf": "med",
+   "e2": "0xe55c",
+   "port": "operand"
+  },
+  "0xe292": {
+   "name": "fuel_afterstart_timer",
+   "desc": "decay step timer",
+   "conf": "med",
+   "e2": "0xe264",
+   "port": "operand"
+  },
+  "0xe293": {
+   "name": "fuel_warmup",
+   "desc": "warm-up enrichment curve value",
+   "conf": "med",
+   "e2": "0xe265",
+   "port": "operand"
+  },
+  "0xe296": {
+   "name": "fuel_enrich_part",
+   "desc": "after-start + warm-up enrichment",
+   "conf": "med",
+   "e2": "0xe268",
+   "port": "operand"
+  },
+  "0xe297": {
+   "name": "fuel_enrich_full",
+   "desc": "full-load enrichment",
+   "conf": "med",
+   "e2": "0xe269",
+   "port": "operand"
+  },
+  "0xe214": {
+   "name": "fuel_fullload_blend",
+   "desc": "blend part/full-load enrichment",
+   "conf": "med",
+   "e2": "0xe1e6",
+   "port": "operand"
+  },
+  "0xe290": {
+   "name": "fuel_enrich",
+   "desc": "total enrichment, 32 = neutral",
+   "conf": "med",
+   "e2": "0xe262",
+   "port": "operand"
+  },
+  "0xe552": {
+   "name": "fuel_eff_pw",
+   "desc": "effective pulse before vacuum corr",
+   "conf": "high",
+   "e2": "0xe520",
+   "port": "operand"
+  },
+  "0xe54a": {
+   "name": "inj_eff_pw",
+   "desc": "effective injection time (T1 counts, ~4 us)",
+   "conf": "high",
+   "e2": "0xe518",
+   "port": "operand"
+  },
+  "0xe54c": {
+   "name": "inj_deadtime",
+   "desc": "injector dead time",
+   "conf": "high",
+   "e2": "0xe51a",
+   "port": "operand"
+  },
+  "0xe54e": {
+   "name": "inj_pw_max",
+   "desc": "max pulse",
+   "conf": "low",
+   "e2": "0xe51c",
+   "port": "operand"
+  },
+  "0xe550": {
+   "name": "fuel_crank",
+   "desc": "cranking fuel",
+   "conf": "high",
+   "e2": "0xe51e",
+   "port": "operand"
+  },
+  "0xe2ac": {
+   "name": "inj_deadtime_batt",
+   "desc": "curve 0x2297(battery)",
+   "conf": "high",
+   "e2": "0xe27e",
+   "port": "operand"
+  },
+  "0xe596": {
+   "name": "adc_batt_filt",
+   "desc": "filtered battery voltage word",
+   "conf": "med",
+   "e2": "0xe564",
+   "port": "operand"
+  },
+  "0xe556": {
+   "name": "inj_pw_slot0",
+   "desc": "final pulse slot 0 (E528/E52C/E530 = slots 1-3)",
+   "conf": "high",
+   "e2": "0xe524",
+   "port": "operand"
+  },
+  "0xe554": {
+   "name": "inj_pw_early_slot0",
+   "desc": "early/second pulse slot 0 (stride 4)",
+   "conf": "med",
+   "e2": "0xe522",
+   "port": "operand"
+  },
+  "0xe564": {
+   "name": "inj_pw_common",
+   "desc": "common pulse (0 = cut)",
+   "conf": "med",
+   "e2": "0xe532",
+   "port": "operand"
+  },
+  "0xe566": {
+   "name": "inj_state",
+   "desc": "injection state machine",
+   "conf": "med",
+   "e2": "0xe534",
+   "port": "operand"
+  },
+  "0xe264": {
+   "name": "inj_eoi_angle",
+   "desc": "end-of-injection angle, 3 deg CA units",
+   "conf": "med",
+   "e2": "0xe236",
+   "port": "operand"
+  },
+  "0xe265": {
+   "name": "inj_eoi_blend",
+   "desc": "blend between EOI curves",
+   "conf": "med",
+   "e2": "0xe237",
+   "port": "operand"
+  },
+  "0xe262": {
+   "name": "inj_prime_pw",
+   "desc": "priming pulse",
+   "conf": "med",
+   "e2": "0xe234",
+   "port": "operand"
+  },
+  "0xf98e": {
+   "name": "inj_pw_isr",
+   "desc": "ISR pulse buffer (4 words F972..F978)",
+   "conf": "high",
+   "e2": "0xf972",
+   "port": "operand"
+  },
+  "0xf986": {
+   "name": "inj_pw_early_isr",
+   "desc": "ISR early pulse buffer (4 words F96A..F970)",
+   "conf": "high",
+   "e2": "0xf96a",
+   "port": "operand"
+  },
+  "0xe227": {
+   "name": "fuel_restart_factor",
+   "desc": "start fuel factor (255 normal)",
+   "conf": "low",
+   "e2": "0xe1f9",
+   "port": "operand"
+  },
+  "0xe0e7": {
+   "name": "fuel_fullload_thresh",
+   "desc": "full-load MAP threshold",
+   "conf": "med",
+   "e2": "0xe0ce",
+   "port": "operand"
+  },
+  "0xe021": {
+   "name": "fuel_cut_inhibit_timer",
+   "desc": "after-start overrun cut inhibit",
+   "conf": "med",
+   "e2": "0xe021",
+   "port": "operand"
+  },
+  "0xe406": {
+   "name": "lam_factor",
+   "desc": "lambda controller factor, 0x8000 = 1.0",
+   "conf": "high",
+   "e2": "0xe3d6",
+   "port": "operand"
+  },
+  "0xe408": {
+   "name": "lam_factor_mean",
+   "desc": "mean lambda factor",
+   "conf": "med",
+   "e2": "0xe3d8",
+   "port": "operand"
+  },
+  "0xe410": {
+   "name": "lam_state",
+   "desc": "closed-loop state",
+   "conf": "high",
+   "e2": "0xe3e0",
+   "port": "operand"
+  },
+  "0xe181": {
+   "name": "lam_ol_target",
+   "desc": "open-loop lambda target (128 = 1)",
+   "conf": "med",
+   "e2": "0xe156",
+   "port": "operand"
+  },
+  "0xe183": {
+   "name": "lam_pjump",
+   "desc": "proportional jump",
+   "conf": "high",
+   "e2": "0xe158",
+   "port": "operand"
+  },
+  "0xe2e9": {
+   "name": "lam_int_step",
+   "desc": "integral step",
+   "conf": "high",
+   "e2": "0xe2b9",
+   "port": "operand"
+  },
+  "0xe189": {
+   "name": "lam_o2_up",
+   "desc": "upstream O2 byte (A/D F98A)",
+   "conf": "high",
+   "e2": "0xe15e",
+   "port": "operand"
+  },
+  "0xe188": {
+   "name": "lam_o2_down",
+   "desc": "second O2 byte (A/D F98E)",
+   "conf": "med",
+   "e2": "0xe15d",
+   "port": "operand"
+  },
+  "0xe18b": {
+   "name": "lam_heater_time",
+   "desc": "heater-on time",
+   "conf": "med",
+   "e2": "0xe160",
+   "port": "operand"
+  },
+  "0xe450": {
+   "name": "lam_heater_res",
+   "desc": "heater resistance ratio",
+   "conf": "low",
+   "e2": "0xe420",
+   "port": "operand"
+  },
+  "0xe094": {
+   "name": "lam_adapt_add",
+   "desc": "additive adaptive in use, 128 neutral",
+   "conf": "med",
+   "e2": "0xe07e",
+   "port": "operand"
+  },
+  "0xe095": {
+   "name": "lam_adapt_mul",
+   "desc": "multiplicative adaptive in use, 128 neutral",
+   "conf": "med",
+   "e2": "0xe07f",
+   "port": "operand"
+  },
+  "0xe7e0": {
+   "name": "lam_adapt_add_nv",
+   "desc": "stored additive adaptive",
+   "conf": "med",
+   "e2": "0xe7e0",
+   "port": "operand"
+  },
+  "0xe7e1": {
+   "name": "lam_adapt_mul_nv",
+   "desc": "stored multiplicative adaptive",
+   "conf": "med",
+   "e2": "0xe7e1",
+   "port": "operand"
+  },
+  "0xe7e7": {
+   "name": "lam_adapt_band_hi",
+   "desc": "5 band upper learn cells (E7E7..E7EB)",
+   "conf": "med",
+   "e2": "0xe7e7",
+   "port": "operand"
+  },
+  "0xe7ec": {
+   "name": "lam_adapt_band_lo",
+   "desc": "5 band lower learn cells (E7EC..E7F0)",
+   "conf": "med",
+   "e2": "0xe7ec",
+   "port": "operand"
+  },
+  "0xe0ca": {
+   "name": "lam_purge_factor",
+   "desc": "purge vapour fuel factor, 255 = none",
+   "conf": "med",
+   "e2": "0xe0b2",
+   "port": "operand"
+  },
+  "0xe350": {
+   "name": "lam_purge_conc",
+   "desc": "learned vapour concentration",
+   "conf": "low",
+   "e2": "0xe320",
+   "port": "operand"
+  },
+  "0xe34a": {
+   "name": "lam_purge_duty",
+   "desc": "purge valve duty",
+   "conf": "low",
+   "e2": "0xe31a",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x066c": {
+   "name": "fuel_ve_map",
+   "desc": "VE map RPM x MAP, factor (256+2v)/256 on base fuel",
+   "conf": "high",
+   "e2": "0x086f",
+   "port": "operand"
+  },
+  "0x0720": {
+   "name": "fuel_ve_map_alt",
+   "desc": "VE map used when FD50.9",
+   "conf": "med",
+   "e2": "0x0923",
+   "port": "operand"
+  },
+  "0x017c": {
+   "name": "lam_purge_ramp_rpm",
+   "desc": "purge fuel factor ramp rate vs RPM zoom",
+   "conf": "med",
+   "e2": "0x037f",
+   "port": "operand"
+  },
+  "0x0837": {
+   "name": "fuel_corr_e352_map",
+   "desc": "target of E352 (RPM zoom x air charge), all 0",
+   "conf": "low",
+   "e2": "0x0a3a",
+   "port": "operand"
+  },
+  "0x0889": {
+   "name": "fuel_corr_e352_rate",
+   "desc": "E352 filter rate vs RPM",
+   "conf": "low",
+   "e2": "0x0a8c",
+   "port": "operand"
+  },
+  "0x0937": {
+   "name": "fuel_crank_exit_rpm32",
+   "desc": "crank exit RPM/32 (19 = 608 rpm)",
+   "conf": "med",
+   "e2": "0x0b3a",
+   "port": "operand"
+  },
+  "0x0938": {
+   "name": "fuel_cut_inhibit_after_start",
+   "desc": "overrun cut inhibit time vs coolant",
+   "conf": "med",
+   "e2": "0x0b3b",
+   "port": "operand"
+  },
+  "0x0943": {
+   "name": "fuel_cut_map_frac",
+   "desc": "MAP < baro*k/256 counts as closed throttle",
+   "conf": "med",
+   "e2": "0x0b46",
+   "port": "operand"
+  },
+  "0x0944": {
+   "name": "fuel_cut_min_clt",
+   "desc": "min coolant for overrun cut (123)",
+   "conf": "med",
+   "e2": "0x0b47",
+   "port": "operand"
+  },
+  "0x094b": {
+   "name": "fuel_cut_entry_rpm32",
+   "desc": "entry RPM above idle target /32 (30 = 960 rpm)",
+   "conf": "med",
+   "e2": "0x0b4e",
+   "port": "operand"
+  },
+  "0x094f": {
+   "name": "fuel_cut_exit_rpm32",
+   "desc": "resume RPM above idle /32 (27 = 864 rpm)",
+   "conf": "med",
+   "e2": "0x0b52",
+   "port": "operand"
+  },
+  "0x0952": {
+   "name": "fuel_cut_hold_rpm32",
+   "desc": "cut kept above idle + 16*32 rpm",
+   "conf": "med",
+   "e2": "0x0b55",
+   "port": "operand"
+  },
+  "0x0959": {
+   "name": "fuel_revlim_cold_timer",
+   "desc": "timer vs coolant-at-start for rev-limit set selection",
+   "conf": "low",
+   "e2": "0x0b5c",
+   "port": "operand"
+  },
+  "0x0963": {
+   "name": "fuel_fullload_thresh_corr",
+   "desc": "full-load threshold correction vs RPM",
+   "conf": "low",
+   "e2": "0x0b66",
+   "port": "operand"
+  },
+  "0x0977": {
+   "name": "fuel_fullload_thresh",
+   "desc": "full-load MAP threshold vs RPM",
+   "conf": "med",
+   "e2": "0x0b7a",
+   "port": "operand"
+  },
+  "0x098b": {
+   "name": "fuel_fullload_thresh_alt",
+   "desc": "full-load threshold when FD50.0 (all 0)",
+   "conf": "med",
+   "e2": "0x0b8e",
+   "port": "operand"
+  },
+  "0x099f": {
+   "name": "fuel_fullload_hyst",
+   "desc": "full-load detection hysteresis",
+   "conf": "med",
+   "e2": "0x0ba2",
+   "port": "operand"
+  },
+  "0x0132": {
+   "name": "fuel_options",
+   "desc": "bit1 double fuel, bit2 cut below min pulse",
+   "conf": "med",
+   "e2": "0x0335",
+   "port": "operand"
+  },
+  "0x0145": {
+   "name": "fuel_corr_e352_default",
+   "desc": "default E352 value (x256)",
+   "conf": "low",
+   "e2": "0x0348",
+   "port": "operand"
+  },
+  "0x0146": {
+   "name": "fuel_base_offset",
+   "desc": "additive base-fuel offset (x8)",
+   "conf": "low",
+   "e2": "0x0349",
+   "port": "operand"
+  },
+  "0x014b": {
+   "name": "lam_o2_threshold",
+   "desc": "O2 rich/lean switching threshold (46)",
+   "conf": "high",
+   "e2": "0x034e",
+   "port": "operand"
+  },
+  "0x1493": {
+   "name": "lam_ol_default",
+   "desc": "open-loop lambda factor (0x99)",
+   "conf": "med",
+   "e2": "0x1555",
+   "port": "operand"
+  },
+  "0x1497": {
+   "name": "lam_cl_max_rpm32",
+   "desc": "closed loop below RPM/32 160 (5120 rpm)",
+   "conf": "high",
+   "e2": "0x1559",
+   "port": "operand"
+  },
+  "0x149c": {
+   "name": "lam_cl_min_clt",
+   "desc": "closed loop min coolant",
+   "conf": "high",
+   "e2": "0x155e",
+   "port": "operand"
+  },
+  "0x14a2": {
+   "name": "lam_bias_load",
+   "desc": "lambda bias vs load",
+   "conf": "med",
+   "e2": "0x1564",
+   "port": "operand"
+  },
+  "0x14ab": {
+   "name": "lam_bias_load_hot",
+   "desc": "lambda bias vs load when E281 high",
+   "conf": "med",
+   "e2": "0x156d",
+   "port": "operand"
+  },
+  "0x14b9": {
+   "name": "lam_int_rpm",
+   "desc": "integrator step vs RPM zoom",
+   "conf": "high",
+   "e2": "0x157b",
+   "port": "operand"
+  },
+  "0x14c2": {
+   "name": "lam_int_load",
+   "desc": "integrator step factor vs load",
+   "conf": "high",
+   "e2": "0x1584",
+   "port": "operand"
+  },
+  "0x14cd": {
+   "name": "lam_pjump_rpm",
+   "desc": "P jump vs RPM zoom",
+   "conf": "high",
+   "e2": "0x158f",
+   "port": "operand"
+  },
+  "0x14d8": {
+   "name": "lam_pjump_trans_a",
+   "desc": "P jump during transient (0)",
+   "conf": "med",
+   "e2": "0x159a",
+   "port": "operand"
+  },
+  "0x14e1": {
+   "name": "lam_pjump_trans_b",
+   "desc": "P jump during transient (0)",
+   "conf": "med",
+   "e2": "0x15a3",
+   "port": "operand"
+  },
+  "0x151c": {
+   "name": "lam_fullload_delay",
+   "desc": "full-load open-loop delay vs RPM zoom",
+   "conf": "med",
+   "e2": "0x15de",
+   "port": "operand"
+  },
+  "0x1528": {
+   "name": "lam_test_step_rpm",
+   "desc": "forced excursion step vs RPM (0)",
+   "conf": "low",
+   "e2": "0x15ea",
+   "port": "operand"
+  },
+  "0x1531": {
+   "name": "lam_test_step_load",
+   "desc": "forced excursion step vs load (0)",
+   "conf": "low",
+   "e2": "0x15f3",
+   "port": "operand"
+  },
+  "0x15c5": {
+   "name": "lam_heater1_map_limit",
+   "desc": "heater 1 off above this MAP vs RPM",
+   "conf": "med",
+   "e2": "0x1687",
+   "port": "operand"
+  },
+  "0x15d1": {
+   "name": "lam_heater2_map_limit",
+   "desc": "heater 2 MAP limit vs RPM",
+   "conf": "low",
+   "e2": "0x1693",
+   "port": "operand"
+  },
+  "0x2df4": {
+   "name": "lam_heater2_delay",
+   "desc": "heater 2 start delay vs coolant",
+   "conf": "low",
+   "e2": "0x288c",
+   "port": "operand"
+  },
+  "0x2d7a": {
+   "name": "lam_int_window_lo",
+   "desc": "integrator boost window start vs coolant-at-start",
+   "conf": "low",
+   "e2": "0x2812",
+   "port": "operand"
+  },
+  "0x2d9c": {
+   "name": "lam_int_window_hi",
+   "desc": "integrator boost window end vs coolant-at-start",
+   "conf": "low",
+   "e2": "0x2834",
+   "port": "operand"
+  },
+  "0x2d54": {
+   "name": "lam_cl_delay_clt",
+   "desc": "closed-loop wait (word curve) vs coolant",
+   "conf": "low",
+   "e2": "0x27f4",
+   "port": "operand"
+  },
+  "0x2d6e": {
+   "name": "lam_ol_ramp",
+   "desc": "open-loop ramp step of E3D6",
+   "conf": "med",
+   "e2": "0x2806",
+   "port": "operand"
+  },
+  "0x2d70": {
+   "name": "lam_cl_min_pw",
+   "desc": "min E518 for closed loop",
+   "conf": "med",
+   "e2": "0x2808",
+   "port": "operand"
+  },
+  "0x2aa0": {
+   "name": "lam_purge_flow_map",
+   "desc": "purge flow word map RPM x MAP",
+   "conf": "med",
+   "e2": "0x2582",
+   "port": "operand"
+  },
+  "0x15e9": {
+   "name": "load_air_charge_div",
+   "desc": "E434 / k -> E163",
+   "conf": "low",
+   "e2": "0x16ab",
+   "port": "operand"
+  },
+  "0x15ec": {
+   "name": "load_flow_gain_rpm",
+   "desc": "throttle model gain vs RPM",
+   "conf": "low",
+   "e2": "0x16ae",
+   "port": "operand"
+  },
+  "0x15f5": {
+   "name": "load_flow_gain_rpm_alt",
+   "desc": "same, FD72.13",
+   "conf": "low",
+   "e2": "0x16b7",
+   "port": "operand"
+  },
+  "0x15fe": {
+   "name": "load_pred_map_max",
+   "desc": "predicted MAP limit vs RPM",
+   "conf": "low",
+   "e2": "0x16c0",
+   "port": "operand"
+  },
+  "0x1607": {
+   "name": "load_lead_gain_load",
+   "desc": "MAP lead gain vs load",
+   "conf": "low",
+   "e2": "0x16c9",
+   "port": "operand"
+  },
+  "0x1610": {
+   "name": "load_lead_gain_decel",
+   "desc": "MAP lead gain vs RPM (falling)",
+   "conf": "low",
+   "e2": "0x16d2",
+   "port": "operand"
+  },
+  "0x1619": {
+   "name": "load_lead_gain_accel",
+   "desc": "MAP lead gain vs RPM (rising)",
+   "conf": "low",
+   "e2": "0x16db",
+   "port": "operand"
+  },
+  "0x1625": {
+   "name": "load_pred_curve",
+   "desc": "used by 131e9e for E42E",
+   "conf": "low",
+   "e2": "0x16e7",
+   "port": "operand"
+  },
+  "0x2e1e": {
+   "name": "load_throttle_area",
+   "desc": "effective area vs throttle E26E",
+   "conf": "low",
+   "e2": "0x28b6",
+   "port": "operand"
+  },
+  "0x2e40": {
+   "name": "load_iac_area",
+   "desc": "effective area vs idle valve position",
+   "conf": "low",
+   "e2": "0x28d8",
+   "port": "operand"
+  },
+  "0x166f": {
+   "name": "fuel_vacuum_corr_gain",
+   "desc": "E166 gain",
+   "conf": "low",
+   "e2": "0x1731",
+   "port": "operand"
+  },
+  "0x1c0a": {
+   "name": "fuel_restart_factor_curve",
+   "desc": "hot-restart start fuel factor",
+   "conf": "low",
+   "e2": "0x1cc6",
+   "port": "operand"
+  },
+  "0x1c8c": {
+   "name": "inj_prime_default",
+   "desc": "priming pulse on sensor fault",
+   "conf": "low",
+   "e2": "0x1d4a",
+   "port": "operand"
+  },
+  "0x1c8d": {
+   "name": "fuel_crank_baro_gain",
+   "desc": "cranking/prime altitude reduction",
+   "conf": "med",
+   "e2": "0x1d4b",
+   "port": "operand"
+  },
+  "0x1c90": {
+   "name": "inj_prime_clt",
+   "desc": "priming pulse vs coolant",
+   "conf": "med",
+   "e2": "0x1d4e",
+   "port": "operand"
+  },
+  "0x1c9b": {
+   "name": "inj_prime_batt",
+   "desc": "priming battery correction",
+   "conf": "med",
+   "e2": "0x1d59",
+   "port": "operand"
+  },
+  "0x1ca4": {
+   "name": "fuel_crank_clt",
+   "desc": "cranking fuel vs coolant",
+   "conf": "high",
+   "e2": "0x1d62",
+   "port": "operand"
+  },
+  "0x1cb5": {
+   "name": "fuel_crank_rpm",
+   "desc": "cranking fuel factor vs RPM",
+   "conf": "high",
+   "e2": "0x1d73",
+   "port": "operand"
+  },
+  "0x1cbe": {
+   "name": "fuel_crank_decay",
+   "desc": "cranking fuel decay after start vs coolant",
+   "conf": "med",
+   "e2": "0x1d7c",
+   "port": "operand"
+  },
+  "0x1ccf": {
+   "name": "fuel_crank_batt",
+   "desc": "cranking battery correction",
+   "conf": "med",
+   "e2": "0x1d8d",
+   "port": "operand"
+  },
+  "0x1cd9": {
+   "name": "inj_eoi_angle_b",
+   "desc": "end-of-injection angle vs RPM (E237 = 255)",
+   "conf": "med",
+   "e2": "0x1d97",
+   "port": "operand"
+  },
+  "0x1ced": {
+   "name": "inj_eoi_angle_a",
+   "desc": "end-of-injection angle vs RPM (E237 = 0)",
+   "conf": "med",
+   "e2": "0x1dab",
+   "port": "operand"
+  },
+  "0x1d10": {
+   "name": "fuel_cut_resume_step",
+   "desc": "cylinder re-enable delay after overrun cut vs RPM/32",
+   "conf": "med",
+   "e2": "0x1dce",
+   "port": "operand"
+  },
+  "0x1d1a": {
+   "name": "inj_start_events",
+   "desc": "start-phase event count vs coolant",
+   "conf": "low",
+   "e2": "0x1dd8",
+   "port": "operand"
+  },
+  "0x1d27": {
+   "name": "inj_cyl_trim",
+   "desc": "per-cylinder trims 0x1DE5..0x1DE8 (128)",
+   "conf": "low",
+   "e2": "0x1de5",
+   "port": "operand"
+  },
+  "0x1d80": {
+   "name": "inj_pair_split_a_map",
+   "desc": "pair split factor A (load x RPM)",
+   "conf": "low",
+   "e2": "0x1e3a",
+   "port": "operand"
+  },
+  "0x1d2f": {
+   "name": "inj_pair_split_b_map",
+   "desc": "pair split factor B (load x RPM)",
+   "conf": "low",
+   "e2": "0x1de9",
+   "port": "operand"
+  },
+  "0x1dd4": {
+   "name": "inj_pair_split_a_clt2",
+   "desc": "pair split A vs coolant (FD6E.7)",
+   "conf": "low",
+   "e2": "0x1e8e",
+   "port": "operand"
+  },
+  "0x1ddd": {
+   "name": "inj_pair_split_b_clt2",
+   "desc": "pair split B vs coolant (FD6E.7)",
+   "conf": "low",
+   "e2": "0x1e97",
+   "port": "operand"
+  },
+  "0x1de6": {
+   "name": "inj_pair_split_a_clt",
+   "desc": "pair split A vs coolant",
+   "conf": "low",
+   "e2": "0x1ea0",
+   "port": "operand"
+  },
+  "0x1def": {
+   "name": "inj_pair_split_b_clt",
+   "desc": "pair split B vs coolant",
+   "conf": "low",
+   "e2": "0x1ea9",
+   "port": "operand"
+  },
+  "0x1e01": {
+   "name": "inj_pair_split_a_cold",
+   "desc": "pair split A vs enrichment (cold)",
+   "conf": "low",
+   "e2": "0x1ebb",
+   "port": "operand"
+  },
+  "0x1df8": {
+   "name": "inj_pair_split_b_cold",
+   "desc": "pair split B vs enrichment (cold)",
+   "conf": "low",
+   "e2": "0x1eb2",
+   "port": "operand"
+  },
+  "0x1f18": {
+   "name": "fuel_film_gain_decel",
+   "desc": "film gain when film shrinks vs coolant",
+   "conf": "med",
+   "e2": "0x1fd2",
+   "port": "operand"
+  },
+  "0x1f29": {
+   "name": "fuel_film_tau_decel",
+   "desc": "film time constant when film shrinks",
+   "conf": "med",
+   "e2": "0x1fe3",
+   "port": "operand"
+  },
+  "0x1f43": {
+   "name": "fuel_film_tipin_extra",
+   "desc": "E261 vs coolant after big tip-in",
+   "conf": "low",
+   "e2": "0x1ffd",
+   "port": "operand"
+  },
+  "0x346c": {
+   "name": "fuel_film_tipin_thresh",
+   "desc": "big tip-in threshold vs coolant (word)",
+   "conf": "low",
+   "e2": "0x2f02",
+   "port": "operand"
+  },
+  "0x1f3a": {
+   "name": "fuel_film_crank_window",
+   "desc": "crank deadband window E02C vs coolant",
+   "conf": "low",
+   "e2": "0x1ff4",
+   "port": "operand"
+  },
+  "0x3436": {
+   "name": "fuel_film_deadband_crank",
+   "desc": "transient deadband (start) vs coolant",
+   "conf": "med",
+   "e2": "0x2ecc",
+   "port": "operand"
+  },
+  "0x3448": {
+   "name": "fuel_film_deadband_up",
+   "desc": "transient deadband vs coolant",
+   "conf": "med",
+   "e2": "0x2ede",
+   "port": "operand"
+  },
+  "0x345a": {
+   "name": "fuel_film_deadband_down",
+   "desc": "transient deadband vs coolant",
+   "conf": "med",
+   "e2": "0x2ef0",
+   "port": "operand"
+  },
+  "0x1f67": {
+   "name": "fuel_trans_as_add",
+   "desc": "alt transient add vs after-start timer (0)",
+   "conf": "low",
+   "e2": "0x2021",
+   "port": "operand"
+  },
+  "0x1f70": {
+   "name": "fuel_trans_as_sub",
+   "desc": "alt transient sub vs after-start timer (0)",
+   "conf": "low",
+   "e2": "0x202a",
+   "port": "operand"
+  },
+  "0x1f7d": {
+   "name": "fuel_afterstart_clt",
+   "desc": "after-start enrichment initial vs coolant",
+   "conf": "med",
+   "e2": "0x2037",
+   "port": "operand"
+  },
+  "0x1f8e": {
+   "name": "fuel_afterstart_hot_iat",
+   "desc": "after-start enrichment, hot restart, vs IAT",
+   "conf": "med",
+   "e2": "0x2048",
+   "port": "operand"
+  },
+  "0x1fa3": {
+   "name": "fuel_afterstart_decay_period",
+   "desc": "decay step period vs coolant",
+   "conf": "med",
+   "e2": "0x205d",
+   "port": "operand"
+  },
+  "0x1fae": {
+   "name": "fuel_afterstart_period_hot",
+   "desc": "decay period, hot restart",
+   "conf": "med",
+   "e2": "0x2068",
+   "port": "operand"
+  },
+  "0x1faf": {
+   "name": "fuel_afterstart_decay",
+   "desc": "decay multiplier /256 (252)",
+   "conf": "med",
+   "e2": "0x2069",
+   "port": "operand"
+  },
+  "0x1fb3": {
+   "name": "fuel_warmup_clt_alt",
+   "desc": "warm-up enrichment vs coolant (FD70.11 path)",
+   "conf": "med",
+   "e2": "0x206d",
+   "port": "operand"
+  },
+  "0x1fbc": {
+   "name": "fuel_warmup_clt",
+   "desc": "warm-up enrichment vs coolant (32 neutral)",
+   "conf": "med",
+   "e2": "0x2076",
+   "port": "operand"
+  },
+  "0x1fcf": {
+   "name": "fuel_warmup_load_map",
+   "desc": "warm-up load correction RPM x rel. MAP",
+   "conf": "med",
+   "e2": "0x2089",
+   "port": "operand"
+  },
+  "0x2083": {
+   "name": "fuel_warmup_load_weight",
+   "desc": "weight of 0x2089 vs coolant",
+   "conf": "med",
+   "e2": "0x213d",
+   "port": "operand"
+  },
+  "0x2094": {
+   "name": "fuel_fullload_enrich_map",
+   "desc": "full-load enrichment RPM x rel. MAP (32 neutral)",
+   "conf": "med",
+   "e2": "0x214e",
+   "port": "operand"
+  },
+  "0x2148": {
+   "name": "fuel_fullload_enrich_clt",
+   "desc": "full-load enrichment coolant term (128 neutral)",
+   "conf": "med",
+   "e2": "0x2202",
+   "port": "operand"
+  },
+  "0x2159": {
+   "name": "fuel_chargetemp_rpm",
+   "desc": "charge temp blend vs RPM",
+   "conf": "med",
+   "e2": "0x2213",
+   "port": "operand"
+  },
+  "0x2173": {
+   "name": "fuel_chargetemp_offset",
+   "desc": "charge temp blend offset",
+   "conf": "med",
+   "e2": "0x222d",
+   "port": "operand"
+  },
+  "0x216a": {
+   "name": "fuel_chargetemp_map",
+   "desc": "charge temp blend vs MAP",
+   "conf": "med",
+   "e2": "0x2224",
+   "port": "operand"
+  },
+  "0x21ad": {
+   "name": "load_baro_idle_offset",
+   "desc": "MAP-to-baro offset at idle vs RPM",
+   "conf": "low",
+   "e2": "0x2267",
+   "port": "operand"
+  },
+  "0x21c0": {
+   "name": "fuel_alt_offset_gain",
+   "desc": "altitude fuel offset gain",
+   "conf": "low",
+   "e2": "0x227a",
+   "port": "operand"
+  },
+  "0x21c3": {
+   "name": "load_map_plaus",
+   "desc": "MAP plausibility limit",
+   "conf": "low",
+   "e2": "0x227d",
+   "port": "operand"
+  },
+  "0x21dd": {
+   "name": "inj_deadtime_batt",
+   "desc": "dead time vs battery (x2 counts)",
+   "conf": "high",
+   "e2": "0x2297",
+   "port": "operand"
+  },
+  "0x341e": {
+   "name": "inj_deadtime_base",
+   "desc": "dead time base, 133 counts",
+   "conf": "high",
+   "e2": "0x2eb4",
+   "port": "operand"
+  },
+  "0x3420": {
+   "name": "inj_pw_max_offset",
+   "desc": "offset for max pulse",
+   "conf": "low",
+   "e2": "0x2eb6",
+   "port": "operand"
+  },
+  "0x3422": {
+   "name": "inj_pw_min",
+   "desc": "min effective pulse, 133 counts",
+   "conf": "high",
+   "e2": "0x2eb8",
+   "port": "operand"
+  },
+  "0x3424": {
+   "name": "inj_pw_small",
+   "desc": "small-pulse flag threshold",
+   "conf": "med",
+   "e2": "0x2eba",
+   "port": "operand"
+  },
+  "0x3426": {
+   "name": "inj_pw_test",
+   "desc": "fixed pulse when option 0x350.6",
+   "conf": "low",
+   "e2": "0x2ebc",
+   "port": "operand"
+  },
+  "0x3428": {
+   "name": "load_map_cap",
+   "desc": "base fuel MAP cap = (k - E7F8)*8, 256 = baro",
+   "conf": "med",
+   "e2": "0x2ebe",
+   "port": "operand"
+  },
+  "0x2c60": {
+   "name": "fuel_revlim_alt",
+   "desc": "rev limit when FD50.0, 5500 rpm",
+   "conf": "high",
+   "e2": "0x2742",
+   "port": "operand"
+  },
+  "0x2c62": {
+   "name": "fuel_revlim",
+   "desc": "rev limit, 6000 rpm",
+   "conf": "high",
+   "e2": "0x2744",
+   "port": "operand"
+  },
+  "0x2c64": {
+   "name": "fuel_revlim_b",
+   "desc": "rev limit FD22.6 (E282 low), 6000",
+   "conf": "med",
+   "e2": "0x2746",
+   "port": "operand"
+  },
+  "0x2c66": {
+   "name": "fuel_revlim_c",
+   "desc": "rev limit FD22.6 (E282 high), 6000",
+   "conf": "med",
+   "e2": "0x2748",
+   "port": "operand"
+  },
+  "0x2c68": {
+   "name": "fuel_revlim_hyst",
+   "desc": "rev limit hysteresis, 9 rpm",
+   "conf": "high",
+   "e2": "0x274a",
+   "port": "operand"
+  },
+  "0x2c6a": {
+   "name": "fuel_revlim_warn",
+   "desc": "near-limit margin, 100 rpm (FD22.9)",
+   "conf": "med",
+   "e2": "0x274c",
+   "port": "operand"
+  }
+ }
+}

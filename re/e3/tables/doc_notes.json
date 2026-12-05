@@ -1,0 +1,788 @@
+{
+ "vars": {
+  "0xe46e": [
+   "RPM x8 (word)",
+   "rpm = raw / 8 (crank_rpm_x8, written from the crank period; E2 0xE43E).",
+   "high"
+  ],
+  "0xe468": [
+   "RPM (word)",
+   "rpm = raw (crank_rpm = 0xE46E >> 3; E2 0xE438).",
+   "high"
+  ],
+  "0xe194": [
+   "RPM / 32 (byte)",
+   "rpm = raw x 32 (eng_speed_rpm32; E2 0xE169).",
+   "high"
+  ],
+  "0xe195": [
+   "RPM zoom (byte)",
+   "clamp(2 x rpm/32 - 50): rpm = (raw + 50) x 16, about 800-4880 rpm (E2 0xE16A).",
+   "high"
+  ],
+  "0xe260": [
+   "RPM zoom 2 (byte)",
+   "clamp(3 x rpm/32 - 60) (gauge_rpm_index; E2 0xE232).",
+   "high"
+  ],
+  "0xe29a": [
+   "Engine load, MAP (byte)",
+   "sens_map: filtered MAP A/D / 4, the main load signal (E2 0xE26C).",
+   "high"
+  ],
+  "0xe299": [
+   "Engine load, corrected (byte)",
+   "load_map_rel = 0xE29A + baro offset 0xE7F8, saturated at 255 (E2 0xE26B).",
+   "medium"
+  ],
+  "0xf76d": [
+   "MAP raw / 4 (byte)",
+   "Unfiltered MAP snapshot, 10-bit >> 2 (same channel as 0xE29A).",
+   "medium"
+  ],
+  "0xe18f": [
+   "Load for transients (byte)",
+   "load_map_pred: copy of 0xE29A in steady state, predicted MAP during transients (load_transient_model 0x131F94; E2 0xE164).",
+   "medium"
+  ],
+  "0xe18e": [
+   "Air charge (byte)",
+   "load_air_charge, computed in load_transient_model 0x131F94 (E2 0xE163).",
+   "low"
+  ],
+  "0xe253": [
+   "Coolant temperature (byte)",
+   "sens_coolant, degC ~ 0.625 x raw - 40; A/D 0xF9A8 -> descriptor prog 0x6332 -> curve 0x33D2 (E2 0xE225). Most-read input.",
+   "medium"
+  ],
+  "0xe252": [
+   "Intake air temperature (byte)",
+   "sens_iat, degC ~ 0.625 x raw - 40; A/D 0xF99E -> descriptor prog 0x62CC or 0x6320 (option 0x013D.1) (E2 0xE224).",
+   "medium"
+  ],
+  "0xe211": [
+   "Coolant at start (byte)",
+   "Coolant latched at engine start (E2 0xE1E3).",
+   "medium"
+  ],
+  "0xe2ef": [
+   "Coolant at start, rescaled (byte)",
+   "clamp(2 x 0xE211 - 64) (E2 0xE2BF).",
+   "medium"
+  ],
+  "0xe218": [
+   "Time since start /16 (byte)",
+   "Start counter 0xE514 >> 4, clamp 255 (E2 0xE1EA).",
+   "medium"
+  ],
+  "0xe219": [
+   "Time since start /32 (byte)",
+   "Start counter 0xE514 >> 5, clamp 255 (E2 0xE1EB).",
+   "medium"
+  ],
+  "0xe28e": [
+   "After-start progress (byte)",
+   "fuel_trans_progress = 0xE58C / cal 0x1F5C, 0..255 (E2 0xE260).",
+   "low"
+  ],
+  "0xe1fc": [
+   "RPM-derived index, high byte (byte)",
+   "Derived from the RPM word in diag_mon_d (E2 0xE1CE).",
+   "low"
+  ],
+  "0xe1fd": [
+   "RPM-derived index, fraction (byte)",
+   "q8 fraction of the same index (E2 0xE1CF).",
+   "low"
+  ],
+  "0xe1e8": [
+   "Air charge snapshot (byte)",
+   "Air charge latched at the last steady point (diag monitor A; E2 0xE1BB).",
+   "low"
+  ],
+  "0xe076": [
+   "A/C torque estimate (byte)",
+   "ac_torque, compressor load estimate clamped 15..255 (E2 0xE078). The E2 doc called it 'mode target'.",
+   "medium"
+  ],
+  "0xe598": [
+   "Supply voltage (word)",
+   "adc_ubatt: max(key-on voltage, battery) (E2 0xE566).",
+   "medium"
+  ],
+  "0xe29c": [
+   "Throttle, relative (byte)",
+   "sens_tps_rel = TPS minus learned closed position (E2 0xE26E).",
+   "medium"
+  ],
+  "0xe2f6": [
+   "Charge temperature (byte)",
+   "fuel_charge_temp, charge temperature estimate.",
+   "medium"
+  ],
+  "0xe2af": [
+   "Vehicle speed (byte)",
+   "vss_speed, km/h.",
+   "medium"
+  ],
+  "0xe1b8": [
+   "Modelled load (byte)",
+   "diag_model_load output, 0..255 (diag_model_load 0x13423C).",
+   "medium"
+  ],
+  "0xe1f3": [
+   "Monitor C ratio (byte)",
+   "diag_mon_c ratio result 0..255.",
+   "low"
+  ],
+  "0xe2ab": [
+   "Battery index (byte)",
+   "fuel_batt_corr: scaled battery index for cranking/priming curves.",
+   "medium"
+  ],
+  "0xe0df": [
+   "Transient load (byte)",
+   "ign_transient_load, latched transient/torque-reserve load.",
+   "medium"
+  ],
+  "0xe198": [
+   "Decel persistence (byte)",
+   "idle_decel_persist counter.",
+   "medium"
+  ],
+  "0xe769": [
+   "Restart counter (byte)",
+   "restart_fuel_counter, index into the restart curve.",
+   "medium"
+  ],
+  "0xe25f": [
+   "IAT heating index (byte)",
+   "gauge_iat_index = clamp((IAT - 0x18) x 4).",
+   "low"
+  ],
+  "0xe2a9": [
+   "MAP-plausibility timer (byte)",
+   "map_plaus_ramp_timer.",
+   "low"
+  ],
+  "0xe76c": [
+   "Battery adaptation state (byte)",
+   "batt_adapt_state, NVM-backed 0..255.",
+   "low"
+  ],
+  "[0xf99e]": [
+   "A/D raw 0xF99E (10-bit)",
+   "Intake air temperature channel; input of descriptors prog 0x62CC / 0x6320 (E2 0xF982).",
+   "high"
+  ],
+  "[0xf9a8]": [
+   "A/D raw 0xF9A8 (10-bit)",
+   "Coolant channel; input of descriptor prog 0x6332 (E2 0xF98C).",
+   "high"
+  ]
+ },
+ "groups": {
+  "1239be": [
+   "OBD diagnostics",
+   "medium",
+   "Read by obd_calc_pid04_load (0x1239BE)."
+  ],
+  "12555a": [
+   "Crank / start",
+   "medium",
+   "Read by crank_phase_test_conditions (0x12555A)."
+  ],
+  "125dbe": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_purge_control (0x125DBE)."
+  ],
+  "12690e": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_purge_factor (0x12690E)."
+  ],
+  "126b92": [
+   "Ignition advance",
+   "high",
+   "ign_base_advance_calc: base advance 0xE0D8 and VE factor 0xE0D7; see \"Ignition logic\"."
+  ],
+  "128b9c": [
+   "Ignition",
+   "medium",
+   "Read by ign_antijerk_calc (0x128B9C)."
+  ],
+  "128d58": [
+   "Ignition",
+   "medium",
+   "Read by ign_transient_enable_eval (0x128D58)."
+  ],
+  "129020": [
+   "Fuel",
+   "medium",
+   "Read by fuel_corr_e352 (0x129020)."
+  ],
+  "129108": [
+   "Ignition",
+   "medium",
+   "Read by ign_antijerk_integ_up (0x129108)."
+  ],
+  "129196": [
+   "Ignition",
+   "medium",
+   "Read by ign_antijerk_integ_down (0x129196)."
+  ],
+  "129608": [
+   "Ignition",
+   "medium",
+   "Read by ign_firstsync_crank_adv_latch (0x129608)."
+  ],
+  "12962c": [
+   "Fuel",
+   "medium",
+   "Read by fuel_cut_logic (0x12962C)."
+  ],
+  "129a8a": [
+   "Fuel",
+   "medium",
+   "Read by fuel_fullload_detect (0x129A8A)."
+  ],
+  "12a65a": [
+   "External module (serial) duty",
+   "low",
+   "extmod_duty_calc: map 0x0A2B and curves 0x0AF3/0x0ADF, all zero in this calibration (same as E2)."
+  ],
+  "12b6aa": [
+   "Ignition",
+   "medium",
+   "Read by ign_mode_advance_sum (0x12B6AA)."
+  ],
+  "12b9fe": [
+   "Ignition / dwell",
+   "medium",
+   "Read by dwell_calc (0x12B9FE)."
+  ],
+  "12bb72": [
+   "Ignition",
+   "medium",
+   "Read by ign_antijerk_idle_corr (0x12BB72)."
+  ],
+  "12c0f6": [
+   "Ignition",
+   "medium",
+   "Read by ign_retard_terms_calc (0x12C0F6)."
+  ],
+  "12d9a8": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_stall_reset (0x12D9A8)."
+  ],
+  "12d726": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_ac_ramp (0x12D726)."
+  ],
+  "12d18e": [
+   "Idle air feed-forward",
+   "medium",
+   "idle_air_feedforward: curves over the A/C torque 0xE076 picked by state (0x0F75/0x0F7E or 0x0F87/0x0F90)."
+  ],
+  "12d494": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_start (0x12D494)."
+  ],
+  "12d526": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_offidle (0x12D526)."
+  ],
+  "12dcfc": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_default_calc (0x12DCFC)."
+  ],
+  "12deda": [
+   "Idle air",
+   "medium",
+   "Read by idle_air_command (0x12DEDA)."
+  ],
+  "12df74": [
+   "Idle air",
+   "medium",
+   "Read by idle_target_rpm (0x12DF74)."
+  ],
+  "12e1f6": [
+   "Ignition",
+   "medium",
+   "Read by ign_idle_advance_calc (0x12E1F6)."
+  ],
+  "12e526": [
+   "Knock",
+   "medium",
+   "Read by knk_eval_cylinder (0x12E526)."
+  ],
+  "12eb74": [
+   "Knock",
+   "medium",
+   "Read by knk_chip_param_calc (0x12EB74)."
+  ],
+  "12eed2": [
+   "Knock",
+   "medium",
+   "Read by knk_retard_control (0x12EED2)."
+  ],
+  "12f470": [
+   "Knock",
+   "medium",
+   "Read by knk_sensor_diag (0x12F470)."
+  ],
+  "12f8e6": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12f976": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "13062a": [
+   "Open-loop lambda target",
+   "medium",
+   "lam_calc_ol_target: curve 0x14EC normally, 0x1500 when FD4A.12 (FD4A.12 = E2 FD50.0, gear-map flag)."
+  ],
+  "13075c": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_calc_pjump (0x13075C)."
+  ],
+  "130812": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_fullload_delay (0x130812)."
+  ],
+  "13094c": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_on_switch (0x13094C)."
+  ],
+  "130bc4": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_forced_excursion (0x130BC4)."
+  ],
+  "130e64": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_calc_int_step (0x130E64)."
+  ],
+  "131052": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_rear_control (0x131052)."
+  ],
+  "1313d4": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_rear_delay_set (0x1313D4)."
+  ],
+  "13198a": [
+   "Lambda / O2",
+   "medium",
+   "Read by lam_heater_control (0x13198A)."
+  ],
+  "131f94": [
+   "Load model",
+   "medium",
+   "Read by load_transient_model (0x131F94)."
+  ],
+  "13227c": [
+   "Load model",
+   "medium",
+   "Read by load_pred_filt (0x13227C)."
+  ],
+  "132368": [
+   "Load model",
+   "medium",
+   "Read by load_pred_map (0x132368)."
+  ],
+  "1323ce": [
+   "Crank / start",
+   "medium",
+   "Read by crank_stop_handler (0x1323CE)."
+  ],
+  "13253c": [
+   "Crank / start",
+   "medium",
+   "Read by crank_rpm_filt (0x13253C)."
+  ],
+  "132584": [
+   "Ignition",
+   "medium",
+   "Read by ign_crank_advance_calc (0x132584)."
+  ],
+  "1325ea": [
+   "Crank / start",
+   "medium",
+   "Read by crank_rpm_substitute (0x1325EA)."
+  ],
+  "1327f2": [
+   "Idle air",
+   "medium",
+   "Read by idle_calc_decel_airboost (0x1327F2)."
+  ],
+  "1328ca": [
+   "Idle air",
+   "medium",
+   "Read by idle_update_decel_counter (0x1328CA)."
+  ],
+  "1337b4": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_catmon_task (0x1337B4)."
+  ],
+  "1343ce": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_model_exh_temp (0x1343CE)."
+  ],
+  "135994": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_a_run (0x135994)."
+  ],
+  "136006": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_c_run (0x136006)."
+  ],
+  "13628c": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_c_enable_cond (0x13628C)."
+  ],
+  "13656a": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_d_run (0x13656A)."
+  ],
+  "136d7e": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_d_enable_cond (0x136D7E)."
+  ],
+  "136f90": [
+   "OBD diagnostics",
+   "medium",
+   "Read by diag_mon_d_compute (0x136F90)."
+  ],
+  "137422": [
+   "Injection",
+   "medium",
+   "Read by inj_seq_enr_monitor (0x137422)."
+  ],
+  "137982": [
+   "Fuel",
+   "medium",
+   "Read by fuel_start_classify (0x137982)."
+  ],
+  "137b70": [
+   "Fuel",
+   "medium",
+   "Read by fuel_afterstart_idle_air (0x137B70)."
+  ],
+  "137d40": [
+   "Fuel",
+   "medium",
+   "Read by fuel_afterstart_idle_spark (0x137D40)."
+  ],
+  "137dea": [
+   "Fuel",
+   "medium",
+   "Read by fuel_afterstart_idle_term (0x137DEA)."
+  ],
+  "137efe": [
+   "Cooling",
+   "medium",
+   "Read by cool_output_ramp_sm (0x137EFE)."
+  ],
+  "1382cc": [
+   "Restart fuel",
+   "medium",
+   "Read by restart_fuel_decay_tdc (0x1382CC)."
+  ],
+  "13847a": [
+   "Fuel",
+   "medium",
+   "Read by fuel_restart_factor (0x13847A)."
+  ],
+  "138380": [
+   "Restart fuel",
+   "medium",
+   "Read by restart_fuel_update_4ms (0x138380)."
+  ],
+  "138526": [
+   "Auxiliary mode",
+   "medium",
+   "Read by aux_mode_state_machine (0x138526)."
+  ],
+  "13878c": [
+   "Ignition",
+   "medium",
+   "Read by ign_retard_fd70_calc (0x13878C)."
+  ],
+  "13962e": [
+   "Ignition",
+   "medium",
+   "Read by ign_iat_corr_calc (0x13962E)."
+  ],
+  "139a56": [
+   "Outputs",
+   "medium",
+   "Read by out_gauge_thermal_model (0x139A56)."
+  ],
+  "139dea": [
+   "Injection",
+   "medium",
+   "Read by inj_calc_prime (0x139DEA)."
+  ],
+  "139eda": [
+   "Fuel",
+   "medium",
+   "Read by fuel_calc_pulse (0x139EDA)."
+  ],
+  "13a018": [
+   "Fuel",
+   "medium",
+   "Read by fuel_crank_decay (0x13A018)."
+  ],
+  "13a08c": [
+   "Injection",
+   "medium",
+   "Read by inj_calc_eoi_angle (0x13A08C)."
+  ],
+  "13a0de": [
+   "Injection",
+   "medium",
+   "Read by inj_calc_extra_pulse (0x13A0DE)."
+  ],
+  "13a2d6": [
+   "Injection",
+   "medium",
+   "Read by inj_state_machine (0x13A2D6)."
+  ],
+  "13a41c": [
+   "Injection",
+   "medium",
+   "Read by inj_start_sequence (0x13A41C)."
+  ],
+  "13a692": [
+   "Injection",
+   "medium",
+   "Read by inj_calc_cyl_pulses (0x13A692)."
+  ],
+  "13adfa": [
+   "Warm-up wall-film maps",
+   "medium",
+   "fuel_wallfilm_params: 5x5 maps (RPM x 0xE18F) picked through pointer arrays prog 0x6344 / 0x6352 by coolant band; outputs 0xE289-0xE28C."
+  ],
+  "13b0c8": [
+   "Fuel",
+   "medium",
+   "Read by fuel_calc_base (0x13B0C8)."
+  ],
+  "13b542": [
+   "Fuel enrichment",
+   "medium",
+   "fuel_calc_enrich; map 0x1FCF is indexed by the saved RPM row (0xF7B6) x 0xE299."
+  ],
+  "13b86c": [
+   "Fuel",
+   "medium",
+   "Read by fuel_afterstart_decay (0x13B86C)."
+  ],
+  "13b9a8": [
+   "Load model",
+   "medium",
+   "Read by load_baro_learn (0x13B9A8)."
+  ],
+  "13bca6": [
+   "Sensors",
+   "medium",
+   "Read by sens_tps_process (0x13BCA6)."
+  ],
+  "13c0a2": [
+   "Sensors",
+   "medium",
+   "Read by sens_tps_relative (0x13C0A2)."
+  ],
+  "13c18c": [
+   "Injection",
+   "medium",
+   "Read by inj_calc_deadtime (0x13C18C)."
+  ],
+  "13c344": [
+   "Battery",
+   "medium",
+   "Read by batt_adapt_out_calc (0x13C344)."
+  ],
+  "13c35a": [
+   "Load model",
+   "medium",
+   "Read by load_lowflag_init (0x13C35A)."
+  ],
+  "13c390": [
+   "Load model",
+   "medium",
+   "Read by load_lowflag_update (0x13C390)."
+  ],
+  "13c744": [
+   "Vehicle speed",
+   "medium",
+   "Read by vss_plausibility (0x13C744)."
+  ],
+  "13c884": [
+   "Vehicle speed",
+   "medium",
+   "Read by vss_speed_calc (0x13C884)."
+  ],
+  "13cb80": [
+   "Ignition",
+   "medium",
+   "Read by ign_altmode_switch (0x13CB80)."
+  ],
+  "13d000": [
+   "Vehicle speed",
+   "medium",
+   "Read by vss_aux_signal_monitor (0x13D000)."
+  ],
+  "12f6f4": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12f7ba": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12f9dc": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12fa5c": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12fcd0": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12fd24": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12fe2e": [
+   "Knock, per-cylinder adaptive retard (new in E3, dormant)",
+   "high",
+   "Called from knk_retard_control 0x12EED2 (via 0x12F6F4); the whole path runs only when option cal 0x0137 bit 5 is set (0 in this calibration), so these tables are not used."
+  ],
+  "12cda8": [
+   "Idle air (switch-case block)",
+   "medium",
+   "Jump-table case body named caseD_x by Ghidra (E2 0x12D18E); idle-air curves over a value computed in the function."
+  ],
+  "12d02e": [
+   "Idle air (switch-case block)",
+   "medium",
+   "Jump-table case body named caseD_x by Ghidra (E2 0x12D414); idle-air curves over a value computed in the function."
+  ],
+  "12d136": [
+   "Idle air (switch-case block)",
+   "medium",
+   "Jump-table case body named caseD_x by Ghidra (E2 0x12D51C); idle-air curves over a value computed in the function."
+  ],
+  "12ed3a": [
+   "Knock chip gain",
+   "high",
+   "Jump-table case body (caseD_4, E2 0x12F0FA) of the knock chip parameter calculation; reads knk_gain_map 0x12B9."
+  ],
+  "130108": [
+   "Lambda closed-loop delay",
+   "medium",
+   "Case body (caseD_0, E2 0x130108) reading lam_cl_delay_clt 0x2D54 over coolant."
+  ],
+  "desc62cc": [
+   "Intake air temperature sensor",
+   "high",
+   "Thermistor linearisation (program flash), selected when option cal 0x013D bit 1 = 0."
+  ],
+  "desc6320": [
+   "Intake air temperature sensor",
+   "high",
+   "Thermistor linearisation, second variant (program flash), selected when cal 0x013D bit 1 = 1 (it is 1 here, so 0x62DE is the live curve)."
+  ],
+  "desc6332": [
+   "Coolant sensor",
+   "high",
+   "Thermistor linearisation, A/D counts -> temperature word."
+  ]
+ },
+ "special": {
+  "0199": "Base spark advance, flags FD4C.4=0 / FD20.9=0 (the normal case). E2 0x039C. E3 adds +6..+26 counts at high load (columns 192-255 at all RPM, 128-160 above 3900 rpm); light-load cells unchanged.",
+  "0301": "Base spark advance, FD4C.4=0 / FD20.9=1 (E2 0x0504, values unchanged).",
+  "03b5": "Base spark advance, FD4C.4=1 / FD20.9=1 (E2 0x05B8, unchanged).",
+  "024d": "Base spark advance, FD4C.4=1 / FD20.9=0 (E2 0x0450). Constant 63 everywhere (placeholder).",
+  "05b8": "Base spark advance used only when FD4A.12 is set (gear-dependent map, E2 FD50.0). FD4A.12 needs option bit cal 0x0137.7, which is 0: dormant. E2 0x07BB, unchanged.",
+  "0469": "Additive spark correction over RPM when FD68.6 && FD2A.1 && !FD4A.12 (E2 0x066C).",
+  "047d": "Signed spark correction (value-128), RPM zoom 0xE195 x scaled load; used when coolant-at-start 0xE211 > cal 0x0142 (0 here, so practically always). E2 0x0680.",
+  "04ce": "Same as 0x047D, used when coolant-at-start <= cal 0x0142 (E2 0x06D1).",
+  "051f": "Signed spark correction (value-128) over coolant x load; blended with 0x047D by 0xE213; forced 0 when FD4A.12 (E2 0x0722).",
+  "066c": "VE (fuel) factor 0xE0D7 (RPM x MAP), when FD4C.5=0 (E2 0x086F). E3 lowers the two highest-load columns by 3-17 counts below 3500 rpm and raises full load above 3900 rpm by up to +40.",
+  "0720": "As 0x066C, used when FD4C.5=1 (staged alternate map, disabled). E2 0x0923, unchanged.",
+  "2aa0": "Word map RPM x load, rising with both (E2 0x2582): purge flow / air-flow model.",
+  "33d2": "Coolant thermistor curve: A/D counts (axis 0x338E) -> 16-bit temperature value (E2 0x2E68).",
+  "628a": "Air-temperature thermistor curve (program flash file 0x1228A, not in the calibration). Used when cal 0x013D.1 = 0.",
+  "62de": "Air-temperature thermistor curve, variant (program flash file 0x122DE). Live in this calibration (cal 0x013D.1 = 1).",
+  "1500": "Open-loop lambda target used only when FD4A.12 (gear-map flag). All zero (E2 0x15C2).",
+  "14ec": "Open-loop / full-load lambda target over RPM (E2 0x15AE). E3: 128 up to 2450 rpm, then 220/215/227/227 at 2900-3900 rpm and 255 from 4200 rpm; E2 was 150 flat up to 3200 rpm, 166-208 at 3500-4450 rpm.",
+  "2241": "All zeros in this calibration: ign_altmode_switch enable map (alternate-map switch disabled).",
+  "0a2b": "External-module duty map, all 0 (E2 0x0C2E, also 0). Missed by the E3 Ghidra export (function head 0x12A65A-0x12A69B not disassembled); added through indirect.tsv.",
+  "0af3": "Curve over RPM, all 0 (E2 0x0CF6). Row axis = saved RPM axis restored at 0x12A65C (added through indirect.tsv).",
+  "0adf": "Curve over RPM, all 0 (E2 0x0CE2).",
+  "2d54": "Curve over coolant, 13 points on byte axis cal 0x1485 (E2 0x27F4 had 9 equidistant points); same end values 1367 -> 94.",
+  "1379": "NEW in E3 (dormant knock adaptation): increment added to the per-cylinder value 0xE170[cyl] when the knock counter reaches 0x2D12. Placeholder data 0..7; axis 0x1352 = 0..7 (degenerate).",
+  "1381": "NEW in E3 (dormant knock adaptation): decrement of 0xE170[cyl], state 2. Placeholder data.",
+  "1389": "NEW in E3 (dormant knock adaptation): decrement of 0xE170[cyl], state 1. Placeholder data.",
+  "1391": "NEW in E3 (dormant knock adaptation): knock-intensity threshold map RPM/32 x MAP (axes 0x1352, 0x1366 both degenerate 0..n), all 128.",
+  "13b1": "NEW in E3: RPM x MAP map read by 0x12F976; result compared with cal 0x1351 -> FD26.15. Only on the dormant option 0x0137.5 path. All 128. (Ported name out_main_relay_hold for 0x12F976 is wrong.)",
+  "1465": "NEW in E3 (dormant knock adaptation): coolant x charge temperature limit for 0xE686, all 0; axes 0x136B / 0x1370 are 0..3 (degenerate).",
+  "2d12": "NEW in E3 (dormant): counter threshold (word) for the increment step, all 0.",
+  "2d22": "NEW in E3 (dormant): counter threshold (word) for the decrement step, all 0.",
+  "2d32": "NEW in E3 (dormant): step for 0xE686 decrease (divided by cal 0x1475), all 0.",
+  "2d3a": "NEW in E3 (dormant): step for 0xE686 increase (divided by cal 0x1475), all 0.",
+  "2d42": "NEW in E3 (dormant): reload of down-counter 0xF798, all 0.",
+  "2d4a": "NEW in E3 (dormant): reload of down-counter 0xF796, all 0.",
+  "1a9c": "After-start idle-air enrichment curve over time since start (E2 0x1B59). Stock 8201010375 starts 0, 2, 5, 10, 20, 19 ...; this image has 10, 22, 22, 21 in the first 4 points (non-stock, see header). E2: 1, 12, 12, 11, 10 ...",
+  "1ba7": "After-start idle-spark term over time since start, FD1E.5 clear (E2 0x1C64, all 0 in E2). Stock 8201010375 starts 0, 3, 5, 13, 18 ...; this image has 19, 19, 19, 19 in the first 4 points (non-stock, see header).",
+  "0977": "Full-load MAP threshold E0CE over RPM (E2 0x0B7A, `fuel_fullload_detect`). E3: 255 (never full load) up to 2450 rpm, then 202/174/149/101 at 2900-3900 rpm, 69 at 4200 rpm and 0 from 4450 rpm; E2: 224 flat to 3200 rpm, 218 -> 32 above.",
+  "1078": "Idle target rpm/16 over coolant (E2 0x127B). E3 lowers the five coldest points by 48 rpm (1248 -> 1200 rpm at the coldest); warm idle 752 rpm unchanged.",
+  "14a2": "Lambda switch / bias threshold over load (E2 0x1564, `lam_on_switch`): E3 100-115 (E2 68-100).",
+  "14ab": "Hot variant of 0x14A2 (E2 0x156D): E3 90-120 (E2 60-100)."
+ },
+ "rpm_axis_table": "0199",
+ "header_md": "# EMS3132 K7M E3 (S110140023A, calibration 8201010375 family) calibration tables\n\nExtracted from the full flash `firmware/extracted/logan16_S110140023A_E3_full.bin` (Logan 1.6 8V, Euro 3 software, the owner's car). Every table here was found by following the code that reads it, not by pattern guessing. **{N_TABLES} tables** ({N_MAPS} maps, {N_CURVES} curves) and **{N_SCALARS} scalar constants**.\n\nAddresses are E3-specific. The E3 calibration is the E2 layout with the six blank override lists (E2 cal 0x005E-0x025D) removed and 3 more bytes removed near cal 0x00B0-0x00EF, so most E3 addresses are E2 - 0x200 (start) or E2 - 0x203 (from cal 0x00F0 on), with further shifts where E3 inserted data (from cal 0x1340, 0x2A00 and later). Always use the E3 address. The car's own read must be compared with this image before anything is changed.\n\n**Which calibration this is.** Software S110140023A. The calibration in this image is the stock Renault calibration **8201010375** (reference file `firmware/reference/s110140023a_8201010375.bin`) with 27 bytes different (high, byte compare):\n\n| Cal | This image | Stock 8201010375 | What |\n| --- | --- | --- | --- |\n| 0x0051-0x0055 | `10126208AA` (cal ID 0x004E) | `10144315AA` | calibration ID string |\n| 0x1A9C-0x1A9F | 0A 16 16 15 | 00 02 05 0A | first 4 points of after-start idle-air curve 0x1A9C |\n| 0x1BA7-0x1BAA | 13 13 13 13 | 00 03 05 0D | first 4 points of after-start idle-spark curve 0x1BA7 |\n| 0x22A3-0x22A6, 0x22C5-0x22CB | BCD / ASCII 8200915312 | BCD / ASCII 8201010375 | Renault part number (KWP LID 0x80 block) |\n| 0x22B5-0x22B6 | 02 22 | 03 23 | word in the LID 0x80 block (version/date field, meaning not confirmed) |\n| 0x77F0-0x77F1 | 0x7E7B | 0xFEA3 | calibration CRC; each value is the correct CRC16/A001 (init 0x3334) of its own file |\n| 0x7FF2 | 0xF0 | 0xFF | \"programmed\" marker (written by the boot loader, absent in a calibration-only file) |\n\nSo the 8 data bytes at 0x1A9C/0x1BA7 are the only functional difference from stock (richer air and more spark in the first seconds after start). Whether they came from Renault (part 8200915312) or from a tuner cannot be told from the image (low).\n\n",
+ "body_md": "## How the code reads tables\n\n- **Addresses.** Code addresses calibration data through DPP0 = page 0x42 (physical 0x108000), so a 16-bit address 0x0000-0x3FFF is the calibration offset; in the 256 KB file add 0x8000. Addresses 0x4000-0x7FFF are program flash (DPP1, file offset 0x10000 + addr - 0x4000).\n- **Breakpoint axes.** `0x13EFA4` (byte row axis), `0x13F048` (word row axis), `0x13F1A8` (byte, index only), `0x13EFF4` (byte column axis) and, new in E3, `0x13F1CE` (byte column axis, index only, used only by the dormant knock adaptation 0x12F990) search an axis stored as `[N][v0..vN-1]` and leave index and fraction in RAM. Data lookups `0x13F096`/`0x13F0B2` (1D byte/word), `0x13F0CC`/`0x13F11A` (2D byte/word) and `0x13F1F8` (1D word, no interpolation) then take only the data pointer. Maps are row-major, rows x columns, no header. (E2 routine addresses: 0x13E372, 0x13E416, 0x13E576, 0x13E3C2, 0x13E464, 0x13E480, 0x13E49A, 0x13E4E8, 0x13E59C.)\n- **Shared RPM axis.** `ign_rpm_axis_search` 0x126D16 searches the 20-point word axis at cal 0x2A6E with RPM x8 0xE46E and saves the result (row_save 0x13E764); every `row_restore` (0x13E746) reuses it. Points: {RPM_POINTS} rpm (identical to E2 axis 0x2550).\n- **Equidistant axes.** `0x13E65A` (1D) and `0x13E69A` (2D) use a step byte instead of breakpoints (steps in program flash at 0x5DAC = 32, 0x5DAD = 16, 0x5DB1/0x5DB2, 0x5DB5/0x5DB6, 0x5DB7/0x5DB8 = row/column pairs; E2 0x5AC2...). Points = 255/step + 2, 0..255.\n- **Indirect tables.** 0x13ADFA picks 5x5 maps through pointer arrays at prog 0x6344/0x6352 by coolant band (0x1E0D...0x1EEE); 0x13062A picks 0x14EC/0x1500 through prog 0x612E by FD4A.12; 0x13B542 indexes 0x1FCF by the saved RPM row 0xF7B6; 0x12D18E picks 0x0F75/0x0F7E or 0x0F87/0x0F90 by FD1E.5; sensor descriptors prog 0x62CC/0x6320/0x6332 carry curve pointers (+0x0C) and axis pointers (+0x0E). All are listed in `indirect.tsv`.\n- **Recovered calls.** The E3 Ghidra export does not list the first instructions of 49 functions (0x42-0x44 bytes for 20 of them, up to 0x14E bytes for others). The byte-level scan for `calls` to the lookup routines finds only one lost site group, in `extmod_duty_calc` 0x12A65A (row_restore 0x12A65C, column axis 0x5DC5 at 0x12A668, map 0x0A2B at 0x12A670); these three rows are in `indirect.tsv`. Scalar reads in the lost heads and in functions without exported references (ac_request 0x11E2AA, lam_adapt_run 0x135D16, ign_mode_advance_sum 0x12B6AA, lam_controller 0x1302E4 ...) were added to `calrefs.tsv` (170 rows, verified against the instruction bytes).\n\nCoverage of the calibration: every non-filler byte is explained in the byte ledger (`re/e3/ledger/`, scope j file `explained_e3_j.tsv`).\n\n## E3 versus E2\n\n- **All 266 E2 tables have an E3 counterpart**; 228 have identical axes and data, 37 have different data, 1 (0x27F4 -> 0x2D54) has a new axis.\n- **12 tables are new in E3**: 0x1379, 0x1381, 0x1389, 0x1391, 0x13B1, 0x1465, 0x2D12, 0x2D22, 0x2D32, 0x2D3A, 0x2D42, 0x2D4A. All belong to a per-cylinder adaptive knock-retard path called from `knk_retard_control` 0x12EED2 that runs only when option cal 0x0137 bit 5 is set; it is 0, the tables hold placeholders (0..7 ramps, 128, 0) and their axes are degenerate (0,1,2,...). Dormant in this calibration (high).\n- Tables 0x0A2B, 0x0AF3, 0x0ADF (E2 0x0C2E, 0x0CF6, 0x0CE2) exist in both; the E3 extraction first missed them (export defect, see above).\n- Biggest value changes: base spark 0x0199 (+6..+26 counts at high load), VE 0x066C, full-load lambda target 0x14EC, the curves of 0x12C0F6 (0x0EF6, 0x0F0A, 0x0F1E) and 0x129A8A (0x0977), lambda switch thresholds 0x14A2/0x14AB, after-start curves 0x1A9C/0x1BA7 (partly the non-stock bytes above) and 0x3436. Details: `re/e3/port/findings_j.md`.\n- **Unresolved call sites** (`tables.json` \"unresolved\", 12 entries, the same 12 structures as in E2): all are register-indirect lookups whose tables are listed in `indirect.tsv`: 0x12ADF4/0x12ADFC = sensor-descriptor path (descriptors prog 0x62CC/0x6320/0x6332); 0x12D2AE/0x12D300 = the 0x0F75/0x0F7E/0x0F87/0x0F90 pair chosen by FD1E.5; 0x130648 = 0x14EC/0x1500 through prog 0x612E; 0x13AE86/92/9E/AA = the coolant-banded 5x5 maps 0x1E0D-0x1EEE through prog 0x6344/0x6346/0x6352/0x6354; 0x13B6C2 = row-indexed map 0x1FCF; 0x13E6F8/0x13E716 are the two calls inside the equidistant 2D routine 0x13E69A itself (not table sites).\n\n## Input variables\n\n| RAM | Meaning | How it is derived | Confidence |\n| --- | --- | --- | --- |\n{VARS_TABLE}\n\nInputs shown as `RLx` or `(…)` are computed inside the calling function and are not yet named.\n\n## Ignition logic (function 0x126B92, output 0xE0D8)\n\n```\nrows = RPM (axis 0x2A6E), columns = load 0xE29A (axis prog 0x5DC5: 0,32,…,255)\nE0D7 = FD4C.5 ? MAP_0720 : MAP_066C             (VE factor, not ignition)\nbase = FD4A.12 ? MAP_05B8                      (dormant: option 0x0137.7 = 0)\n     : FD4C.4 ? (FD20.9 ? MAP_03B5 : MAP_024D)  (staged alternate maps, disabled)\n     :          (FD20.9 ? MAP_0301 : MAP_0199)  (normal: MAP_0199)\nbase += CURVE_0469(RPM)          if FD68.6 && FD2A.1 && !FD4A.12\na = EQ2D_047D or EQ2D_04CE (coolant-at-start 0xE211 > cal 0x0142) - 128   (RPM zoom 0xE195 x scaled load)\nb = EQ2D_051F(coolant, load) - 128                                         (0 if FD4A.12)\nE0D8 = clamp(base + ((255-E213)*b + E213*a)/255, 0, 255)\n```\n\nFlag map E2 -> E3 (from `re/e3/port/bit_map.tsv`): FD50.0 -> FD4A.12, FD50.8 -> FD4C.4, FD50.9 -> FD4C.5, FD26.6 -> FD20.9, FD6C.6 -> FD68.6, FD2E.B -> FD2A.1. 0x126B92 is identical to E2 0x126F76 apart from addresses.\n\nRaw units are not confirmed. The live map 0x0199 spans 70-187 (E2 58-170); check against a timing light or live data before changing anything. 0x126B92 only computes the *base* advance: the final per-cylinder advance is built in `ign_final_advance` 0x12B4BE / `ign_mode_advance_sum` 0x12B6AA (E2 0x12B8B4/0x12BAA0). FD4C.4/.5 are a staged alternate-map switch (disabled), not knock; FD4A.12 is the gear-dependent map switch driven by the RPM/speed ratio 0xE2B0 (E2 0xE282).\n",
+ "rpm_x8_inputs": [
+  "0xe46e"
+ ],
+ "files_rows": [
+  "| `calls.tsv`, `indirect.tsv`, `calrefs.tsv`, `routines.tsv` | Raw call/reference lists (Ghidra export plus recovered and indirect sites) |",
+  "| `re/tools/tables/extract_tables.py`, `coverage.py`, `gen_docs.py` | Regenerate (run inside re/e3/tables; extract_tables needs `--restored w,0x2a6e,0xe46e`) |"
+ ]
+}

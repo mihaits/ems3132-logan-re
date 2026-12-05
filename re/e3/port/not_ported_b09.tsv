@@ -1,0 +1,2 @@
+section	e2_addr	name	reason
+ram	0xfd5e	out_diag_state_b	no match

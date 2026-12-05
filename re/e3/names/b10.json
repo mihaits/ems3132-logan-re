@@ -1,0 +1,407 @@
+{
+ "functions": {
+  "0x1175e6": {
+   "name": "out_seq_step_p85_set",
+   "desc": "CC22 seq step: P8.5 <- shadow FD5E.3",
+   "conf": "med",
+   "e2": "0x117620",
+   "port": "neighbour"
+  },
+  "0x1175ee": {
+   "name": "out_seq_step_p85_set_clr",
+   "desc": "CC22 seq step: P8.5 <- FD5E.3, clear FD5E.2",
+   "conf": "med",
+   "e2": "0x117628",
+   "port": "neighbour"
+  },
+  "0x1175f8": {
+   "name": "out_seq_nop_a",
+   "desc": "empty step terminator (thunk to 0x11778A)",
+   "conf": "high",
+   "e2": "0x117632",
+   "port": "hash_L0"
+  },
+  "0x1175fc": {
+   "name": "out_seq_step_p80_begin",
+   "desc": "CC22 seq step: begin P8.0 channel, latch pin into FD5E.1",
+   "conf": "med",
+   "e2": "0x117636",
+   "port": "neighbour"
+  },
+  "0x117616": {
+   "name": "out_seq_step_p80_drive",
+   "desc": "CC22 seq step: toggle P8.0, arm CC22 with bit delay",
+   "conf": "med",
+   "e2": "0x117650",
+   "port": "neighbour"
+  },
+  "0x117690": {
+   "name": "out_seq_step_p80_release",
+   "desc": "CC22 seq step: P8.0 <- FD5E.1 (release)",
+   "conf": "med",
+   "e2": "0x1176ca",
+   "port": "neighbour"
+  },
+  "0x117698": {
+   "name": "out_seq_step_p80_release_clr",
+   "desc": "CC22 seq step: P8.0 <- FD5E.1, clear FD5E.0",
+   "conf": "med",
+   "e2": "0x1176d2",
+   "port": "neighbour"
+  },
+  "0x1176a2": {
+   "name": "out_seq_nop_b",
+   "desc": "empty step terminator (thunk to 0x11778A)",
+   "conf": "high",
+   "e2": "0x1176dc",
+   "port": "hash_L0"
+  },
+  "0x1176a4": {
+   "name": "out_seq_step_p73_begin",
+   "desc": "CC22 seq step: begin P7.3 channel, latch pin into FD60.5",
+   "conf": "med",
+   "e2": "0x1176de",
+   "port": "neighbour"
+  },
+  "0x1176c0": {
+   "name": "out_seq_step_p73_drive",
+   "desc": "CC22 seq step: toggle P7.3, arm CC22 with bit delay",
+   "conf": "med",
+   "e2": "0x1176fa",
+   "port": "neighbour"
+  },
+  "0x11773c": {
+   "name": "out_seq_step_p73_release",
+   "desc": "CC22 seq step: P7.3 <- FD60.5 (release)",
+   "conf": "med",
+   "e2": "0x117776",
+   "port": "neighbour"
+  },
+  "0x117744": {
+   "name": "out_seq_step_p73_release_clr",
+   "desc": "CC22 seq step: P7.3 <- FD60.5, clear FD60.4",
+   "conf": "med",
+   "e2": "0x11777e",
+   "port": "neighbour"
+  },
+  "0x11774e": {
+   "name": "out_seq_nop_c",
+   "desc": "empty step terminator (thunk to 0x11778A)",
+   "conf": "high",
+   "e2": "0x117788",
+   "port": "neighbour"
+  },
+  "0x117750": {
+   "name": "out_seq_nop",
+   "desc": "empty routine (ret); sequencer step terminator",
+   "conf": "high",
+   "e2": "0x11778a",
+   "port": "neighbour"
+  },
+  "0x1178d8": {
+   "name": "out_seq_nop_empty",
+   "desc": "empty CC22 seq step (padding/disabled)",
+   "conf": "high",
+   "e2": "0x117912",
+   "port": "neighbour"
+  },
+  "0x1178da": {
+   "name": "out_seq_step_pwm0",
+   "desc": "final CC22 seq step: reprogram PWM0 (PP0/PW0 from F8C4/F8C6)",
+   "conf": "med",
+   "e2": "0x117914",
+   "port": "hash_L2"
+  },
+  "0x11798c": {
+   "name": "fuel_get_map_x3",
+   "desc": "accessor: returns crank_map_sync_filt (MAP x3)",
+   "conf": "high",
+   "e2": "0x1179c6",
+   "port": "hash_L1"
+  },
+  "0x1179d4": {
+   "name": "os_delay_t1",
+   "desc": "busy-wait delay, param = T1 counts (4us)",
+   "conf": "high",
+   "e2": "0x117a0e",
+   "port": "hash_L0"
+  },
+  "0x117ae0": {
+   "name": "crank_timers_disable",
+   "desc": "disable crank ISRs/timers without setting stopped/abort flags",
+   "conf": "high",
+   "e2": "0x117b1a",
+   "port": "hash_L0"
+  },
+  "0x117af8": {
+   "name": "hw_spi_out_refresh",
+   "desc": "periodic SPI low-side driver refresh + diag-cycle command builder",
+   "conf": "med",
+   "e2": "0x117b32",
+   "port": "hash_L2"
+  },
+  "0x117d3a": {
+   "name": "os_vec_7e_fwd",
+   "desc": "forwarder to boot-block vector 0x1F8 (trap 0x7E)",
+   "conf": "med",
+   "e2": "0x117d74",
+   "port": "hash_L0"
+  },
+  "0x117d84": {
+   "name": "hw_driver_err_clear",
+   "desc": "clear driver error words 0xE63E/0xE640",
+   "conf": "high",
+   "e2": "0x117dbe",
+   "port": "hash_L0"
+  },
+  "0x117da2": {
+   "name": "out_fault_debounce_update",
+   "desc": "16ms: debounce FD62.5 fault via 0xF754 (F8F6/sync gated)",
+   "conf": "low",
+   "e2": "0x117ddc",
+   "port": "hash_L2"
+  },
+  "0x117df2": {
+   "name": "ign_diag_init_thresholds",
+   "desc": "init ign-coil diag thresholds F918..F91E from cal 0x2758",
+   "conf": "med",
+   "e2": "0x117e2c",
+   "port": "neighbour"
+  },
+  "0x117e72": {
+   "name": "os_vec_7d_fwd",
+   "desc": "forwarder to boot-block vector 0x1F4 (trap 0x7D)",
+   "conf": "med",
+   "e2": "0x117eac",
+   "port": "hash_L0"
+  }
+ },
+ "ram": {
+  "0xf900": {
+   "name": "out_bitbang_req",
+   "desc": "requested-level bitmask for CC22 bit-bang output steps (written by lam_heater1/fans)",
+   "conf": "med",
+   "e2": "0xf8e4",
+   "port": "operand"
+  },
+  "0xf908": {
+   "name": "out_bitbang_work",
+   "desc": "per-step working bits for CC22 bit-bang output sequencer",
+   "conf": "med",
+   "e2": "0xf8ec",
+   "port": "operand"
+  },
+  "0xf904": {
+   "name": "spi_driver_status",
+   "desc": "SPI low-side driver status accumulator (reset by hw_spi_diag_reset)",
+   "conf": "med",
+   "e2": "0xf8e8",
+   "port": "operand"
+  },
+  "0xfd56": {
+   "name": "out_driver_ctrl",
+   "desc": "SPI/bit-bang output driver control+state flags (.13 fast/slow bit, .14 xfer gate)",
+   "conf": "med",
+   "e2": "0xfd5c",
+   "port": "operand"
+  },
+  "0xfdb6": {
+   "name": "out_spi_image",
+   "desc": "16-bit output image sent to SPI low-side driver",
+   "conf": "med",
+   "e2": "0xfdb4",
+   "port": "operand"
+  },
+  "0xf8b4": {
+   "name": "cc7_high_time",
+   "desc": "CC7/P2.7 captured high duration (T1 counts)",
+   "conf": "med",
+   "e2": "0xf898",
+   "port": "operand"
+  },
+  "0xf8b6": {
+   "name": "cc7_low_time",
+   "desc": "CC7/P2.7 captured low duration (T1 counts)",
+   "conf": "med",
+   "e2": "0xf89a",
+   "port": "operand"
+  },
+  "0xf8e0": {
+   "name": "pwm0_period",
+   "desc": "PWM0 period value -> PP0",
+   "conf": "med",
+   "e2": "0xf8c4",
+   "port": "operand"
+  },
+  "0xf8e2": {
+   "name": "pwm0_width_delta",
+   "desc": "PWM0 width offset: PW0 = period - this",
+   "conf": "med",
+   "e2": "0xf8c6",
+   "port": "operand"
+  },
+  "0xf9c2": {
+   "name": "map_adc_hist2",
+   "desc": "MAP A/D history (oldest of 3)",
+   "conf": "high",
+   "e2": "0xf9a6",
+   "port": "operand"
+  },
+  "0xf9c4": {
+   "name": "map_adc_hist1",
+   "desc": "MAP A/D history (middle of 3)",
+   "conf": "high",
+   "e2": "0xf9a8",
+   "port": "operand"
+  },
+  "0xf9c6": {
+   "name": "map_adc_latest",
+   "desc": "MAP A/D latest 10-bit sample",
+   "conf": "high",
+   "e2": "0xf9aa",
+   "port": "operand"
+  },
+  "0xf76b": {
+   "name": "map_div4_0",
+   "desc": "MAP raw/4 snapshot [0]",
+   "conf": "med",
+   "e2": "0xf76b",
+   "port": "operand"
+  },
+  "0xf76c": {
+   "name": "map_div4_1",
+   "desc": "MAP raw/4 snapshot [1]",
+   "conf": "med",
+   "e2": "0xf76c",
+   "port": "operand"
+  },
+  "0xf76d": {
+   "name": "map_div4_2",
+   "desc": "MAP raw/4 snapshot [2]",
+   "conf": "med",
+   "e2": "0xf76d",
+   "port": "operand"
+  },
+  "0xf76e": {
+   "name": "map_div4_3",
+   "desc": "MAP raw/4 snapshot [3]",
+   "conf": "med",
+   "e2": "0xf76e",
+   "port": "operand"
+  },
+  "0xf76f": {
+   "name": "map_div4_4",
+   "desc": "MAP raw/4 snapshot [4]",
+   "conf": "med",
+   "e2": "0xf76f",
+   "port": "operand"
+  },
+  "0xf730": {
+   "name": "spi_out_subcmd",
+   "desc": "SPI driver command sub-index used in frame build",
+   "conf": "low",
+   "e2": "0xf730",
+   "port": "operand"
+  },
+  "0xf731": {
+   "name": "spi_diag_cnt1",
+   "desc": "SPI driver diag-frame rotation counter 1",
+   "conf": "low",
+   "e2": "0xf731",
+   "port": "operand"
+  },
+  "0xf732": {
+   "name": "spi_diag_cnt2",
+   "desc": "SPI driver diag-frame rotation counter 2",
+   "conf": "low",
+   "e2": "0xf732",
+   "port": "operand"
+  },
+  "0xf740": {
+   "name": "spi_cmd_bytes",
+   "desc": "SPI low-side driver command byte buffer 0xF740..0xF74D",
+   "conf": "med",
+   "e2": "0xf740",
+   "port": "operand"
+  },
+  "0xf72c": {
+   "name": "spi_out_f72c",
+   "desc": "SPI driver channel-A working flag (build)",
+   "conf": "low",
+   "e2": "0xf72c",
+   "port": "operand"
+  },
+  "0xf72d": {
+   "name": "spi_out_f72d",
+   "desc": "SPI driver channel-B working flag (build)",
+   "conf": "low",
+   "e2": "0xf72d",
+   "port": "operand"
+  },
+  "0xf754": {
+   "name": "out_fault_debounce_cnt",
+   "desc": "debounce counter for FD62.5 fault (init 32)",
+   "conf": "med",
+   "e2": "0xf754",
+   "port": "operand"
+  },
+  "0xfdb0": {
+   "name": "spi_driver_req_flags",
+   "desc": "SPI driver request flags (.4 clear, .12 set in build)",
+   "conf": "low",
+   "e2": "0xfdae",
+   "port": "operand"
+  },
+  "0xe63e": {
+   "name": "hw_driver_err_cnt_a",
+   "desc": "coil/driver A error accumulator (aged by hw_ign_outputs_off)",
+   "conf": "med",
+   "e2": "0xe63e",
+   "port": "operand"
+  },
+  "0xe640": {
+   "name": "hw_driver_err_cnt_b",
+   "desc": "coil/driver B error accumulator (aged by hw_ign_outputs_off)",
+   "conf": "med",
+   "e2": "0xe640",
+   "port": "operand"
+  },
+  "0xf912": {
+   "name": "ign_diag_f8f6",
+   "desc": "ignition-diag value (-1 = ok guard) used by coil diag and fault debounce",
+   "conf": "low",
+   "e2": "0xf8f6",
+   "port": "operand"
+  },
+  "0xf934": {
+   "name": "ign_coil_diag_thresh",
+   "desc": "ign-coil diagnostic threshold words F918..F91E (from cal 0x2758)",
+   "conf": "med",
+   "e2": "0xf918",
+   "port": "operand"
+  },
+  "0xf974": {
+   "name": "adc_track_min",
+   "desc": "A/D min tracker (init 0x3FF)",
+   "conf": "low",
+   "e2": "0xf958",
+   "port": "operand"
+  },
+  "0xf976": {
+   "name": "adc_track_max",
+   "desc": "A/D max tracker (init 0x3FF)",
+   "conf": "low",
+   "e2": "0xf95a",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x2c76": {
+   "name": "ign_coil_diag_thresh_cal",
+   "desc": "4 words (200,75,13,161) copied to F918.. for ign-coil diagnostic",
+   "conf": "low",
+   "e2": "0x2758",
+   "port": "operand"
+  }
+ }
+}

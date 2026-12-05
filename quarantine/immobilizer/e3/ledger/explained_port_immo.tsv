@@ -1,0 +1,4 @@
+041f4	041f5	immo	[E2 041f4-041f5, same offset] discrete record A word (eep_active_data_ptr+2): record-id/timeout marker vs immo_eep_record_id cal 0x3F84=0x404E⟨E2⟩; 0xFFFF (virgin) here; eep_write_word 0x119c7c / eep_record_present 0x121e0e
+041f6	041f7	immo	[E2 041f6-041f7, same offset] discrete record B word (ptr+4): key-counter seed, key_count=0x11-lz(~seed); 0xFFFF (virgin) here
+041f8	041f9	immo	[E2 041f8-041f9, same offset] discrete record A mirror (ptr+6), compared to 041f4 by eep_record_present(1); 0xFFFF here
+041fa	041fb	immo	[E2 041fa-041fb, same offset] discrete record B mirror (ptr+8), compared to 041f6 by eep_record_present(2); 0xFFFF here

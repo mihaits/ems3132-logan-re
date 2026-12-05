@@ -1,0 +1,757 @@
+{
+ "functions": {
+  "0x12eed2": {
+   "name": "knk_retard_control",
+   "desc": "per-cylinder knock retard scheduler (fast E140, adaptive E7F4, applied, limit/fallback)",
+   "conf": "med",
+   "e2": "0x12f292",
+   "port": "neighbour"
+  },
+  "0x12f444": {
+   "name": "knk_adapt_multicyl_flag",
+   "desc": "FD2E.0 = >=2 cylinders with non-zero adaptive knock retard",
+   "conf": "med",
+   "e2": "0x12f70c",
+   "port": "hash_L2"
+  },
+  "0x12f470": {
+   "name": "knk_sensor_diag",
+   "desc": "knock sensor noise/open-circuit plausibility and DTC debounce",
+   "conf": "med",
+   "e2": "0x12f738",
+   "port": "hash_L2"
+  },
+  "0x12f69a": {
+   "name": "lam_rear_adapt_save",
+   "desc": "latch and NVM-backup the downstream-trim adaptive pair E7F4-E7F7 (min-select)",
+   "conf": "med",
+   "e2": "0x12f962",
+   "port": "hash_L1"
+  },
+  "0x131036": {
+   "name": "lam_rear_reset",
+   "desc": "reset downstream O2 trim controller (clears E3F4/E3FA/E3FC/E3F6, flags, re-arms delay)",
+   "conf": "med",
+   "e2": "0x12f9bc",
+   "port": "hash_L2"
+  },
+  "0x131052": {
+   "name": "lam_rear_control",
+   "desc": "downstream (post-cat) O2 trim PI controller: error E3FE-E15C -> trim E3F4",
+   "conf": "med",
+   "e2": "0x12f9d8",
+   "port": "hash_L2"
+  },
+  "0x131272": {
+   "name": "lam_rear_learn",
+   "desc": "transfer rear integral E3FC into learned offset E3F6 when stable / forced at full load",
+   "conf": "med",
+   "e2": "0x12fbf8",
+   "port": "hash_L2"
+  },
+  "0x131366": {
+   "name": "lam_rear_delay_dec",
+   "desc": "decrement rear-loop startup delay counter E3F8 while running",
+   "conf": "med",
+   "e2": "0x12fcec",
+   "port": "neighbour"
+  },
+  "0x13137c": {
+   "name": "lam_rear_enable",
+   "desc": "set immo_status_word.5 (rear trim active) when RPM/load/fault/CL conditions met",
+   "conf": "med",
+   "e2": "0x12fd02",
+   "port": "hash_L2"
+  },
+  "0x1313d4": {
+   "name": "lam_rear_delay_set",
+   "desc": "load rear delay E3F8 from coolant curve 0x2862, clamp to cal 0x2860 when FD74.3",
+   "conf": "med",
+   "e2": "0x12fd5a",
+   "port": "hash_L2"
+  },
+  "0x12fe8e": {
+   "name": "ign_altmode_arm",
+   "desc": "load alt-ignition-mode request counters E015/E016 from cal 0x1732",
+   "conf": "med",
+   "e2": "0x12fddc",
+   "port": "callseq"
+  },
+  "0x12fea0": {
+   "name": "aux_output_fdb4_9_gate",
+   "desc": "if cal 0x0353.0 clear run aux_output_fdb4_9 else set FD36.2",
+   "conf": "high",
+   "e2": "0x12fdee",
+   "port": "hash_L2"
+  },
+  "0x12feb2": {
+   "name": "ign_altmode_state_calc",
+   "desc": "compute alt-ignition-mode state F68E (0/1/2) from E015/E016/E438/FD3E",
+   "conf": "med",
+   "e2": "0x12fe00",
+   "port": "hash_L2"
+  },
+  "0x12fefc": {
+   "name": "aux_output_fdb4_9",
+   "desc": "on/off actuator driver for out_driver_image bit9, sequenced by alt-mode request",
+   "conf": "low",
+   "e2": "0x12fe4a",
+   "port": "hash_L2"
+  },
+  "0x11bdb4": {
+   "name": "pwr_relay_mode_init",
+   "desc": "module init: clear E059 and hold main relay on via out_main_relay_hold(1)",
+   "conf": "low",
+   "e2": "0x12fef4",
+   "port": "similar"
+  },
+  "0x12f976": {
+   "name": "out_main_relay_hold",
+   "desc": "wrapper forwarding to P6.6 main-relay-hold pin driver",
+   "conf": "med",
+   "e2": "0x12ff00",
+   "port": "gap_sim"
+  },
+  "0x12fff8": {
+   "name": "pwr_relay_mode_set",
+   "desc": "store power/relay mode byte E059 from argument",
+   "conf": "low",
+   "e2": "0x12ff0e",
+   "port": "gap_sim"
+  },
+  "0x13820e": {
+   "name": "diag_event_counter_bump",
+   "desc": "inc/dec saturating diag counters E1F7/E1F8 by param; else bump bad-param sentinel E58A",
+   "conf": "med",
+   "e2": "0x12ff16",
+   "port": "callseq"
+  },
+  "0x11ffd8": {
+   "name": "out_main_relay_hold_drive",
+   "desc": "drive main-relay-hold pin P6.6 (1=hold,0=release) with FD5E shadow",
+   "conf": "med",
+   "e2": "0x12ff72",
+   "port": "hash_L2"
+  },
+  "0x12ffa6": {
+   "name": "out_stage_fdb0_3",
+   "desc": "generic output stage to FDB0.3, request FD70.11, gate FD36.14, shadow FD60",
+   "conf": "low",
+   "e2": "0x12ff98",
+   "port": "neighbour"
+  },
+  "0x12ffc2": {
+   "name": "out_stage_fdb0_2",
+   "desc": "generic output stage to FDB0.2, request FD72.13, gate FD38.6, shadow FD60",
+   "conf": "low",
+   "e2": "0x12ffb4",
+   "port": "callseq"
+  },
+  "0x13e7ce": {
+   "name": "stub_ret_12ffd0",
+   "desc": "empty function (single RET), module-table slot",
+   "conf": "high",
+   "e2": "0x12ffd0",
+   "port": "neighbour"
+  },
+  "0x13e7d4": {
+   "name": "stub_ret_12ffd6",
+   "desc": "empty function (single RET), no-op hook",
+   "conf": "high",
+   "e2": "0x12ffd6",
+   "port": "neighbour"
+  },
+  "0x13e7da": {
+   "name": "stub_ret_12ffdc",
+   "desc": "empty function (single RET), no-op hook",
+   "conf": "high",
+   "e2": "0x12ffdc",
+   "port": "neighbour"
+  },
+  "0x13e7e0": {
+   "name": "stub_ret_12ffe2",
+   "desc": "empty function (single RET), no-op hook",
+   "conf": "high",
+   "e2": "0x12ffe2",
+   "port": "neighbour"
+  },
+  "0x13e7e6": {
+   "name": "crank_cc15_capture_ready",
+   "desc": "arm CC15 capture latch; return 1 when a crank edge captured and not yet synced",
+   "conf": "med",
+   "e2": "0x12ffe8",
+   "port": "hash_L2"
+  },
+  "0x130000": {
+   "name": "stub_ret_130000",
+   "desc": "empty function (single RET), module-init table slot",
+   "conf": "high",
+   "e2": "0x130000",
+   "port": "neighbour"
+  },
+  "0x130002": {
+   "name": "lam_reset_with_timer",
+   "desc": "lam_reset then seed closed-loop timer E3F0 (cal 0x2810 if FD90.11 else 0)",
+   "conf": "med",
+   "e2": "0x130002",
+   "port": "hash_L1"
+  },
+  "0x13001a": {
+   "name": "lam_reset_wrap_13001a",
+   "desc": "wrapper calling lam_reset",
+   "conf": "high",
+   "e2": "0x13001a",
+   "port": "callseq"
+  },
+  "0x130020": {
+   "name": "lam_reset_wrap_130020",
+   "desc": "wrapper calling lam_reset",
+   "conf": "high",
+   "e2": "0x130020",
+   "port": "callseq"
+  },
+  "0x130026": {
+   "name": "lam_state_machine",
+   "desc": "closed-loop enable + state machine E3E0, open-loop full-load ramp",
+   "conf": "high",
+   "e2": "0x130026",
+   "port": "hash_L2"
+  },
+  "0x1302e4": {
+   "name": "lam_controller",
+   "desc": "PI controller dispatcher (jump/integrate/excursion/limp), display codes",
+   "conf": "high",
+   "e2": "0x1302e4",
+   "port": "hash_L2"
+  },
+  "0x1304ae": {
+   "name": "lam_mean_update",
+   "desc": "update mean lambda factor E3D8 (filtered/open/limp) and CL delay/timer counters",
+   "conf": "med",
+   "e2": "0x1304ae",
+   "port": "hash_L2"
+  },
+  "0x1305d0": {
+   "name": "lam_cl_wait_dec",
+   "desc": "decrement closed-loop wait counter E3E4 (floor 0)",
+   "conf": "med",
+   "e2": "0x1305d0",
+   "port": "hash_L1"
+  },
+  "0x1305ec": {
+   "name": "lam_reset",
+   "desc": "reset primary closed-loop lambda to open-loop neutral (0x8000) and clear flags",
+   "conf": "high",
+   "e2": "0x1305ec",
+   "port": "hash_L2"
+  },
+  "0x13062a": {
+   "name": "lam_calc_ol_target",
+   "desc": "open-loop/full-load lambda target E156 (curves 0x15AE/0x15C2 + component protection)",
+   "conf": "med",
+   "e2": "0x13062a",
+   "port": "hash_L2"
+  },
+  "0x130718": {
+   "name": "lam_cl_start",
+   "desc": "initialise closed-loop controller (set immo.7, seed mean/counters)",
+   "conf": "med",
+   "e2": "0x130718",
+   "port": "hash_L2"
+  },
+  "0x13075c": {
+   "name": "lam_calc_pjump",
+   "desc": "proportional jump E158 at sensor switch (curves 0x158F/0x159A/0x15A3)",
+   "conf": "high",
+   "e2": "0x13075c",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xe412": {
+   "name": "lam_cl_wait_init",
+   "desc": "closed-loop initial wait count (from CLT curve 0x27F4)",
+   "conf": "med",
+   "e2": "0xe3e2",
+   "port": "operand"
+  },
+  "0xe414": {
+   "name": "lam_cl_wait",
+   "desc": "closed-loop wait countdown (decremented by lam_cl_wait_dec)",
+   "conf": "med",
+   "e2": "0xe3e4",
+   "port": "operand"
+  },
+  "0xe40e": {
+   "name": "lam_factor_mean_hold",
+   "desc": "held mean lambda factor used in open loop",
+   "conf": "med",
+   "e2": "0xe3de",
+   "port": "operand"
+  },
+  "0xe40c": {
+   "name": "lam_mean_corr_a",
+   "desc": "mean-update correction term A",
+   "conf": "low",
+   "e2": "0xe3dc",
+   "port": "operand"
+  },
+  "0xe41e": {
+   "name": "lam_mean_corr_b",
+   "desc": "mean-update correction term B",
+   "conf": "low",
+   "e2": "0xe3ee",
+   "port": "operand"
+  },
+  "0xe40a": {
+   "name": "lam_noswitch_accum",
+   "desc": "accumulator for time without lambda sensor switch (cap cal 0x280E)",
+   "conf": "med",
+   "e2": "0xe3da",
+   "port": "operand"
+  },
+  "0xe17f": {
+   "name": "lam_cl_delay",
+   "desc": "closed-loop entry delay counter (seeded cal 0x1556/0x1557)",
+   "conf": "med",
+   "e2": "0xe154",
+   "port": "operand"
+  },
+  "0xe180": {
+   "name": "lam_cl_delay2",
+   "desc": "secondary closed-loop delay counter",
+   "conf": "low",
+   "e2": "0xe155",
+   "port": "operand"
+  },
+  "0xe182": {
+   "name": "lam_mean_rate",
+   "desc": "mean-factor PT1 filter rate (from cal 0x1562)",
+   "conf": "med",
+   "e2": "0xe157",
+   "port": "operand"
+  },
+  "0xe184": {
+   "name": "lam_flag_e159",
+   "desc": "closed-loop misc flag/byte cleared on reset",
+   "conf": "low",
+   "e2": "0xe159",
+   "port": "operand"
+  },
+  "0xe185": {
+   "name": "lam_flag_e15a",
+   "desc": "closed-loop misc flag cleared at cl_start",
+   "conf": "low",
+   "e2": "0xe15a",
+   "port": "operand"
+  },
+  "0xe186": {
+   "name": "lam_forced_dir",
+   "desc": "forced-excursion direction/state (0x10/0x20)",
+   "conf": "med",
+   "e2": "0xe15b",
+   "port": "operand"
+  },
+  "0xe187": {
+   "name": "lam_rear_target",
+   "desc": "downstream O2 target (map 0x160E over load/RPM)",
+   "conf": "med",
+   "e2": "0xe15c",
+   "port": "operand"
+  },
+  "0xe420": {
+   "name": "lam_cl_timer",
+   "desc": "closed-loop active-time counter (cap cal 0x2810)",
+   "conf": "med",
+   "e2": "0xe3f0",
+   "port": "operand"
+  },
+  "0xe422": {
+   "name": "lam_e3f2",
+   "desc": "lambda controller intermediate word (reset 0x8000)",
+   "conf": "low",
+   "e2": "0xe3f2",
+   "port": "operand"
+  },
+  "0xe424": {
+   "name": "lam_rear_trim",
+   "desc": "downstream O2 total trim (PI output, 0x8000=neutral)",
+   "conf": "med",
+   "e2": "0xe3f4",
+   "port": "operand"
+  },
+  "0xe426": {
+   "name": "lam_rear_offset",
+   "desc": "learned downstream-trim offset",
+   "conf": "med",
+   "e2": "0xe3f6",
+   "port": "operand"
+  },
+  "0xe42a": {
+   "name": "lam_rear_prop",
+   "desc": "downstream trim proportional term",
+   "conf": "med",
+   "e2": "0xe3fa",
+   "port": "operand"
+  },
+  "0xe42c": {
+   "name": "lam_rear_integ",
+   "desc": "downstream trim integral accumulator",
+   "conf": "med",
+   "e2": "0xe3fc",
+   "port": "operand"
+  },
+  "0xe428": {
+   "name": "lam_rear_delay",
+   "desc": "downstream-loop startup delay counter",
+   "conf": "med",
+   "e2": "0xe3f8",
+   "port": "operand"
+  },
+  "0xe42e": {
+   "name": "lam_o2_down_filt",
+   "desc": "filtered downstream O2 sensor value (word, from lam_o2_down)",
+   "conf": "med",
+   "e2": "0xe3fe",
+   "port": "operand"
+  },
+  "0xe070": {
+   "name": "lam_rear_init_flag",
+   "desc": "downstream-trim one-shot init flag",
+   "conf": "low",
+   "e2": "0xe070",
+   "port": "operand"
+  },
+  "0xe4a4": {
+   "name": "lam_factor_limp_a",
+   "desc": "lambda factor limp/hold value (FD3A.14 path)",
+   "conf": "low",
+   "e2": "0xe474",
+   "port": "operand"
+  },
+  "0xe4a6": {
+   "name": "lam_factor_mean_limp",
+   "desc": "mean lambda factor limp value (FD30.8 path)",
+   "conf": "low",
+   "e2": "0xe476",
+   "port": "operand"
+  },
+  "0xe5c4": {
+   "name": "lam_switch_cnt",
+   "desc": "lambda controller counter cleared on reset",
+   "conf": "low",
+   "e2": "0xe592",
+   "port": "operand"
+  },
+  "0xe2ea": {
+   "name": "lam_state_disp",
+   "desc": "lambda state display/status code",
+   "conf": "med",
+   "e2": "0xe2ba",
+   "port": "operand"
+  },
+  "0xe2eb": {
+   "name": "lam_ctrl_disp",
+   "desc": "lambda controller mode display/status code",
+   "conf": "med",
+   "e2": "0xe2bb",
+   "port": "operand"
+  },
+  "0xe052": {
+   "name": "lam_cl_armed_flag",
+   "desc": "closed-loop armed flag used by lam_controller",
+   "conf": "low",
+   "e2": "0xe052",
+   "port": "operand"
+  },
+  "0xe400": {
+   "name": "knk_noise_filt",
+   "desc": "filtered knock integrator (running mean, lerp)",
+   "conf": "med",
+   "e2": "0xe3d0",
+   "port": "operand"
+  },
+  "0xe402": {
+   "name": "knk_noise_dev",
+   "desc": "abs deviation of knock integrator from mean",
+   "conf": "med",
+   "e2": "0xe3d2",
+   "port": "operand"
+  },
+  "0xe16e": {
+   "name": "knk_noise_ref",
+   "desc": "knock noise reference (curve 0x154A + gain adj)",
+   "conf": "med",
+   "e2": "0xe151",
+   "port": "operand"
+  },
+  "0xe16f": {
+   "name": "knk_diag_ok_cnt",
+   "desc": "knock sensor diagnostic ok counter",
+   "conf": "med",
+   "e2": "0xe152",
+   "port": "operand"
+  },
+  "0xe06b": {
+   "name": "knk_diag_dbnc_b",
+   "desc": "knock diagnostic DTC debounce flag",
+   "conf": "low",
+   "e2": "0xe06b",
+   "port": "operand"
+  },
+  "0xe06d": {
+   "name": "knk_diag_dbnc_d",
+   "desc": "knock diagnostic DTC debounce flag",
+   "conf": "low",
+   "e2": "0xe06d",
+   "port": "operand"
+  },
+  "0xe06e": {
+   "name": "knk_diag_dbnc_e",
+   "desc": "knock diagnostic noise DTC debounce flag",
+   "conf": "low",
+   "e2": "0xe06e",
+   "port": "operand"
+  },
+  "0xe144": {
+   "name": "knk_retard_max_cyl",
+   "desc": "knock retard used for full-load component protection",
+   "conf": "low",
+   "e2": "0xe12b",
+   "port": "operand"
+  },
+  "0xe3f2": {
+   "name": "knk_adapt_hold_cnt",
+   "desc": "adaptive knock hold counter (reload cal 0x27DE)",
+   "conf": "med",
+   "e2": "0xe3c2",
+   "port": "operand"
+  },
+  "0xe2e2": {
+   "name": "knk_load_at_event",
+   "desc": "load byte captured at knock event",
+   "conf": "low",
+   "e2": "0xe2b2",
+   "port": "operand"
+  },
+  "0xe225": {
+   "name": "diag_cnt_e1f7",
+   "desc": "diagnostic/output-test counter A (saturating u8)",
+   "conf": "low",
+   "e2": "0xe1f7",
+   "port": "operand"
+  },
+  "0xe226": {
+   "name": "diag_cnt_e1f8",
+   "desc": "diagnostic/output-test counter B (saturating u8)",
+   "conf": "low",
+   "e2": "0xe1f8",
+   "port": "operand"
+  },
+  "0xe5bc": {
+   "name": "err_bad_param_cnt",
+   "desc": "bad-parameter sentinel counter (invalid dispatch arg)",
+   "conf": "med",
+   "e2": "0xe58a",
+   "port": "operand"
+  },
+  "0xe059": {
+   "name": "pwr_relay_mode",
+   "desc": "power/main-relay mode byte",
+   "conf": "low",
+   "e2": "0xe059",
+   "port": "operand"
+  },
+  "0xe015": {
+   "name": "ign_altmode_req_a",
+   "desc": "alt-ignition-mode request counter A (init cal 0x1732)",
+   "conf": "med",
+   "e2": "0xe015",
+   "port": "operand"
+  },
+  "0xe016": {
+   "name": "ign_altmode_req_b",
+   "desc": "alt-ignition-mode request counter B (init cal 0x1732)",
+   "conf": "med",
+   "e2": "0xe016",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "ign_altmode_timer",
+   "desc": "alt-ignition-mode elapsed timer (vs cal 0x28EA)",
+   "conf": "med",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xf68e": {
+   "name": "ign_altmode_state",
+   "desc": "alt-ignition-mode state (0/1/2)",
+   "conf": "med",
+   "e2": "0xf68e",
+   "port": "operand"
+  },
+  "0xe193": {
+   "name": "ign_altmode_dbnc",
+   "desc": "alt-mode output debounce counter (reload 3)",
+   "conf": "low",
+   "e2": "0xe168",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x1494": {
+   "name": "lam_cl_delay_a",
+   "desc": "closed-loop entry delay value A (E154)",
+   "conf": "med",
+   "e2": "0x1556",
+   "port": "operand"
+  },
+  "0x1495": {
+   "name": "lam_cl_delay_b",
+   "desc": "closed-loop entry delay value B (E154)",
+   "conf": "med",
+   "e2": "0x1557",
+   "port": "operand"
+  },
+  "0x14a0": {
+   "name": "lam_mean_rate_cal",
+   "desc": "mean-factor PT1 filter rate seed (E157)",
+   "conf": "med",
+   "e2": "0x1562",
+   "port": "operand"
+  },
+  "0x149e": {
+   "name": "lam_cl_guard_cal",
+   "desc": "closed-loop arm guard counter seed (E012)",
+   "conf": "low",
+   "e2": "0x1560",
+   "port": "operand"
+  },
+  "0x1548": {
+   "name": "lam_rear_kp",
+   "desc": "downstream O2 trim proportional gain",
+   "conf": "low",
+   "e2": "0x160a",
+   "port": "operand"
+  },
+  "0x154c": {
+   "name": "lam_rear_target_map",
+   "desc": "downstream O2 target map (load x RPM-axis 0x5AC7)",
+   "conf": "med",
+   "e2": "0x160e",
+   "port": "operand"
+  },
+  "0x15a5": {
+   "name": "lam_rear_learn_rate",
+   "desc": "rear integral -> learned offset transfer rate",
+   "conf": "low",
+   "e2": "0x1667",
+   "port": "operand"
+  },
+  "0x15a6": {
+   "name": "lam_rear_init_val",
+   "desc": "downstream-trim init value (E070)",
+   "conf": "low",
+   "e2": "0x1668",
+   "port": "operand"
+  },
+  "0x15a7": {
+   "name": "lam_rear_target_default",
+   "desc": "downstream target default (cal 0x0351.5 path)",
+   "conf": "low",
+   "e2": "0x1669",
+   "port": "operand"
+  },
+  "0x15b5": {
+   "name": "lam_o2_down_filt_coeff",
+   "desc": "downstream O2 filter coefficient (E3FE)",
+   "conf": "low",
+   "e2": "0x1677",
+   "port": "operand"
+  },
+  "0x2dc8": {
+   "name": "lam_rear_delay_max",
+   "desc": "max rear startup delay (E3F8 clamp when FD74.3)",
+   "conf": "low",
+   "e2": "0x2860",
+   "port": "operand"
+  },
+  "0x2dca": {
+   "name": "lam_rear_delay_clt_curve",
+   "desc": "rear startup delay vs coolant curve (E3F8)",
+   "conf": "med",
+   "e2": "0x2862",
+   "port": "operand"
+  },
+  "0x2d78": {
+   "name": "lam_cl_timer_max",
+   "desc": "closed-loop active-time counter cap (E3F0)",
+   "conf": "med",
+   "e2": "0x2810",
+   "port": "operand"
+  },
+  "0x2dc0": {
+   "name": "lam_rear_trim_lim_lo_a",
+   "desc": "downstream trim lower limit (FD40.12=0,FD2C.4=0)",
+   "conf": "low",
+   "e2": "0x2858",
+   "port": "operand"
+  },
+  "0x2dc6": {
+   "name": "lam_rear_trim_lim_hi_a",
+   "desc": "downstream trim upper limit (FD40.12=0,FD2C.4=0)",
+   "conf": "low",
+   "e2": "0x285e",
+   "port": "operand"
+  },
+  "0x2dc2": {
+   "name": "lam_rear_trim_lim_hi_b",
+   "desc": "downstream trim upper limit (FD40.12 path)",
+   "conf": "low",
+   "e2": "0x285a",
+   "port": "operand"
+  },
+  "0x2dc4": {
+   "name": "lam_rear_trim_lim_lo_b",
+   "desc": "downstream trim lower limit (FD40.12 path)",
+   "conf": "low",
+   "e2": "0x285c",
+   "port": "operand"
+  },
+  "0x2ddc": {
+   "name": "lam_rear_trim_lim_lo_c",
+   "desc": "downstream trim lower limit (FD2C.4 path)",
+   "conf": "low",
+   "e2": "0x2874",
+   "port": "operand"
+  },
+  "0x2dde": {
+   "name": "lam_rear_trim_lim_hi_c",
+   "desc": "downstream trim upper limit (FD2C.4 path)",
+   "conf": "low",
+   "e2": "0x2876",
+   "port": "operand"
+  },
+  "0x2de0": {
+   "name": "lam_rear_offset_forced",
+   "desc": "forced learned offset value (cal 0x0351.6 set)",
+   "conf": "low",
+   "e2": "0x2878",
+   "port": "operand"
+  },
+  "0x1670": {
+   "name": "ign_altmode_arm_count",
+   "desc": "alt-ignition-mode request arm count (E015/E016)",
+   "conf": "med",
+   "e2": "0x1732",
+   "port": "operand"
+  },
+  "0x2e52": {
+   "name": "ign_altmode_time_thresh",
+   "desc": "alt-ignition-mode timer threshold (E438)",
+   "conf": "med",
+   "e2": "0x28ea",
+   "port": "operand"
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "functions": {
+  "0x114cd4": {"name": "isr_xp3_inj_prime", "desc": "injection-prime ISR, XP3 (trap 0x43) in E3 (E2 XP1 0x114CEA); state list 0x110612; replaces port name isr_xp1_inj_prime", "conf": "high"},
+  "0x114db0": {"name": "isr_xp3_prime_state1", "desc": "prime state at ref tooth: opens injectors per FDC8, FDC6.9/.10, byte 0xFDBA=0x0F (E2 0x114DC6); replaces isr_xp1_prime_state1", "conf": "med"},
+  "0x114df6": {"name": "isr_xp3_prime_state2", "desc": "prime end state: injector pins high unless FDCA.8-11 (E2 0x114E0C); replaces isr_xp1_prime_state2", "conf": "med"},
+  "0x114e20": {"name": "isr_xp3_prime_reti_thunk", "desc": "terminal state of prime list 0x110612: jmpr 0x114E22; replaces isr_xp1_prime_reti_thunk", "conf": "high"},
+  "0x114e22": {"name": "isr_xp3_prime_reti", "desc": "pop PSW/CP, reti for the XP3 prime states; replaces isr_xp1_prime_reti", "conf": "high"},
+  "0x115996": {"name": "out_ign_b_state_exit", "desc": "coil-B state epilogue: pop MDH/MDL/MDC, jmpr 0x1159C6 (CC2 ISR exit); replaces wrong port name os_isr_restore_psw (it does not restore PSW)", "conf": "high"},
+  "0x117d3e": {"name": "hw_ign_outputs_init", "desc": "coil pins P2.1/P2.2 low push-pull, CC1/CC2 idle compares, CC1IC/CC2IC/CC8IC/CC9IC levels, CCM0/CCM2 cleared (E2 0x117D78); Ghidra export shows FUN_117d3e with 1 instruction", "conf": "high"},
+  "0x118756": {"name": "init_hw_variant_probe", "desc": "new in E3, first call of init_main: if ESFR 0xF108 bits1-2 == 0 sets FD56.2, ADDRSEL2=0x1083 (window 0x108000, over the cal area) and RAM-tests 0x10FFF0/0x10FFFE (0x5555+0x5555=0xAAAA, else hang); FD56.2 = calibration-overlay/CCP-capable hardware", "conf": "med"}
+ },
+ "ram": {
+  "0xfdaa": {"name": "os_task2_pending", "desc": "new in E3: pending mask of the second (lower-priority) OS task group, tasks 16-31 of table 0x1106A6; bit15 -> 0x11BDB4, bit14 -> 0x120ED2; dispatched by os_scheduler_loop after FD00 is empty", "conf": "high"},
+  "0xfdac": {"name": "os_task2_enable", "desc": "new in E3: enable mask of the second task group, set to 0xFFFF by os_init_alarms 0x118216", "conf": "high"},
+  "0xfdae": {"name": "os_task2_overrun", "desc": "new in E3: overrun mask of the second task group (bor FDAE.n, FDAA.n before re-activation at 0x11C602/0x11D356)", "conf": "high"}
+ },
+ "cal": {
+  "0x2900": {"name": "ign_spark_cut_test_cfg", "desc": "spark-cut test bytes 0x2900..0x2903 read by both coil ISRs (E2 cal 0x23E2..0x23E5, values 00 00 00 FF unchanged)", "conf": "med"},
+  "0x005f": {"name": "sync_nocam_phase_enable", "desc": "no-cam phase guess enable read by isr_cc0_knock_window (E2 cal 0x025F, value 0x01)", "conf": "med"}
+ }
+}

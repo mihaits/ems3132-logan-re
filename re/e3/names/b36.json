@@ -1,0 +1,617 @@
+{
+ "functions": {
+  "0x13ccc4": {
+   "name": "vss_aux_chan_enable",
+   "desc": "enable aux-speed capture channel (CC4/20/30) at power-on, gated by ac_option_bits.0",
+   "conf": "low",
+   "e2": "0x13c182",
+   "port": "gap"
+  },
+  "0x13cd68": {
+   "name": "vss_aux_init",
+   "desc": "init aux-speed detection state and select active capture channel from FDD6 bits",
+   "conf": "low",
+   "e2": "0x13c1cc",
+   "port": "gap"
+  },
+  "0x13ce5c": {
+   "name": "vss_aux_disable",
+   "desc": "disable all three aux-speed capture channels (shutdown list)",
+   "conf": "low",
+   "e2": "0x13c25c",
+   "port": "gap"
+  },
+  "0x13ceda": {
+   "name": "vss_aux_scan_task",
+   "desc": "100 ms driver that steps the aux-speed channel-detection state machine",
+   "conf": "med",
+   "e2": "0x13c28e",
+   "port": "callseq"
+  },
+  "0x13d000": {
+   "name": "vss_aux_signal_monitor",
+   "desc": "8 ms: process captured aux-speed periods, compute variation, set/clear DTC 0xB",
+   "conf": "med",
+   "e2": "0x13c328",
+   "port": "callseq"
+  },
+  "0x13d20a": {
+   "name": "vss_aux_plausibility",
+   "desc": "correlate aux-input period against CC6 vehicle-speed period to lock a channel",
+   "conf": "low",
+   "e2": "0x13c530",
+   "port": "neighbour"
+  },
+  "0x13d332": {
+   "name": "vss_aux_detect_reset",
+   "desc": "reset aux-speed detection min/max and sample counters",
+   "conf": "med",
+   "e2": "0x13c634",
+   "port": "neighbour"
+  },
+  "0x13d356": {
+   "name": "idle_aux_load_clear_a",
+   "desc": "wrapper: clear idle aux-load air (E588)",
+   "conf": "high",
+   "e2": "0x13c650",
+   "port": "callseq"
+  },
+  "0x13d35c": {
+   "name": "idle_aux_load_clear_b",
+   "desc": "wrapper: clear idle aux-load air (E588)",
+   "conf": "high",
+   "e2": "0x13c656",
+   "port": "callseq"
+  },
+  "0x13d362": {
+   "name": "os_nop_stub_13c65c",
+   "desc": "empty stub (single RET), placeholder in init list",
+   "conf": "high",
+   "e2": "0x13c65c",
+   "port": "neighbour"
+  },
+  "0x13d364": {
+   "name": "idle_aux_load_clear_c",
+   "desc": "wrapper: clear idle aux-load air (E588)",
+   "conf": "high",
+   "e2": "0x13c65e",
+   "port": "neighbour"
+  },
+  "0x13d36a": {
+   "name": "idle_aux_load_reset",
+   "desc": "clear FDD6.5 (idle aux-load request flag)",
+   "conf": "med",
+   "e2": "0x13c664",
+   "port": "callseq"
+  },
+  "0x13d36e": {
+   "name": "idle_aux_load_input",
+   "desc": "P2.9 accessory input -> idle-air feedforward term E588",
+   "conf": "med",
+   "e2": "0x13c668",
+   "port": "hash_L2"
+  },
+  "0x13d3a0": {
+   "name": "idle_aux_load_clear",
+   "desc": "set idle aux-load air term E588 = 0",
+   "conf": "high",
+   "e2": "0x13c69a",
+   "port": "neighbour"
+  },
+  "0x11ef3e": {
+   "name": "diag_capture_block6",
+   "desc": "dead code (no callers): walks capture descriptor list at cal 0x1f8",
+   "conf": "high",
+   "e2": "0x13c754",
+   "port": "hash_L2"
+  },
+  "0x11ef4c": {
+   "name": "diag_capture_walk",
+   "desc": "walk a cal descriptor list, copy each referenced RAM byte into the cal mirror, set status",
+   "conf": "low",
+   "e2": "0x13c762",
+   "port": "neighbour"
+  },
+  "0x13d3e2": {
+   "name": "immo_response_check",
+   "desc": "compare received key words (args) against computed response E5F0/E5F2",
+   "conf": "low",
+   "e2": "0x13c7d0",
+   "port": "neighbour"
+  },
+  "0x13d3f6": {
+   "name": "immo_response_compute",
+   "desc": "compute expected immobilizer response words E5F0/E5F2/E5EE (crypto, documented at purpose level only)",
+   "conf": "med",
+   "e2": "0x13c7e4",
+   "port": "hash_L1"
+  },
+  "0x13d82c": {
+   "name": "immo_byte_add",
+   "desc": "non-saturating 8-bit add helper used by immo response computation",
+   "conf": "high",
+   "e2": "0x13cc1a",
+   "port": "hash_L0"
+  },
+  "0x13d83c": {
+   "name": "immo_mod256",
+   "desc": "modular-reduce helper (treats 0 as 256) used by immo response computation",
+   "conf": "high",
+   "e2": "0x13cc2a",
+   "port": "hash_L0"
+  },
+  "0x13d870": {
+   "name": "immo_gf_mul",
+   "desc": "GF(256) multiply primitive (reduction poly 0x69) used by immo response computation",
+   "conf": "high",
+   "e2": "0x13cc5e",
+   "port": "hash_L0"
+  },
+  "0x13d8ae": {
+   "name": "immo_auth_task",
+   "desc": "driving-authorization / learn state machine with EEPROM-emulation counter writes",
+   "conf": "med",
+   "e2": "0x13cc9c",
+   "port": "hash_L2"
+  },
+  "0x13da14": {
+   "name": "immo_auth_count_reset",
+   "desc": "zero auth counter E797 and adapt-block index on EEPROM init",
+   "conf": "high",
+   "e2": "0x13ce02",
+   "port": "hash_L2"
+  },
+  "0x13da22": {
+   "name": "immo_auth_flag_clear",
+   "desc": "clear engine_authorize_flags.2, set handshake bytes E7A4=1/E7A5=2",
+   "conf": "med",
+   "e2": "0x13ce10",
+   "port": "hash_L0"
+  },
+  "0x13da32": {
+   "name": "immo_auth_count_inc",
+   "desc": "increment auth attempt counter E797 (bounded by cal 0x300d)",
+   "conf": "med",
+   "e2": "0x13ce20",
+   "port": "hash_L2"
+  },
+  "0x13da72": {
+   "name": "immo_auth_level_eval",
+   "desc": "derive authorization level from EEPROM record, set FD52.5 if >= cal 0x300d",
+   "conf": "med",
+   "e2": "0x13ce60",
+   "port": "hash_L2"
+  },
+  "0x13dab8": {
+   "name": "immo_auth_count_dec",
+   "desc": "decrement auth counter E797 by cal 0x300e (recovery), clamp at 0",
+   "conf": "high",
+   "e2": "0x13cea6",
+   "port": "hash_L1"
+  },
+  "0x13dad2": {
+   "name": "immo_auth_count_clear",
+   "desc": "set auth counter E797 = 0",
+   "conf": "high",
+   "e2": "0x13cec0",
+   "port": "hash_L0"
+  },
+  "0x13dad8": {
+   "name": "immo_auth_state_check",
+   "desc": "plausibility check of handshake bytes E7A4/E7A5 against authorize flag",
+   "conf": "med",
+   "e2": "0x13cec6",
+   "port": "hash_L0"
+  },
+  "0x13db0e": {
+   "name": "immo_auth_grant",
+   "desc": "write authorization record to EEPROM emulation and set granted state",
+   "conf": "med",
+   "e2": "0x13cefc",
+   "port": "hash_L0"
+  },
+  "0x13db64": {
+   "name": "immo_eep_record_valid",
+   "desc": "check active EEPROM-emulation record word at +4 matches the +8 copy",
+   "conf": "med",
+   "e2": "0x13cf52",
+   "port": "hash_L1"
+  },
+  "0x13dba0": {
+   "name": "immo_auth_set_granted",
+   "desc": "set engine_authorize_flags.2, handshake E7A4=2/E7A5=3, call os_reset_clean",
+   "conf": "med",
+   "e2": "0x13cf8e",
+   "port": "hash_L0"
+  },
+  "0x13dbb4": {
+   "name": "immo_secret_shadow_init",
+   "desc": "on EEPROM init zero E620-E625 and store complement E626-E62B, set immo_disabled_authorize.0",
+   "conf": "med",
+   "e2": "0x13cfa2",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xf6f7": {
+   "name": "crank_freq_ring_idx",
+   "desc": "write index of frequency-capture ring 0xF89E[8] (CC4/20/30)",
+   "conf": "med",
+   "e2": "0x00f6f7",
+   "port": "operand"
+  },
+  "0xe2c7": {
+   "name": "vss_aux_ring_rd_idx",
+   "desc": "read index into the aux-speed capture ring (working copy of F6F7)",
+   "conf": "med",
+   "e2": "0x00e298",
+   "port": "operand"
+  },
+  "0xe5b2": {
+   "name": "vss_aux_period",
+   "desc": "latest captured aux-speed input period",
+   "conf": "med",
+   "e2": "0x00e580",
+   "port": "operand"
+  },
+  "0xe5b4": {
+   "name": "vss_aux_period_prev",
+   "desc": "previous captured aux-speed period",
+   "conf": "med",
+   "e2": "0x00e582",
+   "port": "operand"
+  },
+  "0xe5b6": {
+   "name": "vss_aux_period_var",
+   "desc": "relative period variation (|new-prev|*k/prev)",
+   "conf": "med",
+   "e2": "0x00e584",
+   "port": "operand"
+  },
+  "0xe5b8": {
+   "name": "vss_aux_var_filt",
+   "desc": "filtered aux-speed period variation (lerp, cal 0x2357)",
+   "conf": "med",
+   "e2": "0x00e586",
+   "port": "operand"
+  },
+  "0xe069": {
+   "name": "vss_aux_sample_timer",
+   "desc": "aux-speed sample reload counter (0x1f)",
+   "conf": "low",
+   "e2": "0x00e069",
+   "port": "operand"
+  },
+  "0xe04a": {
+   "name": "vss_aux_var_fault_timer",
+   "desc": "variation-fault debounce timer (reload cal 0x2358)",
+   "conf": "low",
+   "e2": "0x00e04a",
+   "port": "operand"
+  },
+  "0xe02e": {
+   "name": "vss_aux_timer1",
+   "desc": "aux-speed state timer (reload cal 0x2355)",
+   "conf": "low",
+   "e2": "0x00e02e",
+   "port": "operand"
+  },
+  "0xe02f": {
+   "name": "vss_aux_timer2",
+   "desc": "aux-speed state timer (reload cal 0x2356)",
+   "conf": "low",
+   "e2": "0x00e02f",
+   "port": "operand"
+  },
+  "0xe2c1": {
+   "name": "vss_aux_ratio",
+   "desc": "aux-freq / vehicle-speed ratio byte (plausibility)",
+   "conf": "med",
+   "e2": "0x00e293",
+   "port": "operand"
+  },
+  "0xe2bf": {
+   "name": "vss_aux_ratio_min",
+   "desc": "min observed aux ratio over the window (init 0xff)",
+   "conf": "med",
+   "e2": "0x00e291",
+   "port": "operand"
+  },
+  "0xe2c0": {
+   "name": "vss_aux_ratio_max",
+   "desc": "max observed aux ratio over the window",
+   "conf": "med",
+   "e2": "0x00e292",
+   "port": "operand"
+  },
+  "0xe2c2": {
+   "name": "vss_aux_chan_idx",
+   "desc": "channel index being tested during detection (0/1/2)",
+   "conf": "med",
+   "e2": "0x00e294",
+   "port": "operand"
+  },
+  "0xe2c3": {
+   "name": "vss_aux_settle_cnt",
+   "desc": "settle sample counter before plausibility runs",
+   "conf": "med",
+   "e2": "0x00e295",
+   "port": "operand"
+  },
+  "0xe2c4": {
+   "name": "vss_aux_match_cnt",
+   "desc": "count of in-window samples for channel lock",
+   "conf": "med",
+   "e2": "0x00e296",
+   "port": "operand"
+  },
+  "0xe2c5": {
+   "name": "vss_aux_chan_active",
+   "desc": "currently armed capture channel (0xff = none)",
+   "conf": "med",
+   "e2": "0x00e297",
+   "port": "operand"
+  },
+  "0xe2fb": {
+   "name": "vss_aux_speed_index",
+   "desc": "byte axis index derived from vehicle speed (vss*3-30, clamped)",
+   "conf": "med",
+   "e2": "0x00e2cb",
+   "port": "operand"
+  },
+  "0xe5ba": {
+   "name": "idle_aux_load_air",
+   "desc": "idle-air feedforward term from P2.9 accessory input (<<6 scaled)",
+   "conf": "med",
+   "e2": "0x00e588",
+   "port": "operand"
+  },
+  "0xe50a": {
+   "name": "diag_capture_countdown",
+   "desc": "capture-driver down-counter (dormant feature)",
+   "conf": "low",
+   "e2": "0x00e4d8",
+   "port": "operand"
+  },
+  "0xe79e": {
+   "name": "immo_seed",
+   "desc": "immobilizer challenge seed / running state word",
+   "conf": "med",
+   "e2": "0x00e79e",
+   "port": "operand"
+  },
+  "0xe5e2": {
+   "name": "immo_challenge_buf",
+   "desc": "immobilizer challenge buffer (6+ bytes from timer/sensors)",
+   "conf": "med",
+   "e2": "0x00e5e2",
+   "port": "operand"
+  },
+  "0xe5ee": {
+   "name": "immo_response_c",
+   "desc": "immobilizer computed response word (part 3)",
+   "conf": "low",
+   "e2": "0x00e5ee",
+   "port": "operand"
+  },
+  "0xe5f0": {
+   "name": "immo_response",
+   "desc": "immobilizer expected response (low word)",
+   "conf": "med",
+   "e2": "0x00e5f0",
+   "port": "operand"
+  },
+  "0xe5f2": {
+   "name": "immo_response_hi",
+   "desc": "immobilizer expected response (nibble/high part)",
+   "conf": "low",
+   "e2": "0x00e5f2",
+   "port": "operand"
+  },
+  "0xe5f4": {
+   "name": "immo_keyblock",
+   "desc": "immobilizer key/working block (E5F4..E607)",
+   "conf": "low",
+   "e2": "0x00e5f4",
+   "port": "operand"
+  },
+  "0xe2c8": {
+   "name": "immo_integrity_flags",
+   "desc": "immo integrity/tamper flags: bit1 mismatch, bit0 learned-ok",
+   "conf": "med",
+   "e2": "0x00e299",
+   "port": "operand"
+  },
+  "0xe60b": {
+   "name": "immo_status_flags",
+   "desc": "immobilizer/authorization status bit field (widely used)",
+   "conf": "low",
+   "e2": "0x00e60b",
+   "port": "operand"
+  },
+  "0xe620": {
+   "name": "immo_secret_shadow",
+   "desc": "6-byte immo shadow value (E620-E625)",
+   "conf": "med",
+   "e2": "0x00e620",
+   "port": "operand"
+  },
+  "0xe626": {
+   "name": "immo_secret_shadow_cpl",
+   "desc": "bitwise complement copy of the immo shadow (E626-E62B)",
+   "conf": "med",
+   "e2": "0x00e626",
+   "port": "operand"
+  },
+  "0xe797": {
+   "name": "immo_auth_counter",
+   "desc": "driving-authorization attempt counter (EEPROM-backed)",
+   "conf": "med",
+   "e2": "0x00e797",
+   "port": "operand"
+  },
+  "0xe7a4": {
+   "name": "immo_auth_state_a",
+   "desc": "immo authorization handshake byte A",
+   "conf": "low",
+   "e2": "0x00e7a4",
+   "port": "operand"
+  },
+  "0xe7a5": {
+   "name": "immo_auth_state_b",
+   "desc": "immo authorization handshake byte B",
+   "conf": "low",
+   "e2": "0x00e7a5",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x2292": {
+   "name": "vss_aux_speed_lo_invalid",
+   "desc": "vehicle speed <= this disables aux detection (0xff here = always, dormant)",
+   "conf": "med",
+   "e2": "0x234c",
+   "port": "operand"
+  },
+  "0x2293": {
+   "name": "vss_aux_speed_hi_invalid",
+   "desc": "vehicle speed >= this disables aux detection",
+   "conf": "med",
+   "e2": "0x234d",
+   "port": "operand"
+  },
+  "0x2294": {
+   "name": "vss_aux_nvratio_max",
+   "desc": "max N/V ratio for aux detection",
+   "conf": "med",
+   "e2": "0x234e",
+   "port": "operand"
+  },
+  "0x2295": {
+   "name": "vss_aux_ratio_mul",
+   "desc": "multiplier in freq/speed ratio (muldiv numerator)",
+   "conf": "med",
+   "e2": "0x234f",
+   "port": "operand"
+  },
+  "0x2296": {
+   "name": "vss_aux_ratio_win_lo",
+   "desc": "lower bound of valid aux ratio window",
+   "conf": "med",
+   "e2": "0x2350",
+   "port": "operand"
+  },
+  "0x2297": {
+   "name": "vss_aux_ratio_win_hi",
+   "desc": "upper bound of valid aux ratio window",
+   "conf": "med",
+   "e2": "0x2351",
+   "port": "operand"
+  },
+  "0x2298": {
+   "name": "vss_aux_min_factor",
+   "desc": "factor applied to ratio_min (>>4) for channel-lock compare",
+   "conf": "med",
+   "e2": "0x2352",
+   "port": "operand"
+  },
+  "0x2299": {
+   "name": "vss_aux_min_samples",
+   "desc": "minimum in-window samples before channel lock",
+   "conf": "med",
+   "e2": "0x2353",
+   "port": "operand"
+  },
+  "0x229a": {
+   "name": "vss_aux_speed_enable",
+   "desc": "vehicle speed above this enables aux signal monitoring (0x17=23)",
+   "conf": "med",
+   "e2": "0x2354",
+   "port": "operand"
+  },
+  "0x229b": {
+   "name": "vss_aux_timer1_reload",
+   "desc": "reload for vss_aux_timer1 E02E (0xdc)",
+   "conf": "low",
+   "e2": "0x2355",
+   "port": "operand"
+  },
+  "0x229c": {
+   "name": "vss_aux_timer2_reload",
+   "desc": "reload for vss_aux_timer2 E02F (0xe3)",
+   "conf": "low",
+   "e2": "0x2356",
+   "port": "operand"
+  },
+  "0x229d": {
+   "name": "vss_aux_var_filter_k",
+   "desc": "lerp coefficient for variation filter (<<8), 0xda",
+   "conf": "med",
+   "e2": "0x2357",
+   "port": "operand"
+  },
+  "0x229e": {
+   "name": "vss_aux_var_fault_reload",
+   "desc": "reload for variation fault timer E04A (0x05)",
+   "conf": "low",
+   "e2": "0x2358",
+   "port": "operand"
+  },
+  "0x229f": {
+   "name": "vss_aux_var_speed_min",
+   "desc": "min vehicle speed for variation evaluation (0x06)",
+   "conf": "low",
+   "e2": "0x2359",
+   "port": "operand"
+  },
+  "0x22a0": {
+   "name": "idle_aux_load_air_a",
+   "desc": "idle aux-load air value (FD24.2 clear path), 0x0c",
+   "conf": "med",
+   "e2": "0x235a",
+   "port": "operand"
+  },
+  "0x22a1": {
+   "name": "idle_aux_load_air_b",
+   "desc": "idle aux-load air value (FD24.2 set path), 0xd8",
+   "conf": "med",
+   "e2": "0x235b",
+   "port": "operand"
+  },
+  "0x34a8": {
+   "name": "vss_aux_period_max",
+   "desc": "max aux-input period before DTC 0xB (word 0x57e4)",
+   "conf": "med",
+   "e2": "0x2f3e",
+   "port": "operand"
+  },
+  "0x34cc": {
+   "name": "vss_aux_var_enable",
+   "desc": "period threshold enabling variation calc (0 here = disabled)",
+   "conf": "med",
+   "e2": "0x2f62",
+   "port": "operand"
+  },
+  "0x3f8d": {
+   "name": "immo_auth_count_max",
+   "desc": "max driving-authorization attempt count (0x05)",
+   "conf": "med",
+   "e2": "0x300d",
+   "port": "operand"
+  },
+  "0x3f8e": {
+   "name": "immo_auth_count_dec",
+   "desc": "authorization counter decrement step (0x02)",
+   "conf": "med",
+   "e2": "0x300e",
+   "port": "operand"
+  },
+  "0x013a": {
+   "name": "diag_capture_option",
+   "desc": "option byte; bit0 selects capture-descriptor mode (0x02, bit0=0 here)",
+   "conf": "low",
+   "e2": "0x033d",
+   "port": "operand"
+  }
+ }
+}

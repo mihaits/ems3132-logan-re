@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+functions	0x129640	stub_ret_129640	no match
+ram	0xe58c	ign_antijerk_scratch_e58c	no match
+ram	0xe58e	ign_antijerk_scratch_e58e	no match

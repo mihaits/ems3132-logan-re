@@ -1,0 +1,5 @@
+section	e2_addr	name	reason
+ram	0xfd62	ign_coil_a_flags	no match
+ram	0xfd66	inj_mode_flags	no match
+cal	0x23e3	ign_spark_cut_test_1	no match
+cal	0x23e4	ign_spark_cut_test_2	no match

@@ -1,0 +1,5 @@
+section	e2_addr	name	reason
+cal	0x0318	crank_phase_lam_lo	no match
+cal	0x036e	lam_purge_learn_min_time	no match
+cal	0x036f	lam_purge_learn_max_time	no match
+cal	0x039a	lam_purge_run_rpm32_hyst	no match

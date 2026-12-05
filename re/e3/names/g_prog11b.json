@@ -1,0 +1,88 @@
+{
+ "functions": {
+  "0x12214a": {
+   "name": "kwp_find_service",
+   "desc": "scans the 12-entry KWP2000 service dispatch table @0x1117f8 (stride 6) for a matching SID",
+   "conf": "high",
+   "e2": "0x122a44",
+   "port": "hash_L1"
+  },
+  "0x1221c2": {
+   "name": "kwp_rdbli_find",
+   "desc": "readDataByLocalIdentifier: validates localId via range table 0x111a1c then searches descriptor table 0x111840",
+   "conf": "high",
+   "e2": "0x122abc",
+   "port": "hash_L1"
+  },
+  "0x12239c": {
+   "name": "kwp_rdbli_respond",
+   "desc": "builds readDataByLocalIdentifier response from the 0x111840 descriptor (dataptr16,len) via 0x122bd4",
+   "conf": "med",
+   "e2": "0x122c96",
+   "port": "hash_L1"
+  },
+  "0x11fe40": {
+   "name": "kwp_mem_range_check",
+   "desc": "validates a read/writeMemoryByAddress range against RAM region table 0x111a28 (9) or flash table 0x111a70 (4)",
+   "conf": "high",
+   "e2": "0x124272",
+   "port": "hash_L1"
+  },
+  "0x123860": {
+   "name": "kwp_resp_dispatch",
+   "desc": "scans positive-response/session dispatch table 0x111a90 (8x {sid,subfn,ptr32}) for kwp_resp_sid",
+   "conf": "high",
+   "e2": "0x124342",
+   "port": "hash_L2"
+  },
+  "0x122b0c": {
+   "name": "kwp_write_data",
+   "desc": "writeDataByLocalIdentifier (SID 0x3b) handler; uses sub-table 0x111900",
+   "conf": "med",
+   "e2": "0x123406",
+   "port": "hash_L2"
+  },
+  "0x122d3a": {
+   "name": "kwp_svc_11",
+   "desc": "SID 0x11 (ecuReset/comms) handler; uses sub-table 0x111910",
+   "conf": "med",
+   "e2": "0x123634",
+   "port": "hash_L1"
+  },
+  "0x122e0c": {
+   "name": "kwp_start_routine",
+   "desc": "startRoutineByLocalIdentifier (SID 0x31) handler; uses 10-byte sub-table 0x111930",
+   "conf": "med",
+   "e2": "0x123706",
+   "port": "hash_L1"
+  },
+  "0x122f1c": {
+   "name": "kwp_stop_routine",
+   "desc": "stopRoutineByLocalIdentifier (SID 0x32) handler; uses sub-table 0x11196c",
+   "conf": "med",
+   "e2": "0x123816",
+   "port": "hash_L1"
+  },
+  "0x122fd6": {
+   "name": "kwp_io_control",
+   "desc": "inputOutputControlByLocalIdentifier (SID 0x30) handler; uses map 0x111974 -> descriptor pool 0x111ec6",
+   "conf": "med",
+   "e2": "0x1238d0",
+   "port": "hash_L1"
+  },
+  "0x128378": {
+   "name": "out_fault_apply",
+   "desc": "loops 22 records of fault-reaction table 0x111b42 (stride 0x22) and masks output words",
+   "conf": "high",
+   "e2": "0x12875c",
+   "port": "hash_L1"
+  },
+  "0x1283c4": {
+   "name": "fault_react",
+   "desc": "evaluates fault-reaction table 0x111b42, sets/clears status bits and logs DTCs via 0x12a1a4",
+   "conf": "high",
+   "e2": "0x1287a8",
+   "port": "hash_L2"
+  }
+ }
+}

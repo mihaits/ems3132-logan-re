@@ -1,0 +1,14 @@
+#e3_addr	routine	e2_addr
+13efa4	rowaxis_b	13e372
+13f048	rowaxis_w	13e416
+13f1a8	rowaxis_bi	13e576
+13eff4	colaxis_b	13e3c2
+13f096	map1d_b	13e464
+13f0b2	map1d_w	13e480
+13f0cc	map2d_b	13e49a
+13f11a	map2d_w	13e4e8
+13f1f8	map1d_w_noint	13e59c
+13e746	row_restore	13db24
+13e764	row_save	13db42
+13e65a	eq1d_b	13da38
+13e69a	eq2d_b	13da78

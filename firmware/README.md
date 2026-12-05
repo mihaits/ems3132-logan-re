@@ -6,7 +6,7 @@ be taken before any modification (see `../projects/dumper_flasher/`).
 
 | Folder | Contents |
 | --- | --- |
-| `extracted/` | the three full 256 KB images; **`logan16_S110140011A_E2_full.bin` is the one analysed in `../re/`** |
+| `extracted/` | the three full 256 KB images; **`logan16_S110140023A_E3_full.bin` (the owner's version) is analysed in `../re/e3/`**, `logan16_S110140011A_E2_full.bin` in `../re/e2/` |
 | `archives/` | the original .rar downloads of those images |
 | `reference/` | three stock 32 KB calibration-only files (E2/E3/E4), used for cross-checking |
 
@@ -41,6 +41,8 @@ Hardware ID strings: E2 `S120161004A2S110140011A…` and E3 `S120161004A5S110140
 
 
 ## Ghidra setup (machine-specific)
+
+- Linux (current): Ghidra 12.2 in `~/tools/ghidra_12.2_PUBLIC` with the keyhana C166 module v1.2.4 (in `Ghidra/Extensions/`) and Temurin JDK 25.0.5.1 in `~/tools/jdk-25.0.5.1+2`; project `~/tools/ghidra-projects/logan_ems3132` with programs `E2.bin` and `E3.bin`, built by `../re/tools/ghidra/run.sh --import <image> <program>`. Windows (original E2 work):
 
 - Ghidra 12.2 in `C:\Users\mihai\tools\ghidra_12.2_PUBLIC`, with the keyhana C166 module v1.2.4 and a portable JDK 25 (`C:\Users\mihai\tools\jdk-25.0.5.1+2`, set in `support\launch.properties`).
 - Project `C:\Users\mihai\tools\ghidra-projects\logan_ems3132`: E2 and E3 images, language `C166:CS:LE:16:default`, base 0x100000, set up by `SetupEMS3132.java` (copy of all Ghidra scripts in `../re/tools/ghidra/`) (segment-0 mirror, DPP values, vector labels).

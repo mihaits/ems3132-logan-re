@@ -1,0 +1,3 @@
+section	e2_addr	name	reason
+functions	0x1102bc	isr_vec2b_s0r_dead	no match
+functions	0x110300	isr_vec3c_cc28	no match

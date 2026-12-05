@@ -1,0 +1,449 @@
+{
+ "functions": {
+  "0x11bca8": {
+   "name": "diag_seq_level_ramp",
+   "desc": "[low/diag] sequence engine: ramp counter 0xF6A4 toward flash target 0x110891 by cal 0x2fc8, drive 2-stage level 0xF7A8 (0x10->0x20) and run opcode handler 11ba92",
+   "conf": "low",
+   "e2": "0x11bbcc",
+   "port": "hash_L1"
+  },
+  "0x11bd2a": {
+   "name": "diag_seq_event_1c",
+   "desc": "[low/diag] sequence engine exit step: emit event 0x1c via 11a134, call 11ba62(0x6e), clear phase 0xF7BE",
+   "conf": "low",
+   "e2": "0x11bc4e",
+   "port": "hash_L1"
+  },
+  "0x11bd48": {
+   "name": "diag_cnt_decay_floor",
+   "desc": "[low/diag] decay an NVM event counter (RAM 0xE634.. region, mis-resolved as cal) down toward floor cal 0x2fcd by step cal 0x2fce",
+   "conf": "low",
+   "e2": "0x11bc6c",
+   "port": "hash_L1"
+  },
+  "0x11bd72": {
+   "name": "os_task11_kline",
+   "desc": "[high/os] task bit11: boot K-line protocol service [0x212]=0x1E0C (reused)",
+   "conf": "high",
+   "e2": "0x11bc96",
+   "port": "hash_L0"
+  },
+  "0x11bd84": {
+   "name": "os_boot_svc_216",
+   "desc": "[med/os] calls boot service [0x216] 4 ms K-line housekeeping (reused)",
+   "conf": "med",
+   "e2": "0x11bca8",
+   "port": "hash_L0"
+  },
+  "0x11bd96": {
+   "name": "kline_proto_flags_clear",
+   "desc": "[med/os] clears bits 0..3 of kline_proto_flags; called by 4 ms hook chain 13dbe8",
+   "conf": "med",
+   "e2": "0x11bcba",
+   "port": "hash_L0"
+  },
+  "0x11bda0": {
+   "name": "os_wdt_reset_cnt_clear",
+   "desc": "[med/os] 0xE630=0 (reused)",
+   "conf": "med",
+   "e2": "0x11bcc4",
+   "port": "hash_L0"
+  },
+  "0x11d214": {
+   "name": "isr_trap64_fatal_reset",
+   "desc": "[high/crank_isr] store error 0xE631, software reset (reused)",
+   "conf": "high",
+   "e2": "0x11bcca",
+   "port": "hash_L0"
+  },
+  "0x11d22c": {
+   "name": "isr_pad_ret_1",
+   "desc": "[low/os] 2-byte RET pad between trap handlers (alignment)",
+   "conf": "low",
+   "e2": "0x11bce2",
+   "port": "neighbour"
+  },
+  "0x11d22e": {
+   "name": "isr_trap65_fatal_reset",
+   "desc": "[high/crank_isr] store error 0xE62E, software reset (reused)",
+   "conf": "high",
+   "e2": "0x11bce4",
+   "port": "neighbour"
+  },
+  "0x11d248": {
+   "name": "isr_trap66_fatal_reset",
+   "desc": "[high/crank_isr] store error 0xE62F, software reset (reused)",
+   "conf": "high",
+   "e2": "0x11bcfe",
+   "port": "neighbour"
+  },
+  "0x11e000": {
+   "name": "init_clear_flags_fd6c",
+   "desc": "[med/os] clears flag bytes 0xFD6C..0xFD7B (reused)",
+   "conf": "med",
+   "e2": "0x120000",
+   "port": "hash_L1"
+  },
+  "0x11e03e": {
+   "name": "ac_module_init",
+   "desc": "[med/sensors_idle_ac] A/C power-on init: clear FD6C.15, E030=cal 0x28f, clear FD12.15, reset clutch/flag state",
+   "conf": "low",
+   "e2": "0x12003e",
+   "port": "neighbour"
+  },
+  "0x11e056": {
+   "name": "ac_module_reset",
+   "desc": "[med/sensors_idle_ac] A/C module reset (list2 path): as ac_module_init plus clears fan stage/timer",
+   "conf": "med",
+   "e2": "0x120054",
+   "port": "callseq"
+  },
+  "0x11e076": {
+   "name": "ac_module_reset2",
+   "desc": "[med/sensors_idle_ac] full A/C reset: clears FD12/FD14 bits, E07B, torque, fan state, resets clutch state and output",
+   "conf": "low",
+   "e2": "0x120072",
+   "port": "gap"
+  },
+  "0x11e0b4": {
+   "name": "ac_reset_flags",
+   "desc": "[med/sensors_idle_ac] clears FDD2.0/.1 at init (reused)",
+   "conf": "med",
+   "e2": "0x1200a2",
+   "port": "hash_L0"
+  },
+  "0x11e0ba": {
+   "name": "ac_fan_task",
+   "desc": "[high/sensors_idle_ac] A/C main 16 ms: pressure read, request, fan stage, cut-offs, clutch (reused)",
+   "conf": "high",
+   "e2": "0x1200a8",
+   "port": "neighbour"
+  },
+  "0x11e282": {
+   "name": "ac_dead_mask_lookup",
+   "desc": "[low/sensors_idle_ac] dead code (no callers): returns 0xFD for arg 0..2 else 0xFB (output-driver mask constant)",
+   "conf": "low",
+   "e2": "0x120268",
+   "port": "hash_L0"
+  },
+  "0x11e2aa": {
+   "name": "ac_request",
+   "desc": "[high/sensors_idle_ac] A/C request P2.3 -> FD6C.15 with delay; FD6C.13; sets FDD2.0; E078 (reused)",
+   "conf": "med",
+   "e2": "0x120290",
+   "port": "neighbour"
+  },
+  "0x11e694": {
+   "name": "ac_cutoff_conditions",
+   "desc": "[med/sensors_idle_ac] compressor cut flags FD10/FD12 (rpm, speed, pressure, coolant, accel) (reused)",
+   "conf": "low",
+   "e2": "0x1205de",
+   "port": "neighbour"
+  },
+  "0x11ea56": {
+   "name": "ac_clutch_state",
+   "desc": "[med/sensors_idle_ac] compressor clutch state machine E07A, idle-up pre-engage, FD72.10 (reused)",
+   "conf": "low",
+   "e2": "0x120926",
+   "port": "neighbour"
+  },
+  "0x11ec3a": {
+   "name": "ac_clutch_state_reset",
+   "desc": "[med/sensors_idle_ac] reset clutch state machine: E07A=0, E29C=0, clear FD72.10/FD10 bits, set FD10.9, clear clutch timer/E006",
+   "conf": "med",
+   "e2": "0x120af4",
+   "port": "hash_L1"
+  },
+  "0x11ec5c": {
+   "name": "ac_flags_reset",
+   "desc": "[med/sensors_idle_ac] clear A/C feature flags FD10/FD12 + E001..E01F block; set/clear FD12.5 per option cal (ac_option_bits bit1)",
+   "conf": "low",
+   "e2": "0x120b16",
+   "port": "gap"
+  },
+  "0x11ecc2": {
+   "name": "ac_torque_estimate",
+   "desc": "[med/sensors_idle_ac] compressor torque E078 from pressure and RPM (reused)",
+   "conf": "med",
+   "e2": "0x120b60",
+   "port": "hash_L2"
+  },
+  "0x11ee2c": {
+   "name": "ac_pressure_read",
+   "desc": "[high/sensors_idle_ac] ch10 (pin18) -> E2CC, only if cal 0x342.1 & FDD2.0; DTC 0x13 (reused)",
+   "conf": "high",
+   "e2": "0x120cca",
+   "port": "hash_L1"
+  },
+  "0x11efb2": {
+   "name": "ac_clutch_output",
+   "desc": "[high/sensors_idle_ac] FD72.10 -> output driver FDB4.10 (reused)",
+   "conf": "high",
+   "e2": "0x120d6a",
+   "port": "neighbour"
+  },
+  "0x11efce": {
+   "name": "lam_cl_reset",
+   "desc": "[low/fuel] reset lambda closed-loop status: clear FD14 condition bits and timers E042/E043",
+   "conf": "low",
+   "e2": "0x120d86",
+   "port": "hash_L2"
+  },
+  "0x11efe8": {
+   "name": "lam_cl_status_8ms",
+   "desc": "[med/fuel] task7 (8 ms) lambda closed-loop condition evaluator: derives FD14 enable/status bits from FD1A/FD1E/FD3A, hold timers E042/E043 and lam_factor_mean vs cal 0x2528/0x252a",
+   "conf": "med",
+   "e2": "0x120da0",
+   "port": "hash_L2"
+  },
+  "0x11f10a": {
+   "name": "lam_adapt_init_nop",
+   "desc": "[low/fuel] empty stub in module-init list (adaptation init done only on reset)",
+   "conf": "low",
+   "e2": "0x120ec2",
+   "port": "neighbour"
+  },
+  "0x11f10c": {
+   "name": "lam_adapt_reset",
+   "desc": "[med/fuel] reset list1 wrapper: lam_adapt_init(); E04B=0; clear FD14.14",
+   "conf": "med",
+   "e2": "0x120ec4",
+   "port": "hash_L2"
+  },
+  "0x11f118": {
+   "name": "lam_adapt_reset2",
+   "desc": "[med/fuel] reset list2 wrapper: calls lam_adapt_init()",
+   "conf": "med",
+   "e2": "0x120ed0",
+   "port": "neighbour"
+  },
+  "0x11f11e": {
+   "name": "lam_adapt_nv_restore",
+   "desc": "[med/fuel] lambda adaptive NVM init/validate dispatcher (mode 0=clear-to-neutral,1=load cal defaults,3=validate band cells vs FDA4/FDA6,4=validate trims vs FDA4/FDA8)",
+   "conf": "med",
+   "e2": "0x120ed6",
+   "port": "hash_L2"
+  },
+  "0x11f50c": {
+   "name": "lam_adapt",
+   "desc": "[med/fuel] lambda adaptation state machine E2D4; gates learning and selects E07E/E07F (reused)",
+   "conf": "med",
+   "e2": "0x1212c4",
+   "port": "hash_L2"
+  },
+  "0x11f858": {
+   "name": "lam_adapt_learn",
+   "desc": "[med/fuel] background job 4: per-band learning of E7E7/E7EC cells and LS fit to E080/E081 and stored E7E0/E7E1 (reused)",
+   "conf": "med",
+   "e2": "0x121610",
+   "port": "hash_L2"
+  },
+  "0x11fb8c": {
+   "name": "lam_adapt_init",
+   "desc": "[med/fuel] load adaptives from NVM mirror into working copies; recompute band centers/readiness (reused)",
+   "conf": "med",
+   "e2": "0x121944",
+   "port": "hash_L2"
+  },
+  "0x11fbc2": {
+   "name": "lam_adapt_cells_ready",
+   "desc": "[med/fuel] FD14.13 = (sum of per-band learned counters E7E2..E7E6 >= 4): enough cells to run the LS fit",
+   "conf": "med",
+   "e2": "0x12197a",
+   "port": "hash_L2"
+  },
+  "0x11fbea": {
+   "name": "lam_adapt_calc_band_center",
+   "desc": "[med/fuel] E083[0..4] = (lam_adapt_band_hi[i] + lam_adapt_band_lo[i]) / 2: per-band learned center",
+   "conf": "med",
+   "e2": "0x1219a2",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xe304": {
+   "name": "lam_adapt_state",
+   "desc": "[med/fuel] lambda adaptation state machine 0..3",
+   "conf": "med",
+   "e2": "0xe2d4",
+   "port": "operand"
+  },
+  "0xe096": {
+   "name": "lam_adapt_add_fast",
+   "desc": "[med/fuel] working/fast additive adaptive (-> E07E)",
+   "conf": "med",
+   "e2": "0xe080",
+   "port": "operand"
+  },
+  "0xe097": {
+   "name": "lam_adapt_mul_fast",
+   "desc": "[med/fuel] working/fast multiplicative adaptive (-> E07F)",
+   "conf": "med",
+   "e2": "0xe081",
+   "port": "operand"
+  },
+  "0xe098": {
+   "name": "lam_adapt_band_idx",
+   "desc": "[med/fuel] current load band index 0..4 (from load E428 hi byte)",
+   "conf": "med",
+   "e2": "0xe082",
+   "port": "operand"
+  },
+  "0xe099": {
+   "name": "lam_adapt_band_center",
+   "desc": "[med/fuel] 5-byte per-band learned center = mean of hi/lo cells",
+   "conf": "med",
+   "e2": "0xe083",
+   "port": "operand"
+  },
+  "0xe09e": {
+   "name": "lam_adapt_settle_cnt",
+   "desc": "[med/fuel] per-band settle/confirm counter, reload cal 0x2a5",
+   "conf": "med",
+   "e2": "0xe088",
+   "port": "operand"
+  },
+  "0xe04b": {
+   "name": "lam_adapt_enable_dly",
+   "desc": "[low/fuel] closed-loop adaptation enable delay counter, reload cal 0x2c8 (=0)",
+   "conf": "low",
+   "e2": "0xe04b",
+   "port": "operand"
+  },
+  "0xe042": {
+   "name": "lam_cl_hold_timer_a",
+   "desc": "[low/fuel] lambda closed-loop condition hold timer (reload cal 0x2a0/0x29e)",
+   "conf": "low",
+   "e2": "0xe042",
+   "port": "operand"
+  },
+  "0xe043": {
+   "name": "lam_cl_hold_timer_b",
+   "desc": "[low/fuel] lambda closed-loop condition hold timer (reload cal 0x2a1/0x29f)",
+   "conf": "low",
+   "e2": "0xe043",
+   "port": "operand"
+  },
+  "0xe2cc": {
+   "name": "ac_clutch_state_diag",
+   "desc": "[med/sensors_idle_ac] clutch state x 0x10 (diagnostic mirror of E07A)",
+   "conf": "med",
+   "e2": "0xe29c",
+   "port": "operand"
+  },
+  "0xe030": {
+   "name": "ac_init_byte",
+   "desc": "[low/sensors_idle_ac] set to cal 0x28f (=0x1d) on A/C module init/reset",
+   "conf": "low",
+   "e2": "0xe030",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x02af": {
+   "name": "lam_adapt_learn_deadband",
+   "desc": "[med/fuel] learn deadband on |target - cell| (3)",
+   "conf": "med",
+   "e2": "0x02af",
+   "port": "operand"
+  },
+  "0x2a4a": {
+   "name": "lam_adapt_ls_coeff_a",
+   "desc": "[med/fuel] 5-word LS-fit coefficient table A (sign in hi byte)",
+   "conf": "med",
+   "e2": "0x0252c",
+   "port": "operand"
+  },
+  "0x2a54": {
+   "name": "lam_adapt_ls_coeff_b",
+   "desc": "[med/fuel] 5-word LS-fit coefficient table B (sign in hi byte)",
+   "conf": "med",
+   "e2": "0x02536",
+   "port": "operand"
+  },
+  "0x2a5e": {
+   "name": "lam_adapt_cycle_cnt_default",
+   "desc": "[low/fuel] default for E7C0 cycle counter (word, 0)",
+   "conf": "low",
+   "e2": "0x02540",
+   "port": "operand"
+  },
+  "0x2a46": {
+   "name": "lam_mean_valid_lo",
+   "desc": "[low/fuel] lambda mean lower validity bound (0x3000, ~0.375)",
+   "conf": "low",
+   "e2": "0x02528",
+   "port": "operand"
+  },
+  "0x2a48": {
+   "name": "lam_mean_valid_hi",
+   "desc": "[low/fuel] lambda mean upper validity bound (0xc000, ~1.5)",
+   "conf": "low",
+   "e2": "0x0252a",
+   "port": "operand"
+  },
+  "0x0147": {
+   "name": "lam_adapt_add_fast_lo",
+   "desc": "[med/fuel] fast additive E080 lower clamp (0)",
+   "conf": "med",
+   "e2": "0x034a",
+   "port": "operand"
+  },
+  "0x0148": {
+   "name": "lam_adapt_mul_fast_lo",
+   "desc": "[med/fuel] fast multiplicative E081 lower clamp (0)",
+   "conf": "med",
+   "e2": "0x034b",
+   "port": "operand"
+  },
+  "0x0149": {
+   "name": "lam_adapt_add_fast_hi",
+   "desc": "[med/fuel] fast additive E080 upper clamp (255)",
+   "conf": "med",
+   "e2": "0x034c",
+   "port": "operand"
+  },
+  "0x014a": {
+   "name": "lam_adapt_mul_fast_hi",
+   "desc": "[med/fuel] fast multiplicative E081 upper clamp (255)",
+   "conf": "med",
+   "e2": "0x034d",
+   "port": "operand"
+  },
+  "0x3531": {
+   "name": "diag_cnt_decr_step",
+   "desc": "[low/diag] step 11bb34 subtracts from counter 0xF6A4 (1)",
+   "conf": "low",
+   "e2": "0x2fc7",
+   "port": "operand"
+  },
+  "0x3532": {
+   "name": "diag_seq_incr_step",
+   "desc": "[low/diag] step added to counter 0xF6A4 in diag_seq_level_ramp (1)",
+   "conf": "low",
+   "e2": "0x2fc8",
+   "port": "operand"
+  },
+  "0x3536": {
+   "name": "diag_cnt_set_val",
+   "desc": "[low/diag] value stored into counters 0xE634/0xE635 on 'f'/space opcode (13)",
+   "conf": "low",
+   "e2": "0x2fcc",
+   "port": "operand"
+  },
+  "0x3537": {
+   "name": "diag_cnt_floor",
+   "desc": "[low/diag] floor the decay in diag_cnt_decay_floor clamps to (38)",
+   "conf": "low",
+   "e2": "0x2fcd",
+   "port": "operand"
+  },
+  "0x3538": {
+   "name": "diag_cnt_decay_step",
+   "desc": "[low/diag] decrement step in diag_cnt_decay_floor (3)",
+   "conf": "low",
+   "e2": "0x2fce",
+   "port": "operand"
+  }
+ }
+}

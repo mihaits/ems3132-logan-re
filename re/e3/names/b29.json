@@ -1,0 +1,1030 @@
+{
+ "functions": {
+  "0x133eca": {
+   "name": "diag_steadystate_window_a",
+   "desc": "steady-state enable window (no hysteresis), sets FD76.5",
+   "conf": "high",
+   "e2": "0x133ae6",
+   "port": "hash_L2"
+  },
+  "0x133fa4": {
+   "name": "diag_steadystate_window_b",
+   "desc": "steady-state enable window with hysteresis margins, sets FD76.5",
+   "conf": "high",
+   "e2": "0x133bc0",
+   "port": "hash_L2"
+  },
+  "0x1340ba": {
+   "name": "diag_monitor_master_gate",
+   "desc": "global monitor precondition gate, sets FD3C.6",
+   "conf": "med",
+   "e2": "0x133cd6",
+   "port": "hash_L2"
+  },
+  "0x134110": {
+   "name": "diag_slew_value_track",
+   "desc": "slews E474 toward target E47C by rate cal 0x2910",
+   "conf": "med",
+   "e2": "0x133d2c",
+   "port": "hash_L1"
+  },
+  "0x134154": {
+   "name": "diag_slew_target_update",
+   "desc": "updates slew target E47C up/down vs cal 0x17E1",
+   "conf": "med",
+   "e2": "0x133d70",
+   "port": "hash_L1"
+  },
+  "0x1341a2": {
+   "name": "diag_slew_lambda_sync",
+   "desc": "syncs E474 to limit E476 on lambda condition, sets FD3A.12/.13/FDD2.14",
+   "conf": "low",
+   "e2": "0x133dbe",
+   "port": "neighbour"
+  },
+  "0x13420c": {
+   "name": "diag_scale_helper",
+   "desc": "rate*(1+x/256)/1.5 scaling helper (muldiv by 0x180)",
+   "conf": "high",
+   "e2": "0x133dee",
+   "port": "hash_L0"
+  },
+  "0x134230": {
+   "name": "diag_nop_stub",
+   "desc": "empty stub (single RET)",
+   "conf": "high",
+   "e2": "0x133e12",
+   "port": "neighbour"
+  },
+  "0x134232": {
+   "name": "diag_clear_sensor_window",
+   "desc": "clears FD3E.7/FD3C.14 then runs monitor-counter reset",
+   "conf": "high",
+   "e2": "0x133e14",
+   "port": "callseq"
+  },
+  "0x13423c": {
+   "name": "diag_model_load",
+   "desc": "modeled load/air estimate -> E48E/E18D/E484 (16ms)",
+   "conf": "med",
+   "e2": "0x133e1e",
+   "port": "hash_L1"
+  },
+  "0x1343ce": {
+   "name": "diag_model_exh_temp",
+   "desc": "modeled exhaust-temp-like signal E490 with window flag FD3C.7 (1s)",
+   "conf": "med",
+   "e2": "0x133fb0",
+   "port": "hash_L2"
+  },
+  "0x1344b4": {
+   "name": "diag_o2_down_filt1",
+   "desc": "fast low-pass of lam_o2_down -> E486 (8ms)",
+   "conf": "high",
+   "e2": "0x134096",
+   "port": "callseq"
+  },
+  "0x1344e2": {
+   "name": "diag_o2_down_filt2",
+   "desc": "slow low-pass of lam_o2_down -> E488 (32ms)",
+   "conf": "high",
+   "e2": "0x1340c4",
+   "port": "callseq"
+  },
+  "0x134510": {
+   "name": "diag_lambda_dev_filt",
+   "desc": "filters lambda deviation (lam_factor-E3DC) -> E48A",
+   "conf": "med",
+   "e2": "0x1340f2",
+   "port": "hash_L2"
+  },
+  "0x13454a": {
+   "name": "diag_map_filt",
+   "desc": "low-pass of sens_map -> E48C",
+   "conf": "high",
+   "e2": "0x13412c",
+   "port": "hash_L2"
+  },
+  "0x134574": {
+   "name": "diag_sensor_fault_debounce",
+   "desc": "debounces 6 sensor faults into E191-E196, publishes FD3C.8-13 (4ms)",
+   "conf": "high",
+   "e2": "0x134156",
+   "port": "hash_L2"
+  },
+  "0x134734": {
+   "name": "diag_fast_latch_update",
+   "desc": "180-deg companion: sample bits + dual-rate latch (0x5A)",
+   "conf": "high",
+   "e2": "0x134316",
+   "port": "hash_L0"
+  },
+  "0x134742": {
+   "name": "diag_conditions_ok",
+   "desc": "returns 1 when generic diagnostic preconditions hold",
+   "conf": "med",
+   "e2": "0x134324",
+   "port": "hash_L2"
+  },
+  "0x134762": {
+   "name": "diag_monitor_counters_reset",
+   "desc": "clears FD3E/FD3C monitor bits and counters E191-E198",
+   "conf": "high",
+   "e2": "0x134344",
+   "port": "hash_L2"
+  },
+  "0x1347a0": {
+   "name": "diag_dualrate_latch",
+   "desc": "dual-rate latch for FD3E.0/FD3C.15 via counters E197/E198",
+   "conf": "med",
+   "e2": "0x134382",
+   "port": "hash_L2"
+  },
+  "0x13482c": {
+   "name": "diag_sample_bits",
+   "desc": "samples two condition bits into FD3E.3/.5",
+   "conf": "high",
+   "e2": "0x13440e",
+   "port": "hash_L2"
+  },
+  "0x134842": {
+   "name": "diag_debounce_counter",
+   "desc": "generic set-immediate/clear-after-N debounce counter helper",
+   "conf": "high",
+   "e2": "0x134424",
+   "port": "hash_L0"
+  },
+  "0x13486a": {
+   "name": "dtc_build_active_list",
+   "desc": "init/reset DTC machinery: active list, status arrays, FF, MIL counters",
+   "conf": "high",
+   "e2": "0x13444c",
+   "port": "callseq"
+  },
+  "0x13491a": {
+   "name": "diag_set_warmup_init",
+   "desc": "writes cal 0x1977 into warm-up latch E054",
+   "conf": "low",
+   "e2": "0x1344be",
+   "port": "neighbour"
+  },
+  "0x134928": {
+   "name": "dtc_set_status",
+   "desc": "clearDiagnosticInformation: clears FD9C status array + E199 counters, recomputes MIL",
+   "conf": "high",
+   "e2": "0x1344c8",
+   "port": "hash_L2"
+  },
+  "0x134964": {
+   "name": "dtc_monitor",
+   "desc": "fault/DTC debounce engine over 10-slot active list",
+   "conf": "high",
+   "e2": "0x134504",
+   "port": "callseq"
+  },
+  "0x134ac0": {
+   "name": "diag_warmup_latch",
+   "desc": "warm-up/drive-cycle gate, manages E054 latch, sets FD40.0/.1 (128ms)",
+   "conf": "med",
+   "e2": "0x1345f6",
+   "port": "callseq"
+  },
+  "0x134afc": {
+   "name": "dtc_report_fault",
+   "desc": "central fault report/set entry (present flag, fault id, counter step)",
+   "conf": "high",
+   "e2": "0x13462e",
+   "port": "callseq"
+  },
+  "0x134d40": {
+   "name": "dtc_update_mil",
+   "desc": "recompute MIL request from latched faults vs mask table 0x10A95C",
+   "conf": "med",
+   "e2": "0x134820",
+   "port": "hash_L2"
+  },
+  "0x134d7e": {
+   "name": "dtc_count_stored",
+   "desc": "count distinct stored DTCs (KWP readNumberOfDTC)",
+   "conf": "med",
+   "e2": "0x13485e",
+   "port": "hash_L1"
+  },
+  "0x134e4a": {
+   "name": "dtc_read_stored_list",
+   "desc": "page stored DTC codes into caller buffer (KWP readDTC)",
+   "conf": "med",
+   "e2": "0x13492a",
+   "port": "hash_L1"
+  },
+  "0x135008": {
+   "name": "dtc_mil_distance_counter",
+   "desc": "accumulates distance while MIL on -> E714/E70C (1s)",
+   "conf": "low",
+   "e2": "0x134a58",
+   "port": "neighbour"
+  },
+  "0x1350b2": {
+   "name": "dtc_debounce",
+   "desc": "consolidate fault bits into grouped summaries FD3E.10-15",
+   "conf": "med",
+   "e2": "0x134ad6",
+   "port": "hash_L2"
+  },
+  "0x135160": {
+   "name": "dtc_check_enable_cond",
+   "desc": "map enable-condition ids 0x1E-0x24 to status-bit tests, return PSW.C",
+   "conf": "med",
+   "e2": "0x134b84",
+   "port": "hash_L2"
+  },
+  "0x13533c": {
+   "name": "dtc_confirm",
+   "desc": "confirm/age one fault slot; set confirmed bit, MIL, freeze frame",
+   "conf": "high",
+   "e2": "0x134d60",
+   "port": "hash_L2"
+  },
+  "0x1354d8": {
+   "name": "dtc_update_status",
+   "desc": "per-fault heal/aging on pending path; frees slot when healed",
+   "conf": "med",
+   "e2": "0x134efc",
+   "port": "hash_L2"
+  },
+  "0x13559c": {
+   "name": "dtc_freeze_frame_capture",
+   "desc": "capture freeze-frame snapshot into E68C block on confirm",
+   "conf": "med",
+   "e2": "0x134fc0",
+   "port": "hash_L1"
+  },
+  "0x13565c": {
+   "name": "dtc_freeze_frame_clear_if_match",
+   "desc": "clear freeze frame if healed fault id == stored E712",
+   "conf": "high",
+   "e2": "0x135080",
+   "port": "hash_L1"
+  },
+  "0x13566c": {
+   "name": "dtc_freeze_frame_reset",
+   "desc": "reset freeze-frame block to defaults (adaptives=0x80)",
+   "conf": "high",
+   "e2": "0x135090",
+   "port": "hash_L1"
+  },
+  "0x1356aa": {
+   "name": "dtc_get_code",
+   "desc": "map internal fault id -> stored DTC code word (table 0x10A912; O2 special)",
+   "conf": "med",
+   "e2": "0x1350ce",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xe1b8": {
+   "name": "diag_model_load",
+   "desc": "modeled load/air-charge byte, clamped 0..255 (from 0x133E1E)",
+   "conf": "med",
+   "e2": "0xe18d",
+   "port": "operand"
+  },
+  "0xe4be": {
+   "name": "diag_model_load_raw",
+   "desc": "16-bit raw modeled load before scaling (0x133E1E)",
+   "conf": "med",
+   "e2": "0xe48e",
+   "port": "operand"
+  },
+  "0xe4b4": {
+   "name": "diag_model_load_filt",
+   "desc": "low-pass filtered modeled load, 16-bit (0x133E1E)",
+   "conf": "med",
+   "e2": "0xe484",
+   "port": "operand"
+  },
+  "0xe4c0": {
+   "name": "diag_model_exh_temp",
+   "desc": "16-bit modeled exhaust/cat-temp-like signal (0x133FB0)",
+   "conf": "low",
+   "e2": "0xe490",
+   "port": "operand"
+  },
+  "0xe1bb": {
+   "name": "diag_model_exh_delta",
+   "desc": "exhaust-model map output minus base, byte (0x133FB0)",
+   "conf": "low",
+   "e2": "0xe190",
+   "port": "operand"
+  },
+  "0xe1b9": {
+   "name": "diag_model_exh_base",
+   "desc": "exhaust-model base term from vss curve, byte (0x133FB0)",
+   "conf": "low",
+   "e2": "0xe18e",
+   "port": "operand"
+  },
+  "0xe1ba": {
+   "name": "diag_model_exh_corr",
+   "desc": "exhaust-model load correction term, byte (0x133FB0)",
+   "conf": "low",
+   "e2": "0xe18f",
+   "port": "operand"
+  },
+  "0xe4b6": {
+   "name": "diag_o2_down_filt1",
+   "desc": "fast-filtered downstream O2 (0x134096)",
+   "conf": "high",
+   "e2": "0xe486",
+   "port": "operand"
+  },
+  "0xe4b8": {
+   "name": "diag_o2_down_filt2",
+   "desc": "slow-filtered downstream O2 (0x1340C4)",
+   "conf": "high",
+   "e2": "0xe488",
+   "port": "operand"
+  },
+  "0xe4ba": {
+   "name": "diag_lambda_dev_filt",
+   "desc": "filtered closed-loop lambda deviation (0x1340F2)",
+   "conf": "med",
+   "e2": "0xe48a",
+   "port": "operand"
+  },
+  "0xe4bc": {
+   "name": "diag_map_filt",
+   "desc": "low-pass filtered MAP (0x13412C)",
+   "conf": "high",
+   "e2": "0xe48c",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "eng_rpm_scaled",
+   "desc": "engine speed scaled to a byte (~rpm/32), from RPM calc 0x132042",
+   "conf": "med",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xe1b7": {
+   "name": "diag_ss_stable_counter",
+   "desc": "steady-state stability counter gated by cal 0x17EF (0x1333D2)",
+   "conf": "low",
+   "e2": "0xe18c",
+   "port": "operand"
+  },
+  "0xe4a4": {
+   "name": "diag_slew_value",
+   "desc": "slewed diagnostic model value (0x133D2C)",
+   "conf": "low",
+   "e2": "0xe474",
+   "port": "operand"
+  },
+  "0xe4ac": {
+   "name": "diag_slew_target",
+   "desc": "slew target for 0xE474 (0x133D2C/0x133D70)",
+   "conf": "low",
+   "e2": "0xe47c",
+   "port": "operand"
+  },
+  "0xe4aa": {
+   "name": "diag_slew_input",
+   "desc": "input level driving slew-target direction (0x133D70)",
+   "conf": "low",
+   "e2": "0xe47a",
+   "port": "operand"
+  },
+  "0xe4a6": {
+   "name": "diag_slew_limit",
+   "desc": "limit/snap value for 0xE474 on lambda sync (0x133DBE)",
+   "conf": "low",
+   "e2": "0xe476",
+   "port": "operand"
+  },
+  "0xe067": {
+   "name": "diag_e183_copy",
+   "desc": "latched copy of 0xE183 (0x133D2C)",
+   "conf": "low",
+   "e2": "0xe067",
+   "port": "operand"
+  },
+  "0xe054": {
+   "name": "diag_warmup_latch",
+   "desc": "warm-up/trip latch counter, inits to cal 0x1977 (0x1345F6)",
+   "conf": "med",
+   "e2": "0xe054",
+   "port": "operand"
+  },
+  "0xe211": {
+   "name": "diag_warmup_coolant_ref",
+   "desc": "coolant baseline for warm-up gate (0x1345F6)",
+   "conf": "low",
+   "e2": "0xe1e3",
+   "port": "operand"
+  },
+  "0xe1e2": {
+   "name": "dtc_readout_count",
+   "desc": "count of distinct DTCs found during KWP readout",
+   "conf": "med",
+   "e2": "0xe1b7",
+   "port": "operand"
+  },
+  "0xe4c2": {
+   "name": "dtc_readout_index",
+   "desc": "fault-id scan index for KWP DTC readout",
+   "conf": "med",
+   "e2": "0xe492",
+   "port": "operand"
+  },
+  "0xe4c4": {
+   "name": "dtc_readout_buf",
+   "desc": "10-word dedup list of DTC codes during readout",
+   "conf": "med",
+   "e2": "0xe494",
+   "port": "operand"
+  },
+  "0xe1bc": {
+   "name": "diag_sensor_debounce_ctr1",
+   "desc": "sensor-fault debounce counter 1 (0x134156)",
+   "conf": "high",
+   "e2": "0xe191",
+   "port": "operand"
+  },
+  "0xe1bd": {
+   "name": "diag_sensor_debounce_ctr2",
+   "desc": "sensor-fault debounce counter 2 (0x134156)",
+   "conf": "high",
+   "e2": "0xe192",
+   "port": "operand"
+  },
+  "0xe1be": {
+   "name": "diag_sensor_debounce_ctr3",
+   "desc": "sensor-fault debounce counter 3 (0x134156)",
+   "conf": "high",
+   "e2": "0xe193",
+   "port": "operand"
+  },
+  "0xe1bf": {
+   "name": "diag_sensor_debounce_ctr4",
+   "desc": "sensor-fault debounce counter 4 (0x134156)",
+   "conf": "high",
+   "e2": "0xe194",
+   "port": "operand"
+  },
+  "0xe1c0": {
+   "name": "diag_sensor_debounce_ctr5",
+   "desc": "sensor-fault debounce counter 5 (0x134156)",
+   "conf": "high",
+   "e2": "0xe195",
+   "port": "operand"
+  },
+  "0xe1c1": {
+   "name": "diag_sensor_debounce_ctr6",
+   "desc": "sensor-fault debounce counter 6 (0x134156)",
+   "conf": "high",
+   "e2": "0xe196",
+   "port": "operand"
+  },
+  "0xe1c2": {
+   "name": "diag_latch_ctr_slow",
+   "desc": "slow-release latch counter (0x134382)",
+   "conf": "med",
+   "e2": "0xe197",
+   "port": "operand"
+  },
+  "0xe1c3": {
+   "name": "diag_latch_ctr_fast",
+   "desc": "fast-release latch counter (0x134382)",
+   "conf": "med",
+   "e2": "0xe198",
+   "port": "operand"
+  },
+  "0xe1c4": {
+   "name": "dtc_occurrence_ctr",
+   "desc": "per-fault occurrence/aging counter array (30 bytes, 0x13462E)",
+   "conf": "med",
+   "e2": "0xe199",
+   "port": "operand"
+  },
+  "0xe718": {
+   "name": "dtc_confirm_ctr",
+   "desc": "per active-list slot confirm counter (10 bytes, 0x134D60)",
+   "conf": "high",
+   "e2": "0xe692",
+   "port": "operand"
+  },
+  "0xe722": {
+   "name": "dtc_heal_ctr",
+   "desc": "per active-list slot heal counter (10 bytes, 0x134EFC)",
+   "conf": "high",
+   "e2": "0xe69c",
+   "port": "operand"
+  },
+  "0xe72c": {
+   "name": "dtc_active_code",
+   "desc": "per-slot external DTC id (from table 0x11119D, 10 bytes)",
+   "conf": "med",
+   "e2": "0xe6a6",
+   "port": "operand"
+  },
+  "0xe696": {
+   "name": "dtc_ff_fault_id",
+   "desc": "freeze-frame captured fault id (0x134FC0)",
+   "conf": "high",
+   "e2": "0xe712",
+   "port": "operand"
+  },
+  "0xe692": {
+   "name": "dtc_ff_code",
+   "desc": "freeze-frame DTC code word (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe710",
+   "port": "operand"
+  },
+  "0xe690": {
+   "name": "dtc_ff_e438",
+   "desc": "freeze-frame snapshot of 0xE438 (0x134FC0)",
+   "conf": "low",
+   "e2": "0xe70e",
+   "port": "operand"
+  },
+  "0xe711": {
+   "name": "dtc_ff_e09e",
+   "desc": "freeze-frame snapshot of 0xE09E (0x134FC0)",
+   "conf": "low",
+   "e2": "0xe68c",
+   "port": "operand"
+  },
+  "0xe712": {
+   "name": "dtc_ff_lambda",
+   "desc": "freeze-frame lambda factor high byte (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe68d",
+   "port": "operand"
+  },
+  "0xe740": {
+   "name": "dtc_ff_lam_add",
+   "desc": "freeze-frame additive lambda adaptive (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe6ba",
+   "port": "operand"
+  },
+  "0xe713": {
+   "name": "dtc_ff_lam_mul",
+   "desc": "freeze-frame multiplicative lambda adaptive (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe68e",
+   "port": "operand"
+  },
+  "0xe714": {
+   "name": "dtc_ff_vss",
+   "desc": "freeze-frame vehicle speed (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe68f",
+   "port": "operand"
+  },
+  "0xe715": {
+   "name": "dtc_ff_coolant",
+   "desc": "freeze-frame coolant temp (0x134FC0)",
+   "conf": "med",
+   "e2": "0xe690",
+   "port": "operand"
+  },
+  "0xe716": {
+   "name": "dtc_ff_e26f",
+   "desc": "freeze-frame snapshot of 0xE26F (0x134FC0)",
+   "conf": "low",
+   "e2": "0xe691",
+   "port": "operand"
+  },
+  "0xe698": {
+   "name": "dtc_mil_distance_accum",
+   "desc": "sub-km speed-integral accumulator while MIL on (0x134A58)",
+   "conf": "med",
+   "e2": "0xe714",
+   "port": "operand"
+  },
+  "0xe68e": {
+   "name": "dtc_mil_distance_km",
+   "desc": "km counter since MIL on, saturates (0x134A58)",
+   "conf": "med",
+   "e2": "0xe70c",
+   "port": "operand"
+  },
+  "0xfde4": {
+   "name": "dtc_status_confirmed",
+   "desc": "confirmed-status word array FDE4/FDE8/FDEC/FDF0 (stride 4)",
+   "conf": "high",
+   "e2": "0xfde4",
+   "port": "operand"
+  },
+  "0xfde6": {
+   "name": "dtc_status_pending",
+   "desc": "pending/aging status word array FDE6/FDEA/FDEE/FDF2 (stride 4)",
+   "conf": "high",
+   "e2": "0xfde6",
+   "port": "operand"
+  },
+  "0xfdd4": {
+   "name": "dtc_ff_control_word",
+   "desc": "freeze-frame / DTC storage control bits (0x134FC0/0x135090)",
+   "conf": "med",
+   "e2": "0xfdd4",
+   "port": "operand"
+  },
+  "0xfd38": {
+   "name": "diag_status_word2",
+   "desc": "diagnostic monitor status: .0 slow latch, .8 MIL, .10-.15 group summaries",
+   "conf": "med",
+   "e2": "0xfd3e",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x170c": {
+   "name": "diag_ss_vss_min_a",
+   "desc": "steady-state vss lower bound, set A",
+   "conf": "med",
+   "e2": "0x17ce",
+   "port": "operand"
+  },
+  "0x170d": {
+   "name": "diag_ss_vss_max_a",
+   "desc": "steady-state vss upper bound, set A",
+   "conf": "med",
+   "e2": "0x17cf",
+   "port": "operand"
+  },
+  "0x170e": {
+   "name": "diag_ss_vss_min_b",
+   "desc": "steady-state vss lower bound, set B",
+   "conf": "med",
+   "e2": "0x17d0",
+   "port": "operand"
+  },
+  "0x170f": {
+   "name": "diag_ss_vss_max_b",
+   "desc": "steady-state vss upper bound, set B",
+   "conf": "med",
+   "e2": "0x17d1",
+   "port": "operand"
+  },
+  "0x1710": {
+   "name": "diag_ss_vss_margin",
+   "desc": "steady-state vss hysteresis margin",
+   "conf": "med",
+   "e2": "0x17d2",
+   "port": "operand"
+  },
+  "0x1711": {
+   "name": "diag_ss_rpm_min_a",
+   "desc": "steady-state rpm (E169) lower bound, set A",
+   "conf": "med",
+   "e2": "0x17d3",
+   "port": "operand"
+  },
+  "0x1712": {
+   "name": "diag_ss_rpm_max_a",
+   "desc": "steady-state rpm upper bound, set A",
+   "conf": "med",
+   "e2": "0x17d4",
+   "port": "operand"
+  },
+  "0x1713": {
+   "name": "diag_ss_rpm_min_b",
+   "desc": "steady-state rpm lower bound, set B",
+   "conf": "med",
+   "e2": "0x17d5",
+   "port": "operand"
+  },
+  "0x1714": {
+   "name": "diag_ss_rpm_max_b",
+   "desc": "steady-state rpm upper bound, set B",
+   "conf": "med",
+   "e2": "0x17d6",
+   "port": "operand"
+  },
+  "0x1715": {
+   "name": "diag_ss_rpm_margin",
+   "desc": "steady-state rpm hysteresis margin",
+   "conf": "med",
+   "e2": "0x17d7",
+   "port": "operand"
+  },
+  "0x1716": {
+   "name": "diag_ss_load_min_a",
+   "desc": "steady-state model-load lower bound, set A",
+   "conf": "med",
+   "e2": "0x17d8",
+   "port": "operand"
+  },
+  "0x1717": {
+   "name": "diag_ss_load_max_a",
+   "desc": "steady-state model-load upper bound, set A",
+   "conf": "med",
+   "e2": "0x17d9",
+   "port": "operand"
+  },
+  "0x1718": {
+   "name": "diag_ss_load_min_b",
+   "desc": "steady-state model-load lower bound, set B",
+   "conf": "med",
+   "e2": "0x17da",
+   "port": "operand"
+  },
+  "0x1719": {
+   "name": "diag_ss_load_max_b",
+   "desc": "steady-state model-load upper bound, set B",
+   "conf": "med",
+   "e2": "0x17db",
+   "port": "operand"
+  },
+  "0x171a": {
+   "name": "diag_ss_load_margin",
+   "desc": "steady-state model-load hysteresis margin",
+   "conf": "med",
+   "e2": "0x17dc",
+   "port": "operand"
+  },
+  "0x171b": {
+   "name": "diag_ss_load_dev_a",
+   "desc": "max instant-vs-filtered load deviation, set A",
+   "conf": "med",
+   "e2": "0x17dd",
+   "port": "operand"
+  },
+  "0x171c": {
+   "name": "diag_ss_load_dev_b",
+   "desc": "max instant-vs-filtered load deviation, set B",
+   "conf": "med",
+   "e2": "0x17de",
+   "port": "operand"
+  },
+  "0x171d": {
+   "name": "diag_ss_coolant_min_a",
+   "desc": "steady-state coolant minimum, set A",
+   "conf": "med",
+   "e2": "0x17df",
+   "port": "operand"
+  },
+  "0x171e": {
+   "name": "diag_ss_coolant_min_b",
+   "desc": "steady-state coolant minimum, set B",
+   "conf": "med",
+   "e2": "0x17e0",
+   "port": "operand"
+  },
+  "0x171f": {
+   "name": "diag_slew_target_threshold",
+   "desc": "0xE47A high-byte threshold for slew-target direction",
+   "conf": "low",
+   "e2": "0x17e1",
+   "port": "operand"
+  },
+  "0x172d": {
+   "name": "diag_ss_counter_limit",
+   "desc": "upper limit for steady-state stability counter 0xE18C",
+   "conf": "low",
+   "e2": "0x17ef",
+   "port": "operand"
+  },
+  "0x1751": {
+   "name": "diag_model_load_gain",
+   "desc": "scaling gain applied to modeled load byte",
+   "conf": "med",
+   "e2": "0x1813",
+   "port": "operand"
+  },
+  "0x1752": {
+   "name": "diag_model_load_filt_k",
+   "desc": "low-pass filter constant for 0xE484",
+   "conf": "med",
+   "e2": "0x1814",
+   "port": "operand"
+  },
+  "0x1832": {
+   "name": "diag_model_exh_corr_default",
+   "desc": "default for 0xE18F exhaust-model correction",
+   "conf": "low",
+   "e2": "0x18f4",
+   "port": "operand"
+  },
+  "0x1833": {
+   "name": "diag_model_exh_window_lo",
+   "desc": "exhaust-model plausibility window low (FD3C.7)",
+   "conf": "med",
+   "e2": "0x18f5",
+   "port": "operand"
+  },
+  "0x1834": {
+   "name": "diag_model_exh_window_hi",
+   "desc": "exhaust-model plausibility window high (FD3C.7)",
+   "conf": "med",
+   "e2": "0x18f6",
+   "port": "operand"
+  },
+  "0x1835": {
+   "name": "diag_o2_down_filt1_k",
+   "desc": "fast O2-downstream filter constant (0xE486)",
+   "conf": "high",
+   "e2": "0x18f7",
+   "port": "operand"
+  },
+  "0x1836": {
+   "name": "diag_o2_down_filt2_k",
+   "desc": "slow O2-downstream filter constant (0xE488)",
+   "conf": "high",
+   "e2": "0x18f8",
+   "port": "operand"
+  },
+  "0x1837": {
+   "name": "diag_lambda_dev_filt_k",
+   "desc": "lambda-deviation filter constant (0xE48A)",
+   "conf": "med",
+   "e2": "0x18f9",
+   "port": "operand"
+  },
+  "0x1838": {
+   "name": "diag_map_filt_k",
+   "desc": "MAP filter constant (0xE48C)",
+   "conf": "high",
+   "e2": "0x18fa",
+   "port": "operand"
+  },
+  "0x1839": {
+   "name": "diag_sensor_debounce_reload1",
+   "desc": "reload for sensor debounce counter E191",
+   "conf": "high",
+   "e2": "0x18fb",
+   "port": "operand"
+  },
+  "0x183a": {
+   "name": "diag_sensor_debounce_reload2",
+   "desc": "reload for sensor debounce counter E192",
+   "conf": "high",
+   "e2": "0x18fc",
+   "port": "operand"
+  },
+  "0x183b": {
+   "name": "diag_sensor_debounce_reload3",
+   "desc": "reload for sensor debounce counter E193",
+   "conf": "high",
+   "e2": "0x18fd",
+   "port": "operand"
+  },
+  "0x183c": {
+   "name": "diag_sensor_debounce_reload4",
+   "desc": "reload for sensor debounce counter E194",
+   "conf": "high",
+   "e2": "0x18fe",
+   "port": "operand"
+  },
+  "0x183d": {
+   "name": "diag_sensor_debounce_reload5",
+   "desc": "reload for sensor debounce counter E195",
+   "conf": "high",
+   "e2": "0x18ff",
+   "port": "operand"
+  },
+  "0x183e": {
+   "name": "diag_sensor_debounce_reload6",
+   "desc": "reload for sensor debounce counter E196",
+   "conf": "high",
+   "e2": "0x1900",
+   "port": "operand"
+  },
+  "0x183f": {
+   "name": "diag_e071_value_a",
+   "desc": "0xE071 state value A (0x134156)",
+   "conf": "low",
+   "e2": "0x1901",
+   "port": "operand"
+  },
+  "0x1840": {
+   "name": "diag_e071_value_b",
+   "desc": "0xE071 state value B (0x134156)",
+   "conf": "low",
+   "e2": "0x1902",
+   "port": "operand"
+  },
+  "0x1841": {
+   "name": "diag_latch_reload_slow",
+   "desc": "reload for slow latch counter E197",
+   "conf": "med",
+   "e2": "0x1903",
+   "port": "operand"
+  },
+  "0x1842": {
+   "name": "diag_latch_reload_fast",
+   "desc": "reload for fast latch counter E198",
+   "conf": "med",
+   "e2": "0x1904",
+   "port": "operand"
+  },
+  "0x1843": {
+   "name": "dtc_debounce_cfg",
+   "desc": "per-fault debounce config, 3 bytes/fault: +0 confirm thr, +1 default count, +2 step",
+   "conf": "med",
+   "e2": "0x1905",
+   "port": "operand"
+  },
+  "0x18b2": {
+   "name": "dtc_heal_reload",
+   "desc": "heal-counter reload value (0x134EFC)",
+   "conf": "med",
+   "e2": "0x1974",
+   "port": "operand"
+  },
+  "0x18b3": {
+   "name": "diag_warmup_coolant_delta",
+   "desc": "coolant rise above baseline for warm-up gate",
+   "conf": "low",
+   "e2": "0x1975",
+   "port": "operand"
+  },
+  "0x18b4": {
+   "name": "diag_warmup_coolant_min",
+   "desc": "absolute coolant minimum for warm-up gate",
+   "conf": "low",
+   "e2": "0x1976",
+   "port": "operand"
+  },
+  "0x18b5": {
+   "name": "diag_warmup_latch_init",
+   "desc": "init/default value for warm-up latch 0xE054",
+   "conf": "med",
+   "e2": "0x1977",
+   "port": "operand"
+  },
+  "0x2e74": {
+   "name": "diag_slew_rate_up",
+   "desc": "slew-up rate for 0xE47C (0x133D70)",
+   "conf": "low",
+   "e2": "0x290c",
+   "port": "operand"
+  },
+  "0x2e76": {
+   "name": "diag_slew_rate_down",
+   "desc": "slew-down rate for 0xE47C (0x133D70)",
+   "conf": "low",
+   "e2": "0x290e",
+   "port": "operand"
+  },
+  "0x2e78": {
+   "name": "diag_slew_rate_track",
+   "desc": "slew rate for value-tracks-target (0x133D2C)",
+   "conf": "low",
+   "e2": "0x2910",
+   "port": "operand"
+  },
+  "0x2e7a": {
+   "name": "dtc_code_table",
+   "desc": "fault id -> 2-byte DTC/P-code lookup table (id*2)",
+   "conf": "med",
+   "e2": "0x2912",
+   "port": "operand"
+  },
+  "0x2ebe": {
+   "name": "dtc_code_o2_1",
+   "desc": "O2 fault 0x22/0x23 DTC code variant 1 (0x1350CE)",
+   "conf": "low",
+   "e2": "0x2956",
+   "port": "operand"
+  },
+  "0x2ec0": {
+   "name": "dtc_code_o2_2",
+   "desc": "O2 fault DTC code variant 2 (0x1350CE)",
+   "conf": "low",
+   "e2": "0x2958",
+   "port": "operand"
+  },
+  "0x2ec4": {
+   "name": "dtc_mil_mask",
+   "desc": "per-status-word MIL-enable bit mask, 4 words (0x134820/0x134A58)",
+   "conf": "med",
+   "e2": "0x295c",
+   "port": "operand"
+  },
+  "0x2ecc": {
+   "name": "dtc_code_o2_3",
+   "desc": "O2 fault DTC code variant 3 (0x1350CE)",
+   "conf": "low",
+   "e2": "0x2964",
+   "port": "operand"
+  },
+  "0x2ece": {
+   "name": "dtc_code_o2_4",
+   "desc": "O2 fault DTC code variant 4 (0x1350CE)",
+   "conf": "low",
+   "e2": "0x2966",
+   "port": "operand"
+  },
+  "0x2ed0": {
+   "name": "dtc_code_o2_default",
+   "desc": "O2 fault DTC code default (0x1350CE)",
+   "conf": "low",
+   "e2": "0x2968",
+   "port": "operand"
+  }
+ }
+}

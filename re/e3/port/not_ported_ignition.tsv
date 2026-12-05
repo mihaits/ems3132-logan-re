@@ -1,0 +1,2 @@
+section	e2_addr	name	reason
+functions	0x13de40	bkram_write_byte	no match

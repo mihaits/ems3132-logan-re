@@ -1,0 +1,26 @@
+13ae86	13adfa	map2d_b	#0x1e0d	?
+13ae86	13adfa	map2d_b	#0x1e26	?
+13ae86	13adfa	map2d_b	#0x1e3f	?
+13ae86	13adfa	map2d_b	#0x1e58	?
+13ae86	13adfa	map2d_b	#0x1e71	?
+13ae86	13adfa	map2d_b	#0x1e8a	?
+13ae86	13adfa	map2d_b	#0x1ea3	?
+13ae86	13adfa	map2d_b	#0x1ebc	?
+13ae86	13adfa	map2d_b	#0x1ed5	?
+13ae86	13adfa	map2d_b	#0x1eee	?
+130648	13062a	map1d_b	#0x14ec	?
+130648	13062a	map1d_b	#0x1500	?
+139726	desc62cc	rowaxis_w	#0x5de8	[0xf99e]
+139727	desc62cc	map1d_w	#0x628a	?
+13970e	desc6320	rowaxis_w	#0x5de8	[0xf99e]
+13970f	desc6320	map1d_w	#0x62de	?
+1397e8	desc6332	rowaxis_w	#0x338e	[0xf9a8]
+1397e9	desc6332	map1d_w	#0x33d2	?
+12d300	12d18e	eq1d_b	#0xf75	#0x5dac	0xe076	?
+12d300	12d18e	eq1d_b	#0xf7e	#0x5dac	0xe076	?
+12d300	12d18e	eq1d_b	#0xf87	#0x5dac	0xe076	?
+12d300	12d18e	eq1d_b	#0xf90	#0x5dac	0xe076	?
+13b6c2	13b542	rowidx2d_b	#0x1fcf	#0x5dac	0xe299	?
+12a65c	12a65a	row_restore	?	?	?	?
+12a668	12a65a	colaxis_b	#0x5dc5	0xe29a	?	?
+12a670	12a65a	map2d_b	#0xa2b	?	?	?

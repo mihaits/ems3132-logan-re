@@ -1,0 +1,4 @@
+286f6	28739	code	E3 0x1286F6 pwr_hook_12ff0e (movbz r12,cal 0x143; calls 0x138206; rets) + 0x128700 init_engine_sw head up to 0x128739 (Ghidra export has no disassembly for this span; bytes match E2 0x128ADA-0x128B1F with relocated operands)
+28af0	28b31	code	E3 0x128AF0 pump_relay_logic head (0x128AF0-0x128B31; export starts the listing at 0x128B32; same as E2 0x128EE8 with relocated operands)
+28b74	28bb5	code	E3 0x128B74 ign_transient_reset_wrap1, 0x128B7A stub (rets), 0x128B7C ign_transient_reset_wrap2, 0x128B82 antijerk_fault_cnt_clear, head of 0x128B9C ign_antijerk_calc to 0x128BB5 (raw bytes = E2 0x128F6C-0x128FAD with relocated operands)
+2a65a	2a69b	code	E3 0x12A65A extmod_duty_calc head (0x12A65A-0x12A69B; raw bytes = E2 0x12AA50-0x12AA91 with relocated operands: axis 0x5DC5, map 0xA2B)

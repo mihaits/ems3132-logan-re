@@ -1,0 +1,46 @@
+# agent i: E3 0x13B968-0x13FFFF; byte-verified against E2 with a C166 decoder
+3e608	3e60d	code	out_clear_fd76_2_fdd6_5 0x13E608 (bclr FD76.2, bclr FDD6.5, rets); E2 0x13D9E6; body not disassembled by Ghidra
+3e60e	3e649	code	in_debounce_p29 0x13E60E body (E2 0x13D9EC, relocated flags); Ghidra decoded only the first instructions
+3e80a	3e817	code	os_run_marker_clear 0x13E80A (E2 0x13DBB8): 0xE7B0=0xE7B2=0, rets
+3e818	3e827	code	nv_check_eep_wrap 0x13E818 (E2 0x13DBC6): calls 0x118E2A, copies result to PSW.USR0
+3e828	3e82b	code	lib_clr_usr0 0x13E828 (E2 0x13DBD6): bclr PSW.6, rets
+3e82c	3e839	code	os_reinit_idle_crank_wdt 0x13E82C (E2 0x13DBDA): calls 0x118DAA, 0x13EA16, 0x11BDA0
+3e83a	3e843	code	kwp_clear_proto_flags 0x13E83A (E2 0x13DBE8): calls 0x11BD96, nop, nop, rets
+3e844	3e84b	code	os_clear_diag_counters 0x13E844 (E2 0x13DBF2), first two calls (0x13EA0C, 0x13ECBA)
+3e922	3e927	code	os_hook_job6 0x13E922 (E2 0x13DCD0): nop, nop, rets
+3e928	3e935	code	os_hook_job7 0x13E928 (E2 0x13DCD6): r12=0xF6D9, calls 0x118F74
+3e936	3e93b	code	os_hook_job8 0x13E936 (E2 0x13DCE4): nop, nop, rets
+3e93c	3e955	code	hw_init_cc27_sampler 0x13E93C (E2 0x13DD02): CC27IC=0x55, CCM6, CC27=T1+0x401, DP2.10
+3e956	3e95b	code	hw_cc24_26_mode_off 0x13E956 (E2 0x13DD1C): bfldh CCM6; no Ghidra entry
+3e95c	3e971	code	hw_engine_outputs_off 0x13E95C (E2 0x13DD22): 0xF6F6=0xA5, calls 0x117E76/0x117D3E/0x118C82; no Ghidra entry
+3e972	3e977	code	os_srst_loop 0x13E972 (E2 0x13DD38): srst; jmpr back
+3e978	3e979	code	os_stub_ret_a 0x13E978 (E2 0x13DD3E): lone rets
+3e99c	3e9cd	code	os_power_off 0x13E99C (E2 0x13DD62): IEN off, ADCON, run markers, P6.6, srvwdt loop, srst
+3e9ce	3e9cf	code	os_stub_ret_b 0x13E9CE (E2 0x13DD94): lone rets
+3e9d0	3e9d7	code	os_power_off_voltage_low 0x13E9D0 (E2 0x13DD96) first instructions
+3e9d8	3e9df	code	os_power_off_voltage_low 0x13E9D0 body (ADC poll loop); supersedes the ported note naming 0x13E99C
+3ea04	3ea07	code	crank_phase_bit_set 0x13EA04 (E2 0x13DDCA): bset FDFA.1, rets; supersedes the ported note (E2 3ea06 trailing word is E3 3f67e)
+3ea08	3ea0b	code	crank_phase_bit_clear 0x13EA08 (E2 0x13DDCE): bclr FDFA.1, rets
+3ea0c	3ea15	code	crank_phase_cnt_clear 0x13EA0C (E2 0x13DDD2): 0xE778=0xE77A=0
+3ea16	3ea1d	code	crank_phase_state_reset 0x13EA16 (E2 0x13DDDC): 0xE791=0, bclr FDFA.1
+3ea1e	3ea49	code	flash_program_copy 0x13EA1E (E2 0x13DDE4): stage 0xFC8C..0xFC92, far call via boot ptr 0x020E, bset FD52.15
+3eac2	3eacd	code	lib_store_pair_6393 0x13EAC2 (E2 0x13DE90): *A=v, *B=v-0x6393
+3eace	3eae9	code	lib_check_triple_w 0x13EACE (E2 0x13DE9C); no Ghidra entry
+3eaea	3eafd	code	lib_check_pair_6393 0x13EAEA (E2 0x13DEB8)
+3eafe	3eb03	code	lib_store_triple_b 0x13EAFE (E2 0x13DECC) first instructions
+3ec14	3ec17	code	os_fatal_64_c 0x13EC14 (E2 0x13DFE2): trap #0x64, rets
+3ec18	3ec2f	code	nv_checksum_sum 0x13EC18 (E2 0x13DFE6): byte sum 0xE7C0..0xE7FF
+3ec30	3ec57	code	os_reset_reason_update 0x13EC30 (E2 0x13DFFE) first part (pair check of 0xE7AC/0xE7AE, counter increment)
+3f3c0	3f401	code	lib_mul_s16_u16_sat 0x13F3C0 (E2 0x13E764) body; byte-identical
+3f42a	3f451	code	lib_mul_u16_q8_sat 0x13F42A (E2 0x13E7CE)
+3f452	3f467	code	lib_mul_u8_q8 0x13F452 (E2 0x13E7F6)
+3f468	3f46b	code	lib_mul_u8_q7_sat 0x13F468 (E2 0x13E80C) first instructions
+3f4b2	3f4c5	code	lib_mul_u16_q12_sat 0x13F4B2 (E2 0x13E83A)
+3f4c6	3f4ed	code	lib_mul_u16_q15_sat 0x13F4C6 (E2 0x13E84E)
+3f4ee	3f4f3	code	lib_mul_u16_q8_sat16 0x13F4EE (E2 0x13E876) first instructions
+3f590	3f5a7	code	lib_div_u16_q8 0x13F590 (E2 0x13E918)
+3f5a8	3f5bf	code	lib_div_u32_u16_sat 0x13F5A8 (E2 0x13E930)
+3f5c0	3f5d1	code	lib_muldiv_u16_sat 0x13F5C0 (E2 0x13E948)
+3f642	3f65f	code	lib_shr_u32_sat16 0x13F642 (E2 0x13E9CA)
+3f660	3f67d	code	lib_shl3_s16_sat 0x13F660 (E2 0x13E9E8)
+3f67e	3f67f	code	stray rets (db 00) after lib_shl3_s16_sat, last program word before erased flash (E2 3ea06-3ea07)

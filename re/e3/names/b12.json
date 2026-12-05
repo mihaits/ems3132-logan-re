@@ -1,0 +1,407 @@
+{
+ "functions": {
+  "0x118844": {
+   "name": "out_diag_build_cmd",
+   "desc": "build SPI output-driver diagnostic/enable word 0xF8EA from channel readback status F8F6/F8FA/F8FE/F902 and flags FD5C",
+   "conf": "med",
+   "e2": "0x11878c",
+   "port": "hash_L2"
+  },
+  "0x1188f6": {
+   "name": "out_diag_fault_debounce",
+   "desc": "debounce SPI output-driver fault bits (readback F734-F737) and update fault latches F8DE/F8E0/F8EC via per-bit counters",
+   "conf": "med",
+   "e2": "0x11883e",
+   "port": "hash_L2"
+  },
+  "0x118bc4": {
+   "name": "hw_spi_diag_reset",
+   "desc": "clear SPI driver diagnostic RAM 0xF8DA..0xF8EC and resend output image",
+   "conf": "low",
+   "e2": "0x118b0c",
+   "port": "hash_L2"
+  },
+  "0x118c04": {
+   "name": "hw_init_pwm0",
+   "desc": "PWM channel 0 on P7.0 init",
+   "conf": "med",
+   "e2": "0x118b4c",
+   "port": "hash_L0"
+  },
+  "0x118c28": {
+   "name": "hw_pwm0_off",
+   "desc": "stop PWM0, P7.0 high, PWMIC IE off",
+   "conf": "med",
+   "e2": "0x118b70",
+   "port": "hash_L0"
+  },
+  "0x118c3a": {
+   "name": "hw_init_cc28_output",
+   "desc": "P7.4 CC28 compare mode 2 on T8, CC28IC IE",
+   "conf": "med",
+   "e2": "0x118b82",
+   "port": "hash_L2"
+  },
+  "0x118c66": {
+   "name": "hw_cc28_int_disable",
+   "desc": "clear CC28IC interrupt-enable (bit 0x40)",
+   "conf": "high",
+   "e2": "0x118bae",
+   "port": "neighbour"
+  },
+  "0x118c6c": {
+   "name": "hw_init_cc0_output",
+   "desc": "P2.0 CC0 output init (IE off)",
+   "conf": "med",
+   "e2": "0x118bb4",
+   "port": "hash_L0"
+  },
+  "0x118c82": {
+   "name": "hw_cc0_output_off",
+   "desc": "CC0 int off, mode 0, P2.0 low",
+   "conf": "med",
+   "e2": "0x118bca",
+   "port": "hash_L0"
+  },
+  "0x118c8c": {
+   "name": "knk_window_to_ticks",
+   "desc": "F8B6/F8B8 = deg*16/6 knock window start/end in ticks",
+   "conf": "high",
+   "e2": "0x118bd4",
+   "port": "hash_L1"
+  },
+  "0x118cbc": {
+   "name": "init_probe_cc15_input",
+   "desc": "measure CC15/P2.15 edge period at start, sets FD06.10",
+   "conf": "low",
+   "e2": "0x118c04",
+   "port": "hash_L0"
+  },
+  "0x118d8c": {
+   "name": "hw_init_ssc_cs",
+   "desc": "P6.5 SPI chip-select output, kicks SSC TX interrupt",
+   "conf": "med",
+   "e2": "0x118cd4",
+   "port": "hash_L2"
+  },
+  "0x118daa": {
+   "name": "idle_stepper_reset_params",
+   "desc": "reset idle stepper to 0xCC (204) and reload step current/period cal params (0x2F6E..) + filtered Vbat; critical section FD56.15",
+   "conf": "med",
+   "e2": "0x118cf2",
+   "port": "hash_L2"
+  },
+  "0x118e2a": {
+   "name": "nvm_check_restored_consistency",
+   "desc": "validate triple-redundant stored blocks (E786/E78B/E78E) and NVM key-counter pair E789/E78A vs nvm_status_word; return !=0 and set USR0 if inconsistent",
+   "conf": "med",
+   "e2": "0x118d72",
+   "port": "hash_L2"
+  },
+  "0x118eb8": {
+   "name": "hw_cc19_int_disable",
+   "desc": "clear CC19IC interrupt-enable (idle stepper step ISR)",
+   "conf": "high",
+   "e2": "0x118e00",
+   "port": "hash_L0"
+  },
+  "0x118ebe": {
+   "name": "init_vbat_params",
+   "desc": "copy idle-stepper/Vbat cal params 0x2F6E..0x2F8E, seed filtered supply 0xF87A, trap 0x48",
+   "conf": "low",
+   "e2": "0x118e06",
+   "port": "hash_L2"
+  },
+  "0x118f70": {
+   "name": "idle_stepper_clr_refstate",
+   "desc": "clear FD56.13 (stepper reference/park state) at power-on",
+   "conf": "low",
+   "e2": "0x118eb8",
+   "port": "neighbour"
+  },
+  "0x118f74": {
+   "name": "lib_dec_byte_if_nonzero",
+   "desc": "generic saturating byte down-counter: if [r12]!=0 decrement, return new value",
+   "conf": "high",
+   "e2": "0x118ebc",
+   "port": "hash_L0"
+  },
+  "0x118f80": {
+   "name": "vbat_params_4ms",
+   "desc": "4 ms: IIR-filter supply voltage 0xF87A from adc_batt_avg, select stepper drive-current/period cal params into F882..F888 by voltage band",
+   "conf": "low",
+   "e2": "0x118ec8",
+   "port": "hash_L2"
+  },
+  "0x1190ec": {
+   "name": "idle_stepper_position",
+   "desc": "stepper target F6D8/reference & park state machine (F878), scaling idle_actuator_cmd",
+   "conf": "med",
+   "e2": "0x119034",
+   "port": "hash_L2"
+  },
+  "0x1192b2": {
+   "name": "hw_init_cc6_capture",
+   "desc": "P2.6 (VSS) capture rising edge on T1, CC6IC=0x54",
+   "conf": "high",
+   "e2": "0x1191fa",
+   "port": "hash_L0"
+  },
+  "0x1192c2": {
+   "name": "hw_cc6_int_disable_unused",
+   "desc": "clear CC6IC IE (bit 0x40); no callers (dead code)",
+   "conf": "low",
+   "e2": "0x11920a",
+   "port": "hash_L0"
+  },
+  "0x1192c6": {
+   "name": "hw_cc6_int_enable",
+   "desc": "clear CC6IC request (0x80) and set IE (0x40)",
+   "conf": "high",
+   "e2": "0x11920e",
+   "port": "neighbour"
+  },
+  "0x1192cc": {
+   "name": "hw_cc6_int_disable",
+   "desc": "clear CC6IC IE (bit 0x40)",
+   "conf": "high",
+   "e2": "0x119214",
+   "port": "callseq"
+  },
+  "0x1192d0": {
+   "name": "freqcap_cc4_start",
+   "desc": "configure CC4/P2.4 period capture (CCM1 mode 9, CC4IC=0x7D, PEC5=4) and reset crank_freq_in_period",
+   "conf": "med",
+   "e2": "0x119218",
+   "port": "neighbour"
+  },
+  "0x1192f8": {
+   "name": "freqcap_cc4_stop",
+   "desc": "disable CC4 capture (CC4IC IE off, PEC5=0)",
+   "conf": "med",
+   "e2": "0x119240",
+   "port": "neighbour"
+  },
+  "0x119300": {
+   "name": "freqcap_cc20_start",
+   "desc": "configure CC20/P8.x period capture (CC20IC=0x7B, PEC3=4) and reset crank_freq_in_period",
+   "conf": "med",
+   "e2": "0x119248",
+   "port": "hash_L0"
+  },
+  "0x11932a": {
+   "name": "freqcap_cc20_stop",
+   "desc": "disable CC20 capture (CC20IC IE off, PEC3=0)",
+   "conf": "med",
+   "e2": "0x119272",
+   "port": "hash_L0"
+  },
+  "0x119334": {
+   "name": "freqcap_cc30_start",
+   "desc": "configure CC30/P7.6 period capture (CCM7 mode 9, CC30IC=0x7C, PEC4=4) and reset crank_freq_in_period",
+   "conf": "med",
+   "e2": "0x11927c",
+   "port": "hash_L1"
+  },
+  "0x11935e": {
+   "name": "freqcap_cc30_stop",
+   "desc": "disable CC30 capture (CC30IC IE off, PEC4=0)",
+   "conf": "med",
+   "e2": "0x1192a6",
+   "port": "hash_L0"
+  },
+  "0x119368": {
+   "name": "nvm_restore_all",
+   "desc": "read newest EEPROM snapshot, verify footer/CRC, copy descriptor blocks back to RAM",
+   "conf": "high",
+   "e2": "0x1192b0",
+   "port": "hash_L2"
+  },
+  "0x119898": {
+   "name": "nvm_save_all",
+   "desc": "build a new snapshot (counter+blocks+complement footer) and program it to next blank sub-page",
+   "conf": "high",
+   "e2": "0x1197e0",
+   "port": "neighbour"
+  },
+  "0x119c7c": {
+   "name": "eep_write_word",
+   "desc": "write one 16-bit record into active snapshot (bounds-checked); needs 0x65ACF05A unlock",
+   "conf": "med",
+   "e2": "0x119bac",
+   "port": "hash_L2"
+  },
+  "0x119cf8": {
+   "name": "eep_find_newest",
+   "desc": "index of newest written sub-page in a bank",
+   "conf": "med",
+   "e2": "0x119c28",
+   "port": "hash_L0"
+  },
+  "0x119d32": {
+   "name": "eep_page_is_blank",
+   "desc": "returns 1 if a flash region is all 0xFF (erased)",
+   "conf": "high",
+   "e2": "0x119c62",
+   "port": "hash_L0"
+  },
+  "0x119d7c": {
+   "name": "eep_scan_pages",
+   "desc": "fill bank sub-page blank-status arrays f6e4/f6ec, find newest valid snapshot",
+   "conf": "high",
+   "e2": "0x119cac",
+   "port": "hash_L0"
+  },
+  "0x119f60": {
+   "name": "idle_stepper_initial_phase",
+   "desc": "stub returning constant 3 (initial stepper phase index for trap-48 CC19 arm)",
+   "conf": "low",
+   "e2": "0x119e90",
+   "port": "hash_L0"
+  },
+  "0x119f6c": {
+   "name": "idle_stepper_step",
+   "desc": "phase/direction/period selection for one stepper step (decomp empty; see asm)",
+   "conf": "med",
+   "e2": "0x119e9c",
+   "port": "hash_L0"
+  },
+  "0x11a0da": {
+   "name": "pwr_main_relay_selftest",
+   "desc": "drop main-relay image bit (out_driver_image.11) via SPI, kick watchdog, delay, and if battery avg F768 stays above cal 0x2F92 set nvm_block_dtc.0 (relay/supply fault)",
+   "conf": "low",
+   "e2": "0x11a00a",
+   "port": "hash_L2"
+  },
+  "0x11a16e": {
+   "name": "pwr_supply_monitor_32ms",
+   "desc": "32 ms monitor of battery F768 and second voltage F769 against cal windows while main relay on; arms the relay self-test via FD56 bits and countdown F6D6/F6D7",
+   "conf": "low",
+   "e2": "0x11a09e",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xf906": {
+   "name": "out_diag_enable_mask",
+   "desc": "SPI output-driver per-channel enable/diag command word, built by out_diag_build_cmd, used as AND-mask in debounce",
+   "conf": "med",
+   "e2": "0x00f8ea",
+   "port": "operand"
+  },
+  "0xf72f": {
+   "name": "out_diag_debounce_cnt",
+   "desc": "output-driver fault debounce counter (0..2)",
+   "conf": "low",
+   "e2": "0x00f72f",
+   "port": "operand"
+  },
+  "0xf768": {
+   "name": "pwr_vbat_avg",
+   "desc": "battery voltage (ADC ch8 0xF988) 4-sample average, byte (raw>>2)",
+   "conf": "med",
+   "e2": "0x00f768",
+   "port": "operand"
+  },
+  "0xf769": {
+   "name": "pwr_volt2_avg",
+   "desc": "second supply voltage 4-sample average byte (used by supply monitor)",
+   "conf": "low",
+   "e2": "0x00f769",
+   "port": "operand"
+  },
+  "0xf6d6": {
+   "name": "pwr_mon_state",
+   "desc": "supply-monitor fault debounce stage (0..4)",
+   "conf": "low",
+   "e2": "0x00f6d6",
+   "port": "operand"
+  },
+  "0xf6d7": {
+   "name": "pwr_mon_delay",
+   "desc": "supply-monitor re-arm countdown (reload cal 0x2F95)",
+   "conf": "low",
+   "e2": "0x00f6d7",
+   "port": "operand"
+  },
+  "0xf6d9": {
+   "name": "idle_park_timer_1s",
+   "desc": "stepper park/reference countdown decremented every 1 s, reload cal 0x2F87",
+   "conf": "low",
+   "e2": "0x00f6d9",
+   "port": "operand"
+  },
+  "0xfd24": {
+   "name": "vbat_stepper_flags",
+   "desc": "flag word: bits 0-5 supply/relay monitor state, bits 7-15 idle-stepper/Vbat state (0x80 reset req, 0x800 init done, 0x2000 ref state, 0x4000, 0x8000 critical section)",
+   "conf": "low",
+   "e2": "0x00fd56",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x34f1": {
+   "name": "idle_park_timer_reload",
+   "desc": "reload for idle_park_timer_1s (F6D9)",
+   "conf": "low",
+   "e2": "0x2f87",
+   "port": "operand"
+  },
+  "0x34f3": {
+   "name": "vbat_filter_coef",
+   "desc": "IIR filter coefficient for filtered supply 0xF87A (vbat_params_4ms)",
+   "conf": "low",
+   "e2": "0x2f89",
+   "port": "operand"
+  },
+  "0x34f4": {
+   "name": "vbat_filter_rpm_thr",
+   "desc": "RPM (0xE438) threshold above which supply is filtered vs. seeded",
+   "conf": "low",
+   "e2": "0x2f8a",
+   "port": "operand"
+  },
+  "0x34fa": {
+   "name": "pwr_vbat_lo",
+   "desc": "battery avg F768 low threshold (supply monitor window)",
+   "conf": "low",
+   "e2": "0x2f90",
+   "port": "operand"
+  },
+  "0x34fb": {
+   "name": "pwr_vbat_hi",
+   "desc": "battery avg F768 high threshold (supply monitor window)",
+   "conf": "low",
+   "e2": "0x2f91",
+   "port": "operand"
+  },
+  "0x34fc": {
+   "name": "pwr_vbat_relay_thr",
+   "desc": "battery avg F768 threshold for relay self-test pass/fail",
+   "conf": "low",
+   "e2": "0x2f92",
+   "port": "operand"
+  },
+  "0x34fd": {
+   "name": "pwr_volt2_lo",
+   "desc": "second voltage F769 low threshold",
+   "conf": "low",
+   "e2": "0x2f93",
+   "port": "operand"
+  },
+  "0x34fe": {
+   "name": "pwr_volt2_hi",
+   "desc": "second voltage F769 high threshold",
+   "conf": "low",
+   "e2": "0x2f94",
+   "port": "operand"
+  },
+  "0x34ff": {
+   "name": "pwr_mon_delay_reload",
+   "desc": "reload for pwr_mon_delay (F6D7)",
+   "conf": "low",
+   "e2": "0x2f95",
+   "port": "operand"
+  }
+ }
+}

@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
 """
-EMS3132 (Dacia Logan 1.6 8V K7M, sw S110140011A / cal 8200488276) live-data logger
-over an ELM327 (Bluetooth or USB) on the OBD2 K-line, ISO 14230 / KWP2000.
+EMS3132 (Dacia Logan 1.6 8V K7M) live-data logger over an ELM327 (Bluetooth or USB)
+on the OBD2 K-line, ISO 14230 / KWP2000.
+
+Primary target: E3 (Euro 3) software S110140023A, cal 8201010375 (the owner's car).
+Secondary:      E2 software S110140011A (--ver e2): same LIDs, lengths and byte order,
+                except LID 0xAA (E2 12 bytes, E3 13 bytes).
 
 *** UNTESTED ON THE CAR. ***  Written from the static reverse-engineering only
-(re/FIRMWARE.md §13-14, re/questions/q_kwp_app.md, q_units.md, projects/logger/LOGGER_DESIGN.md).
+(re/e3/questions/q_kwp_app.md §4, re/e3/questions/q_units.md, projects/logger/LOGGER_DESIGN.md).
 
 *** READ-ONLY. ***  The script only ever sends these KWP services:
     0x10 StartDiagnosticSession, 0x21 ReadDataByLocalIdentifier,
     0x3E TesterPresent, 0x82 StopCommunication.
 Anything else is refused by send_kwp() (whitelist). There is no write, no
-security access, no IO control, no routine, no DTC clear, no flashing.
+security access, no IO control, no routine, no DTC clear, no DDLI, no flashing.
 
-Verify the identifiers against YOUR ECU before trusting any value: run with
---probe first and compare the LID 0x81 ID string with "X7LLSRAHH6H01438".
-If your ECU runs different software the LID layout may differ.
+Run --probe first: it prints LID 0x80 (calibration ident, compared with the
+E3 image) and LID 0x81 (the VIN stored in the ECU - your car's own VIN), and
+checks every LID length against the selected decode table.
 
-Requirements: Python 3.8+, pyserial (pip install pyserial).
+Requirements: Python 3.8+, pyserial (pip install pyserial) - not needed for --mock.
 Usage:
     python -I logger.py --port COM5 --probe          # one-shot check
     python -I logger.py --port COM5 --lids A2,A4     # log to CSV until Ctrl-C
     python -I logger.py --mock --probe               # dry run, no adapter needed
+    python -I logger.py --ver e2 ...                 # E2 (S110140011A) decoding
 """
 
 import argparse
@@ -33,11 +38,11 @@ import time
 PORT = "COM5"          # Bluetooth SPP outgoing COM port (Windows) or /dev/rfcomm0, /dev/ttyUSB0
 BAUD = 38400           # ignored by most BT adapters; USB ELM327 clones are 38400 or 9600
 LIDS = ["A2", "A4"]    # LIDs polled round-robin (see DECODE below)
-SESSION = "C0"         # StartDiagnosticSession sub-function: C0, B0, A0 or 80
-INIT = "slow"          # "slow" = 5-baud init to 0x7A (ATSP4); "fast" = fast init (ATSP5)
-ECU_ADDR = 0x7A        # KWP physical/init address for the enhanced dispatcher
+SESSION = "C0"         # StartDiagnosticSession sub-function: C0, B0, A0 or 80 (80 needed for LIDs 0x90-0x97)
+VER = "e3"             # decode table: e3 (S110140023A, default) or e2 (S110140011A)
+ECU_ADDR = 0x7A        # 5-baud init / physical target address of the enhanced KWP dispatcher
 TESTER_ADDR = 0xF1     # the ECU requires source 0xF1
-MIN_GAP_S = 0.055      # P3: minimum gap between ECU reply and next request
+MIN_GAP_S = 0.055      # P3: minimum gap between ECU reply and next request (ISO default; ECU limit unknown)
 CMD_TIMEOUT_S = 3.0    # host-side timeout waiting for the ELM '>' prompt
 INIT_TIMEOUT_S = 8.0   # the first request also does the 5-baud init (~2.5 s)
 RESP_COUNT_SUFFIX = True   # append " 1" so the ELM returns after one response (ELM v1.3+)
@@ -49,23 +54,30 @@ ALLOWED_SIDS = {0x10, 0x21, 0x3E, 0x82}      # read-only whitelist; do NOT exten
 NRC_TEXT = {0x10: "generalReject", 0x11: "serviceNotSupported", 0x12: "subFunctionNotSupported/invalidFormat",
             0x21: "busyRepeatRequest", 0x22: "conditionsNotCorrect", 0x78: "responsePending"}
 
+# Identification as stored in the analysed images (q_kwp_app.md §4.2 / §7). LID 0x81 is the VIN written into the
+# ECU, so a car's own ECU shows its own VIN; LID 0x80 holds calibration part numbers (5 of its 24 bytes are
+# overwritten by the boot loader from programming record 0, so a few bytes may differ legitimately).
+IDENT = {
+    "e3": {"vin": b"X7LLSRABH8H137285",
+           "lid80": bytes.fromhex("82 00 91 53 12 15 30 30 31 82 00 59 83 93 00 E0 43 00 83 02 22 FF 00 00")},
+    "e2": {"vin": b"X7LLSRAHH6H014386", "lid80": None},
+}
 
-# ---------------------------------------------------------------- decode table
-# Each LID: (expected data length after "61 <LID>", [fields]).
-# Field: (name, unit, (offsets...), fn(*bytes) -> value). Sources: LOGGER_DESIGN.md §3.
+
+# ---------------------------------------------------------------- unit conversions (q_units.md, q_kwp_app.md §4.1)
 def _word(h, l):
     return h * 256 + l
 
 
-def _map_kpa(x):           # ECU's own OBD PID 0x0B conversion (0x124FA8); sensor fit to be confirmed on car
+def _map_kpa(x):           # ECU's own OBD PID 0x0B conversion (E3 0x1246D0); sensor fit to be checked on the car
     return round(x * 92 / 256) + 10
 
 
-def _temp(x):              # coolant / IAT, OBD PID 05/0F convention
+def _temp(x):              # coolant / IAT, OBD PID 05/0F convention (high)
     return round(0.625 * x - 40, 1)
 
 
-def _o2(x):                # OBD: raw*125/64 * 0.005 V
+def _o2(x):                # OBD PID 14/15: raw*125/64 * 5 mV
     return round(x * 0.009766, 3)
 
 
@@ -73,69 +85,122 @@ def _tps(x):
     return round(x * 100 / 255, 1)
 
 
-def _adv(x):               # 0.375 deg/bit, TDC at raw ~61 (+-1 deg, confirm with timing light)
+def _adv(x):               # 0.375 deg/bit, TDC at raw ~61.3 (+-1 deg, confirm with a timing light)
     return round(0.375 * x - 23, 2)
 
 
-def _injms(h, l):          # 4 us T1 ticks, excludes dead-time adder F762
+def _injms(h, l):          # 4 us T1 ticks, excludes the dead-time adder
     return round(_word(h, l) * 0.004, 3)
+
+
+def _batt(x):              # batt_volt_norm = high byte of 4*(V*2048 - 0x4000): V = 8 + x/32 (med-high)
+    return round(8 + x / 32, 2)
+
+
+def _ratio128(x):          # lambda factor / adaptive, 0x80 = 1.0
+    return round(x / 128, 3)
+
+
+def _pct128(x):            # (x - 128) * 100 / 128 %
+    return round((x - 128) * 100 / 128, 1)
+
+
+def _s8(x):
+    return x - 256 if x > 127 else x
 
 
 def _raw(x):
     return x
 
 
-def _bit(n):
+def _hex(*b):
+    return "".join("%02X" % x for x in b)
+
+
+def _bit(n):               # bit n of a little-endian flag word sent as (lo, hi)
     return lambda lo, hi: ((hi << 8 | lo) >> n) & 1
 
 
-RPM = lambda h, l: _word(h, l)
+def _bbit(n):              # bit n of a single flag byte
+    return lambda x: (x >> n) & 1
 
-DECODE = {
+
+def _adc_v(h, l):          # raw 10-bit ADC word (C167 ADDAT keeps the channel number in bits 12-15)
+    return round(((h << 8 | l) & 0x3FF) * 5 / 1023, 3)
+
+
+def _adc_batt(h, l):       # ch8: 28.2 mV per count at the battery
+    return round(((h << 8 | l) & 0x3FF) * 0.0282, 2)
+
+
+def _vss_kmh(h, l):        # km/h = 169984 / VSS period (4 us), med
+    p = _word(h, l)
+    return round(169984 / p, 1) if p else 0
+
+
+def _rpm_t180(a, b, c, d):  # 180 deg period u32 in 4 us -> rpm = 7.5e6 / T180
+    t = (a << 24) | (b << 16) | (c << 8) | d
+    return round(7.5e6 / t) if t else 0
+
+
+RPM = _word
+
+# ---------------------------------------------------------------- decode tables
+# Each LID: (expected data length after "61 <LID>", [fields]).
+# Field: (name, unit, (offsets...), fn(*bytes) -> value). Offsets are 0-based into the data after "61 <LID>".
+# Byte layouts and E3 RAM sources: q_kwp_app.md §4.2 (listed per field in LOGGER_DESIGN.md §3).
+# E2 uses the same offsets (only the RAM addresses differ) except LID 0xAA.
+DECODE_E3 = {
     0xA2: (18, [
-        ("idle_sw", "flag", (0, 1), _bit(5)),
-        ("wot", "flag", (0, 1), _bit(6)),
-        ("ac_req", "flag", (0, 1), _bit(15)),
-        ("rpm", "rpm", (7, 8), RPM),
-        ("map", "kPa", (9,), _map_kpa),
-        ("tps", "%", (10,), _tps),
-        ("o2_up", "V", (11,), _o2),
-        ("o2_down", "V", (12,), _o2),
-        ("ect", "C", (13,), _temp),
-        ("iat", "C", (14,), _temp),
-        ("batt", "V", (15,), lambda x: round(x / 8, 2)),
-        ("E3AF", "raw", (16,), _raw),
-        ("E0EC", "raw", (17,), _raw),
+        ("closed_thr", "flag", (0, 1), _bit(5)),          # FD68 eng_throttle_flags
+        ("full_thr", "flag", (0, 1), _bit(6)),
+        ("running", "flag", (0, 1), _bit(7)),
+        ("closed_loop", "flag", (2,), _bbit(7)),           # FD6A.7 (PID 03 source)
+        ("rpm", "rpm", (7, 8), RPM),                       # E475:E474
+        ("map", "kPa", (9,), _map_kpa),                    # E29D
+        ("tps", "%", (10,), _tps),                         # E29E
+        ("o2_up", "V", (11,), _o2),                        # E189
+        ("o2_down", "V", (12,), _o2),                      # E188
+        ("ect", "C", (13,), _temp),                        # E254
+        ("iat", "C", (14,), _temp),                        # E255
+        ("batt", "V", (15,), _batt),                       # E2AE
+        ("knock_avg_hi", "raw", (16,), _raw),              # E3DF
+        ("extmod_duty2", "raw", (17,), _raw),              # E105
     ]),
     0xA3: (14, [
         ("rpm", "rpm", (9, 10), RPM),
-        ("speed", "km/h", (11,), _raw),
-        ("ac_torque", "raw", (12,), _raw),
-        ("pin18_v", "V", (13,), lambda x: round(0.180 + 0.01314 * 2 * x, 3)),
+        ("speed", "km/h", (11,), _raw),                    # E2AF
+        ("ac_torque", "raw", (12,), _raw),                 # E076
+        ("pin18_v", "V", (13,), lambda x: round(0.180 + 0.02628 * x, 3)),   # E2FE = E2FC/2
     ]),
     0xA4: (16, [
         ("rpm", "rpm", (10, 11), RPM),
-        ("E3D9", "raw", (12,), _raw),
-        ("inj_ms", "ms", (13, 14), _injms),
-        ("adv", "degBTDC", (15,), _adv),
+        ("lam_factor", "ratio", (12,), _ratio128),         # E409
+        ("inj_ms", "ms", (13, 14), _injms),                # E565:E564
+        ("adv", "degBTDC", (15,), _adv),                   # E114 (cyl index 0, after knock retard)
+    ]),
+    0xA5: (13, [
+        ("rpm", "rpm", (10, 11), RPM),
+        ("lam_factor", "ratio", (12,), _ratio128),
     ]),
     0xA6: (17, [
         ("rpm", "rpm", (10, 11), RPM),
-        ("E3D9", "raw", (12,), _raw),
-        ("E0C5", "raw", (13,), _raw),
-        ("E31D", "raw", (14,), _raw),
+        ("lam_factor", "ratio", (12,), _ratio128),
+        ("adv_transient", "raw_s8", (13,), _s8),           # E0DE, signed
+        ("purge_flow_hi", "raw", (14,), _raw),             # E34D
         ("o2_up", "V", (15,), _o2),
         ("o2_down", "V", (16,), _o2),
     ]),
     0xA7: (17, [
         ("rpm", "rpm", (10, 11), RPM),
-        ("E3D9", "raw", (12,), _raw),
-        ("idle_target", "rpm", (14, 15), RPM),
-        ("E22D", "raw", (16,), _raw),
+        ("lam_factor", "ratio", (12,), _ratio128),
+        ("idle_step_hi", "raw", (13,), _raw),              # E3BD
+        ("idle_target", "rpm", (14, 15), RPM),             # E3DD:E3DC
+        ("thermal_warn", "level", (16,), _raw),            # E25B, 0..3
     ]),
     0xA9: (24, [
         ("rpm", "rpm", (0, 1), RPM),
-        ("batt", "V", (2,), lambda x: round(x / 8, 2)),
+        ("batt", "V", (2,), _batt),
         ("map", "kPa", (3,), _map_kpa),
         ("tps", "%", (4,), _tps),
         ("ect", "C", (5,), _temp),
@@ -143,34 +208,85 @@ DECODE = {
         ("o2_up", "V", (7,), _o2),
         ("o2_down", "V", (8,), _o2),
         ("speed", "km/h", (9,), _raw),
-        ("tps_closed_learn", "raw", (10,), _raw),
-        ("baro", "kPa", (11,), lambda x: _map_kpa(255 - x)),
-        ("E3AF", "raw", (12,), _raw),
-        ("E12B", "raw", (13,), _raw),
+        ("tps_closed_learn", "raw", (10,), _raw),          # E76B
+        ("baro", "kPa", (11,), lambda x: _map_kpa(255 - x)),   # E7F8 = 255 - baro
+        ("knock_avg_hi", "raw", (12,), _raw),              # E3DF
+        ("knock_adapt_max", "raw", (13,), _raw),           # E144
+        ("crank_adapt_a", "raw", (14, 15), _word),         # E7C5:E7C4 .. E7CD:E7CC
+        ("crank_adapt_b", "raw", (16, 17), _word),
+        ("crank_adapt_c", "raw", (18, 19), _word),
+        ("crank_adapt_d", "raw", (20, 21), _word),
+        ("crank_adapt_e", "raw", (22, 23), _word),
     ]),
-    0xAA: (12, [
+    0xAA: (13, [
         ("rpm", "rpm", (0, 1), RPM),
-        ("E3D9", "raw", (2,), _raw),
-        ("lam_adapt_add", "counts", (3,), lambda x: x - 128),
-        ("lam_adapt_mul", "%", (4,), lambda x: round((x - 128) * 100 / 128, 1)),
+        ("lam_factor", "ratio", (2,), _ratio128),          # E409
+        ("lam_adapt_add", "counts", (3,), lambda x: x - 128),   # E7E0
+        ("lam_adapt_mul", "%", (4,), _pct128),             # E7E1
         ("inj_ms", "ms", (5, 6), _injms),
         ("adv", "degBTDC", (7,), _adv),
-        ("E0C5", "raw", (8,), _raw),
-        ("E31D", "raw", (9,), _raw),
-        ("E36F", "raw", (10,), _raw),
-        ("E36E", "raw", (11,), _raw),
+        ("adv_transient", "raw_s8", (8,), _s8),            # E0DE
+        ("purge_flow_hi", "raw", (9,), _raw),              # E34D
+        ("fuel_rate_filt", "raw", (10, 11), _word),        # E39F:E39E
+        ("knock_oct_hi", "raw", (12,), _raw),              # F78E (E3 only; 0 = feature off, 0xFF = knock-sensor fault)
     ]),
     0xAB: (10, [
         ("rpm", "rpm", (0, 1), RPM),
         ("idle_target", "rpm", (2, 3), RPM),
-        ("E391", "raw", (4,), _raw),
-        ("idle_adapt_E7CF", "raw", (5,), _raw),
+        ("idle_air_int_hi", "raw", (4,), _raw),            # E3C1
+        ("idle_adapt_hi", "raw", (5,), _raw),              # E7CF
+        ("idle_step_hi", "raw", (6,), _raw),               # E3BD
+        ("idle_up_adapt", "raw", (7,), _raw),              # E6F9
+        ("step_cnt_a", "raw", (8,), _raw),                 # E6F7
+        ("step_cnt_b", "raw", (9,), _raw),                 # E6F8
     ]),
-    # Session 0x80 only (access 0x08, derived - confirm on car). Raw 10-bit ADC words.
-    0x95: (24, [("adc%d_v" % ch, "V", (2 * i, 2 * i + 1),
-                 lambda h, l: round(((h << 8 | l) & 0x3FF) * 5 / 1023, 3))
-                for i, ch in enumerate(range(15, 3, -1))]),
+    0xAD: (22, [
+        ("mon_enable", "hex", (0,), _hex),                 # FD70: .0 fuel sys .1 misfire .5 catalyst .7 O2
+        ("dtc_w3_live_hi", "hex", (5,), _hex),             # FD9F: faults 30-36
+        ("misfire_mon", "raw", (8, 9), _word),             # E4EF:E4EE
+        ("misfire_cyl4_hi", "raw", (10,), _raw),           # E209
+        ("cat_integr_hi", "raw", (15,), _raw),             # E4A9
+        ("o2_heat_up_r_hi", "raw", (18,), _raw),           # E451
+        ("o2_heat_dn_r_hi", "raw", (19,), _raw),           # E453
+        ("km_mil_on", "km", (20, 21), _word),              # E68F:E68E
+    ]),
+    0xAF: (21, [                                           # DTC status words {live, stored, MIL-request}, hex
+        ("dtc_w0", "hex", tuple(range(0, 6)), _hex),
+        ("dtc_w1", "hex", tuple(range(6, 12)), _hex),
+        ("dtc_w2", "hex", tuple(range(12, 18)), _hex),
+        ("dtc_w3_lo", "hex", tuple(range(18, 21)), _hex),
+    ]),
+    # ---- session 0x80 only (access 0x08): run with --session 80
+    0x94: (24, [
+        ("vss_kmh_period", "km/h", (0, 1), _vss_kmh),      # F8CF:F8CE
+        ("freq_in_period", "4us", (2, 3), _word),          # F8CB:F8CA
+        ("cc7_high", "4us", (4, 5), _word),                # F8B5:F8B4 (P2.7 input)
+        ("rpm_t180", "rpm", (6, 7, 8, 9), _rpm_t180),      # F9F5..F9F2
+        ("sync_status", "hex", (10, 11), _hex),            # FDCD:FDCC
+        ("cam_edge_deg", "deg", (12, 13), _word),          # F9FF:F9FE
+    ]),
+    0x95: (24, [(name, unit, (2 * i, 2 * i + 1), fn) for i, (name, unit, fn) in enumerate([
+        ("adc15_v", "V", _adc_v), ("adc14_v", "V", _adc_v), ("adc13_key_v", "V", _adc_v),
+        ("adc12_v", "V", _adc_v), ("adc11_iat_v", "V", _adc_v), ("adc10_pin18_v", "V", _adc_v),
+        ("adc9_map_v", "V", _adc_v), ("adc8_batt", "V", _adc_batt), ("adc7_o2up_v", "V", _adc_v),
+        ("adc6_ect_v", "V", _adc_v), ("adc5_o2dn_v", "V", _adc_v), ("adc4_tps_v", "V", _adc_v)])]),
+    0x96: (24, [
+        ("adc3_coil_v", "V", (0, 1), _adc_v),
+        ("adc2_knock_v", "V", (2, 3), _adc_v),
+        ("adc1_o2heat2_v", "V", (4, 5), _adc_v),
+        ("adc0_o2heat1_v", "V", (6, 7), _adc_v),
+        ("ect_proc_word", "raw", (8, 9), _word),           # E5C9:E5C8
+    ]),
 }
+
+# E2: identical offsets; LID 0xAA is 12 bytes (no knock-adaptation byte). The battery byte is the same
+# batt_volt_norm cell (E2 E280), so V = 8 + x/32 applies to E2 too (q_kwp_app.md, corrections).
+DECODE_E2 = dict(DECODE_E3)
+DECODE_E2[0xAA] = (12, [f for f in DECODE_E3[0xAA][1] if f[0] != "knock_oct_hi"])
+
+DECODE_BY_VER = {"e3": DECODE_E3, "e2": DECODE_E2}
+DECODE = DECODE_E3     # replaced in main() by --ver
+SESSION80_LIDS = {0x94, 0x95, 0x96}
 
 
 # ---------------------------------------------------------------- transport
@@ -182,7 +298,6 @@ class Elm327:
     def __init__(self, ser, verbose=False):
         self.ser = ser
         self.verbose = verbose
-        self.last_rx = 0.0
 
     def _log(self, *a):
         if self.verbose:
@@ -247,10 +362,9 @@ def parse_frames(lines):
 
 
 class Kwp:
-    def __init__(self, elm, session=SESSION, init=INIT, resp_count=RESP_COUNT_SUFFIX):
+    def __init__(self, elm, session=SESSION, resp_count=RESP_COUNT_SUFFIX):
         self.elm = elm
         self.session = int(session, 16)
-        self.init = init
         self.resp_count = resp_count
         self.t_last = 0.0
 
@@ -261,7 +375,7 @@ class Kwp:
         ver = " ".join(e.cmd("ATI"))
         for c in ("ATE0", "ATL0", "ATS0", "ATH1", "ATAL"):
             e.at(c)
-        e.at("ATSP4" if self.init == "slow" else "ATSP5")
+        e.at("ATSP4")                                       # ISO 14230-4 with 5-baud init: the only init the ECU accepts
         e.at("ATIIA%02X" % ECU_ADDR)
         e.at("ATKW0")
         e.at("ATSH82%02X%02X" % (ECU_ADDR, TESTER_ADDR))
@@ -328,7 +442,11 @@ class Kwp:
 def decode(lid, data):
     exp, fields = DECODE[lid]
     if len(data) != exp:
-        raise LinkError("LID %02X: %d bytes, expected %d (different software?)" % (lid, len(data), exp))
+        hint = ""
+        for v, tab in DECODE_BY_VER.items():
+            if tab is not DECODE and lid in tab and tab[lid][0] == len(data):
+                hint = " - matches the %s layout, try --ver %s" % (v.upper(), v)
+        raise LinkError("LID %02X: %d bytes, expected %d (different software?)%s" % (lid, len(data), exp, hint))
     return {name: fn(*(data[o] for o in offs)) for name, unit, offs, fn in fields}
 
 
@@ -348,12 +466,23 @@ def columns(lids):
 
 
 # ---------------------------------------------------------------- mock adapter (dry run, no hardware)
-class MockSerial:
-    """Fake ELM327 + ECU answering with plausible frames, for testing the script without a car."""
+# Raw bytes the mock ECU puts into named fields (warm idle-ish engine, E3 scaling).
+MOCK_RAW = {
+    "map": [83], "tps": [10], "o2_up": [46], "o2_down": [70], "ect": [208], "iat": [112], "batt": [192],
+    "speed": [50], "adv": [115], "lam_factor": [128], "lam_adapt_add": [126], "lam_adapt_mul": [131],
+    "baro": [255 - 250], "idle_target": [0x03, 0x20], "inj_ms": [0x02, 0x9A], "pin18_v": [40],
+    "knock_oct_hi": [0x00], "adv_transient": [0xFE], "thermal_warn": [0], "km_mil_on": [0, 0],
+    "vss_kmh_period": [0x0D, 0x48], "rpm_t180": [0, 0, 0x22, 0x6A], "sync_status": [0x10, 0x00],
+}
 
-    def __init__(self):
+
+class MockSerial:
+    """Fake ELM327 + ECU answering with plausible E3 (or E2) frames, for testing the script without a car."""
+
+    def __init__(self, ver="e3"):
         self.out = b""
         self.t0 = time.monotonic()
+        self.ver = ver
 
     @property
     def in_waiting(self):
@@ -379,20 +508,28 @@ class MockSerial:
         sid = req[0]
         k = time.monotonic() - self.t0
         rpm = int(850 + 2500 * (k % 4) / 4)
+        table = DECODE_BY_VER[self.ver]
         if sid == 0x10:
             data = [0x50, req[1]]
         elif sid == 0x21 and req[1] == 0x81:
-            data = [0x61, 0x81] + list(b"X7LLSRAHH6H01438") + [0x36, 0x88, 0x42]
-        elif sid == 0x21 and req[1] in DECODE:
-            n = DECODE[req[1]][0]
-            data = [0x61, req[1]] + [0x80] * n
-            body = data[2:]
-            for name, unit, offs, fn in DECODE[req[1]][1]:
+            data = [0x61, 0x81] + list(IDENT[self.ver]["vin"]) + [0xCB, 0x1C]
+        elif sid == 0x21 and req[1] == 0x80:
+            data = [0x61, 0x80] + list(IDENT["e3"]["lid80"])
+        elif sid == 0x21 and req[1] in table:
+            n = table[req[1]][0]
+            body = [0x80] * n
+            if req[1] in (0x95, 0x96):                         # ADC words: channel number in bits 12-15, ~2.5 V
+                chans = list(range(15, 3, -1)) if req[1] == 0x95 else [3, 2, 1, 0]
+                for i, ch in enumerate(chans):
+                    w = (ch << 12) | 0x200
+                    body[2 * i], body[2 * i + 1] = w >> 8, w & 0xFF
+            for name, unit, offs, fn in table[req[1]][1]:
                 if name == "rpm":
                     body[offs[0]], body[offs[1]] = rpm >> 8, rpm & 0xFF
-                elif name == "inj_ms":
-                    body[offs[0]], body[offs[1]] = 0x02, 0x9A   # 666 * 4 us = 2.66 ms
-            data[2:] = body
+                elif name in MOCK_RAW and len(MOCK_RAW[name]) == len(offs):
+                    for o, v in zip(offs, MOCK_RAW[name]):
+                        body[o] = v
+            data = [0x61, req[1]] + body
         elif sid == 0x21:
             data = [0x7F, 0x21, 0x12]
         elif sid in (0x3E, 0x82):
@@ -411,7 +548,7 @@ class MockSerial:
 # ---------------------------------------------------------------- main
 def open_port(args):
     if args.mock:
-        return MockSerial()
+        return MockSerial(args.ver)
     try:
         import serial
     except ImportError:
@@ -419,13 +556,24 @@ def open_port(args):
     return serial.Serial(args.port, args.baud, timeout=0.05)
 
 
-def probe(kwp, lids):
-    print("session %02X OK" % kwp.session)
+def probe(kwp, lids, ver):
+    print("decode table %s, session %02X OK" % (ver.upper(), kwp.session))
     try:
-        ident = kwp.read_lid(0x81)
-        print("LID 81 ECU ID: %r  (this RE image: 'X7LLSRAHH6H01438')" % bytes(ident))
+        vin = bytes(kwp.read_lid(0x81))
+        print("LID 81 VIN in ECU: %r  (analysed %s image: %r - your car shows its own VIN)"
+              % (vin[:17], ver.upper(), IDENT[ver]["vin"]))
     except LinkError as ex:
         print("LID 81:", ex)
+    try:
+        c = bytes(kwp.read_lid(0x80))
+        ref = IDENT[ver]["lid80"]
+        print("LID 80 cal ident: %s" % c.hex(" ").upper())
+        if ref is not None:
+            diff = sum(1 for a, b in zip(c, ref) if a != b) + abs(len(c) - len(ref))
+            print("        vs %s image: %s" % (ver.upper(), "identical" if not diff else
+                                             "%d byte(s) differ (up to 5 may come from the programming record)" % diff))
+    except LinkError as ex:
+        print("LID 80:", ex)
     for lid in lids:
         try:
             data = kwp.read_lid(lid)
@@ -436,13 +584,17 @@ def probe(kwp, lids):
 
 
 def main():
+    global DECODE
     ap = argparse.ArgumentParser(description="EMS3132 K-line live-data logger (read-only, untested on car)")
     ap.add_argument("--port", default=PORT)
     ap.add_argument("--baud", type=int, default=BAUD)
-    ap.add_argument("--lids", default=",".join(LIDS), help="comma list, from: " +
-                    ",".join("%02X" % k for k in DECODE))
-    ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"])
-    ap.add_argument("--init", default=INIT, choices=["slow", "fast"])
+    ap.add_argument("--ver", default=VER, choices=sorted(DECODE_BY_VER),
+                    help="decode table: e3 = S110140023A (default), e2 = S110140011A")
+    ap.add_argument("--lids", default=None, help="comma list, from: " +
+                    ",".join("%02X" % k for k in DECODE_E3) + " (default %s; --probe default: all live LIDs)"
+                    % ",".join(LIDS))
+    ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"],
+                    help="80 is needed for LIDs 94/95/96")
     ap.add_argument("--out", default=None, help="CSV path (default logan_<time>.csv)")
     ap.add_argument("--raw", action="store_true", help="also log raw hex of every LID")
     ap.add_argument("--probe", action="store_true", help="read ID + each LID once, print, exit")
@@ -451,24 +603,33 @@ def main():
     ap.add_argument("--mock", action="store_true", help="fake adapter+ECU, no hardware")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
+    DECODE = DECODE_BY_VER[args.ver]
 
-    lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
+    if args.lids:
+        lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
+    elif args.probe:
+        lids = [l for l in DECODE if l not in SESSION80_LIDS or args.session == "80"]
+    else:
+        lids = [int(x, 16) for x in LIDS]
     bad = [l for l in lids if l not in DECODE]
     if bad:
-        sys.exit("no decode table for LID(s) %s" % bad)
+        sys.exit("no decode table for LID(s) %s" % ["%02X" % l for l in bad])
+    if args.session != "80" and any(l in SESSION80_LIDS for l in lids):
+        print("note: LIDs 94/95/96 need --session 80 (expect NRC 22 otherwise)", file=sys.stderr)
 
     ser = open_port(args)
     elm = Elm327(ser, args.verbose)
-    kwp = Kwp(elm, args.session, args.init, not args.no_count)
+    kwp = Kwp(elm, args.session, not args.no_count)
     try:
         print("adapter:", kwp.setup_adapter())
         kwp.connect()
     except LinkError as ex:
         ser.close()
-        sys.exit("init failed: %s\n(try --init fast, --session A0/B0/80, --no-count, -v)" % ex)
+        sys.exit("init failed: %s\n(the ECU accepts 5-baud init to 0x7A only; try --session A0/B0, --no-count, -v,"
+                 " or another adapter)" % ex)
 
     if args.probe:
-        probe(kwp, lids)
+        probe(kwp, lids, args.ver)
         kwp.close()
         ser.close()
         return
@@ -478,7 +639,8 @@ def main():
     path = args.out or _dt.datetime.now().strftime("logan_%Y%m%d_%H%M%S.csv")
     t0 = time.monotonic()
     fails = reinits = rows = 0
-    print("logging LIDs %s to %s  (Ctrl-C to stop)" % (",".join("%02X" % l for l in lids), path))
+    print("logging LIDs %s (%s decoding) to %s  (Ctrl-C to stop)"
+          % (",".join("%02X" % l for l in lids), args.ver.upper(), path))
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(header)

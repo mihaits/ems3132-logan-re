@@ -1,0 +1,124 @@
+# generated from re/e3/ledger/explained_e3_*.tsv (category code) + export defects from findings_a2
+code 001368 0013a9
+code 0013ee 0013f1
+code 003384 0033c7
+code 0033dc 0033ef
+code 003406 00341d
+code 003670 00368b
+code 00368e 00368f
+code 003692 003693
+code 003696 003697
+code 00369a 0036b1
+code 113f56 113f59
+code 114e28 114e69
+code 116112 116153
+code 117752 117793
+code 1179e4 117a27
+code 117d3e 117d81
+code 117e14 117e55
+code 117e76 117eb9
+code 117f1e 117f61
+code 117f86 117fc9
+code 1181b8 118215
+code 11824c 11828d
+code 118428 118469
+code 11858e 1185cf
+code 1192c6 119307
+code 11ca3a 11caaf
+code 11d22e 11d26f
+code 11e2aa 11e2ed
+code 11ff94 11ffd5
+code 120000 120043
+code 1215e0 121621
+code 122104 122147
+code 123f08 123f49
+code 123f7e 123fbf
+code 1286f6 128739
+code 128af0 128b31
+code 128b74 128bb5
+code 12a65a 12a69b
+code 12b6aa 12b6eb
+code 1302e4 130325
+code 132d46 132dd1
+code 132e56 132fa3
+code 134232 134273
+code 135970 1359b3
+code 135d0a 135d4b
+code 1381d6 138217
+code 138d50 138d93
+code 13e608 13e60d
+code 13e60e 13e649
+code 13e80a 13e817
+code 13e818 13e827
+code 13e828 13e82b
+code 13e82c 13e839
+code 13e83a 13e843
+code 13e844 13e84b
+code 13e922 13e927
+code 13e928 13e935
+code 13e936 13e93b
+code 13e93c 13e955
+code 13e956 13e95b
+code 13e95c 13e971
+code 13e972 13e977
+code 13e978 13e979
+code 13e99c 13e9cd
+code 13e9ce 13e9cf
+code 13e9d0 13e9d7
+code 13e9d8 13e9df
+code 13ea04 13ea07
+code 13ea08 13ea0b
+code 13ea0c 13ea15
+code 13ea16 13ea1d
+code 13ea1e 13ea49
+code 13eac2 13eacd
+code 13eace 13eae9
+code 13eaea 13eafd
+code 13eafe 13eb03
+code 13ec14 13ec17
+code 13ec18 13ec2f
+code 13ec30 13ec57
+code 13f3c0 13f401
+code 13f42a 13f451
+code 13f452 13f467
+code 13f468 13f46b
+code 13f4b2 13f4c5
+code 13f4c6 13f4ed
+code 13f4ee 13f4f3
+code 13f590 13f5a7
+code 13f5a8 13f5bf
+code 13f5c0 13f5d1
+code 13f642 13f65f
+code 13f660 13f67d
+code 13f67e 13f67f
+nofunc 003f22
+nofunc 110000
+nofunc 110410
+unfunc 132d5c
+unfunc 132d66
+unfunc 132d70
+unfunc 132d7a
+unfunc 132d84
+unfunc 132d8e
+unfunc 132d98
+unfunc 132da2
+unfunc 132dac
+unfunc 132db6
+unfunc 132dc0
+unfunc 132dca
+unfunc 132e6e
+unfunc 132e88
+unfunc 132ea2
+unfunc 132ebc
+unfunc 132ed6
+unfunc 132ef0
+unfunc 132f0a
+unfunc 132f24
+unfunc 132f3e
+unfunc 132f58
+unfunc 132f72
+unfunc 132f8c
+nofunc 000208
+nofunc 000210
+nofunc 000308
+nofunc 000310

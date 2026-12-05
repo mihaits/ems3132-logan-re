@@ -1,0 +1,8 @@
+section	e2_addr	name	reason
+functions	0x13c6a0	diag_capture_180deg	no match
+functions	0x13c6e8	diag_capture_4ms	no match
+functions	0x13c794	immo_seed_init	no match
+functions	0x13c7b2	immo_challenge_gen	no match
+functions	0x13cb36	immo_seed_const	no match
+functions	0x13cb80	immo_challenge_build	no match
+ram	0x00c000	diag_capture_status	no match

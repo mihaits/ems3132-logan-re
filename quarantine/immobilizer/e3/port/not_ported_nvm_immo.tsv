@@ -1,0 +1,3 @@
+section	e2_addr	name	reason
+functions	0x13dde4	flash_program_copy	no match
+cal	0x3000	immo_sentinel_virgin	no match

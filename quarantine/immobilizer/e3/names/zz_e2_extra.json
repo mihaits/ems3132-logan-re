@@ -1,0 +1,18 @@
+{
+ "functions": {
+  "0x13d748": {
+   "name": "immo_seed_const",
+   "desc": "",
+   "conf": "med",
+   "e2": "0x13cb36",
+   "port": "pattern"
+  },
+  "0x13d792": {
+   "name": "immo_challenge_build",
+   "desc": "",
+   "conf": "med",
+   "e2": "0x13cb80",
+   "port": "pattern"
+  }
+ }
+}

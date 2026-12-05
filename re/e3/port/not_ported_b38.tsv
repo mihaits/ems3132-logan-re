@@ -1,0 +1,7 @@
+section	e2_addr	name	reason
+functions	0x13dd1c	hw_cc24_26_mode_off	no match
+functions	0x13dd5e	hw_cc7_int_disable	no match
+functions	0x13ddca	crank_phase_bit_set	no match
+functions	0x13ddd2	crank_phase_cnt_clear	no match
+functions	0x13de38	os_stub_ret_c	no match
+functions	0x13de3a	os_stub_ret0	no match

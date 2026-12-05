@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+ram	0xfd5e	out_bitbang_shadow0	no match
+ram	0xfd62	ign_driver_diag_flags	no match
+ram	0xfd66	inj_driver_flags	no match

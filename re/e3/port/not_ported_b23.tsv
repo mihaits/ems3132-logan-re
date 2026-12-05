@@ -1,0 +1,3 @@
+section	e2_addr	name	reason
+functions	0x12ad82	net_vss_immo_process	no match
+cal	0x0c0e	net_immo_count_thr2	no match

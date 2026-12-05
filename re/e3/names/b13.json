@@ -1,0 +1,645 @@
+{
+ "functions": {
+  "0x11a1e8": {
+   "name": "dtc_clear_block_bit0",
+   "desc": "clears bit0 of nvm_block_dtc (0xFDD0) during a reset/counter-clear path",
+   "conf": "low",
+   "e2": "0x11a118",
+   "port": "hash_L0"
+  },
+  "0x11a204": {
+   "name": "can_svc_dispatch",
+   "desc": "routes a service primitive (buffer[0]=0x10/0x1b/0x1c/0x1d/0x1e) to the NM/interface/driver layers",
+   "conf": "med",
+   "e2": "0x11a134",
+   "port": "hash_L1"
+  },
+  "0x11a2bc": {
+   "name": "can_if_handler",
+   "desc": "CAN interface/transport layer state machine (DAT_00f82a): configure/read/query message objects, forward RX indications to app",
+   "conf": "med",
+   "e2": "0x11a1ec",
+   "port": "hash_L1"
+  },
+  "0x11a4e4": {
+   "name": "can_hw_enable",
+   "desc": "reconfigures CAN controller then enables XP0 interrupt (XP0IC)",
+   "conf": "high",
+   "e2": "0x11a414",
+   "port": "hash_L0"
+  },
+  "0x11a4f2": {
+   "name": "can_hw_config",
+   "desc": "programs on-chip CAN controller (0xEF00) and all 15 message objects from descriptor table 0x110848",
+   "conf": "med",
+   "e2": "0x11a422",
+   "port": "callseq"
+  },
+  "0x11a6f4": {
+   "name": "can_hw_disable",
+   "desc": "disables XP0 interrupt and sets CAN control INIT bit (0xEF00|1)",
+   "conf": "high",
+   "e2": "0x11a618",
+   "port": "hash_L1"
+  },
+  "0x11a708": {
+   "name": "can_msgobj_transmit",
+   "desc": "loads a message object's data bytes + DLC and issues the transmit request (0xEFFF)",
+   "conf": "med",
+   "e2": "0x11a62c",
+   "port": "hash_L0"
+  },
+  "0x11a762": {
+   "name": "can_tx_status",
+   "desc": "reports whether message object 0 transmit is still busy (bit15 of control)",
+   "conf": "med",
+   "e2": "0x11a686",
+   "port": "hash_L0"
+  },
+  "0x11a780": {
+   "name": "can_pop_highest_bit",
+   "desc": "finds the highest set bit of a pending-object mask via LZCOUNT and clears it (XP0-guarded)",
+   "conf": "high",
+   "e2": "0x11a6a4",
+   "port": "neighbour"
+  },
+  "0x11a7a4": {
+   "name": "can_rx_poll_obj",
+   "desc": "poll one received message object: pop pending bit, fetch descriptor, hand data to interface layer",
+   "conf": "med",
+   "e2": "0x11a6c8",
+   "port": "hash_L1"
+  },
+  "0x11a7f6": {
+   "name": "can_rx_poll_fifo",
+   "desc": "poll received message object(s), copy new data while NEWDAT set, forward to interface layer",
+   "conf": "med",
+   "e2": "0x11a71a",
+   "port": "hash_L1"
+  },
+  "0x11a8b0": {
+   "name": "can_rx_check_obj",
+   "desc": "checks a message object's RXOK/MSGLST flags (bits 2/3) and builds a service primitive",
+   "conf": "med",
+   "e2": "0x11a7d4",
+   "port": "hash_L1"
+  },
+  "0x11a90e": {
+   "name": "can_drv_dispatch",
+   "desc": "CAN hardware-driver command state machine (DAT_00f81a): open/close/reconfig/tx/status/rx, re-activates OS task 2",
+   "conf": "med",
+   "e2": "0x11a832",
+   "port": "hash_L1"
+  },
+  "0x11aa22": {
+   "name": "can_obj_state_reset",
+   "desc": "clears the 10-entry per-object state array (0xF6CB) and interface state (0xF82A)",
+   "conf": "high",
+   "e2": "0x11a946",
+   "port": "hash_L1"
+  },
+  "0x11aa3e": {
+   "name": "can_app_reset",
+   "desc": "resets CAN application state: layer states, flag words 0xFD52/0xFD54, lamp/network RAM",
+   "conf": "med",
+   "e2": "0x11a962",
+   "port": "hash_L2"
+  },
+  "0x11aaae": {
+   "name": "can_app_cmd",
+   "desc": "application command entry (switch 0..7): kick NM/diag frames, clear flags, reset NVM lamp latches",
+   "conf": "med",
+   "e2": "0x11a9d2",
+   "port": "hash_L1"
+  },
+  "0x11ab86": {
+   "name": "can_nm_handler",
+   "desc": "application network-management / message state machine (DAT_00f7be): start/stop, lamp and counter frames",
+   "conf": "med",
+   "e2": "0x11aaaa",
+   "port": "hash_L2"
+  },
+  "0x11affc": {
+   "name": "can_app_sm_b",
+   "desc": "application-layer state machine B (DAT_00f7ba): on/off handshake, config + request frames",
+   "conf": "med",
+   "e2": "0x11af20",
+   "port": "hash_L2"
+  },
+  "0x11b29e": {
+   "name": "can_app_sm_c",
+   "desc": "application-layer state machine C (DAT_00f7bc): on/off, builds and dispatches the periodic TX frames 6/7/8",
+   "conf": "med",
+   "e2": "0x11b1c2",
+   "port": "hash_L2"
+  },
+  "0x11b51a": {
+   "name": "can_rx_frame0",
+   "desc": "decode received config frame object 0 into 0xF697..0xF699",
+   "conf": "med",
+   "e2": "0x11b43e",
+   "port": "hash_L1"
+  },
+  "0x11b5b0": {
+   "name": "can_rx_frame1",
+   "desc": "decode received config frame object 1 into 0xF69A/0xF69B",
+   "conf": "med",
+   "e2": "0x11b4d4",
+   "port": "hash_L1"
+  },
+  "0x11b626": {
+   "name": "can_rx_frame2",
+   "desc": "decode received config frame object 2 into 0xF69C..0xF6A1",
+   "conf": "med",
+   "e2": "0x11b54a",
+   "port": "hash_L1"
+  },
+  "0x11b6a6": {
+   "name": "can_rx_frame3",
+   "desc": "decode received config frame object 3 into 0xF6A2/0xF6A3, then call 0x12AE62",
+   "conf": "med",
+   "e2": "0x11b5ca",
+   "port": "hash_L1"
+  },
+  "0x11b740": {
+   "name": "can_nm_wakeup",
+   "desc": "builds NM frame (code 0x27 object5=100) and sets status flag FD54.15",
+   "conf": "med",
+   "e2": "0x11b664",
+   "port": "hash_L2"
+  },
+  "0x11b762": {
+   "name": "can_rx_frame5",
+   "desc": "decode received frame object 5 (variable length) into 0xF6B1.., set boot/flags bits",
+   "conf": "med",
+   "e2": "0x11b686",
+   "port": "hash_L2"
+  },
+  "0x11b7aa": {
+   "name": "can_timeout_8ms",
+   "desc": "8 ms hook: decrement network request watchdog counters, re-send NM frames on timeout",
+   "conf": "med",
+   "e2": "0x11b6ce",
+   "port": "hash_L2"
+  },
+  "0x11b848": {
+   "name": "can_timeout_32ms",
+   "desc": "32 ms hook: network request watchdog for one channel, re-send NM frame on timeout",
+   "conf": "med",
+   "e2": "0x11b76c",
+   "port": "hash_L2"
+  },
+  "0x11b880": {
+   "name": "can_timeout_128ms",
+   "desc": "128 ms hook: network request watchdog, re-send NM frame on timeout",
+   "conf": "med",
+   "e2": "0x11b7a4",
+   "port": "hash_L2"
+  },
+  "0x11b8b0": {
+   "name": "can_tx_build_10ms",
+   "desc": "10 ms task (task8): sample TPS, build engine status bytes and schedule periodic TX frames",
+   "conf": "med",
+   "e2": "0x11b7d4",
+   "port": "hash_L2"
+  },
+  "0x11b9ca": {
+   "name": "can_tx_fill_frame7",
+   "desc": "fill TX frame object 7 (engine data: 0xF7EC word, 0xF689/0xF68A/0xF68B) and reload its period",
+   "conf": "med",
+   "e2": "0x11b8ee",
+   "port": "hash_L1"
+  },
+  "0x11ba26": {
+   "name": "can_tx_fill_frame6",
+   "desc": "fill TX frame object 6 (status/flag byte packing from FD52/FD54, 0xF68C..0xF68F)",
+   "conf": "med",
+   "e2": "0x11b94a",
+   "port": "hash_L2"
+  },
+  "0x11bae2": {
+   "name": "can_tx_fill_frame8",
+   "desc": "fill TX frame object 8 (0xF690..0xF696) and reload its period counter",
+   "conf": "med",
+   "e2": "0x11ba06",
+   "port": "hash_L1"
+  },
+  "0x11bb3e": {
+   "name": "can_send_status_frame",
+   "desc": "dispatch a status frame (code 0x20) to both app state machines B and C",
+   "conf": "med",
+   "e2": "0x11ba62",
+   "port": "hash_L1"
+  },
+  "0x11bb6e": {
+   "name": "can_lamp_update",
+   "desc": "warning-lamp latch manager: apply lamp commands 'd'/'f'/'h'/'j'/' ' into NVM latch RAM 0xE634..",
+   "conf": "low",
+   "e2": "0x11ba92",
+   "port": "hash_L2"
+  },
+  "0x11bc00": {
+   "name": "can_lamp_latch_group",
+   "desc": "latch network lamp group once into NVM byte 0xE634 (guarded by FD54.12)",
+   "conf": "low",
+   "e2": "0x11bb24",
+   "port": "neighbour"
+  },
+  "0x11bc10": {
+   "name": "can_lamp_decay",
+   "desc": "decays a lamp timer (0xF6A4) by cal step and clears a pending lamp flag",
+   "conf": "low",
+   "e2": "0x11bb34",
+   "port": "hash_L1"
+  },
+  "0x11bc3e": {
+   "name": "can_lamp_init_all",
+   "desc": "initialise all warning-lamp state (0xF6A5.., 0xF6AB[5]=0x69) and push initial lamp commands",
+   "conf": "low",
+   "e2": "0x11bb62",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xf6ba": {
+   "name": "can_nm_err_cnt",
+   "desc": "error/event counter for NM handler 0x11AAAA (incremented on unexpected frame)",
+   "conf": "med",
+   "e2": "0x00f6ba",
+   "port": "operand"
+  },
+  "0xf6bb": {
+   "name": "can_smb_err_cnt",
+   "desc": "error/event counter for app state machine B 0x11AF20",
+   "conf": "med",
+   "e2": "0x00f6bb",
+   "port": "operand"
+  },
+  "0xf6bc": {
+   "name": "can_smc_err_cnt",
+   "desc": "error/event counter for app state machine C 0x11B1C2",
+   "conf": "med",
+   "e2": "0x00f6bc",
+   "port": "operand"
+  },
+  "0xf6bd": {
+   "name": "can_req_timer_x",
+   "desc": "network-request watchdog counter (bit5), reloaded from cal 0x2FBE",
+   "conf": "low",
+   "e2": "0x00f6bd",
+   "port": "operand"
+  },
+  "0xf6be": {
+   "name": "can_req_timer_0",
+   "desc": "network-request watchdog counter, reloaded from cal 0x2FBF",
+   "conf": "low",
+   "e2": "0x00f6be",
+   "port": "operand"
+  },
+  "0xf6bf": {
+   "name": "can_req_timer_1",
+   "desc": "network-request watchdog counter, reloaded from cal 0x2FC0",
+   "conf": "low",
+   "e2": "0x00f6bf",
+   "port": "operand"
+  },
+  "0xf6c0": {
+   "name": "can_req_timer_2",
+   "desc": "network-request watchdog counter, reloaded from cal 0x2FC1",
+   "conf": "low",
+   "e2": "0x00f6c0",
+   "port": "operand"
+  },
+  "0xf6c1": {
+   "name": "can_req_timer_4",
+   "desc": "network-request watchdog counter, reloaded from cal 0x2FC2",
+   "conf": "low",
+   "e2": "0x00f6c1",
+   "port": "operand"
+  },
+  "0xf6c2": {
+   "name": "can_tx_timer_7",
+   "desc": "TX period counter for frame 7 (reloaded in 0x11B8EE from app flash 0x11081C)",
+   "conf": "med",
+   "e2": "0x00f6c2",
+   "port": "operand"
+  },
+  "0xf6c3": {
+   "name": "can_tx_timer_6",
+   "desc": "TX period counter for frame 6 (reloaded in 0x11B94A from app flash 0x11080C)",
+   "conf": "med",
+   "e2": "0x00f6c3",
+   "port": "operand"
+  },
+  "0xf6c4": {
+   "name": "can_tx_timer_8",
+   "desc": "TX period counter for frame 8 (reloaded in 0x11BA06 from app flash 0x11082C)",
+   "conf": "med",
+   "e2": "0x00f6c4",
+   "port": "operand"
+  },
+  "0xf6c5": {
+   "name": "can_nm_sub_cnt",
+   "desc": "sub-counter in NM handler for lamp ramp timing",
+   "conf": "low",
+   "e2": "0x00f6c5",
+   "port": "operand"
+  },
+  "0xf6c6": {
+   "name": "can_nm_seq",
+   "desc": "NM sequence/diag counter used in frames (0x11A9D2/0x11B1C2)",
+   "conf": "low",
+   "e2": "0x00f6c6",
+   "port": "operand"
+  },
+  "0xf6c7": {
+   "name": "can_tps_timer",
+   "desc": "TPS/network validity countdown, reloaded from cal 0x2FC3 (0x11A962/0x11B7D4)",
+   "conf": "low",
+   "e2": "0x00f6c7",
+   "port": "operand"
+  },
+  "0xf6c8": {
+   "name": "can_tps_scaled",
+   "desc": "throttle position raw>>2 staged for TX frame (0x11B7D4)",
+   "conf": "med",
+   "e2": "0x00f6c8",
+   "port": "operand"
+  },
+  "0xf6c9": {
+   "name": "can_drv_err_cnt",
+   "desc": "error/event counter for CAN driver dispatch 0x11A832",
+   "conf": "med",
+   "e2": "0x00f6c9",
+   "port": "operand"
+  },
+  "0xf6ca": {
+   "name": "can_if_err_cnt",
+   "desc": "error/event counter for CAN interface handler 0x11A1EC",
+   "conf": "med",
+   "e2": "0x00f6ca",
+   "port": "operand"
+  },
+  "0xf6cb": {
+   "name": "can_obj_state",
+   "desc": "10-byte per-message-object state array (0=free,1/2/4 in-use states)",
+   "conf": "med",
+   "e2": "0x00f6cb",
+   "port": "operand"
+  },
+  "0xf6d5": {
+   "name": "can_demux_err_cnt",
+   "desc": "error/event counter for service dispatch 0x11A134",
+   "conf": "low",
+   "e2": "0x00f6d5",
+   "port": "operand"
+  },
+  "0xf7bc": {
+   "name": "can_tps_tx_word",
+   "desc": "16-bit TPS/network value staged for TX (compared to cal 0x2FC4)",
+   "conf": "low",
+   "e2": "0x00f7a0",
+   "port": "operand"
+  },
+  "0xf7c0": {
+   "name": "can_tps_lo_thr",
+   "desc": "TPS lower validity threshold (word)",
+   "conf": "low",
+   "e2": "0x00f7a4",
+   "port": "operand"
+  },
+  "0xf7c2": {
+   "name": "can_tps_hi_thr",
+   "desc": "TPS upper validity threshold (word)",
+   "conf": "low",
+   "e2": "0x00f7a6",
+   "port": "operand"
+  },
+  "0xf7c4": {
+   "name": "can_lamp_pending",
+   "desc": "pending lamp-command flag consumed by 0x11BB34",
+   "conf": "low",
+   "e2": "0x00f7a8",
+   "port": "operand"
+  },
+  "0xf7c6": {
+   "name": "can_buf_cfg",
+   "desc": "work buffer for config/data primitives passed to can_if_handler (0x11A1EC)",
+   "conf": "med",
+   "e2": "0x00f7aa",
+   "port": "operand"
+  },
+  "0xf7d6": {
+   "name": "can_smb_state",
+   "desc": "app state machine B state (0 / 0x20)",
+   "conf": "med",
+   "e2": "0x00f7ba",
+   "port": "operand"
+  },
+  "0xf7d8": {
+   "name": "can_smc_state",
+   "desc": "app state machine C state (0 / 0x20)",
+   "conf": "med",
+   "e2": "0x00f7bc",
+   "port": "operand"
+  },
+  "0xf7da": {
+   "name": "can_nm_state",
+   "desc": "NM handler state (0 / 0x10 / 0x20)",
+   "conf": "med",
+   "e2": "0x00f7be",
+   "port": "operand"
+  },
+  "0xf808": {
+   "name": "can_tps_out_word",
+   "desc": "TPS output value published to TX frame 7 (0x11B8EE)",
+   "conf": "low",
+   "e2": "0x00f7ec",
+   "port": "operand"
+  },
+  "0xf80a": {
+   "name": "can_task2_buf",
+   "desc": "command buffer processed by os_task2_can (0x11A12A)",
+   "conf": "med",
+   "e2": "0x00f7ee",
+   "port": "operand"
+  },
+  "0xf822": {
+   "name": "can_rx_dlc",
+   "desc": "received frame data length used by can_rx_poll_fifo (0x11A71A)",
+   "conf": "low",
+   "e2": "0x00f806",
+   "port": "operand"
+  },
+  "0xf824": {
+   "name": "can_buf_rx",
+   "desc": "work buffer for RX indication primitives to can_if_handler",
+   "conf": "med",
+   "e2": "0x00f808",
+   "port": "operand"
+  },
+  "0xf834": {
+   "name": "can_rx_check_state",
+   "desc": "output state byte set by can_rx_check_obj (0x11A7D4)",
+   "conf": "low",
+   "e2": "0x00f818",
+   "port": "operand"
+  },
+  "0xf836": {
+   "name": "can_drv_state",
+   "desc": "CAN driver state (0=closed, 0x20=open)",
+   "conf": "med",
+   "e2": "0x00f81a",
+   "port": "operand"
+  },
+  "0xf846": {
+   "name": "can_if_state",
+   "desc": "CAN interface/transport state (0 / 0x20)",
+   "conf": "med",
+   "e2": "0x00f82a",
+   "port": "operand"
+  },
+  "0xf848": {
+   "name": "can_obj_dlc_tbl",
+   "desc": "per-object stored DLC/length table (stride 10 bytes) used by interface layer",
+   "conf": "low",
+   "e2": "0x00f82c",
+   "port": "operand"
+  },
+  "0xfd4e": {
+   "name": "can_status_flags",
+   "desc": "CAN status/handshake bit word (per-channel active, lamp latch guards, TPS range)",
+   "conf": "low",
+   "e2": "0x00fd54",
+   "port": "operand"
+  },
+  "0xe634": {
+   "name": "can_lamp_latch_a",
+   "desc": "NVM-saved lamp group A latch byte",
+   "conf": "low",
+   "e2": "0x00e634",
+   "port": "operand"
+  },
+  "0xe635": {
+   "name": "can_lamp_latch_b",
+   "desc": "NVM-saved lamp group B latch byte",
+   "conf": "low",
+   "e2": "0x00e635",
+   "port": "operand"
+  },
+  "0xe636": {
+   "name": "can_lamp_latch_arr",
+   "desc": "NVM-saved per-lamp latch array (5 bytes)",
+   "conf": "low",
+   "e2": "0x00e636",
+   "port": "operand"
+  },
+  "0xe63b": {
+   "name": "can_net_req_bits1",
+   "desc": "received network request bit field tested by timeout hooks",
+   "conf": "low",
+   "e2": "0x00e63b",
+   "port": "operand"
+  },
+  "0xe63c": {
+   "name": "can_net_req_bits2",
+   "desc": "received network request bit field tested by 32 ms timeout hook",
+   "conf": "low",
+   "e2": "0x00e63c",
+   "port": "operand"
+  },
+  "0xfa2a": {
+   "name": "can_lamp_active_arr",
+   "desc": "per-lamp active flags (5 bytes) used by lamp manager",
+   "conf": "low",
+   "e2": "0x00fa0e",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x3528": {
+   "name": "can_cal_req_reload_x",
+   "desc": "network request watchdog reload (=8)",
+   "conf": "low",
+   "e2": "0x2fbe",
+   "port": "operand"
+  },
+  "0x3529": {
+   "name": "can_cal_req_reload_0",
+   "desc": "network request watchdog reload (=8)",
+   "conf": "low",
+   "e2": "0x2fbf",
+   "port": "operand"
+  },
+  "0x352b": {
+   "name": "can_cal_req_reload_2",
+   "desc": "network request watchdog reload (=0x3F)",
+   "conf": "low",
+   "e2": "0x2fc1",
+   "port": "operand"
+  },
+  "0x352c": {
+   "name": "can_cal_req_reload_4",
+   "desc": "network request watchdog reload (=8)",
+   "conf": "low",
+   "e2": "0x2fc2",
+   "port": "operand"
+  },
+  "0x352d": {
+   "name": "can_cal_tps_timer",
+   "desc": "TPS/network validity timer reload (=10)",
+   "conf": "low",
+   "e2": "0x2fc3",
+   "port": "operand"
+  },
+  "0x352e": {
+   "name": "can_cal_tps_thr",
+   "desc": "TPS TX threshold word (=0x0960=2400)",
+   "conf": "low",
+   "e2": "0x2fc4",
+   "port": "operand"
+  },
+  "0x3530": {
+   "name": "can_cal_frame6_cfg",
+   "desc": "config nibble packed into TX frame 6 byte (=5)",
+   "conf": "low",
+   "e2": "0x2fc6",
+   "port": "operand"
+  },
+  "0x3531": {
+   "name": "can_cal_lamp_decay",
+   "desc": "lamp timer decay step (=1)",
+   "conf": "low",
+   "e2": "0x2fc7",
+   "port": "operand"
+  },
+  "0x3533": {
+   "name": "can_cal_lamp_down",
+   "desc": "NM lamp ramp-down step (=13)",
+   "conf": "low",
+   "e2": "0x2fc9",
+   "port": "operand"
+  },
+  "0x3534": {
+   "name": "can_cal_lamp_up",
+   "desc": "NM lamp ramp-up step (=38)",
+   "conf": "low",
+   "e2": "0x2fca",
+   "port": "operand"
+  },
+  "0x3535": {
+   "name": "can_cal_lamp_cnt",
+   "desc": "NM lamp ramp sub-count threshold (=3)",
+   "conf": "low",
+   "e2": "0x2fcb",
+   "port": "operand"
+  },
+  "0x3536": {
+   "name": "can_cal_lamp_latch",
+   "desc": "lamp latch value written to NVM latch bytes (=0xFF)",
+   "conf": "low",
+   "e2": "0x2fcc",
+   "port": "operand"
+  }
+ }
+}

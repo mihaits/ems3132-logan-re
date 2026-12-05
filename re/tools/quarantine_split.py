@@ -1,13 +1,14 @@
 """Move immobilizer sections out of the default docs/export into quarantine/immobilizer/ (idempotent).
 
-Markdown (re/fn_docs, re/gaps): a section whose heading contains 'immo' is moved; a one-line stub stays.
-Export (re/export_named/decomp/*.c, disasm/*.s): a function block whose name contains 'immo' is moved; stub stays.
-Run from the project root: python -I re/tools/quarantine_split.py
+Markdown (re/<ver>/fn_docs, re/<ver>/gaps): a section whose heading contains 'immo' is moved; a one-line stub stays.
+Export (re/<ver>/export_named/decomp/*.c, disasm/*.s): a function block whose name contains 'immo' is moved; stub stays.
+Run from the project root: python -I re/tools/quarantine_split.py [--ver e2|e3]
 """
 import os, re, glob
-
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-Q = os.path.join(ROOT, 'quarantine', 'immobilizer')
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
+Q = QDIR
 PAT = re.compile(r'immo', re.I)
 
 
@@ -34,7 +35,7 @@ def split_md(path, sub):
                     break
                 j += 1
             moved.append('\n'.join(lines[i:j]) + '\n')
-            out.append('%s %s — quarantined (`quarantine/immobilizer/%s/%s`)' % (m.group(1), m.group(2), sub, os.path.basename(path)))
+            out.append('%s %s — quarantined (`quarantine/immobilizer/%s/%s/%s`)' % (m.group(1), m.group(2), VER, sub, os.path.basename(path)))
             out.append('')
             i, n = j, n + 1
         else:
@@ -55,7 +56,7 @@ def split_export(path, sub, marker):
         if name and PAT.search(name) and 'quarantined' not in p[:300]:
             moved.append(p)
             out.append(head + '\n' + ('//' if marker.startswith('//') else ';') +
-                       ' body quarantined: quarantine/immobilizer/%s/%s\n\n' % (sub, os.path.basename(path)))
+                       ' body quarantined: quarantine/immobilizer/%s/%s/%s\n\n' % (VER, sub, os.path.basename(path)))
             n += 1
         else:
             out.append(p)
@@ -66,12 +67,12 @@ def split_export(path, sub, marker):
 
 
 tot = 0
-for f in sorted(glob.glob(os.path.join(ROOT, 're', 'fn_docs', '*.md'))):
+for f in sorted(glob.glob(os.path.join(VDIR, 'fn_docs', '*.md'))):
     tot += split_md(f, 'fn_docs')
-for f in sorted(glob.glob(os.path.join(ROOT, 're', 'gaps', '*.md'))):
+for f in sorted(glob.glob(os.path.join(VDIR, 'gaps', '*.md'))):
     tot += split_md(f, 'gaps')
-for f in sorted(glob.glob(os.path.join(ROOT, 're', 'export_named', 'decomp', '*.c'))):
+for f in sorted(glob.glob(os.path.join(VDIR, 'export_named', 'decomp', '*.c'))):
     tot += split_export(f, 'export_named/decomp', '//////// ')
-for f in sorted(glob.glob(os.path.join(ROOT, 're', 'export_named', 'disasm', '*.s'))):
+for f in sorted(glob.glob(os.path.join(VDIR, 'export_named', 'disasm', '*.s'))):
     tot += split_export(f, 'export_named/disasm', ';;;; ')
 print('quarantined sections:', tot)

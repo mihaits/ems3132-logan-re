@@ -1,0 +1,6 @@
+section	e2_addr	name	reason
+cal	0x025f	sync_nocam_phase_enable	no match
+cal	0x0260	sync_phase_source	no match
+cal	0x2f64	sync_gap_ratio_max	no match
+cal	0x2f66	sync_tooth_ratio_max	no match
+cal	0x23e2	ign_spark_cut_test	no match

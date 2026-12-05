@@ -1,0 +1,1086 @@
+{
+ "functions": {
+  "0x113000": {
+   "name": "isr_cc24_tooth_scheduler",
+   "desc": "CC24 vs T7 per-tooth scheduler: runs {tooth,check,action} table entries (0x1104F4/0x110504)",
+   "conf": "high",
+   "e2": "0x113000",
+   "port": "hash_L1"
+  },
+  "0x114042": {
+   "name": "isr_cc15_crank_tooth",
+   "desc": "CC15 crank tooth ISR (<500 rpm or gap mode): T4 reload, stall check, gap edge stamp",
+   "conf": "high",
+   "e2": "0x114058",
+   "port": "hash_L2"
+  },
+  "0x113f48": {
+   "name": "isr_t6_gap_tooth",
+   "desc": "T6: inserts missing teeth into T0/T7 and checks edge count in gap",
+   "conf": "high",
+   "e2": "0x113f5e",
+   "port": "hash_L1"
+  },
+  "0x113fd0": {
+   "name": "isr_t5_stall_watchdog",
+   "desc": "T5 overflow: 0xF9F2 extension; stop engine if T7 unchanged for 2 (synced) or 6 overflows",
+   "conf": "high",
+   "e2": "0x113fe6",
+   "port": "hash_L1"
+  },
+  "0x116376": {
+   "name": "isr_t1_overflow",
+   "desc": "T1 overflow counter 0xF8D4",
+   "conf": "high",
+   "e2": "0x1163b0",
+   "port": "neighbour"
+  },
+  "0x11637c": {
+   "name": "isr_t8_overflow",
+   "desc": "T8 overflow counter 0xF8D6",
+   "conf": "high",
+   "e2": "0x1163b6",
+   "port": "neighbour"
+  },
+  "0x1140aa": {
+   "name": "isr_trap5f_sync_reset",
+   "desc": "trap 0x5F: reset tooth table pointer to pre-sync list 0x1104F4",
+   "conf": "high",
+   "e2": "0x1140c0",
+   "port": "hash_L1"
+  },
+  "0x1130ca": {
+   "name": "sync_start_timers",
+   "desc": "pre-sync: start T5/T4",
+   "conf": "med",
+   "e2": "0x1130ca",
+   "port": "hash_L1"
+  },
+  "0x113578": {
+   "name": "sync_reset_start_counters",
+   "desc": "pre-sync: clear start counters, trap 0x7D injection init",
+   "conf": "med",
+   "e2": "0x113578",
+   "port": "hash_L2"
+  },
+  "0x1130d4": {
+   "name": "sync_first_tooth",
+   "desc": "first tooth period plausibility (0x1E..0x208D)",
+   "conf": "high",
+   "e2": "0x1130d4",
+   "port": "hash_L1"
+  },
+  "0x113138": {
+   "name": "sync_check_teeth",
+   "desc": "8 consecutive teeth with ratio 0.5-2.0 vs predicted T^2/Tprev",
+   "conf": "high",
+   "e2": "0x113138",
+   "port": "hash_L2"
+  },
+  "0x1131ee": {
+   "name": "sync_gap_search",
+   "desc": "missing-tooth detection: ratio 2.5-3.5 x predicted, <=100 ms",
+   "conf": "high",
+   "e2": "0x1131ee",
+   "port": "hash_L2"
+  },
+  "0x1135a6": {
+   "name": "sync_gained",
+   "desc": "on sync: phase choice (no-cam logic cal 0x25F/0x260), traps 0x63/0x7E, phase-agree counters",
+   "conf": "med",
+   "e2": "0x1135a6",
+   "port": "neighbour"
+  },
+  "0x11334e": {
+   "name": "sync_gap_verify",
+   "desc": "tooth 1/61: gap >= 2x period and ratio <= cal 0x2F64, else shut down",
+   "conf": "high",
+   "e2": "0x11334e",
+   "port": "hash_L2"
+  },
+  "0x1133de": {
+   "name": "sync_gap_arm",
+   "desc": "tooth 56/116: arm T6 = 1.5 x period",
+   "conf": "high",
+   "e2": "0x1133de",
+   "port": "hash_L1"
+  },
+  "0x113414": {
+   "name": "sync_gap_arm2",
+   "desc": "tooth 57/117: re-arm T6",
+   "conf": "high",
+   "e2": "0x113414",
+   "port": "hash_L1"
+  },
+  "0x11347c": {
+   "name": "sync_gap_enter",
+   "desc": "tooth 58/118: stop T0/T7, CC15 to fast-ext-int mode, gap mode",
+   "conf": "high",
+   "e2": "0x11347c",
+   "port": "hash_L1"
+  },
+  "0x1134fe": {
+   "name": "sync_gap_exit",
+   "desc": "tooth 60: CC15 capture + T0/T7 back on, CC15 via PEC",
+   "conf": "high",
+   "e2": "0x1134fe",
+   "port": "hash_L1"
+  },
+  "0x11351c": {
+   "name": "sync_cycle_wrap",
+   "desc": "tooth 120: check T0==T7, reset counters and table pointer",
+   "conf": "high",
+   "e2": "0x11351c",
+   "port": "hash_L2"
+  },
+  "0x1136dc": {
+   "name": "crank_segment_180",
+   "desc": "teeth 15/45/75/105: 180 deg time 0xF9D6/8, cylinder counters F773/F774/F777, CC15 PEC/ISR switch, stall",
+   "conf": "high",
+   "e2": "0x1136e8",
+   "port": "hash_L2"
+  },
+  "0x113960": {
+   "name": "crank_map_sample_filter_hist",
+   "desc": "MAP sample filter + history 0xF76B..F76F",
+   "conf": "med",
+   "e2": "0x11396c",
+   "port": "hash_L2"
+  },
+  "0x1139fe": {
+   "name": "crank_map_sample_filter",
+   "desc": "filter crank-synchronous MAP sample 0xF910 into 0xF9A4",
+   "conf": "med",
+   "e2": "0x113a0a",
+   "port": "hash_L2"
+  },
+  "0x113a62": {
+   "name": "crank_map_filter_p87",
+   "desc": "MAP filter, clear P8.7, activate OS task bit 12",
+   "conf": "low",
+   "e2": "0x113a6e",
+   "port": "hash_L2"
+  },
+  "0x113ada": {
+   "name": "crank_seg30_irq_enable",
+   "desc": "30 deg segment time; re-enable CC0/1/2/11-14/25 IE",
+   "conf": "med",
+   "e2": "0x113ae6",
+   "port": "hash_L2"
+  },
+  "0x113b60": {
+   "name": "crank_adc_trigger_seg",
+   "desc": "trigger synchronous ADC (MAP) sample + 30 deg segment time",
+   "conf": "med",
+   "e2": "0x113b6c",
+   "port": "neighbour"
+  },
+  "0x113bbc": {
+   "name": "crank_seg30_time_ce",
+   "desc": "30 deg segment time 0xF9CE",
+   "conf": "med",
+   "e2": "0x113bc8",
+   "port": "neighbour"
+  },
+  "0x113c02": {
+   "name": "crank_adc_trigger_seg_d0",
+   "desc": "ADC sample trigger + segment time 0xF9D0",
+   "conf": "med",
+   "e2": "0x113c0e",
+   "port": "neighbour"
+  },
+  "0x113c5e": {
+   "name": "crank_seg30_time_d2",
+   "desc": "30 deg segment time 0xF9D2",
+   "conf": "med",
+   "e2": "0x113c6a",
+   "port": "neighbour"
+  },
+  "0x113ca4": {
+   "name": "crank_seg30_time_gap",
+   "desc": "segment time across gap (x2/x3)",
+   "conf": "med",
+   "e2": "0x113cb0",
+   "port": "hash_L2"
+  },
+  "0x113d02": {
+   "name": "crank_cycle_start",
+   "desc": "tooth 1/61: segment time 0xF9C4, may trap 0x7E, sets FD68.15",
+   "conf": "med",
+   "e2": "0x113d0e",
+   "port": "neighbour"
+  },
+  "0x113d76": {
+   "name": "crank_adc_trigger_gap",
+   "desc": "tooth 5: ADC trigger + gap-compensated segment time",
+   "conf": "med",
+   "e2": "0x113d8c",
+   "port": "hash_L2"
+  },
+  "0x132420": {
+   "name": "crank_calc_rpm",
+   "desc": "RPMx8 0xE43E = 0x3938000 / 180deg time (4us); E438, E169, E16A",
+   "conf": "high",
+   "e2": "0x132042",
+   "port": "hash_L2"
+  },
+  "0x1325ea": {
+   "name": "crank_rpm_substitute",
+   "desc": "engine not running: RPM vars = 2*table(cal 0x1733, coolant)",
+   "conf": "med",
+   "e2": "0x13220c",
+   "port": "hash_L2"
+  },
+  "0x1179e4": {
+   "name": "crank_init",
+   "desc": "CAPCOM/GPT/PEC setup for crank processing",
+   "conf": "high",
+   "e2": "0x117a1e",
+   "port": "hash_L1"
+  },
+  "0x117ab8": {
+   "name": "crank_stop",
+   "desc": "disable crank interrupts/timers, mark stopped",
+   "conf": "high",
+   "e2": "0x117af2",
+   "port": "hash_L1"
+  },
+  "0x1164b2": {
+   "name": "isr_cc0_knock_window",
+   "desc": "CC0/P2.0 knock integration window per 180 deg; sends knock IC SPI config",
+   "conf": "med",
+   "e2": "0x1164ec",
+   "port": "hash_L2"
+  },
+  "0x1167d8": {
+   "name": "isr_trap63_knock_init",
+   "desc": "trap 0x63: initialise knock window at sync",
+   "conf": "med",
+   "e2": "0x116812",
+   "port": "hash_L2"
+  },
+  "0x114e70": {
+   "name": "isr_cc1_ign_coil_a",
+   "desc": "CC1/P2.1 ignition coil A (cyl 1/4) dwell/spark state machine",
+   "conf": "high",
+   "e2": "0x114e86",
+   "port": "hash_L2"
+  },
+  "0x11541e": {
+   "name": "isr_cc2_ign_coil_b",
+   "desc": "CC2/P2.2 ignition coil B (cyl 2/3) dwell/spark state machine",
+   "conf": "high",
+   "e2": "0x115432",
+   "port": "hash_L2"
+  },
+  "0x1153f0": {
+   "name": "out_ign_a_test_pulse",
+   "desc": "coil A actuator-test 3.5 ms pulse",
+   "conf": "med",
+   "e2": "0x115404",
+   "port": "hash_L2"
+  },
+  "0x11599e": {
+   "name": "out_ign_b_test_pulse",
+   "desc": "coil B actuator-test pulse",
+   "conf": "med",
+   "e2": "0x1159b0",
+   "port": "hash_L2"
+  },
+  "0x114fe4": {
+   "name": "out_ign_a_dwell_start",
+   "desc": "coil A: schedule dwell start = spark time - dwell (F934)",
+   "conf": "high",
+   "e2": "0x114ffa",
+   "port": "hash_L1"
+  },
+  "0x1150c4": {
+   "name": "out_ign_a_spark_sched",
+   "desc": "coil A: arm CC8 dwell guard, schedule spark (time or re-anchor tooth)",
+   "conf": "high",
+   "e2": "0x1150da",
+   "port": "neighbour"
+  },
+  "0x115a5e": {
+   "name": "isr_cc8_dwell_limit",
+   "desc": "CC8: forced spark coil A/B on dwell overrun",
+   "conf": "med",
+   "e2": "0x115a70",
+   "port": "neighbour"
+  },
+  "0x115a8e": {
+   "name": "isr_cc9_dwell_limit",
+   "desc": "CC9: forced spark on dwell overrun (second guard)",
+   "conf": "low",
+   "e2": "0x115ac4",
+   "port": "neighbour"
+  },
+  "0x1159cc": {
+   "name": "isr_trap7e_ign_sync_init",
+   "desc": "trap 0x7E: put CC1/CC2 in angle mode, phase-adjust by 60 teeth",
+   "conf": "med",
+   "e2": "0x1159de",
+   "port": "hash_L2"
+  },
+  "0x115abe": {
+   "name": "isr_trap7f_ign_coil_diag",
+   "desc": "trap 0x7F from 1 ms tick: coil state/dwell timing diagnosis",
+   "conf": "low",
+   "e2": "0x115b18",
+   "port": "hash_L2"
+  },
+  "0x12b9b2": {
+   "name": "out_ign_load_isr_vars",
+   "desc": "F756..F759 = 0xFF - per-cyl advance E0FB..E0FE",
+   "conf": "high",
+   "e2": "0x12bda8",
+   "port": "hash_L2"
+  },
+  "0x12b9fe": {
+   "name": "ign_calc_dwell",
+   "desc": "dwell 0xF912 = map(cal 0x0EA4/0x0EF5; battery, RPM/32) x16 ticks",
+   "conf": "med",
+   "e2": "0x12bdf4",
+   "port": "hash_L2"
+  },
+  "0x114120": {
+   "name": "isr_cc13_inj0",
+   "desc": "injector k0 CC13/P2.13: start on T0 tooth, end T1+PW",
+   "conf": "high",
+   "e2": "0x114136",
+   "port": "neighbour"
+  },
+  "0x114226": {
+   "name": "isr_cc14_inj1",
+   "desc": "injector k1 CC14/P2.14",
+   "conf": "high",
+   "e2": "0x114238",
+   "port": "neighbour"
+  },
+  "0x11432c": {
+   "name": "isr_cc11_inj2",
+   "desc": "injector k2 CC11/P2.11",
+   "conf": "high",
+   "e2": "0x11433a",
+   "port": "neighbour"
+  },
+  "0x114432": {
+   "name": "isr_cc12_inj3",
+   "desc": "injector k3 CC12/P2.12",
+   "conf": "high",
+   "e2": "0x11443c",
+   "port": "neighbour"
+  },
+  "0x114538": {
+   "name": "isr_cc25_inj_scheduler",
+   "desc": "CC25/T7 per-cylinder injection start scheduler (state list 0x110608)",
+   "conf": "high",
+   "e2": "0x11453e",
+   "port": "hash_L1"
+  },
+  "0x1145a2": {
+   "name": "out_inj_sched_0",
+   "desc": "schedule injector k0 start tooth, ref teeth F765/F766",
+   "conf": "med",
+   "e2": "0x1145a8",
+   "port": "hash_L2"
+  },
+  "0x1146ba": {
+   "name": "out_inj_sched_1",
+   "desc": "schedule next injector start",
+   "conf": "med",
+   "e2": "0x1146c0",
+   "port": "neighbour"
+  },
+  "0x1147d2": {
+   "name": "out_inj_sched_2",
+   "desc": "schedule next injector start",
+   "conf": "med",
+   "e2": "0x1147d8",
+   "port": "neighbour"
+  },
+  "0x1148ea": {
+   "name": "out_inj_sched_3",
+   "desc": "schedule next injector start",
+   "conf": "med",
+   "e2": "0x1148f0",
+   "port": "hash_L2"
+  },
+  "0x114a06": {
+   "name": "isr_xp2_inj_update",
+   "desc": "XP2 (sw-triggered): apply new PW/start to in-flight injections",
+   "conf": "med",
+   "e2": "0x114a0c",
+   "port": "neighbour"
+  },
+  "0x114cd4": {
+   "name": "isr_xp1_inj_prime",
+   "desc": "XP1 every 4 ms: simultaneous start/prime pulse (0xF960) state list 0x110612",
+   "conf": "med",
+   "e2": "0x114cea",
+   "port": "hash_L1"
+  },
+  "0x114e28": {
+   "name": "isr_trap7d_inj_init",
+   "desc": "trap 0x7D: all injector pins idle high, T0 mode, clear state",
+   "conf": "high",
+   "e2": "0x114e3e",
+   "port": "hash_L0"
+  },
+  "0x12e390": {
+   "name": "inj_load_isr_vars",
+   "desc": "copy PW E522/E524 -> F96A/F972, start offsets E238/E239 -> F962/F966, raise XP2",
+   "conf": "high",
+   "e2": "0x12e776",
+   "port": "hash_L2"
+  },
+  "0x116c30": {
+   "name": "isr_cc4_freq_capture",
+   "desc": "CC4/P2.4 period capture into ring 0xF89E, period 0xF8AE",
+   "conf": "med",
+   "e2": "0x116c6a",
+   "port": "neighbour"
+  },
+  "0x116c6a": {
+   "name": "isr_cc30_freq_capture",
+   "desc": "CC30/P7.6 same as CC4 (variant pin)",
+   "conf": "med",
+   "e2": "0x116ca4",
+   "port": "neighbour"
+  },
+  "0x116ca4": {
+   "name": "isr_cc20_freq_capture",
+   "desc": "CC20/P8.4 same as CC4 (variant pin)",
+   "conf": "med",
+   "e2": "0x116cde",
+   "port": "neighbour"
+  },
+  "0x116830": {
+   "name": "isr_cc6_speed_capture",
+   "desc": "CC6/P2.6: 8-edge period 0xF8B2 vs engine period 0xF8B4 (vehicle speed?)",
+   "conf": "med",
+   "e2": "0x11686a",
+   "port": "hash_L1"
+  },
+  "0x117752": {
+   "name": "isr_cc7_pwm_capture",
+   "desc": "CC7/P2.7 both-edge capture, high/low times 0xF898/0xF89A",
+   "conf": "low",
+   "e2": "0x11778c",
+   "port": "hash_L2"
+  },
+  "0x113eb0": {
+   "name": "isr_cc17_phase_capture",
+   "desc": "CC17/P8.1 phase input: angle 0xF9E2 in degrees",
+   "conf": "med",
+   "e2": "0x113ec6",
+   "port": "hash_L1"
+  },
+  "0x116952": {
+   "name": "isr_cc19_ram_check",
+   "desc": "triple-copy RAM integrity check, trap 0x64 reset",
+   "conf": "med",
+   "e2": "0x11698c",
+   "port": "hash_L2"
+  },
+  "0x116e48": {
+   "name": "isr_cc22_out_sequencer",
+   "desc": "CC22 pointer-sequenced output (list 0x11064E)",
+   "conf": "low",
+   "e2": "0x116e82",
+   "port": "hash_L2"
+  },
+  "0x116d08": {
+   "name": "isr_trap60_cc22_start",
+   "desc": "trap 0x60: start CC22 sequence",
+   "conf": "low",
+   "e2": "0x116d42",
+   "port": "hash_L1"
+  },
+  "0x116112": {
+   "name": "isr_cc26_tick_1ms",
+   "desc": "CC26 1 ms tick (ms counter 0xFC96), raises XP1/trap 0x7F",
+   "conf": "high",
+   "e2": "0x11614c",
+   "port": "hash_L2"
+  },
+  "0x116cde": {
+   "name": "isr_cc27_p2_10_sampler",
+   "desc": "sample P2.10 every 4.1 ms into 8-bit shift 0xF89C",
+   "conf": "low",
+   "e2": "0x116d18",
+   "port": "hash_L1"
+  },
+  "0x116382": {
+   "name": "isr_cc28_dash_output",
+   "desc": "CC28/P7.4: fuel-pulse train or PWM (temp gauge?) dashboard output",
+   "conf": "med",
+   "e2": "0x1163bc",
+   "port": "hash_L2"
+  },
+  "0x1140bc": {
+   "name": "isr_adc_inject",
+   "desc": "ADC injected-conversion queue (crank-sync MAP sample 0xF910)",
+   "conf": "med",
+   "e2": "0x1140d2",
+   "port": "hash_L2"
+  },
+  "0x1177c2": {
+   "name": "isr_xp0_can",
+   "desc": "on-chip CAN interrupt",
+   "conf": "med",
+   "e2": "0x1177fc",
+   "port": "hash_L1"
+  },
+  "0x117896": {
+   "name": "isr_pwm_dispatch",
+   "desc": "PWM module interrupt dispatcher (table 0x11069E)",
+   "conf": "med",
+   "e2": "0x1178d0",
+   "port": "hash_L1"
+  },
+  "0x11d214": {
+   "name": "isr_trap64_fatal_reset",
+   "desc": "store error 0xE631, software reset",
+   "conf": "high",
+   "e2": "0x11bcca",
+   "port": "hash_L0"
+  },
+  "0x11d22e": {
+   "name": "isr_trap65_fatal_reset",
+   "desc": "store error 0xE62E, software reset",
+   "conf": "high",
+   "e2": "0x11bce4",
+   "port": "neighbour"
+  },
+  "0x11d248": {
+   "name": "isr_trap66_fatal_reset",
+   "desc": "store error 0xE62F, software reset (angle-counter plausibility)",
+   "conf": "high",
+   "e2": "0x11bcfe",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xfa06": {
+   "name": "crank_tooth_period",
+   "desc": "last valid tooth period, T1 ticks (4 us)",
+   "conf": "high",
+   "e2": "0xf9ea",
+   "port": "operand"
+  },
+  "0xfa08": {
+   "name": "crank_tooth_time_prev",
+   "desc": "previous tooth capture time (PEC7)",
+   "conf": "high",
+   "e2": "0xf9ec",
+   "port": "operand"
+  },
+  "0xfa14": {
+   "name": "crank_tooth_time",
+   "desc": "latest CC15 tooth capture (PEC1)",
+   "conf": "high",
+   "e2": "0xf9f8",
+   "port": "operand"
+  },
+  "0xfa12": {
+   "name": "crank_t4_delay",
+   "desc": "T4 reload for PEC ordering delay (init 3)",
+   "conf": "med",
+   "e2": "0xf9f6",
+   "port": "operand"
+  },
+  "0xfa16": {
+   "name": "crank_tooth_period_sync",
+   "desc": "valid tooth period used by sync/gap code",
+   "conf": "high",
+   "e2": "0xf9fa",
+   "port": "operand"
+  },
+  "0xfa10": {
+   "name": "crank_gap_edge_time",
+   "desc": "T1 time of last edge (gap mode)",
+   "conf": "med",
+   "e2": "0xf9f4",
+   "port": "operand"
+  },
+  "0xfa1a": {
+   "name": "sync_gap_ratio",
+   "desc": "gap*256/previous period",
+   "conf": "med",
+   "e2": "0xf9fe",
+   "port": "operand"
+  },
+  "0xfa1c": {
+   "name": "sync_gap_ratio_max",
+   "desc": "copy of cal 0x2F64",
+   "conf": "med",
+   "e2": "0xfa00",
+   "port": "operand"
+  },
+  "0xfa1e": {
+   "name": "sync_tooth_ratio_max",
+   "desc": "copy of cal 0x2F66",
+   "conf": "med",
+   "e2": "0xfa02",
+   "port": "operand"
+  },
+  "0xfa20": {
+   "name": "sync_tooth_ratio",
+   "desc": "T(n-1)*256/T(n-2)",
+   "conf": "med",
+   "e2": "0xfa04",
+   "port": "operand"
+  },
+  "0xfa18": {
+   "name": "sync_abort_count",
+   "desc": "count of stalls/sync aborts",
+   "conf": "high",
+   "e2": "0xf9fc",
+   "port": "operand"
+  },
+  "0xf9f2": {
+   "name": "crank_t180_lo",
+   "desc": "180 deg period low word, 4 us ticks",
+   "conf": "high",
+   "e2": "0xf9d6",
+   "port": "operand"
+  },
+  "0xf9f4": {
+   "name": "crank_t180_hi",
+   "desc": "180 deg period high word",
+   "conf": "high",
+   "e2": "0xf9d8",
+   "port": "operand"
+  },
+  "0xf9f6": {
+   "name": "crank_seg_start_lo",
+   "desc": "T1 time at last segment tooth (low)",
+   "conf": "high",
+   "e2": "0xf9da",
+   "port": "operand"
+  },
+  "0xf9f8": {
+   "name": "crank_seg_start_hi",
+   "desc": "extended T1 time at last segment tooth",
+   "conf": "high",
+   "e2": "0xf9dc",
+   "port": "operand"
+  },
+  "0xf8f0": {
+   "name": "crank_t1_ovf",
+   "desc": "T1 overflow extension",
+   "conf": "high",
+   "e2": "0xf8d4",
+   "port": "operand"
+  },
+  "0xf8f2": {
+   "name": "crank_t8_ovf",
+   "desc": "T8 overflow extension",
+   "conf": "high",
+   "e2": "0xf8d6",
+   "port": "operand"
+  },
+  "0xfa0e": {
+   "name": "crank_t5_ovf",
+   "desc": "T5 overflow extension",
+   "conf": "high",
+   "e2": "0xf9f2",
+   "port": "operand"
+  },
+  "0xfa0a": {
+   "name": "crank_t7_snapshot",
+   "desc": "T7 value for stall watchdog",
+   "conf": "high",
+   "e2": "0xf9ee",
+   "port": "operand"
+  },
+  "0xfa0c": {
+   "name": "crank_stall_ovf_count",
+   "desc": "T5 overflows without tooth",
+   "conf": "high",
+   "e2": "0xf9f0",
+   "port": "operand"
+  },
+  "0xfdcc": {
+   "name": "sync_status",
+   "desc": "crank sync flag word (.9 synced, .7 stopped, .6 abort, .15 low-speed)",
+   "conf": "high",
+   "e2": "0xfdca",
+   "port": "operand"
+  },
+  "0xe470": {
+   "name": "crank_t180",
+   "desc": "180 deg period (0xFFFF if >16 bit)",
+   "conf": "high",
+   "e2": "0xe440",
+   "port": "operand"
+  },
+  "0xe472": {
+   "name": "crank_t180_prev",
+   "desc": "previous 180 deg period",
+   "conf": "high",
+   "e2": "0xe442",
+   "port": "operand"
+  },
+  "0xf773": {
+   "name": "crank_cyl_seg_tooth",
+   "desc": "segment counter 0..3 (phase by tooth count)",
+   "conf": "med",
+   "e2": "0xf773",
+   "port": "operand"
+  },
+  "0xf774": {
+   "name": "crank_cyl_seg_p81",
+   "desc": "segment counter 0..3 (phase from P8.1)",
+   "conf": "med",
+   "e2": "0xf774",
+   "port": "operand"
+  },
+  "0xf777": {
+   "name": "crank_cyl_seg",
+   "desc": "selected cylinder segment index used by fuel/ign",
+   "conf": "med",
+   "e2": "0xf777",
+   "port": "operand"
+  },
+  "0xe791": {
+   "name": "crank_phase_saved",
+   "desc": "segment/phase kept across stop for no-cam phase guess",
+   "conf": "med",
+   "e2": "0xe791",
+   "port": "operand"
+  },
+  "0xf775": {
+   "name": "sync_teeth_before_sync",
+   "desc": "teeth counted before sync",
+   "conf": "med",
+   "e2": "0xf775",
+   "port": "operand"
+  },
+  "0xf9fe": {
+   "name": "crank_phase_input_angle",
+   "desc": "P8.1 edge angle in degrees",
+   "conf": "med",
+   "e2": "0xf9e2",
+   "port": "operand"
+  },
+  "0xf9e0": {
+   "name": "crank_seg30_times",
+   "desc": "30 deg segment times 0xF9C4,F9CA..F9D4 (0.5 us)",
+   "conf": "med",
+   "e2": "0xf9c4",
+   "port": "operand"
+  },
+  "0xf9ce": {
+   "name": "crank_seg30_hist",
+   "desc": "6 x 30 deg segment times of last 180 deg",
+   "conf": "med",
+   "e2": "0xf9b2",
+   "port": "operand"
+  },
+  "0xf92c": {
+   "name": "crank_map_sync_sample",
+   "desc": "crank-synchronous MAP A/D sample",
+   "conf": "med",
+   "e2": "0xf910",
+   "port": "operand"
+  },
+  "0xf9c0": {
+   "name": "crank_map_sync_filt",
+   "desc": "filtered synchronous MAP sample",
+   "conf": "med",
+   "e2": "0xf9a4",
+   "port": "operand"
+  },
+  "0xf756": {
+   "name": "ign_adv_isr_k0",
+   "desc": "0xFF - advance cyl k0 (coil A), 1/16 tooth",
+   "conf": "high",
+   "e2": "0xf756",
+   "port": "operand"
+  },
+  "0xf757": {
+   "name": "ign_adv_isr_k1",
+   "desc": "0xFF - advance cyl k1 (coil B)",
+   "conf": "high",
+   "e2": "0xf757",
+   "port": "operand"
+  },
+  "0xf758": {
+   "name": "ign_adv_isr_k2",
+   "desc": "0xFF - advance cyl k2 (coil A)",
+   "conf": "high",
+   "e2": "0xf758",
+   "port": "operand"
+  },
+  "0xf759": {
+   "name": "ign_adv_isr_k3",
+   "desc": "0xFF - advance cyl k3 (coil B)",
+   "conf": "high",
+   "e2": "0xf759",
+   "port": "operand"
+  },
+  "0xe114": {
+   "name": "ign_adv_cyl",
+   "desc": "per-cylinder final advance [4], 0.375 deg/bit",
+   "conf": "high",
+   "e2": "0xe0fb",
+   "port": "operand"
+  },
+  "0xe3b0": {
+   "name": "ign_adv_final",
+   "desc": "final advance before per-cyl knock retard",
+   "conf": "med",
+   "e2": "0xe380",
+   "port": "operand"
+  },
+  "0xf92e": {
+   "name": "ign_dwell_time",
+   "desc": "dwell time, T1 ticks",
+   "conf": "high",
+   "e2": "0xf912",
+   "port": "operand"
+  },
+  "0xf950": {
+   "name": "ign_dwell_a_used",
+   "desc": "coil A dwell actually used (min with 180 deg)",
+   "conf": "med",
+   "e2": "0xf934",
+   "port": "operand"
+  },
+  "0xf94c": {
+   "name": "ign_coil_a_anchor_tooth",
+   "desc": "coil A anchor tooth (90/30)",
+   "conf": "high",
+   "e2": "0xf930",
+   "port": "operand"
+  },
+  "0xf94e": {
+   "name": "ign_coil_a_ref_tooth",
+   "desc": "coil A spark reference tooth (19/79)",
+   "conf": "high",
+   "e2": "0xf932",
+   "port": "operand"
+  },
+  "0xf95a": {
+   "name": "ign_coil_b_anchor_tooth",
+   "desc": "coil B anchor tooth (0/60)",
+   "conf": "high",
+   "e2": "0xf93e",
+   "port": "operand"
+  },
+  "0xf95c": {
+   "name": "ign_coil_b_ref_tooth",
+   "desc": "coil B spark reference tooth (49/109)",
+   "conf": "high",
+   "e2": "0xf940",
+   "port": "operand"
+  },
+  "0xf948": {
+   "name": "ign_coil_a_adv16",
+   "desc": "coil A advance <<4",
+   "conf": "med",
+   "e2": "0xf92c",
+   "port": "operand"
+  },
+  "0xf964": {
+   "name": "ign_coil_a_dwell_start",
+   "desc": "T1 time of coil A dwell start",
+   "conf": "med",
+   "e2": "0xf948",
+   "port": "operand"
+  },
+  "0xf966": {
+   "name": "ign_coil_a_spark_time",
+   "desc": "T1 time of coil A spark",
+   "conf": "med",
+   "e2": "0xf94a",
+   "port": "operand"
+  },
+  "0xf96c": {
+   "name": "ign_coil_b_spark_time",
+   "desc": "T1 time of coil B spark",
+   "conf": "low",
+   "e2": "0xf950",
+   "port": "operand"
+  },
+  "0xf760": {
+   "name": "inj_phase_teeth",
+   "desc": "injection phase angle offset, teeth",
+   "conf": "med",
+   "e2": "0xf760",
+   "port": "operand"
+  },
+  "0xf761": {
+   "name": "inj_start_window",
+   "desc": "start-update window (120)",
+   "conf": "low",
+   "e2": "0xf761",
+   "port": "operand"
+  },
+  "0xf762": {
+   "name": "inj_dead_time",
+   "desc": "byte added to PW (dead time?)",
+   "conf": "low",
+   "e2": "0xf762",
+   "port": "operand"
+  },
+  "0xf764": {
+   "name": "inj_ref_tooth",
+   "desc": "per-injector reference tooth [4]",
+   "conf": "high",
+   "e2": "0xf764",
+   "port": "operand"
+  },
+  "0xf986": {
+   "name": "inj_pw_a",
+   "desc": "injector PW set A [4], 4 us",
+   "conf": "high",
+   "e2": "0xf96a",
+   "port": "operand"
+  },
+  "0xf98e": {
+   "name": "inj_pw_b",
+   "desc": "injector PW set B [4], 4 us",
+   "conf": "high",
+   "e2": "0xf972",
+   "port": "operand"
+  },
+  "0xf97e": {
+   "name": "inj_start_ofs_a",
+   "desc": "start offset teeth [4] (mode FD66.4)",
+   "conf": "med",
+   "e2": "0xf962",
+   "port": "operand"
+  },
+  "0xf982": {
+   "name": "inj_start_ofs_b",
+   "desc": "start offset teeth [4]",
+   "conf": "med",
+   "e2": "0xf966",
+   "port": "operand"
+  },
+  "0xf978": {
+   "name": "inj_pw_delta",
+   "desc": "in-flight PW correction",
+   "conf": "med",
+   "e2": "0xf95c",
+   "port": "operand"
+  },
+  "0xf97a": {
+   "name": "inj_extra_pulse",
+   "desc": "extra pulse length",
+   "conf": "low",
+   "e2": "0xf95e",
+   "port": "operand"
+  },
+  "0xf97c": {
+   "name": "inj_prime_pw",
+   "desc": "simultaneous start/prime pulse length",
+   "conf": "med",
+   "e2": "0xf960",
+   "port": "operand"
+  },
+  "0xf6fb": {
+   "name": "knock_win_tooth",
+   "desc": "knock window base tooth",
+   "conf": "med",
+   "e2": "0xf6fb",
+   "port": "operand"
+  },
+  "0xf6fa": {
+   "name": "knock_win_cyl",
+   "desc": "knock window cylinder index",
+   "conf": "med",
+   "e2": "0xf6fa",
+   "port": "operand"
+  },
+  "0xf8ca": {
+   "name": "crank_freq_in_period",
+   "desc": "frequency input period (CC4/20/30)",
+   "conf": "med",
+   "e2": "0xf8ae",
+   "port": "operand"
+  },
+  "0xf8ce": {
+   "name": "crank_cc6_period",
+   "desc": "CC6 input period (8-edge avg)",
+   "conf": "med",
+   "e2": "0xf8b2",
+   "port": "operand"
+  },
+  "0xf8d0": {
+   "name": "crank_cc6_eng_ref",
+   "desc": "engine period sum over same window",
+   "conf": "med",
+   "e2": "0xf8b4",
+   "port": "operand"
+  },
+  "0xfc96": {
+   "name": "os_ms_counter",
+   "desc": "1 ms counter from CC26",
+   "conf": "high",
+   "e2": "0xfc96",
+   "port": "operand"
+  },
+  "0xe3ac": {
+   "name": "out_dash_pwm_period",
+   "desc": "CC28 PWM period",
+   "conf": "med",
+   "e2": "0xe37c",
+   "port": "operand"
+  },
+  "0xe3ae": {
+   "name": "out_dash_pwm_high",
+   "desc": "CC28 PWM high time (coolant based)",
+   "conf": "med",
+   "e2": "0xe37e",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x168f": {
+   "name": "crank_rpm_drop_thr",
+   "desc": "T180 high-byte limit for sudden-period-change flag",
+   "conf": "low",
+   "e2": "0x1751",
+   "port": "operand"
+  },
+  "0x1671": {
+   "name": "crank_crank_rpm_vs_clt",
+   "desc": "substitute RPM vs coolant when not running",
+   "conf": "med",
+   "e2": "0x1733",
+   "port": "operand"
+  },
+  "0x0ca1": {
+   "name": "ign_dwell_map",
+   "desc": "dwell map (battery x RPM/32), 64 us/bit",
+   "conf": "med",
+   "e2": "0x0ea4",
+   "port": "operand"
+  },
+  "0x0cf2": {
+   "name": "ign_dwell_map_alt",
+   "desc": "alternate dwell map",
+   "conf": "med",
+   "e2": "0x0ef5",
+   "port": "operand"
+  },
+  "0x2c88": {
+   "name": "out_fuel_pulse_div",
+   "desc": "divisor for CC28 fuel pulse output",
+   "conf": "low",
+   "e2": "0x276a",
+   "port": "operand"
+  },
+  "0x1690": {
+   "name": "crank_map_filt_coef",
+   "desc": "MAP sync-sample filter coefficient vs RPM/32",
+   "conf": "low",
+   "e2": "0x1752",
+   "port": "operand"
+  }
+ }
+}

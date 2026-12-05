@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+functions	0x1d76	boot_reti_stub_1d76	no match
+functions	0x1d78	kline_io_setup	no match
+ram	0xfcaa	boot_reset_status_copy	no match

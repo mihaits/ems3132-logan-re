@@ -1,0 +1,47 @@
+{
+ "functions": {
+  "0x129bce": {
+   "name": "dtc_clear_adapt_on_fault",
+   "desc": "clears adaptive block 0xE651 entries for faults set in 0xFDDA, via parallel tables 0x1120F6/0x112132/0x11216E",
+   "conf": "high",
+   "e2": "0x129fc8",
+   "port": "hash_L1"
+  },
+  "0x139a16": {
+   "name": "lib_decrement_block",
+   "desc": "saturating down-counter: decrement each nonzero byte in RAM range [ptr, ptr+len)",
+   "conf": "high",
+   "e2": "0x138f1a",
+   "port": "hash_L0"
+  },
+  "0x13995a": {
+   "name": "os_age_counter_blocks_32ms",
+   "desc": "32ms task: ages RAM counter blocks via lib_decrement_block using pointer tables 0x112230/0x112256",
+   "conf": "high",
+   "e2": "0x138e5e",
+   "port": "hash_L1"
+  },
+  "0x1399d0": {
+   "name": "os_age_counter_blocks_8ms",
+   "desc": "8ms task: ages selected RAM counter blocks via lib_decrement_block (tables 0x112230/0x112256)",
+   "conf": "med",
+   "e2": "0x138ed4",
+   "port": "hash_L1"
+  },
+  "0x13d3f6": {
+   "name": "immo_response_compute",
+   "desc": "immobilizer rolling-response computation over 0xE5xx state using nibble sbox tables 0x1120D6/0x1120E6 and helper 0x13CC5E (purpose/IO only)",
+   "conf": "med",
+   "e2": "0x13c7e4",
+   "port": "hash_L1"
+  },
+  "0x13d870": {
+   "name": "immo_sbox_mix",
+   "desc": "immobilizer helper: combines an sbox table byte with a state word (purpose/IO only)",
+   "conf": "low",
+   "e2": "0x13cc5e",
+   "port": "hash_L0"
+  }
+ },
+ "cal": {}
+}

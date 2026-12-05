@@ -1,0 +1,7 @@
+section	e2_addr	name	reason
+cal	0x01d7	crank_accel_gear_mask	no match
+cal	0x01d8	crank_accel_a_scale	no match
+cal	0x01da	crank_accel_c_gain	no match
+cal	0x01db	crank_accel_b_scale	no match
+cal	0x01dc	crank_accel_de_gain	no match
+cal	0x2710	crank_accel_c_rpm_min	no match

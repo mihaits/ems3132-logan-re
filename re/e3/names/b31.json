@@ -1,0 +1,813 @@
+{
+ "functions": {
+  "0x1373f4": {
+   "name": "inj_seq_gate_fd44_8",
+   "desc": "[low/inj] condition gate; sets/clears FD44.8 from enable/inhibit flags",
+   "conf": "low",
+   "e2": "0x136a32",
+   "port": "hash_L2"
+  },
+  "0x137422": {
+   "name": "inj_seq_enr_monitor",
+   "desc": "[low/fuel] enrichment-monitor threshold E1DC/E1DD, sets FD44.9 when enrich below it",
+   "conf": "low",
+   "e2": "0x136a60",
+   "port": "hash_L2"
+  },
+  "0x137494": {
+   "name": "inj_seq_phase_task7",
+   "desc": "[low/inj] per-cylinder sequencing phase (task7 8ms); E1E1 counter, E4Dx words, FD44 bits",
+   "conf": "low",
+   "e2": "0x136ad2",
+   "port": "hash_L2"
+  },
+  "0x137560": {
+   "name": "inj_seq_init_a",
+   "desc": "[med/inj] init: set FD44.11, preload E4DC from cal 0x2D62/0x2D66",
+   "conf": "med",
+   "e2": "0x136b9e",
+   "port": "hash_L2"
+  },
+  "0x13757e": {
+   "name": "inj_seq_init_b",
+   "desc": "[high/inj] init wrapper -> inj_seq_clear_e4d8 (0x136c94)",
+   "conf": "high",
+   "e2": "0x136bbc",
+   "port": "neighbour"
+  },
+  "0x137584": {
+   "name": "inj_seq_init_c",
+   "desc": "[high/inj] init wrapper -> inj_seq_clear_e4d8 (0x136c94)",
+   "conf": "high",
+   "e2": "0x136bc2",
+   "port": "callseq"
+  },
+  "0x13758a": {
+   "name": "inj_seq_substep1",
+   "desc": "[low/inj] E4DA nibble counter/compare vs E1FE/E1FF, FD44.14/.15",
+   "conf": "low",
+   "e2": "0x136bc8",
+   "port": "hash_L2"
+  },
+  "0x1375e2": {
+   "name": "inj_seq_substep2",
+   "desc": "[low/inj] E1E0 sub-state machine; E4D8/E03F, FD44.12/.13",
+   "conf": "low",
+   "e2": "0x136c20",
+   "port": "hash_L2"
+  },
+  "0x137656": {
+   "name": "inj_seq_clear_e4d8",
+   "desc": "[high/inj] clear E4D8 when cal 0x33D.0 and FD44.11 set",
+   "conf": "high",
+   "e2": "0x136c94",
+   "port": "hash_L2"
+  },
+  "0x137668": {
+   "name": "fuel_start_reset",
+   "desc": "[high/fuel] reset start/after-start block (E4E2,E1EA/EB,E1E3,E1E8,E1E5,E1E6,E1F0)",
+   "conf": "high",
+   "e2": "0x136ca6",
+   "port": "hash_L2"
+  },
+  "0x137982": {
+   "name": "fuel_start_classify",
+   "desc": "[med/fuel] classify start into code E1E8 vs coolant-start curves; FD46 class bits",
+   "conf": "med",
+   "e2": "0x136f84",
+   "port": "callseq"
+  },
+  "0x137b70": {
+   "name": "fuel_afterstart_idle_air",
+   "desc": "[med/fuel] after-start idle air term = curve[coolant/time] x E1F0",
+   "conf": "med",
+   "e2": "0x137110",
+   "port": "hash_L2"
+  },
+  "0x137d40": {
+   "name": "fuel_afterstart_idle_spark",
+   "desc": "[med/fuel] after-start idle spark term = curve x (E1EC+1)>>8",
+   "conf": "med",
+   "e2": "0x1372e0",
+   "port": "hash_L2"
+  },
+  "0x137dea": {
+   "name": "fuel_afterstart_idle_term",
+   "desc": "[med/fuel] after-start idle fuel/target term by FD46 class and fuel_options.7",
+   "conf": "med",
+   "e2": "0x13738a",
+   "port": "hash_L2"
+  },
+  "0x137ed2": {
+   "name": "fuel_start_flags_clear",
+   "desc": "[high/fuel] clear FD46 start-class bits 0..6",
+   "conf": "high",
+   "e2": "0x137472",
+   "port": "hash_L2"
+  },
+  "0x137ee2": {
+   "name": "cool_sm_init_a",
+   "desc": "[high/out] init wrapper -> cool_sm_reset (0x137776)",
+   "conf": "high",
+   "e2": "0x137482",
+   "port": "callseq"
+  },
+  "0x137ee8": {
+   "name": "cool_sm_init_b",
+   "desc": "[high/out] init wrapper -> cool_sm_reset (0x137776)",
+   "conf": "high",
+   "e2": "0x137488",
+   "port": "callseq"
+  },
+  "0x137eee": {
+   "name": "cool_sm_init_c",
+   "desc": "[high/out] init wrapper -> cool_sm_reset (0x137776)",
+   "conf": "high",
+   "e2": "0x13748e",
+   "port": "neighbour"
+  },
+  "0x137ef4": {
+   "name": "cool_sm_init_d",
+   "desc": "[high/out] init wrapper -> cool_sm_reset (0x137776)",
+   "conf": "high",
+   "e2": "0x137494",
+   "port": "neighbour"
+  },
+  "0x137efa": {
+   "name": "cool_sm_clear_fdd4_12",
+   "desc": "[high/out] clear FDD4.12 request bit",
+   "conf": "high",
+   "e2": "0x13749a",
+   "port": "hash_L0"
+  },
+  "0x137efe": {
+   "name": "cool_output_ramp_sm",
+   "desc": "[med/out] 16ms coolant-input/output-ramp SM; P2.8 debounce, E4E4 duty, E1F2 ramp",
+   "conf": "med",
+   "e2": "0x13749e",
+   "port": "hash_L2"
+  },
+  "0x1381b8": {
+   "name": "lib_cyl_portmask_const",
+   "desc": "[low/lib] returns 0xFD (idx 0/1) or 0xFB (else); unreferenced dead code",
+   "conf": "low",
+   "e2": "0x137758",
+   "port": "neighbour"
+  },
+  "0x1381d6": {
+   "name": "cool_sm_reset",
+   "desc": "[high/out] reset cool_output_ramp_sm (E1F1,E4E4,E1F2,E4E8,FD46.7/.8)",
+   "conf": "high",
+   "e2": "0x137776",
+   "port": "callseq"
+  },
+  "0x1381ec": {
+   "name": "restart_coolant_capture_deferred",
+   "desc": "[high/fuel] deferred restart-coolant capture E6BE when FD46.12",
+   "conf": "high",
+   "e2": "0x13778c",
+   "port": "neighbour"
+  },
+  "0x1381f8": {
+   "name": "restart_counter_init",
+   "desc": "[med/fuel] one-shot power-cycle counter bump; FD46.11/.13",
+   "conf": "med",
+   "e2": "0x13779c",
+   "port": "neighbour"
+  },
+  "0x138206": {
+   "name": "restart_mode_select",
+   "desc": "[high/fuel] set FDD4.14 (first start) or FD46.13 (restart) from FD46.10",
+   "conf": "med",
+   "e2": "0x1377ac",
+   "port": "neighbour"
+  },
+  "0x138296": {
+   "name": "restart_factor_arm",
+   "desc": "[med/fuel] arm restart factor; clear FD46.10, run fuel_restart_factor, E1FA=cal 0x1CC4",
+   "conf": "med",
+   "e2": "0x1377b8",
+   "port": "hash_L2"
+  },
+  "0x1382aa": {
+   "name": "restart_state_reset",
+   "desc": "[high/fuel] reset restart state; E6BF/E6C0=0xFF, capture E6BE or request deferred",
+   "conf": "high",
+   "e2": "0x1377cc",
+   "port": "hash_L2"
+  },
+  "0x1382cc": {
+   "name": "restart_fuel_decay_tdc",
+   "desc": "[med/fuel] per-TDC restart-fuel E1FB decay via curve 0x1CC6",
+   "conf": "med",
+   "e2": "0x1377ee",
+   "port": "hash_L2"
+  },
+  "0x13833a": {
+   "name": "restart_fuel_manage_slow",
+   "desc": "[med/fuel] 256ms restart-fuel manager, immo gated",
+   "conf": "med",
+   "e2": "0x13785c",
+   "port": "hash_L2"
+  },
+  "0x138380": {
+   "name": "restart_fuel_update_4ms",
+   "desc": "[med/fuel] 4ms restart enrichment E1FB from coolant curve 0x1CD4 + lerp",
+   "conf": "med",
+   "e2": "0x1378a2",
+   "port": "hash_L2"
+  },
+  "0x138454": {
+   "name": "restart_counter_tick",
+   "desc": "[high/fuel] tick: reload E1FA and bump E6BF by 1+param, else decrement",
+   "conf": "high",
+   "e2": "0x137976",
+   "port": "hash_L1"
+  },
+  "0x138518": {
+   "name": "aux_mode_init_stub",
+   "desc": "[high/os] empty init stub (no-op)",
+   "conf": "high",
+   "e2": "0x137a3a",
+   "port": "neighbour"
+  },
+  "0x13851a": {
+   "name": "aux_mode_init_a",
+   "desc": "[high/out] init wrapper -> aux_mode_reset (0x137cce)",
+   "conf": "high",
+   "e2": "0x137a3c",
+   "port": "callseq"
+  },
+  "0x138520": {
+   "name": "aux_mode_init_b",
+   "desc": "[high/out] init wrapper -> aux_mode_reset (0x137cce)",
+   "conf": "high",
+   "e2": "0x137a42",
+   "port": "neighbour"
+  },
+  "0x138526": {
+   "name": "aux_mode_state_machine",
+   "desc": "[low/out] coolant/MAP/speed gated aux mode SM (state E4EC); FD70.11, out FDB0.3 (EGR/cat-heat?)",
+   "conf": "low",
+   "e2": "0x137a48",
+   "port": "hash_L2"
+  },
+  "0x1387ac": {
+   "name": "aux_mode_reset",
+   "desc": "[high/out] reset aux_mode_state_machine; clears E4EC/E2C0/FD70.11, runs 0x12FF98",
+   "conf": "high",
+   "e2": "0x137cce",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xe20a": {
+   "name": "fuel_enr_mon_thresh",
+   "desc": "[low/fuel] enrichment-monitor threshold = curve 0x1B2D[E1DD] (FD44.9 compare)",
+   "conf": "low",
+   "e2": "0xe1dc",
+   "port": "operand"
+  },
+  "0xe20b": {
+   "name": "fuel_enr_mon_index",
+   "desc": "[low/fuel] index from E484 into curve 0x1B2D",
+   "conf": "low",
+   "e2": "0xe1dd",
+   "port": "operand"
+  },
+  "0xe20c": {
+   "name": "inj_seq_state",
+   "desc": "[low/inj] 0x1367DA sequencing state (0,0x10,...)",
+   "conf": "low",
+   "e2": "0xe1de",
+   "port": "operand"
+  },
+  "0xe20e": {
+   "name": "inj_seq_substate",
+   "desc": "[low/inj] 0x136C20 sub-state 0/1/2",
+   "conf": "low",
+   "e2": "0xe1e0",
+   "port": "operand"
+  },
+  "0xe20f": {
+   "name": "inj_seq_cyl_ctr",
+   "desc": "[low/inj] cylinder counter mod 6 (0x136AD2)",
+   "conf": "low",
+   "e2": "0xe1e1",
+   "port": "operand"
+  },
+  "0xe210": {
+   "name": "inj_seq_param",
+   "desc": "[low/inj] selected param = cal 0x1B3E/0x1B3F",
+   "conf": "low",
+   "e2": "0xe1e2",
+   "port": "operand"
+  },
+  "0xe03f": {
+   "name": "inj_seq_phase",
+   "desc": "[low/inj] sequencing phase value copied from E1E2",
+   "conf": "low",
+   "e2": "0xe03f",
+   "port": "operand"
+  },
+  "0xe50a": {
+   "name": "inj_seq_w_e4d8",
+   "desc": "[low/inj] sequencing working word (latched E4DC)",
+   "conf": "low",
+   "e2": "0xe4d8",
+   "port": "operand"
+  },
+  "0xe50c": {
+   "name": "inj_seq_w_e4da",
+   "desc": "[low/inj] sequencing bitfield/nibble counter",
+   "conf": "low",
+   "e2": "0xe4da",
+   "port": "operand"
+  },
+  "0xe50e": {
+   "name": "inj_seq_w_e4dc",
+   "desc": "[low/inj] sequencing selected word (from E4DE/E4E0)",
+   "conf": "low",
+   "e2": "0xe4dc",
+   "port": "operand"
+  },
+  "0xe510": {
+   "name": "inj_seq_w_e4de",
+   "desc": "[low/inj] sequencing param set A (cal 0x2D66/0x2D62)",
+   "conf": "low",
+   "e2": "0xe4de",
+   "port": "operand"
+  },
+  "0xe512": {
+   "name": "inj_seq_w_e4e0",
+   "desc": "[low/inj] sequencing param set B (cal 0x2D64/0x2D60)",
+   "conf": "low",
+   "e2": "0xe4e0",
+   "port": "operand"
+  },
+  "0xe22c": {
+   "name": "inj_seq_target_lo",
+   "desc": "[low/inj] nibble target A (0x136BC8)",
+   "conf": "low",
+   "e2": "0xe1fe",
+   "port": "operand"
+  },
+  "0xe22d": {
+   "name": "inj_seq_target_hi",
+   "desc": "[low/inj] nibble target B (0x136BC8)",
+   "conf": "low",
+   "e2": "0xe1ff",
+   "port": "operand"
+  },
+  "0xe211": {
+   "name": "sens_coolant_at_start",
+   "desc": "[med/fuel] coolant temp latched at engine start (byte)",
+   "conf": "med",
+   "e2": "0xe1e3",
+   "port": "operand"
+  },
+  "0xe216": {
+   "name": "fuel_start_class",
+   "desc": "[med/fuel] start classification code 0x10..0x60 (0x136F84)",
+   "conf": "med",
+   "e2": "0xe1e8",
+   "port": "operand"
+  },
+  "0xe514": {
+   "name": "fuel_start_time_ctr",
+   "desc": "[med/fuel] start-time counter (++ per TDC while running)",
+   "conf": "med",
+   "e2": "0xe4e2",
+   "port": "operand"
+  },
+  "0xe218": {
+   "name": "fuel_start_time_div16",
+   "desc": "[med/fuel] time-since-start = E4E2>>4, clamp 0xFF",
+   "conf": "med",
+   "e2": "0xe1ea",
+   "port": "operand"
+  },
+  "0xe219": {
+   "name": "fuel_start_time_div32",
+   "desc": "[med/fuel] time-since-start = E4E2>>5, clamp 0xFF",
+   "conf": "med",
+   "e2": "0xe1eb",
+   "port": "operand"
+  },
+  "0xe2ef": {
+   "name": "coolant_at_start_rescaled",
+   "desc": "[med/fuel] E1E3 rescaled (2*E1E3-0x40 clamp) axis for start curves",
+   "conf": "med",
+   "e2": "0xe2bf",
+   "port": "operand"
+  },
+  "0xe21a": {
+   "name": "fuel_afterstart_idle_spark_wt",
+   "desc": "[med/fuel] decaying after-start idle-spark weight (x in 0x1372E0)",
+   "conf": "med",
+   "e2": "0xe1ec",
+   "port": "operand"
+  },
+  "0xe21b": {
+   "name": "fuel_afterstart_w_subctr",
+   "desc": "[low/fuel] 4-step sub-counter for E1E5 decay",
+   "conf": "low",
+   "e2": "0xe1ed",
+   "port": "operand"
+  },
+  "0xe21c": {
+   "name": "fuel_fullload_blend_up_ctr",
+   "desc": "[low/fuel] 4-step up sub-counter for E1E6 blend",
+   "conf": "low",
+   "e2": "0xe1ee",
+   "port": "operand"
+  },
+  "0xe21d": {
+   "name": "fuel_fullload_blend_dn_ctr",
+   "desc": "[low/fuel] 4-step down sub-counter for E1E6 blend",
+   "conf": "low",
+   "e2": "0xe1ef",
+   "port": "operand"
+  },
+  "0xe21e": {
+   "name": "fuel_afterstart_idle_air_wt",
+   "desc": "[med/fuel] decaying after-start idle-air weight (x in 0x137110)",
+   "conf": "med",
+   "e2": "0xe1f0",
+   "port": "operand"
+  },
+  "0xe768": {
+   "name": "sens_coolant_at_restart",
+   "desc": "[med/fuel] coolant latched at key-on/restart",
+   "conf": "med",
+   "e2": "0xe6be",
+   "port": "operand"
+  },
+  "0xe769": {
+   "name": "restart_fuel_counter",
+   "desc": "[med/fuel] restart counter, index into restart curve 0x1CC6",
+   "conf": "med",
+   "e2": "0xe6bf",
+   "port": "operand"
+  },
+  "0xe76a": {
+   "name": "restart_fuel_base",
+   "desc": "[med/fuel] restart enrichment lerp endpoint for E1FB",
+   "conf": "med",
+   "e2": "0xe6c0",
+   "port": "operand"
+  },
+  "0xe227": {
+   "name": "fuel_restart_factor_out",
+   "desc": "[med/fuel] restart fuel factor output (0x13799C)",
+   "conf": "med",
+   "e2": "0xe1f9",
+   "port": "operand"
+  },
+  "0xe228": {
+   "name": "restart_fuel_tick",
+   "desc": "[low/fuel] restart counter tick (0x137976)",
+   "conf": "low",
+   "e2": "0xe1fa",
+   "port": "operand"
+  },
+  "0xe229": {
+   "name": "restart_fuel_value",
+   "desc": "[med/fuel] restart enrichment value (0..0xFF)",
+   "conf": "med",
+   "e2": "0xe1fb",
+   "port": "operand"
+  },
+  "0xe22a": {
+   "name": "ign_retard_fd70",
+   "desc": "[low/ign] aux-mode spark retard term = curve 0x1CF4[load] when FD70.11",
+   "conf": "low",
+   "e2": "0xe1fc",
+   "port": "operand"
+  },
+  "0xe51e": {
+   "name": "aux_mode_state",
+   "desc": "[low/out] aux-mode state 0x10..0x13/0x20 (0x137A48)",
+   "conf": "low",
+   "e2": "0xe4ec",
+   "port": "operand"
+  },
+  "0xe2f0": {
+   "name": "aux_mode_code",
+   "desc": "[low/out] published aux-mode state code",
+   "conf": "low",
+   "e2": "0xe2c0",
+   "port": "operand"
+  },
+  "0xe029": {
+   "name": "aux_mode_timer",
+   "desc": "[low/out] aux-mode timer (0x137A48)",
+   "conf": "low",
+   "e2": "0xe029",
+   "port": "operand"
+  },
+  "0xe019": {
+   "name": "aux_mode_flag",
+   "desc": "[low/out] aux-mode sub-step flag/timer",
+   "conf": "low",
+   "e2": "0xe019",
+   "port": "operand"
+  },
+  "0xe51c": {
+   "name": "aux_mode_duty",
+   "desc": "[low/out] aux-mode duty/time (<<6)",
+   "conf": "low",
+   "e2": "0xe4ea",
+   "port": "operand"
+  },
+  "0xe516": {
+   "name": "cool_out_duty",
+   "desc": "[low/out] cool_output_ramp_sm output value (<<6 duty)",
+   "conf": "low",
+   "e2": "0xe4e4",
+   "port": "operand"
+  },
+  "0xe518": {
+   "name": "cool_in_code",
+   "desc": "[low/out] cool_output_ramp_sm 4-way input code 0..3",
+   "conf": "low",
+   "e2": "0xe4e6",
+   "port": "operand"
+  },
+  "0xe51a": {
+   "name": "cool_ramp_state",
+   "desc": "[low/out] cool_output_ramp_sm ramp state 0..3",
+   "conf": "low",
+   "e2": "0xe4e8",
+   "port": "operand"
+  },
+  "0xe21f": {
+   "name": "cool_timer1",
+   "desc": "[low/out] cool_output_ramp_sm timer (cal 0x1CAA/0x1CAB)",
+   "conf": "low",
+   "e2": "0xe1f1",
+   "port": "operand"
+  },
+  "0xe220": {
+   "name": "cool_ramp_level",
+   "desc": "[low/out] cool_output_ramp_sm ramped level toward E1F5",
+   "conf": "low",
+   "e2": "0xe1f2",
+   "port": "operand"
+  },
+  "0xe221": {
+   "name": "cool_timer2",
+   "desc": "[low/out] cool_output_ramp_sm timer 2",
+   "conf": "low",
+   "e2": "0xe1f3",
+   "port": "operand"
+  },
+  "0xe222": {
+   "name": "cool_timer3",
+   "desc": "[low/out] cool_output_ramp_sm timer 3",
+   "conf": "low",
+   "e2": "0xe1f4",
+   "port": "operand"
+  },
+  "0xe223": {
+   "name": "cool_target",
+   "desc": "[low/out] cool_output_ramp_sm target = coolant curve 0x1CB8",
+   "conf": "low",
+   "e2": "0xe1f5",
+   "port": "operand"
+  },
+  "0xe224": {
+   "name": "cool_ramp_tick",
+   "desc": "[low/out] cool_output_ramp_sm ramp tick (reload cal 0x1CC1)",
+   "conf": "low",
+   "e2": "0xe1f6",
+   "port": "operand"
+  },
+  "0xe4b4": {
+   "name": "fuel_e484_filtered",
+   "desc": "[low/fuel] filtered value written by 0x133E1E; also read by OBD load 0x124488",
+   "conf": "low",
+   "e2": "0xe484",
+   "port": "operand"
+  },
+  "0xfd42": {
+   "name": "fuel_start_flags",
+   "desc": "[low/fuel] start/after-start/restart state word (bits 0..6 class, 7/8 cool SM, 9..13 restart)",
+   "conf": "low",
+   "e2": "0x00fd46",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x013a": {
+   "name": "inj_seq_opts",
+   "desc": "[low/inj] sequencing option bitfield (bit0/bit1 select param sets)",
+   "conf": "low",
+   "e2": "0x033d",
+   "port": "operand"
+  },
+  "0x1a64": {
+   "name": "fuel_enr_mon_gain",
+   "desc": "[low/fuel] gain in E1DD = (E484>>8)*gain>>7",
+   "conf": "low",
+   "e2": "0x1b25",
+   "port": "operand"
+  },
+  "0x1a6b": {
+   "name": "fuel_enr_mon_offset",
+   "desc": "[low/fuel] offset added in E1DD",
+   "conf": "low",
+   "e2": "0x1b2c",
+   "port": "operand"
+  },
+  "0x1a7d": {
+   "name": "inj_seq_param_b",
+   "desc": "[low/inj] E1E2 value when cal 0x33D.0 clear",
+   "conf": "low",
+   "e2": "0x1b3e",
+   "port": "operand"
+  },
+  "0x1a7e": {
+   "name": "inj_seq_param_a",
+   "desc": "[low/inj] E1E2 value when cal 0x33D.0 set",
+   "conf": "low",
+   "e2": "0x1b3f",
+   "port": "operand"
+  },
+  "0x1a7f": {
+   "name": "fuel_start_cond_map_lo",
+   "desc": "[med/fuel] MAP lower bound for start class 0x40 FD46.0 arm",
+   "conf": "med",
+   "e2": "0x1b40",
+   "port": "operand"
+  },
+  "0x1a80": {
+   "name": "fuel_start_cond_map_hi",
+   "desc": "[med/fuel] MAP upper bound for start class 0x40",
+   "conf": "med",
+   "e2": "0x1b41",
+   "port": "operand"
+  },
+  "0x1a81": {
+   "name": "fuel_start_cond_rpm_lo",
+   "desc": "[med/fuel] RPM/32 lower bound for start class 0x40",
+   "conf": "med",
+   "e2": "0x1b42",
+   "port": "operand"
+  },
+  "0x1a82": {
+   "name": "fuel_start_cond_rpm_hi",
+   "desc": "[med/fuel] RPM/32 upper bound for start class 0x40",
+   "conf": "med",
+   "e2": "0x1b43",
+   "port": "operand"
+  },
+  "0x1ba4": {
+   "name": "ign_afterstart_recover_step",
+   "desc": "[low/ign] E1E5 recover (+) step",
+   "conf": "low",
+   "e2": "0x1c61",
+   "port": "operand"
+  },
+  "0x1ba5": {
+   "name": "fuel_afterstart_spark_step",
+   "desc": "[low/fuel] E1EC decay/recover step",
+   "conf": "low",
+   "e2": "0x1c62",
+   "port": "operand"
+  },
+  "0x1ba6": {
+   "name": "fuel_fullload_blend_step",
+   "desc": "[low/fuel] E1E6 blend up/down step",
+   "conf": "low",
+   "e2": "0x1c63",
+   "port": "operand"
+  },
+  "0x1beb": {
+   "name": "fuel_afterstart_air_dn_step",
+   "desc": "[low/fuel] E1F0 down step",
+   "conf": "low",
+   "e2": "0x1ca8",
+   "port": "operand"
+  },
+  "0x1bec": {
+   "name": "fuel_afterstart_air_up_step",
+   "desc": "[low/fuel] E1F0 up step",
+   "conf": "low",
+   "e2": "0x1ca9",
+   "port": "operand"
+  },
+  "0x1bfb": {
+   "name": "cool_sm_coolant_thr",
+   "desc": "[low/out] coolant threshold gating FD46.7 in cool_output_ramp_sm",
+   "conf": "low",
+   "e2": "0x1cb7",
+   "port": "operand"
+  },
+  "0x1c05": {
+   "name": "cool_ramp_tick_reload",
+   "desc": "[low/out] E1F6 ramp tick reload",
+   "conf": "low",
+   "e2": "0x1cc1",
+   "port": "operand"
+  },
+  "0x1c06": {
+   "name": "restart_tick_reload_lo",
+   "desc": "[low/fuel] restart tick reload (E6BF<=0x80)",
+   "conf": "low",
+   "e2": "0x1cc2",
+   "port": "operand"
+  },
+  "0x1c07": {
+   "name": "restart_tick_reload_hi",
+   "desc": "[low/fuel] restart tick reload (E6BF>0x80)",
+   "conf": "low",
+   "e2": "0x1cc3",
+   "port": "operand"
+  },
+  "0x1c08": {
+   "name": "restart_tick_reload_dflt",
+   "desc": "[low/fuel] restart tick reload (E1FA default)",
+   "conf": "low",
+   "e2": "0x1cc4",
+   "port": "operand"
+  },
+  "0x1c09": {
+   "name": "restart_coolant_limit",
+   "desc": "[med/fuel] coolant above which restart enrichment is disabled",
+   "conf": "med",
+   "e2": "0x1cc5",
+   "port": "operand"
+  },
+  "0x1c13": {
+   "name": "restart_counter_end",
+   "desc": "[low/fuel] E6BF end threshold (0x13785C)",
+   "conf": "low",
+   "e2": "0x1ccf",
+   "port": "operand"
+  },
+  "0x1c14": {
+   "name": "restart_coolant_win_lo",
+   "desc": "[low/fuel] lower delta vs E6BE for FD46.9",
+   "conf": "low",
+   "e2": "0x1cd0",
+   "port": "operand"
+  },
+  "0x1c15": {
+   "name": "restart_coolant_win_hi",
+   "desc": "[low/fuel] upper delta vs E6BE for FD46.9",
+   "conf": "low",
+   "e2": "0x1cd1",
+   "port": "operand"
+  },
+  "0x1c16": {
+   "name": "restart_lerp_f1",
+   "desc": "[low/fuel] lerp factor (first entry, 0x1378A2)",
+   "conf": "low",
+   "e2": "0x1cd2",
+   "port": "operand"
+  },
+  "0x1c17": {
+   "name": "restart_lerp_f2",
+   "desc": "[low/fuel] lerp factor (subsequent, 0x1378A2)",
+   "conf": "low",
+   "e2": "0x1cd3",
+   "port": "operand"
+  },
+  "0x1c21": {
+   "name": "restart_factor_scale",
+   "desc": "[low/fuel] E1F9 scale when FDD4.14 set and FDD2.6 clear",
+   "conf": "low",
+   "e2": "0x1cdd",
+   "port": "operand"
+  },
+  "0x1c22": {
+   "name": "aux_mode_coolant_hi",
+   "desc": "[low/out] aux-mode coolant window upper bound",
+   "conf": "low",
+   "e2": "0x1cde",
+   "port": "operand"
+  },
+  "0x1c23": {
+   "name": "aux_mode_coolant_lo",
+   "desc": "[low/out] aux-mode coolant window lower bound",
+   "conf": "low",
+   "e2": "0x1cdf",
+   "port": "operand"
+  },
+  "0x1c24": {
+   "name": "aux_mode_vss_thr",
+   "desc": "[low/out] aux-mode vehicle-speed threshold",
+   "conf": "low",
+   "e2": "0x1ce0",
+   "port": "operand"
+  },
+  "0x337c": {
+   "name": "fuel_start_time_limit",
+   "desc": "[med/fuel] max start-time counter E4E2 before forcing class 0x60 (word)",
+   "conf": "med",
+   "e2": "0x2e12",
+   "port": "operand"
+  }
+ }
+}

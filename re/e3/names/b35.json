@@ -1,0 +1,1121 @@
+{
+ "functions": {
+  "0x13b96c": {
+   "name": "load_baro_reset",
+   "desc": "key-on/stop reset of MAP-plausibility & baro-learn state (calls 13b614, clears E277/E562/E27C/E279, E27B=0xff)",
+   "conf": "med",
+   "e2": "0x13ae2a",
+   "port": "hash_L2"
+  },
+  "0x13b98c": {
+   "name": "load_baro_force_store",
+   "desc": "shutdown: force closed TPS to max and store baro into NVM E7F8 unless pass==5",
+   "conf": "low",
+   "e2": "0x13ae4a",
+   "port": "hash_L1"
+  },
+  "0x13b9a8": {
+   "name": "load_baro_learn",
+   "desc": "baro learn at idle (curve 0x2267), altitude offset E26A, MAP plausibility DTC 0x15",
+   "conf": "med",
+   "e2": "0x13ae66",
+   "port": "hash_L2"
+  },
+  "0x13bad2": {
+   "name": "load_map_update",
+   "desc": "MAP filter E55E/E26C, baro learn at standstill, MAP diag DTC 2/9",
+   "conf": "med",
+   "e2": "0x13af90",
+   "port": "hash_L2"
+  },
+  "0x13bca6": {
+   "name": "sens_tps_process",
+   "desc": "TPS closed-position learning E6C1, idle switch FD6C.5, TPS->MAP substitute",
+   "conf": "med",
+   "e2": "0x13b164",
+   "port": "hash_L2"
+  },
+  "0x13bfb8": {
+   "name": "sens_tps_map_diff_inc",
+   "desc": "E274 += 1 (saturating) TPS-vs-MAP plausibility timer, 180deg task",
+   "conf": "high",
+   "e2": "0x13b476",
+   "port": "neighbour"
+  },
+  "0x13bfc8": {
+   "name": "sens_coolant_warm_flag",
+   "desc": "coolant-warm latch FD4E.13 vs cal 0x227B/0x227C; advances E27B (dormant: 0x227B=0xff)",
+   "conf": "med",
+   "e2": "0x13b486",
+   "port": "hash_L2"
+  },
+  "0x13bffa": {
+   "name": "sens_tps_read",
+   "desc": "TPS ch4 conversion desc 0x607C, DTC 3, E26D/E270/E272",
+   "conf": "high",
+   "e2": "0x13b4b8",
+   "port": "hash_L2"
+  },
+  "0x13c0a2": {
+   "name": "sens_tps_relative",
+   "desc": "E26E relative throttle, WOT FD6C.6, full-load FD4E.12",
+   "conf": "med",
+   "e2": "0x13b560",
+   "port": "hash_L2"
+  },
+  "0x13c156": {
+   "name": "load_baro_state_reset",
+   "desc": "reset E274, baro-learn arm FD4E.4, E278=cal 0x2270, fuel_alt_offset=0",
+   "conf": "med",
+   "e2": "0x13b614",
+   "port": "hash_L2"
+  },
+  "0x13c16c": {
+   "name": "batt_adapt_out_recalc1",
+   "desc": "trampoline -> batt_adapt_out_calc (reset list 12c90c)",
+   "conf": "high",
+   "e2": "0x13b62a",
+   "port": "neighbour"
+  },
+  "0x13c172": {
+   "name": "batt_adapt_out_recalc2",
+   "desc": "trampoline -> batt_adapt_out_calc (reset list 12c7c0)",
+   "conf": "high",
+   "e2": "0x13b630",
+   "port": "callseq"
+  },
+  "0x13c178": {
+   "name": "batt_adapt_out_recalc3",
+   "desc": "trampoline -> batt_adapt_out_calc (reset list 12c9d6)",
+   "conf": "high",
+   "e2": "0x13b636",
+   "port": "neighbour"
+  },
+  "0x13c17e": {
+   "name": "batt_adapt_reset",
+   "desc": "E6C2=0xff then recompute batt_adapt_out (shutdown list 1382c8)",
+   "conf": "high",
+   "e2": "0x13b63c",
+   "port": "hash_L1"
+  },
+  "0x13c18c": {
+   "name": "inj_calc_deadtime",
+   "desc": "dead time E27E = curve 0x2297(battery) after adc_battery_filter",
+   "conf": "high",
+   "e2": "0x13b64a",
+   "port": "hash_L1"
+  },
+  "0x13c1a8": {
+   "name": "dtc_nvm_fault_check",
+   "desc": "latch/clear DTC 1 from NVM/EEPROM status FD56.2/.3 and nvm_block_dtc.0",
+   "conf": "med",
+   "e2": "0x13b666",
+   "port": "hash_L2"
+  },
+  "0x13c1da": {
+   "name": "batt_slow_filter",
+   "desc": "E56A slow-filtered battery (lerp coeff 0x2289), init mode E01C from cal 0x228A",
+   "conf": "med",
+   "e2": "0x13b698",
+   "port": "hash_L2"
+  },
+  "0x13c20e": {
+   "name": "batt_adapt_update",
+   "desc": "adapt E6C2 up/down vs E56A threshold 0x228B (rates 0x228C/0x228D) then recalc E27F",
+   "conf": "med",
+   "e2": "0x13b6cc",
+   "port": "hash_L1"
+  },
+  "0x13c272": {
+   "name": "adc_battery_filter",
+   "desc": "battery ch8/key ch13 conversion -> E56C/E568/E566/E564/E280/E27D",
+   "conf": "med",
+   "e2": "0x13b730",
+   "port": "hash_L2"
+  },
+  "0x13c344": {
+   "name": "batt_adapt_out_calc",
+   "desc": "E27F = curve 0x228E(E6C2)",
+   "conf": "high",
+   "e2": "0x13b802",
+   "port": "hash_L1"
+  },
+  "0x13c35a": {
+   "name": "load_lowflag_init",
+   "desc": "init low-load flag FD72.11 vs curve 0x22A0 (no hysteresis), drive via 12ffb4",
+   "conf": "med",
+   "e2": "0x13b818",
+   "port": "hash_L1"
+  },
+  "0x13c390": {
+   "name": "load_lowflag_update",
+   "desc": "16ms low-load flag FD72.11 hysteresis curves 0x22A0/0x22B1, drive via 12ffb4",
+   "conf": "med",
+   "e2": "0x13b84e",
+   "port": "hash_L1"
+  },
+  "0x13c3dc": {
+   "name": "vss_network_init",
+   "desc": "init network-speed/gear path: E282/E289=0xff, FDD6.1->FD7A.1, opt bit6 calls 119214",
+   "conf": "med",
+   "e2": "0x13b89a",
+   "port": "hash_L1"
+  },
+  "0x13c3f8": {
+   "name": "vss_gear_reset",
+   "desc": "reset gear detect: E283=0, E28A=cal 0x22D7, FD50.5/.6, network vars if opt bit6",
+   "conf": "med",
+   "e2": "0x13b8b6",
+   "port": "hash_L2"
+  },
+  "0x13c43c": {
+   "name": "vss_state_reset",
+   "desc": "full VSS reset: FD50 bits, E285/E286/E287/E288/E28B, F6F8, network vars",
+   "conf": "med",
+   "e2": "0x13b8fa",
+   "port": "hash_L2"
+  },
+  "0x13e998": {
+   "name": "vss_clear_fd50_6",
+   "desc": "clear FD50.6 (VSS pulse-established flag), reset list 12c8a2",
+   "conf": "med",
+   "e2": "0x13b950",
+   "port": "hash_L1"
+  },
+  "0x13c496": {
+   "name": "vss_speed_flags_reset",
+   "desc": "clear inter-module speed-valid flags FDD6.0, FDD6.1, FD7A.1",
+   "conf": "med",
+   "e2": "0x13b954",
+   "port": "hash_L1"
+  },
+  "0x13c49e": {
+   "name": "vss_pulse_monitor",
+   "desc": "P2.6/CC6 edge monitoring; FD50.0 gear-map flag from E282 (option 0x33A.7)",
+   "conf": "med",
+   "e2": "0x13b95c",
+   "port": "hash_L2"
+  },
+  "0x13c596": {
+   "name": "vss_gear_task",
+   "desc": "100ms VSS task: vss_speed_calc (wired, !opt bit6) then vss_gear_detect",
+   "conf": "high",
+   "e2": "0x13ba54",
+   "port": "hash_L1"
+  },
+  "0x13c5aa": {
+   "name": "vss_nv_ratio",
+   "desc": "E282 = filtered RPM/speed ratio (network speed path, dormant unless opt bit6)",
+   "conf": "med",
+   "e2": "0x13ba68",
+   "port": "hash_L2"
+  },
+  "0x13c744": {
+   "name": "vss_plausibility",
+   "desc": "VSS plausibility vs RPM/load, counters E287/E288, DTC 8",
+   "conf": "med",
+   "e2": "0x13bc02",
+   "port": "hash_L2"
+  },
+  "0x13c884": {
+   "name": "vss_speed_calc",
+   "desc": "vehicle speed E284/E281 and N/V ratio E282 from wired VSS (CC6 period)",
+   "conf": "med",
+   "e2": "0x13bd42",
+   "port": "hash_L2"
+  },
+  "0x13ca06": {
+   "name": "vss_gear_detect",
+   "desc": "gear index E2C9 from N/V ratio via 6-entry table 0x22DE (table empty in this cal)",
+   "conf": "med",
+   "e2": "0x13bec4",
+   "port": "hash_L1"
+  },
+  "0x13cb04": {
+   "name": "vss_plaus_counter_inc",
+   "desc": "increment RAM counter at arg (E287/E288), trip DTC 8 at limit; decompiler flash addr is DPP artifact",
+   "conf": "med",
+   "e2": "0x13bfc2",
+   "port": "hash_L1"
+  },
+  "0x13cb3c": {
+   "name": "out_altmode_p73",
+   "desc": "drive P7.3 output from FD72.11 (gated FD38.7/FD60.4/.5); opt bit7 uses F8E4.6/FD8E.8",
+   "conf": "low",
+   "e2": "0x13bffa",
+   "port": "hash_L2"
+  },
+  "0x13cb6e": {
+   "name": "ign_altmode_reset_trampoline1",
+   "desc": "trampoline -> ign_altmode_reset (reset list 12c90c)",
+   "conf": "high",
+   "e2": "0x13c02c",
+   "port": "neighbour"
+  },
+  "0x13cb74": {
+   "name": "ign_altmode_reset_trampoline2",
+   "desc": "trampoline -> ign_altmode_reset (reset list 12c7c0)",
+   "conf": "high",
+   "e2": "0x13c032",
+   "port": "callseq"
+  },
+  "0x13cb7a": {
+   "name": "ign_altmode_reset_trampoline3",
+   "desc": "trampoline -> ign_altmode_reset (reset list 12c9d6)",
+   "conf": "high",
+   "e2": "0x13c038",
+   "port": "neighbour"
+  },
+  "0x13cb80": {
+   "name": "ign_altmode_switch",
+   "desc": "dormant (cal 0x33E.0=0) staged switch to alt spark/fuel maps FD50.8/9 via timer E290; not knock",
+   "conf": "med",
+   "e2": "0x13c03e",
+   "port": "hash_L2"
+  },
+  "0x13cca0": {
+   "name": "ign_altmode_timer_tick",
+   "desc": "E290 += 1 (saturating)",
+   "conf": "high",
+   "e2": "0x13c15e",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xe2a5": {
+   "name": "tps_init_cnt",
+   "desc": "TPS closed-position init sample counter (0..7)",
+   "conf": "med",
+   "e2": "0xe277",
+   "port": "operand"
+  },
+  "0xe594": {
+   "name": "tps_closed_accum",
+   "desc": "closed-throttle TPS averaging accumulator (word, value<<8)",
+   "conf": "med",
+   "e2": "0xe562",
+   "port": "operand"
+  },
+  "0xe2a6": {
+   "name": "baro_learn_delay",
+   "desc": "idle baro-learn arming delay countdown (init cal 0x2270)",
+   "conf": "med",
+   "e2": "0xe278",
+   "port": "operand"
+  },
+  "0xe2aa": {
+   "name": "map_plaus_fault_cnt",
+   "desc": "MAP standstill-plausibility fault counter (DTC 9, limit 0x224D)",
+   "conf": "med",
+   "e2": "0xe27c",
+   "port": "operand"
+  },
+  "0xe2a7": {
+   "name": "map_plaus_ref",
+   "desc": "stored MAP reference (E26F snapshot) for plausibility ramp",
+   "conf": "med",
+   "e2": "0xe279",
+   "port": "operand"
+  },
+  "0xe2a8": {
+   "name": "map_plaus_diff",
+   "desc": "MAP plausibility difference (E279 - E26F, floored)",
+   "conf": "med",
+   "e2": "0xe27a",
+   "port": "operand"
+  },
+  "0xe2a9": {
+   "name": "map_plaus_ramp_timer",
+   "desc": "elapsed timer indexing MAP-plaus curve 0x227D, reset at cal 0x2286; also advanced by coolant-warm",
+   "conf": "low",
+   "e2": "0xe27b",
+   "port": "operand"
+  },
+  "0xe2a2": {
+   "name": "tps_map_diff_cnt",
+   "desc": "TPS-vs-MAP plausibility timer/counter (saturating, limit 0x2247)",
+   "conf": "med",
+   "e2": "0xe274",
+   "port": "operand"
+  },
+  "0xe29f": {
+   "name": "load_map_cranking_ref",
+   "desc": "MAP snapshot captured when FD4E.7 first set",
+   "conf": "med",
+   "e2": "0xe271",
+   "port": "operand"
+  },
+  "0xe299": {
+   "name": "load_map_plus_baro",
+   "desc": "sens_map + load_baro_inv (saturating) = absolute load incl. baro",
+   "conf": "med",
+   "e2": "0xe26b",
+   "port": "operand"
+  },
+  "0xe2a1": {
+   "name": "load_map_from_tps",
+   "desc": "MAP estimate from TPS table 0x223A when MAP sensor substituted",
+   "conf": "low",
+   "e2": "0xe273",
+   "port": "operand"
+  },
+  "0xe2f8": {
+   "name": "load_tps_map_idx",
+   "desc": "index into TPS->MAP table 0x223A (E42C / cal 0x2243, clamped 0xFF)",
+   "conf": "low",
+   "e2": "0xe2c8",
+   "port": "operand"
+  },
+  "0xe2ab": {
+   "name": "batt_volt_norm2",
+   "desc": "battery voltage normalised vs prog-flash ref 0x1120D2 (q12)",
+   "conf": "low",
+   "e2": "0xe27d",
+   "port": "operand"
+  },
+  "0xe2ae": {
+   "name": "batt_volt_norm",
+   "desc": "battery voltage normalised (sens_batt_volt-0x4000, q12 sat)",
+   "conf": "low",
+   "e2": "0xe280",
+   "port": "operand"
+  },
+  "0xe59a": {
+   "name": "sens_key_volt",
+   "desc": "key/second supply voltage * 2048 (ch13 via desc 0x60C2)",
+   "conf": "med",
+   "e2": "0xe568",
+   "port": "operand"
+  },
+  "0xe598": {
+   "name": "adc_ubatt",
+   "desc": "selected supply voltage: max(key-0x20D4, battery)",
+   "conf": "med",
+   "e2": "0xe566",
+   "port": "operand"
+  },
+  "0xe59c": {
+   "name": "batt_volt_slow",
+   "desc": "slow-filtered battery voltage (filter coeff cal 0x2289)",
+   "conf": "med",
+   "e2": "0xe56a",
+   "port": "operand"
+  },
+  "0xe01c": {
+   "name": "batt_filt_init_mode",
+   "desc": "slow battery filter init/instant select (seeded cal 0x228A on FD1E.14)",
+   "conf": "low",
+   "e2": "0xe01c",
+   "port": "operand"
+  },
+  "0xe76c": {
+   "name": "batt_adapt_state",
+   "desc": "NVM-backed slow battery-adaptation state 0..255 (-> curve 0x228E)",
+   "conf": "low",
+   "e2": "0xe6c2",
+   "port": "operand"
+  },
+  "0xe2ad": {
+   "name": "batt_adapt_out",
+   "desc": "battery-adaptation output = curve 0x228E(E6C2)",
+   "conf": "low",
+   "e2": "0xe27f",
+   "port": "operand"
+  },
+  "0xe592": {
+   "name": "load_map_conv_w",
+   "desc": "MAP/TPS adc_convert_desc result word (desc 0x6094), high byte = E26F",
+   "conf": "low",
+   "e2": "0xe560",
+   "port": "operand"
+  },
+  "0xe5ce": {
+   "name": "adc_tps_conv",
+   "desc": "TPS conversion scratch copy (E364 after desc 0x607C)",
+   "conf": "low",
+   "e2": "0xe59c",
+   "port": "operand"
+  },
+  "0xe2fa": {
+   "name": "ign_altmode_load",
+   "desc": "alt-map load = sens_map/(255-baro_inv)",
+   "conf": "med",
+   "e2": "0xe2ca",
+   "port": "operand"
+  },
+  "0xe2f9": {
+   "name": "vss_gear_idx",
+   "desc": "gear/step index 0..5 from N/V ratio table 0x22DE",
+   "conf": "med",
+   "e2": "0xe2c9",
+   "port": "operand"
+  },
+  "0xe2b7": {
+   "name": "vss_nv_ratio_held",
+   "desc": "validated/held N/V gear ratio for debounce",
+   "conf": "med",
+   "e2": "0xe289",
+   "port": "operand"
+  },
+  "0xe2b1": {
+   "name": "vss_gear_hold",
+   "desc": "gear-detect hold state (1..6, 0=idle)",
+   "conf": "low",
+   "e2": "0xe283",
+   "port": "operand"
+  },
+  "0xe2b8": {
+   "name": "vss_gear_debounce",
+   "desc": "gear-detect debounce countdown (reload cal 0x22D7)",
+   "conf": "med",
+   "e2": "0xe28a",
+   "port": "operand"
+  },
+  "0xe2b9": {
+   "name": "vss_edge_cnt",
+   "desc": "VSS pulse-presence debounce counter (P2.6)",
+   "conf": "med",
+   "e2": "0xe28b",
+   "port": "operand"
+  },
+  "0xe2ba": {
+   "name": "vss_pulse_prev",
+   "desc": "previous vss_pulse_cnt (F6F9) for edge detection",
+   "conf": "med",
+   "e2": "0xe28c",
+   "port": "operand"
+  },
+  "0xe2b3": {
+   "name": "vss_timeout_cnt",
+   "desc": "VSS no-pulse timeout counter (limit cal 0x22C2)",
+   "conf": "med",
+   "e2": "0xe285",
+   "port": "operand"
+  },
+  "0xe2b4": {
+   "name": "vss_sample_cnt",
+   "desc": "VSS speed averaging window counter (2-sample)",
+   "conf": "med",
+   "e2": "0xe286",
+   "port": "operand"
+  },
+  "0xe2b5": {
+   "name": "vss_plaus_cnt_a",
+   "desc": "VSS plausibility counter A (DTC 8, limit cal 0x22C9)",
+   "conf": "med",
+   "e2": "0xe287",
+   "port": "operand"
+  },
+  "0xe2b6": {
+   "name": "vss_plaus_cnt_b",
+   "desc": "VSS plausibility counter B (DTC 8, limit cal 0x22CA)",
+   "conf": "med",
+   "e2": "0xe288",
+   "port": "operand"
+  },
+  "0xe2bb": {
+   "name": "vss_nv_ratio_inst",
+   "desc": "instantaneous RPMx8/network-speed ratio (network path)",
+   "conf": "low",
+   "e2": "0xe28d",
+   "port": "operand"
+  },
+  "0xe2bc": {
+   "name": "vss_nv_ratio_z1",
+   "desc": "N/V ratio history z-1 (network path)",
+   "conf": "low",
+   "e2": "0xe28e",
+   "port": "operand"
+  },
+  "0xe2bd": {
+   "name": "vss_nv_ratio_z2",
+   "desc": "N/V ratio history z-2 (network path)",
+   "conf": "low",
+   "e2": "0xe28f",
+   "port": "operand"
+  },
+  "0xe5a0": {
+   "name": "vss_nv_ratio_filt",
+   "desc": "filtered N/V ratio word (network path), high byte = E282",
+   "conf": "low",
+   "e2": "0xe56e",
+   "port": "operand"
+  },
+  "0xe5a2": {
+   "name": "vss_nv_ratio_filt_z1",
+   "desc": "N/V ratio filter state z-1 word (network path)",
+   "conf": "low",
+   "e2": "0xe570",
+   "port": "operand"
+  },
+  "0xe5a4": {
+   "name": "vss_nv_ratio_filt_z2",
+   "desc": "N/V ratio filter state z-2 word (network path)",
+   "conf": "low",
+   "e2": "0xe572",
+   "port": "operand"
+  },
+  "0xe5a6": {
+   "name": "vss_nv_filt_acc0",
+   "desc": "N/V ratio filter 32-bit accumulator term (network path)",
+   "conf": "low",
+   "e2": "0xe574",
+   "port": "operand"
+  },
+  "0xe5aa": {
+   "name": "vss_nv_filt_acc1",
+   "desc": "N/V ratio filter 32-bit accumulator term (network path)",
+   "conf": "low",
+   "e2": "0xe578",
+   "port": "operand"
+  },
+  "0xe5ae": {
+   "name": "vss_nv_filt_acc2",
+   "desc": "N/V ratio filter 32-bit accumulator term (network path)",
+   "conf": "low",
+   "e2": "0xe57c",
+   "port": "operand"
+  },
+  "0xe02d": {
+   "name": "vss_fault_hold",
+   "desc": "VSS fault hold countdown after timeout (reload cal 0x22CB)",
+   "conf": "med",
+   "e2": "0xe02d",
+   "port": "operand"
+  },
+  "0xe049": {
+   "name": "vss_present_timer",
+   "desc": "vehicle-speed-present hold timer (reload cal 0x22D5)",
+   "conf": "med",
+   "e2": "0xe049",
+   "port": "operand"
+  },
+  "0xe2a3": {
+   "name": "tps_learn_cnt1",
+   "desc": "TPS closed-learn debounce counter 1 (reload cal 0x2257)",
+   "conf": "med",
+   "e2": "0xe275",
+   "port": "operand"
+  },
+  "0xe2a4": {
+   "name": "tps_learn_cnt2",
+   "desc": "TPS closed-learn debounce counter 2 (reload cal 0x2258)",
+   "conf": "med",
+   "e2": "0xe276",
+   "port": "operand"
+  },
+  "0xe2a0": {
+   "name": "tps_step",
+   "desc": "TPS change magnitude (|new-old| per read)",
+   "conf": "med",
+   "e2": "0xe272",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x21b6": {
+   "name": "load_baro_learn_delay",
+   "desc": "idle baro-learn arming delay (init of E278), =23",
+   "conf": "med",
+   "e2": "0x2270",
+   "port": "operand"
+  },
+  "0x21aa": {
+   "name": "load_baro_subst",
+   "desc": "baro substitute value when MAP faulted (FDDA.13), =8",
+   "conf": "med",
+   "e2": "0x2264",
+   "port": "operand"
+  },
+  "0x21ab": {
+   "name": "load_baro_rpm32_max",
+   "desc": "max engine_rpm_div32 for idle baro learn, =172",
+   "conf": "low",
+   "e2": "0x2265",
+   "port": "operand"
+  },
+  "0x21cc": {
+   "name": "map_plaus_ramp_reset",
+   "desc": "E27B value at which MAP-plaus ramp resets, =30",
+   "conf": "low",
+   "e2": "0x2286",
+   "port": "operand"
+  },
+  "0x21ac": {
+   "name": "load_map_baro_maxdiff",
+   "desc": "max |ref-map| for standstill baro learn, =2",
+   "conf": "low",
+   "e2": "0x2266",
+   "port": "operand"
+  },
+  "0x21c0": {
+   "name": "fuel_alt_offset_gain",
+   "desc": "altitude fuel offset gain (E26A = gain*baro_inv/256)",
+   "conf": "low",
+   "e2": "0x227a",
+   "port": "operand"
+  },
+  "0x217d": {
+   "name": "load_map_diag_min",
+   "desc": "MAP high-byte min for rate diag (DTC 2), =5",
+   "conf": "low",
+   "e2": "0x2237",
+   "port": "operand"
+  },
+  "0x217f": {
+   "name": "load_map_diag_maxdiff",
+   "desc": "max MAP step before DTC 2, =2",
+   "conf": "low",
+   "e2": "0x2239",
+   "port": "operand"
+  },
+  "0x218c": {
+   "name": "load_map_diag_debounce",
+   "desc": "DTC 2 debounce count, =1",
+   "conf": "low",
+   "e2": "0x2246",
+   "port": "operand"
+  },
+  "0x2190": {
+   "name": "load_map_baro_hi",
+   "desc": "standstill baro-learn upper limit (used as ~value), =11",
+   "conf": "low",
+   "e2": "0x224a",
+   "port": "operand"
+  },
+  "0x2191": {
+   "name": "load_map_baro_diff_lo",
+   "desc": "standstill baro-learn min delta, =6",
+   "conf": "low",
+   "e2": "0x224b",
+   "port": "operand"
+  },
+  "0x2192": {
+   "name": "load_map_baro_lo",
+   "desc": "standstill baro-learn lower limit, =96",
+   "conf": "low",
+   "e2": "0x224c",
+   "port": "operand"
+  },
+  "0x2193": {
+   "name": "load_map_baro_cnt",
+   "desc": "standstill baro-learn confirm count (E27C limit), =3",
+   "conf": "low",
+   "e2": "0x224d",
+   "port": "operand"
+  },
+  "0x2195": {
+   "name": "sens_tps_closed_fault_off",
+   "desc": "offset added to closed_learn on fault (clamp to max), =3",
+   "conf": "low",
+   "e2": "0x224f",
+   "port": "operand"
+  },
+  "0x2196": {
+   "name": "sens_tps_closed_win",
+   "desc": "TPS closed-window width (with 0x2253), =2",
+   "conf": "low",
+   "e2": "0x2250",
+   "port": "operand"
+  },
+  "0x2197": {
+   "name": "sens_tps_learn_win1",
+   "desc": "TPS closed-learn window 1, =4",
+   "conf": "med",
+   "e2": "0x2251",
+   "port": "operand"
+  },
+  "0x2198": {
+   "name": "sens_tps_learn_win2",
+   "desc": "TPS closed-learn window 2, =31",
+   "conf": "med",
+   "e2": "0x2252",
+   "port": "operand"
+  },
+  "0x2199": {
+   "name": "sens_tps_closed_hyst",
+   "desc": "TPS closed/idle-switch hysteresis, =2",
+   "conf": "med",
+   "e2": "0x2253",
+   "port": "operand"
+  },
+  "0x219a": {
+   "name": "sens_tps_learn_step_max",
+   "desc": "max TPS step (E272) to allow closed lerp, =2",
+   "conf": "low",
+   "e2": "0x2254",
+   "port": "operand"
+  },
+  "0x219b": {
+   "name": "sens_tps_closed_jump",
+   "desc": "TPS jump above closed to reset averaging, =3",
+   "conf": "med",
+   "e2": "0x2255",
+   "port": "operand"
+  },
+  "0x219c": {
+   "name": "sens_tps_closed_lerp",
+   "desc": "TPS closed-average lerp coefficient, =16",
+   "conf": "med",
+   "e2": "0x2256",
+   "port": "operand"
+  },
+  "0x219d": {
+   "name": "sens_tps_learn_cnt1_init",
+   "desc": "TPS closed-learn counter 1 reload (E275), =4",
+   "conf": "med",
+   "e2": "0x2257",
+   "port": "operand"
+  },
+  "0x219e": {
+   "name": "sens_tps_learn_cnt2_init",
+   "desc": "TPS closed-learn counter 2 reload (E276), =30",
+   "conf": "med",
+   "e2": "0x2258",
+   "port": "operand"
+  },
+  "0x219f": {
+   "name": "sens_tps_rel_hyst",
+   "desc": "relative-throttle / full-load hysteresis, =6",
+   "conf": "med",
+   "e2": "0x2259",
+   "port": "operand"
+  },
+  "0x21a0": {
+   "name": "sens_tps_wot_thr",
+   "desc": "WOT relative-throttle threshold (FD6C.6), =158",
+   "conf": "med",
+   "e2": "0x225a",
+   "port": "operand"
+  },
+  "0x2189": {
+   "name": "sens_tps_map_div",
+   "desc": "divisor for TPS->MAP table index (E42C/div), =71",
+   "conf": "low",
+   "e2": "0x2243",
+   "port": "operand"
+  },
+  "0x218a": {
+   "name": "sens_tps_map_rel_min",
+   "desc": "min sens_tps_rel for TPS-MAP recovery, =3",
+   "conf": "low",
+   "e2": "0x2244",
+   "port": "operand"
+  },
+  "0x218b": {
+   "name": "sens_tps_map_rpm_min",
+   "desc": "min engine_rpm_div32 for TPS-MAP recovery, =19",
+   "conf": "low",
+   "e2": "0x2245",
+   "port": "operand"
+  },
+  "0x218d": {
+   "name": "sens_tps_map_diff_lim",
+   "desc": "E274 limit before TPS-MAP recovery, =24",
+   "conf": "low",
+   "e2": "0x2247",
+   "port": "operand"
+  },
+  "0x218e": {
+   "name": "sens_tps_map_load_hi",
+   "desc": "upper MAP byte for TPS-MAP recovery window, =160",
+   "conf": "low",
+   "e2": "0x2248",
+   "port": "operand"
+  },
+  "0x218f": {
+   "name": "sens_tps_map_load_lo",
+   "desc": "lower MAP byte for TPS-MAP recovery window, =3",
+   "conf": "low",
+   "e2": "0x2249",
+   "port": "operand"
+  },
+  "0x21c1": {
+   "name": "coolant_warm_thr",
+   "desc": "coolant-warm latch threshold (FD4E.13); =0xFF (dormant)",
+   "conf": "med",
+   "e2": "0x227b",
+   "port": "operand"
+  },
+  "0x21c2": {
+   "name": "coolant_warm_hyst",
+   "desc": "coolant-warm latch hysteresis; =0",
+   "conf": "med",
+   "e2": "0x227c",
+   "port": "operand"
+  },
+  "0x21cd": {
+   "name": "batt_filt_coeff",
+   "desc": "fast battery filter (adc_batt_filt) lerp coefficient, =96",
+   "conf": "med",
+   "e2": "0x2287",
+   "port": "operand"
+  },
+  "0x21ce": {
+   "name": "batt_filt_init",
+   "desc": "adc_batt_filt init value on key voltage lost, =191",
+   "conf": "low",
+   "e2": "0x2288",
+   "port": "operand"
+  },
+  "0x21cf": {
+   "name": "batt_slow_filt_coeff",
+   "desc": "slow battery filter (E56A) lerp coefficient, =4",
+   "conf": "med",
+   "e2": "0x2289",
+   "port": "operand"
+  },
+  "0x21d0": {
+   "name": "batt_filt_init_mode",
+   "desc": "init value for E01C (slow-filter mode) on first pass, =78",
+   "conf": "low",
+   "e2": "0x228a",
+   "port": "operand"
+  },
+  "0x21d1": {
+   "name": "batt_adapt_thr",
+   "desc": "E56A high-byte setpoint for E6C2 adaptation, =150",
+   "conf": "low",
+   "e2": "0x228b",
+   "port": "operand"
+  },
+  "0x21d2": {
+   "name": "batt_adapt_rate_dn",
+   "desc": "E6C2 down-adaptation rate (q8 mul), =128",
+   "conf": "low",
+   "e2": "0x228c",
+   "port": "operand"
+  },
+  "0x21d3": {
+   "name": "batt_adapt_rate_up",
+   "desc": "E6C2 up-adaptation rate (q8 mul), =192",
+   "conf": "low",
+   "e2": "0x228d",
+   "port": "operand"
+  },
+  "0x21d4": {
+   "name": "batt_adapt_out_curve",
+   "desc": "curve E6C2 -> E27F (equidistant axis 0x5AC2)",
+   "conf": "low",
+   "e2": "0x228e",
+   "port": "operand"
+  },
+  "0x21e6": {
+   "name": "load_lowflag_thr_hi_curve",
+   "desc": "load upper threshold vs RPM to clear FD72.11 (axis 0x5AC3)",
+   "conf": "med",
+   "e2": "0x22a0",
+   "port": "operand"
+  },
+  "0x21f7": {
+   "name": "load_lowflag_thr_lo_curve",
+   "desc": "load lower threshold vs RPM to set FD72.11 (axis 0x5AC3)",
+   "conf": "med",
+   "e2": "0x22b1",
+   "port": "operand"
+  },
+  "0x2208": {
+   "name": "vss_timeout_limit",
+   "desc": "VSS no-pulse timeout count -> DTC 8 / zero speed, =32",
+   "conf": "med",
+   "e2": "0x22c2",
+   "port": "operand"
+  },
+  "0x220a": {
+   "name": "vss_plaus_rpm32_lo",
+   "desc": "lower engine_rpm_div32 for VSS plausibility window, =62",
+   "conf": "med",
+   "e2": "0x22c4",
+   "port": "operand"
+  },
+  "0x220b": {
+   "name": "vss_plaus_rpm32_hi",
+   "desc": "upper engine_rpm_div32 for VSS plausibility window, =188",
+   "conf": "med",
+   "e2": "0x22c5",
+   "port": "operand"
+  },
+  "0x220c": {
+   "name": "vss_plaus_map_min",
+   "desc": "min MAP for VSS plausibility check A, =128",
+   "conf": "med",
+   "e2": "0x22c6",
+   "port": "operand"
+  },
+  "0x220d": {
+   "name": "vss_plaus_rpm_diff",
+   "desc": "max RPM change allowed in plausibility window, =5",
+   "conf": "low",
+   "e2": "0x22c7",
+   "port": "operand"
+  },
+  "0x220e": {
+   "name": "vss_plaus_speed_min",
+   "desc": "min raw speed considered valid in check A, =10",
+   "conf": "med",
+   "e2": "0x22c8",
+   "port": "operand"
+  },
+  "0x220f": {
+   "name": "vss_plaus_cnt_a_lim",
+   "desc": "VSS plausibility counter A limit (DTC 8), =39",
+   "conf": "med",
+   "e2": "0x22c9",
+   "port": "operand"
+  },
+  "0x2210": {
+   "name": "vss_plaus_cnt_b_lim",
+   "desc": "VSS plausibility counter B limit (DTC 8), =255",
+   "conf": "med",
+   "e2": "0x22ca",
+   "port": "operand"
+  },
+  "0x2211": {
+   "name": "vss_fault_hold_reload",
+   "desc": "E02D reload after VSS fault, =16",
+   "conf": "med",
+   "e2": "0x22cb",
+   "port": "operand"
+  },
+  "0x2212": {
+   "name": "vss_plaus_load_curve",
+   "desc": "load-vs-RPM curve for VSS plausibility check B (axis 0x5AC2)",
+   "conf": "med",
+   "e2": "0x22cc",
+   "port": "operand"
+  },
+  "0x221b": {
+   "name": "vss_present_hold_reload",
+   "desc": "E049 speed-present hold reload, =12",
+   "conf": "med",
+   "e2": "0x22d5",
+   "port": "operand"
+  },
+  "0x221c": {
+   "name": "vss_speed_valid_thr",
+   "desc": "vss_speed above which FDD6.0/FD7A.7 set, =40",
+   "conf": "med",
+   "e2": "0x22d6",
+   "port": "operand"
+  },
+  "0x221d": {
+   "name": "vss_gear_debounce_init",
+   "desc": "gear-detect debounce reload (E28A), =3",
+   "conf": "med",
+   "e2": "0x22d7",
+   "port": "operand"
+  },
+  "0x221e": {
+   "name": "vss_gear_idle_margin",
+   "desc": "RPM/32 margin above idle target for gear detect, =6",
+   "conf": "low",
+   "e2": "0x22d8",
+   "port": "operand"
+  },
+  "0x221f": {
+   "name": "vss_gear_band_lo1",
+   "desc": "gear-detect tolerance band (ratio<=0x22DD), =8",
+   "conf": "low",
+   "e2": "0x22d9",
+   "port": "operand"
+  },
+  "0x2220": {
+   "name": "vss_gear_band_lo2",
+   "desc": "gear-detect tolerance band (ratio<=0x22DD), =28",
+   "conf": "low",
+   "e2": "0x22da",
+   "port": "operand"
+  },
+  "0x2221": {
+   "name": "vss_gear_band_hi1",
+   "desc": "gear-detect tolerance band (ratio>0x22DD), =4",
+   "conf": "low",
+   "e2": "0x22db",
+   "port": "operand"
+  },
+  "0x2222": {
+   "name": "vss_gear_band_hi2",
+   "desc": "gear-detect tolerance band (ratio>0x22DD), =8",
+   "conf": "low",
+   "e2": "0x22dc",
+   "port": "operand"
+  },
+  "0x2223": {
+   "name": "vss_gear_band_sel",
+   "desc": "N/V ratio above which the high bands apply, =90",
+   "conf": "low",
+   "e2": "0x22dd",
+   "port": "operand"
+  },
+  "0x2224": {
+   "name": "vss_gear_table",
+   "desc": "6-entry gear N/V-ratio threshold pairs (all 0 in this cal)",
+   "conf": "low",
+   "e2": "0x22de",
+   "port": "operand"
+  },
+  "0x222a": {
+   "name": "vss_speed_ratelimit_curve",
+   "desc": "vss_speed slew-rate limit vs speed (axis 0x5AC2), =16 at 0",
+   "conf": "med",
+   "e2": "0x22e4",
+   "port": "operand"
+  },
+  "0x2233": {
+   "name": "vss_nv_gear_thr",
+   "desc": "E282 threshold for FD50.0 gear-map flag (existing name)",
+   "conf": "med",
+   "e2": "0x22ed",
+   "port": "operand"
+  },
+  "0x2234": {
+   "name": "vss_nv_gear_off_thr",
+   "desc": "N/V ratio at/below which FD50.0 gear-map flag clears",
+   "conf": "low",
+   "e2": "0x22ee",
+   "port": "operand"
+  },
+  "0x3488": {
+   "name": "vss_cc6_period_min",
+   "desc": "min CC6 period (word) below which speed count valid, =0x0273",
+   "conf": "med",
+   "e2": "0x2f1e",
+   "port": "operand"
+  },
+  "0x348c": {
+   "name": "vss_nv_filt_c0",
+   "desc": "network N/V-ratio filter coefficient 0 (runtime 0x10AF22)",
+   "conf": "low",
+   "e2": "0x2f22",
+   "port": "operand"
+  },
+  "0x348e": {
+   "name": "vss_nv_filt_c1",
+   "desc": "network N/V-ratio filter coefficient 1 (runtime 0x10AF24)",
+   "conf": "low",
+   "e2": "0x2f24",
+   "port": "operand"
+  },
+  "0x3490": {
+   "name": "vss_nv_filt_c2",
+   "desc": "network N/V-ratio filter coefficient 2 (runtime 0x10AF26)",
+   "conf": "low",
+   "e2": "0x2f26",
+   "port": "operand"
+  },
+  "0x3492": {
+   "name": "ign_altmode_batt_min",
+   "desc": "min adc_batt_filt to enter alt-map switch (word, runtime 0x10AF28)",
+   "conf": "med",
+   "e2": "0x2f28",
+   "port": "operand"
+  },
+  "0x3494": {
+   "name": "ign_altmode_rpm_axis",
+   "desc": "RPMx8 (E43E) axis for alt-map enable map 0x22FB",
+   "conf": "low",
+   "e2": "0x2f2a",
+   "port": "operand"
+  }
+ }
+}

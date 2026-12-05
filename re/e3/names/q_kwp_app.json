@@ -1,0 +1,101 @@
+{
+ "_comment": "q_kwp_app: application-side KWP2000/ISO14230 + OBD-II diagnostic comm. See re/e2/questions/q_kwp_app.md. Tables live in program flash (0x11xxxx) and are listed under 'prog'; the data-logging LID map resolves each scatter list to the RAM cells named in 'ram'.",
+ "functions": {
+  "0x11bd72": {
+   "name": "os_task11_kline",
+   "desc": "scheduler task bit11: far-calls boot kline_init_sm (seg2:0x212=0x1E0C) to service the K-line in the running application",
+   "conf": "high",
+   "e2": "0x11bc96",
+   "port": "hash_L0"
+  }
+ },
+ "prog": {},
+ "ram": {
+  "0xe474": {
+   "name": "diag_rpm_lo",
+   "desc": "engine-speed low byte echoed as first telemetry byte of most RDLI live blocks (A2/A3/A4...); pairs with diag_rpm_hi 0xE445",
+   "conf": "med",
+   "e2": "0xe444",
+   "port": "operand"
+  },
+  "0xe29d": {
+   "name": "sens_map_obd",
+   "desc": "MAP byte used by RDLI blocks and OBD PID0x0B (diag_pid_load_conv source)",
+   "conf": "med",
+   "e2": "0xe26f",
+   "port": "operand"
+  },
+  "0xe255": {
+   "name": "sens_iat_conv",
+   "desc": "intake-air-temp processed byte (OBD PID0x0F temp conv source, A-40C)",
+   "conf": "med",
+   "e2": "0xe227",
+   "port": "operand"
+  },
+  "0xe68e": {
+   "name": "obd_mil_distance_lo",
+   "desc": "distance-with-MIL km counter low byte (OBD PID0x21)",
+   "conf": "high",
+   "e2": "0xe70c",
+   "port": "operand"
+  },
+  "0xe0b3": {
+   "name": "kwp_status_immo_byte",
+   "desc": "packed immo/engine status byte built by RDLI case0 from immo_disabled_authorize (E798) and E299; emitted in LID 0xBD",
+   "conf": "med",
+   "e2": "0xe09d",
+   "port": "operand"
+  },
+  "0xe0b4": {
+   "name": "obd_pid04_load",
+   "desc": "OBD PID0x04 calculated engine load byte (obd_calc_pid04_load output)",
+   "conf": "high",
+   "e2": "0xe09e",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "crank_rpm_word",
+   "desc": "engine RPM word (crank_calc_rpm output) feeding OBD PID0x0C (=rpm, encoded rpm*4)",
+   "conf": "high",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xe09f": {
+   "name": "kwp_status_block",
+   "desc": "17-byte packed measurement/DTC status block (E089..E099) built by kwp_build_status_block, returned by RDLI LID 0x82",
+   "conf": "high",
+   "e2": "0xe089",
+   "port": "operand"
+  },
+  "0xe6be": {
+   "name": "kwp_session_mask",
+   "desc": "current KWP diagnostic session bitmask (1<<session index); gates every service via kwp_session_permitted",
+   "conf": "high",
+   "e2": "0xe64a",
+   "port": "operand"
+  },
+  "0xf77a": {
+   "name": "diag_prog_id_buf",
+   "desc": "20-byte ECU-ID/programming staging buffer written by WriteDataByLocalId LID 0x81, flashed by diag_flash_prog_id at power-down",
+   "conf": "high",
+   "e2": "0xf77a",
+   "port": "operand"
+  },
+  "0xfdc8": {
+   "name": "diag_actuator_fdc6",
+   "desc": "RoutineControl RID 0xA0 4-channel actuator-test request bits 0-3",
+   "conf": "med",
+   "e2": "0xfdc6",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x0139": {
+   "name": "obd_iso_tx_enable",
+   "desc": "bit0 enables the OBD-II ISO/aux TX queue (FUN_11a9d2 descriptors 0xF7C0/0xF7D8); =0 in this calibration",
+   "conf": "high",
+   "e2": "0x033c",
+   "port": "operand"
+  }
+ }
+}

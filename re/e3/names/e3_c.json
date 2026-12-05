@@ -1,0 +1,828 @@
+{
+ "functions": {
+  "0x11bda6": {
+   "name": "ccp_stack_init",
+   "desc": "[high/e3_c] CAN2/CCP stack power-on init (can2_if_reset, can2_desc_init, ccp_session_reset); called from init_main 0x1185A4 only if FD56.2 (CS2 variant). Replaces wrong ported name hw_engine_outputs_off",
+   "conf": "high"
+  },
+  "0x11bdb4": {
+   "name": "can2_task",
+   "desc": "[high/e3_c] OS task FDAA.15 (task table entry 16 @0x1106E6): can2_drv_dispatch(0xC01A). Replaces wrong ported name pwr_relay_mode_init",
+   "conf": "high"
+  },
+  "0x11bdbe": {
+   "name": "can2_svc_dispatch",
+   "desc": "[high/e3_c] CAN2 service demux 0x11/0x0E/0x1D/0x1E/0x1F/0x20 between CCP network layer and CAN2 interface/driver",
+   "conf": "high"
+  },
+  "0x11be96": {
+   "name": "can2_if_handler",
+   "desc": "[high/e3_c] CAN2 interface layer (state 0xC088): open/reset, list/single TX, read RX data/status, RX/TX indications -> object callbacks",
+   "conf": "high"
+  },
+  "0x11c0d2": {
+   "name": "can2_hw_enable",
+   "desc": "[high/e3_c] configure CAN2, clear FD66.2, XP1IC=0x16 + IE",
+   "conf": "high"
+  },
+  "0x11c0e2": {
+   "name": "can2_hw_config",
+   "desc": "[high/e3_c] program CAN2 0xEE00: CSR 0x74B, BTR 0x4900, masks, objects 1..15 from descriptors 0x110902",
+   "conf": "high"
+  },
+  "0x11c202": {
+   "name": "can2_hw_disable",
+   "desc": "[high/e3_c] CAN2 INIT bit set (close)",
+   "conf": "high"
+  },
+  "0x11c214": {
+   "name": "can2_msgobj_transmit",
+   "desc": "[high/e3_c] single-frame transmit on a CAN2 message object",
+   "conf": "high"
+  },
+  "0x11c244": {
+   "name": "can2_tx_queue_frames",
+   "desc": "[high/e3_c] queue linked frame elements on a CAN2 object (start TX or append)",
+   "conf": "high"
+  },
+  "0x11c2d2": {
+   "name": "can2_busoff_query",
+   "desc": "[high/e3_c] status 3 if CAN2 CSR.BOFF else 0",
+   "conf": "high"
+  },
+  "0x11c2f0": {
+   "name": "can2_pop_highest_bit",
+   "desc": "[high/e3_c] pop highest pending object bit, mask table 0x1108E2",
+   "conf": "high"
+  },
+  "0x11c314": {
+   "name": "can2_tx_done_poll",
+   "desc": "[high/e3_c] TX-done mask 0xC01E -> indication 0x10",
+   "conf": "high"
+  },
+  "0x11c368": {
+   "name": "can2_rx_poll",
+   "desc": "[high/e3_c] RX mask 0xC020 -> indication 0x0F with DLC+8 data; first-frame notice 0x0E (FD66.2)",
+   "conf": "high"
+  },
+  "0x11c412": {
+   "name": "can2_status_change",
+   "desc": "[high/e3_c] bus-off (flag 4) / bus-off left (flag 8) -> service 0x11 status 3/0",
+   "conf": "high"
+  },
+  "0x11c470": {
+   "name": "can2_drv_dispatch",
+   "desc": "[high/e3_c] CAN2 driver state machine (0xC036 0/0x20/0x30); re-activates task FDAA.15",
+   "conf": "high"
+  },
+  "0x11c616": {
+   "name": "can2_desc_init",
+   "desc": "[high/e3_c] clear TX queue heads 0xC03A, build object->descriptor table 0xC058 and mask 0xC038 from 0x110902",
+   "conf": "high"
+  },
+  "0x11c664": {
+   "name": "can2_if_reset",
+   "desc": "[high/e3_c] clear object status 0xC003..7 and interface state 0xC088",
+   "conf": "high"
+  },
+  "0x11c67e": {
+   "name": "thunk_can2_memcpy_b",
+   "desc": "[high/e3_c] thunk to 0x11C684",
+   "conf": "high"
+  },
+  "0x11c684": {
+   "name": "can2_memcpy_b",
+   "desc": "[high/e3_c] byte copy (dest r12, src r13, n r14); duplicate of lib_memcpy_b",
+   "conf": "high"
+  },
+  "0x11c68a": {
+   "name": "ccp_session_reset",
+   "desc": "[high/e3_c] clear CCP states 0xC20E/0xC210/0xC212, FD66.5, error counters; reset TX pools",
+   "conf": "high"
+  },
+  "0x11c6aa": {
+   "name": "ccp_net_cmd",
+   "desc": "[high/e3_c] network command 0=start (0x2C) 1=stop (0x2D); init_main calls (0) if FD56.2",
+   "conf": "high"
+  },
+  "0x11c6dc": {
+   "name": "ccp_net_sm",
+   "desc": "[high/e3_c] CCP network state machine 0xC212 (stopped/running/bus-off)",
+   "conf": "high"
+  },
+  "0x11c7c2": {
+   "name": "ccp_net_mirror",
+   "desc": "[med/e3_c] second listener of network notifications, state 0xC20E, error count only",
+   "conf": "med"
+  },
+  "0x11c82a": {
+   "name": "ccp_session_sm",
+   "desc": "[high/e3_c] CCP session layer 0xC210 (off/on/suspended), FD66.5, object callbacks via os_far_call, CRM send",
+   "conf": "high"
+  },
+  "0x11c962": {
+   "name": "ccp_net_notify",
+   "desc": "[high/e3_c] send notification 0x22 'o'/'n'/'p' to session SM and mirror",
+   "conf": "high"
+  },
+  "0x11c992": {
+   "name": "ccp_net_clr_c00c",
+   "desc": "[low/e3_c] fill 0xC00C/0xC00D with 0xFF (no reader found)",
+   "conf": "low"
+  },
+  "0x11c9aa": {
+   "name": "ccp_net_busoff",
+   "desc": "[high/e3_c] bus-off: reconfigure CAN2, notify 'p', FD66.6 set, state 0x30",
+   "conf": "high"
+  },
+  "0x11c9d6": {
+   "name": "ccp_net_stop",
+   "desc": "[high/e3_c] stop: close CAN2, notify 'n', count bus-off in 0xC010",
+   "conf": "high"
+  },
+  "0x11ca02": {
+   "name": "ccp_busoff_count_inc",
+   "desc": "[high/e3_c] saturating byte increment, step/limit program 0x110979/0x11097A",
+   "conf": "high"
+  },
+  "0x11ca1e": {
+   "name": "ccp_net_abort",
+   "desc": "[high/e3_c] dead code (no callers): count bus-off, clear FD66.6, notify mirror 0x23",
+   "conf": "high"
+  },
+  "0x11ca3a": {
+   "name": "ccp_txpool_reset_wrap",
+   "desc": "[high/e3_c] calls ccp_txpool_reset. Replaces wrong ported name hw_init_cc7_capture",
+   "conf": "high"
+  },
+  "0x11ca40": {
+   "name": "ccp_cro_rx_callback",
+   "desc": "[high/e3_c] CAN2 object-1 callback (ptr @0x110938): fetch CRO into 0xC09E..0xC0A6, FD66.3, call ccp_task 0x120ED2; not a Ghidra function",
+   "conf": "high"
+  },
+  "0x11caa4": {
+   "name": "ccp_dto_tx_callback",
+   "desc": "[high/e3_c] CAN2 TX-object callback: FD66.4, activate task FDAA.14; not a Ghidra function",
+   "conf": "high"
+  },
+  "0x11cab0": {
+   "name": "ccp_send_crm",
+   "desc": "[high/e3_c] send prepared CCP reply (primitive 0x30/0x8C)",
+   "conf": "high"
+  },
+  "0x11caca": {
+   "name": "ccp_daq_send_odts",
+   "desc": "[high/e3_c] transmit one CCP DAQ list (ODT = PID + 7 sampled bytes), DAQ descriptors 0x11097C, overload event FE 01 .. 'DEAD'",
+   "conf": "high"
+  },
+  "0x11cc5c": {
+   "name": "ccp_txpool_reset",
+   "desc": "[high/e3_c] mark TX element pools 0xC0D2/0xC192/0xC1F2 free (if FD56.2)",
+   "conf": "high"
+  },
+  "0x11cca0": {
+   "name": "ccp_build_crm_frame",
+   "desc": "[high/e3_c] build CRM TX element 0xC0B2 from 0xC0A8..0xC0AF",
+   "conf": "high"
+  },
+  "0x11cd0a": {
+   "name": "calram_clear_ccp_area",
+   "desc": "[high/e3_c] zero RAM 0x10F800..0x10FFEE (CCP work area); init_main, FD56.2 only",
+   "conf": "high"
+  },
+  "0x11cd30": {
+   "name": "calram_copy_flash_to_ram",
+   "desc": "[high/e3_c] copy cal flash 0x108000..0x10F7FF to CS2 RAM (ADDRSEL2 0x883 -> 0x1083 overlay)",
+   "conf": "high"
+  },
+  "0x11cd7a": {
+   "name": "calram_copy_tail",
+   "desc": "[high/e3_c] copy flash 0x10FFF0..0x10FFFF to CS2 RAM",
+   "conf": "high"
+  },
+  "0x11cdc2": {
+   "name": "ccp_resume_restore_if_req",
+   "desc": "[high/e3_c] if FD66.9 call ccp_resume_restore",
+   "conf": "high"
+  },
+  "0x11cdcc": {
+   "name": "calram_store_at_powerdown",
+   "desc": "[high/e3_c] power-down CCP STORE/RESUME: ID check, erase cal sector, program RAM page and/or RESUME block",
+   "conf": "high"
+  },
+  "0x11cec0": {
+   "name": "calram_select_ram_page",
+   "desc": "[high/e3_c] ADDRSEL2=0x1083, DPP2=0x43 (RAM overlays cal space)",
+   "conf": "high"
+  },
+  "0x11cece": {
+   "name": "ccp_resume_restore",
+   "desc": "[high/e3_c] restore RESUME data from flash 0x10F804 (header 0x10F800/2) to list 0x1114D4",
+   "conf": "high"
+  },
+  "0x11cf88": {
+   "name": "calram_program_flash",
+   "desc": "[high/e3_c] program CS2 RAM page into cal flash 0x108000.. via boot flash service",
+   "conf": "high"
+  },
+  "0x11d0d4": {
+   "name": "ccp_resume_save",
+   "desc": "[high/e3_c] program RESUME data (list 0x1114D4) to flash 0x10F804.. + header",
+   "conf": "high"
+  },
+  "0x11d260": {
+   "name": "isr_pad_ret_3",
+   "desc": "[high/e3_c] reti pad after trap 66 (not in export)",
+   "conf": "high"
+  },
+  "0x11d262": {
+   "name": "isr_xp1_can2",
+   "desc": "[high/e3_c] CAN2 interrupt (XP1 vector -> 0x110314), bank 0xFB2E; status/RX/TX-done, sends next queued frame, activates task FDAA.15",
+   "conf": "high"
+  },
+  "0x11e000": {
+   "name": "init_clear_flags_fd68",
+   "desc": "[med/e3_c] zero flag bytes 0xFD68..0xFD77 at start (E2 name init_clear_flags_fd6c)",
+   "conf": "med"
+  },
+  "0x11eecc": {
+   "name": "ccp_station_id",
+   "desc": "[med/e3_c] returns 0x54454544; used by CCP handler 0x1208F2. Replaces wrong ported name lib_store_pair_6393",
+   "conf": "med"
+  },
+  "0x11eed6": {
+   "name": "ccp_stub_true_a",
+   "desc": "[low/e3_c] returns 1; called by CCP handler 0x120990",
+   "conf": "low"
+  },
+  "0x11eeda": {
+   "name": "ccp_stub_true_b",
+   "desc": "[low/e3_c] returns 1; called by CCP handler 0x120990",
+   "conf": "low"
+  },
+  "0x11eede": {
+   "name": "ccp_stub_true_c",
+   "desc": "[low/e3_c] returns 1; called by CCP handler 0x120990",
+   "conf": "low"
+  },
+  "0x11eee2": {
+   "name": "ccp_select_cal_page",
+   "desc": "[high/e3_c] page 0x10:8000 -> RAM overlay; 0x00:8000 -> flash visible (ADDRSEL2 0x883, DPP2 0x423, access offset 0xF80000)",
+   "conf": "high"
+  },
+  "0x11ef3e": {
+   "name": "ccp_cal_page_ram",
+   "desc": "[high/e3_c] ccp_select_cal_page(0x8000,0x10). Replaces wrong ported name diag_capture_block6",
+   "conf": "high"
+  },
+  "0x11ef4c": {
+   "name": "ccp_get_cal_page",
+   "desc": "[high/e3_c] active page from ADDRSEL2. Replaces wrong ported name diag_capture_walk",
+   "conf": "high"
+  },
+  "0x11ef6c": {
+   "name": "ccp_resume_startup",
+   "desc": "[high/e3_c] start-up RESUME: 0xE642/0xE643 -> 0xC012/0xC013, FD66.9, restore, call 0x120000",
+   "conf": "high"
+  },
+  "0x11efa0": {
+   "name": "ccp_resume_flags_save",
+   "desc": "[high/e3_c] 0xC012/0xC013 -> NV 0xE642/0xE643. Replaces wrong ported name obd_m01_pid13_case",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xc001": {
+   "name": "can2_drv_err_cnt",
+   "desc": "[e3_c] CAN2 driver unexpected-input counter",
+   "conf": "high"
+  },
+  "0xc002": {
+   "name": "can2_if_err_cnt",
+   "desc": "[e3_c] CAN2 interface unexpected-input counter",
+   "conf": "high"
+  },
+  "0xc003": {
+   "name": "can2_obj_status",
+   "desc": "[5] per-object status 0 idle/1 rx/2 read/3 tx done/4 tx busy",
+   "conf": "high"
+  },
+  "0xc008": {
+   "name": "can2_svc_err_cnt",
+   "desc": "[e3_c] CAN2 service demux error counter",
+   "conf": "high"
+  },
+  "0xc009": {
+   "name": "ccp_net_err_cnt",
+   "desc": "[e3_c] CCP network SM error counter",
+   "conf": "high"
+  },
+  "0xc00a": {
+   "name": "ccp_mirror_err_cnt",
+   "desc": "[e3_c] network mirror error counter",
+   "conf": "high"
+  },
+  "0xc00b": {
+   "name": "ccp_session_err_cnt",
+   "desc": "[e3_c] CCP session SM error counter",
+   "conf": "high"
+  },
+  "0xc010": {
+   "name": "can2_busoff_cnt",
+   "desc": "[e3_c] CAN2 bus-off event counter (saturating)",
+   "conf": "high"
+  },
+  "0xc012": {
+   "name": "ccp_resume_req",
+   "desc": "[e3_c] CCP RESUME pending flag (NV copy 0xE642)",
+   "conf": "high"
+  },
+  "0xc013": {
+   "name": "ccp_resume_tries",
+   "desc": "[e3_c] RESUME restore attempt counter (NV copy 0xE643)",
+   "conf": "high"
+  },
+  "0xc014": {
+   "name": "ccp_page_ofs_lo",
+   "desc": "[e3_c] low word of the address offset added to CCP memory accesses (always 0)",
+   "conf": "med"
+  },
+  "0xc016": {
+   "name": "ccp_page_ofs_hi",
+   "desc": "[e3_c] high word of address offset (0 RAM page / 0xF8 flash page)",
+   "conf": "med"
+  },
+  "0xc01a": {
+   "name": "can2_task_buf",
+   "desc": "[e3_c] CAN2 task primitive buffer; +2 (0xC01C) ISR event flags 1 tx/2 rx/4 busoff/8 busoff-left",
+   "conf": "high"
+  },
+  "0xc01e": {
+   "name": "can2_txdone_mask",
+   "desc": "[e3_c] pending TX-done object mask",
+   "conf": "high"
+  },
+  "0xc020": {
+   "name": "can2_rx_mask",
+   "desc": "[e3_c] pending RX object mask",
+   "conf": "high"
+  },
+  "0xc022": {
+   "name": "can2_obj15_arb",
+   "desc": "[e3_c] arbitration of last frame in object 15",
+   "conf": "med"
+  },
+  "0xc036": {
+   "name": "can2_drv_state",
+   "desc": "[e3_c] CAN2 driver state 0/0x20/0x30",
+   "conf": "high"
+  },
+  "0xc038": {
+   "name": "can2_obj_cfg_mask",
+   "desc": "[e3_c] configured CAN2 objects (0x1F)",
+   "conf": "high"
+  },
+  "0xc03a": {
+   "name": "can2_txq_head",
+   "desc": "[15] per-object TX queue head pointers",
+   "conf": "high"
+  },
+  "0xc058": {
+   "name": "can2_obj_desc",
+   "desc": "[15] per-object descriptor pointers (program 0x110902..)",
+   "conf": "high"
+  },
+  "0xc088": {
+   "name": "can2_if_state",
+   "desc": "[e3_c] CAN2 interface state 0/0x20",
+   "conf": "high"
+  },
+  "0xc08a": {
+   "name": "can2_rx_buf",
+   "desc": "[e3_c] per-object RX buffer, 10 B stride (len + 8 data)",
+   "conf": "high"
+  },
+  "0xc09e": {
+   "name": "ccp_cro_cmd",
+   "desc": "[e3_c] CRO command code; 0xC09F counter, 0xC0A0..A5 params, 0xC0A6 DLC",
+   "conf": "high"
+  },
+  "0xc0a8": {
+   "name": "ccp_crm_buf",
+   "desc": "[e3_c] CRM being built: FF, return code, counter, 5 data; 0xC0B0 send length",
+   "conf": "high"
+  },
+  "0xc0b2": {
+   "name": "ccp_crm_elem",
+   "desc": "[e3_c] 16-byte TX element for CRM",
+   "conf": "high"
+  },
+  "0xc0c2": {
+   "name": "ccp_event_elem",
+   "desc": "[e3_c] 16-byte TX element for DAQ-overload event frame",
+   "conf": "high"
+  },
+  "0xc0d2": {
+   "name": "ccp_daq_pool0",
+   "desc": "[e3_c] 16x12 B TX element pool, DAQ lists 0-4",
+   "conf": "high"
+  },
+  "0xc192": {
+   "name": "ccp_daq_pool5",
+   "desc": "[e3_c] 8x12 B TX element pool, DAQ list 5",
+   "conf": "high"
+  },
+  "0xc1f2": {
+   "name": "ccp_daq_pool6",
+   "desc": "[e3_c] 1x12 B TX element pool, DAQ list 6",
+   "conf": "high"
+  },
+  "0xc20e": {
+   "name": "ccp_mirror_state",
+   "desc": "[e3_c] network mirror state",
+   "conf": "med"
+  },
+  "0xc210": {
+   "name": "ccp_session_state",
+   "desc": "[e3_c] CCP session state 0/0x20/0x30",
+   "conf": "high"
+  },
+  "0xc212": {
+   "name": "ccp_net_state",
+   "desc": "[e3_c] CCP network state 0/0x20/0x30",
+   "conf": "high"
+  },
+  "0xe077": {
+   "name": "ac_cut_block_cool",
+   "desc": "[e3_c] A/C cut-off byte (E2 FD10.11): coolant/RPM/load block",
+   "conf": "med"
+  },
+  "0xe078": {
+   "name": "ac_cut_rpm_hi",
+   "desc": "[e3_c] A/C cut-off byte (E2 FD10.12): RPM > cal 0x06D",
+   "conf": "med"
+  },
+  "0xe079": {
+   "name": "ac_cut_torque_hi",
+   "desc": "[e3_c] A/C cut-off byte (E2 FD10.13): high compressor torque",
+   "conf": "med"
+  },
+  "0xe07a": {
+   "name": "ac_cut_e07a",
+   "desc": "[e3_c] A/C cut-off byte (E2 FD10.14)",
+   "conf": "low"
+  },
+  "0xe07b": {
+   "name": "ac_cut_any",
+   "desc": "[e3_c] A/C compressor cut, any condition (E2 FD10.15)",
+   "conf": "med"
+  },
+  "0xe07c": {
+   "name": "ac_cut_noengage_blk",
+   "desc": "[e3_c] A/C no-engage block (E2 FD12.0)",
+   "conf": "med"
+  },
+  "0xe07d": {
+   "name": "ac_cut_noengage_rpm",
+   "desc": "[e3_c] no engagement above cal 0x074 (E2 FD12.1)",
+   "conf": "med"
+  },
+  "0xe07e": {
+   "name": "ac_cut_rpm_delay",
+   "desc": "[e3_c] RPM > cal 0x075 after delay (E2 FD12.2)",
+   "conf": "med"
+  },
+  "0xe07f": {
+   "name": "ac_cut_accel",
+   "desc": "[e3_c] acceleration cut (E2 FD12.3)",
+   "conf": "med"
+  },
+  "0xe080": {
+   "name": "ac_cut_press_lo",
+   "desc": "[e3_c] low-pressure cut (E2 FD12.4)",
+   "conf": "med"
+  },
+  "0xe081": {
+   "name": "ac_cut_press_hi",
+   "desc": "[e3_c] high-pressure cut (E2 FD12.5)",
+   "conf": "med"
+  },
+  "0xe082": {
+   "name": "ac_cut_e082",
+   "desc": "[e3_c] A/C cut byte (E2 FD12.6)",
+   "conf": "low"
+  },
+  "0xe083": {
+   "name": "ac_cut_e083",
+   "desc": "[e3_c] A/C cut byte (E2 FD12.7)",
+   "conf": "low"
+  },
+  "0xe084": {
+   "name": "ac_cut_rpm_lo",
+   "desc": "[e3_c] RPM < cal 0x088 (E2 FD12.8)",
+   "conf": "med"
+  },
+  "0xe085": {
+   "name": "ac_clutch_delay",
+   "desc": "[e3_c] clutch pre-engage delay timer (E2 0xE079)",
+   "conf": "med"
+  },
+  "0xe086": {
+   "name": "ac_clutch_state_e3",
+   "desc": "[e3_c] clutch state 0..3 (E2 0xE07A)",
+   "conf": "med"
+  },
+  "0xe087": {
+   "name": "ac_req_input",
+   "desc": "[e3_c] A/C request input (E2 FD12.9)",
+   "conf": "med"
+  },
+  "0xe088": {
+   "name": "ac_req_permitted",
+   "desc": "[e3_c] A/C request permitted (E2 FD12.10)",
+   "conf": "med"
+  },
+  "0xe089": {
+   "name": "ac_on_flag",
+   "desc": "[e3_c] A/C on, mirrored to FD68.15 (E2 FD12.11)",
+   "conf": "med"
+  },
+  "0xe08a": {
+   "name": "ac_flag_e08a",
+   "desc": "[e3_c] A/C status (E2 FD12.12)",
+   "conf": "low"
+  },
+  "0xe08b": {
+   "name": "ac_fan_low_req",
+   "desc": "[e3_c] fan low request -> FD10.3 (E2 FD12.13)",
+   "conf": "med"
+  },
+  "0xe08c": {
+   "name": "ac_fan_high_req",
+   "desc": "[e3_c] fan high request -> FD10.4 (E2 FD12.14)",
+   "conf": "med"
+  },
+  "0xe08d": {
+   "name": "ac_flag_e08d",
+   "desc": "[e3_c] A/C status (E2 FD12.15)",
+   "conf": "low"
+  },
+  "0xe08e": {
+   "name": "ac_flag_e08e",
+   "desc": "[e3_c] A/C status (E2 FD14.0)",
+   "conf": "low"
+  },
+  "0xe08f": {
+   "name": "ac_flag_e08f",
+   "desc": "[e3_c] A/C status (E2 FD14.1)",
+   "conf": "low"
+  },
+  "0xe092": {
+   "name": "ac_flag_e092",
+   "desc": "[e3_c] A/C status (E2 FD14.2)",
+   "conf": "low"
+  },
+  "0xe642": {
+   "name": "ccp_resume_req_nv",
+   "desc": "[e3_c] NV-saved copy of 0xC012",
+   "conf": "high"
+  },
+  "0xe643": {
+   "name": "ccp_resume_tries_nv",
+   "desc": "[e3_c] NV-saved copy of 0xC013",
+   "conf": "high"
+  },
+  "0xfd66": {
+   "name": "flags_fd66",
+   "desc": "[e3_c] E3 flag word: .2 CAN2 first frame, .3 CRO pending, .4 DTO sent, .5 CCP session active, .6 CAN2 bus-off, .7 STORE req, .8 RESUME req, .9 RESUME restore pending (.0/.1/.10 other code)",
+   "conf": "high"
+  },
+  "0xfdaa": {
+   "name": "os_task2_pending",
+   "desc": "[e3_c] second OS task word (pending): bit15 can2_task, bit14 ccp_task 0x120ED2",
+   "conf": "high"
+  },
+  "0xfdac": {
+   "name": "os_task2_enable",
+   "desc": "[e3_c] second OS task word (enable, set 0xFFFF by os_init_alarms)",
+   "conf": "high"
+  },
+  "0xfdae": {
+   "name": "os_task2_overrun",
+   "desc": "[e3_c] second OS task word (overrun)",
+   "conf": "high"
+  }
+ },
+ "cal": {
+  "0x008f": {
+   "name": "ac_init_e030",
+   "desc": "[e3_c] value loaded into E030 on A/C init (0x1D)",
+   "conf": "low"
+  },
+  "0x0095": {
+   "name": "ac_request_delay",
+   "desc": "[e3_c] A/C on delay (0x20)",
+   "conf": "med"
+  },
+  "0x0096": {
+   "name": "ac_fan_speed_thr",
+   "desc": "[e3_c] fan request speed thresholds 0x96..0x99",
+   "conf": "med"
+  },
+  "0x009a": {
+   "name": "ac_fan_hold_time",
+   "desc": "[e3_c] fan stage-3 hold time",
+   "conf": "med"
+  },
+  "0x009c": {
+   "name": "ac_torque_min",
+   "desc": "[e3_c] compressor torque clamp min (15)",
+   "conf": "med"
+  },
+  "0x009e": {
+   "name": "lam_cl_hold_reload_a0",
+   "desc": "[e3_c] moved from E2 cal 0x29e (value 0x00, unchanged). [low/b14] [low/fuel] lam CL timer E043 reload, branch a (0)",
+   "conf": "med"
+  },
+  "0x009f": {
+   "name": "lam_cl_hold_reload_b0",
+   "desc": "[e3_c] moved from E2 cal 0x29f (value 0x00, unchanged). [low/b14] [low/fuel] lam CL timer E043 reload, branch b (0)",
+   "conf": "med"
+  },
+  "0x00a0": {
+   "name": "lam_cl_hold_reload_a1",
+   "desc": "[e3_c] moved from E2 cal 0x2a0 (value 0x20, unchanged). [low/b14] [low/fuel] lam CL timer E042 reload (32)",
+   "conf": "med"
+  },
+  "0x00a1": {
+   "name": "lam_cl_hold_reload_b1",
+   "desc": "[e3_c] moved from E2 cal 0x2a1 (value 0x20, unchanged). [low/b14] [low/fuel] lam CL timer E042 reload (32)",
+   "conf": "med"
+  },
+  "0x00a2": {
+   "name": "lam_adapt_coolant_min",
+   "desc": "[e3_c] moved from E2 cal 0x2a2 (value 0xb8, unchanged). [med/b14] [med/fuel] min coolant (sens_coolant) to allow adaptation (184)",
+   "conf": "med"
+  },
+  "0x00a3": {
+   "name": "lam_adapt_rpm32_max",
+   "desc": "[e3_c] moved from E2 cal 0x2a3 (value 0x85, unchanged). [med/b14] [med/fuel] max RPM/32 (E169) for adaptation (133 ~= 4256 rpm)",
+   "conf": "med"
+  },
+  "0x00a4": {
+   "name": "lam_adapt_load_stab",
+   "desc": "[e3_c] moved from E2 cal 0x2a4 (value 0x10, unchanged). [med/b14] [med/fuel] max |load - predicted| for stable-load gate (16)",
+   "conf": "med"
+  },
+  "0x00a5": {
+   "name": "lam_adapt_settle_reload",
+   "desc": "[e3_c] moved from E2 cal 0x2a5 (value 0x10, unchanged). [med/b14] [med/fuel] settle counter E088 reload (16)",
+   "conf": "med"
+  },
+  "0x00a6": {
+   "name": "lam_adapt_band_start",
+   "desc": "[e3_c] moved from E2 cal 0x2a6 (value 0x2a, unchanged). [med/b14] [med/fuel] load-band axis start (42)",
+   "conf": "med"
+  },
+  "0x00a7": {
+   "name": "lam_adapt_band_start_ofs",
+   "desc": "[e3_c] moved from E2 cal 0x2a7 (value 0x29, unchanged). [med/b14] [med/fuel] band axis start offset added to 0x2a6 (41)",
+   "conf": "med"
+  },
+  "0x00a8": {
+   "name": "lam_adapt_band_width",
+   "desc": "[e3_c] moved from E2 cal 0x2a8 (value 0x20, unchanged). [med/b14] [med/fuel] load-band width (32)",
+   "conf": "med"
+  },
+  "0x00a9": {
+   "name": "lam_adapt_band_hi_limit",
+   "desc": "[e3_c] moved from E2 cal 0x2a9 (value 0xd0, unchanged). [med/b14] [med/fuel] upper load bound for adaptation (208)",
+   "conf": "med"
+  },
+  "0x00aa": {
+   "name": "lam_adapt_band_gain",
+   "desc": "[e3_c] moved from E2 cal 0x2aa (value 0x81, unchanged). [med/b14] [med/fuel] 5-byte per-band target gain (0x81 0x54 0x3f 0x32 0x2a)",
+   "conf": "med"
+  },
+  "0x00b0": {
+   "name": "lam_adapt_cycle_step",
+   "desc": "[e3_c] moved from E2 cal 0x2b0 (value 0x02, unchanged). [low/b14] [low/fuel] cell adjust step used in E7C0-cycle wrap (2)",
+   "conf": "med"
+  },
+  "0x00b1": {
+   "name": "lam_adapt_band_step",
+   "desc": "[e3_c] moved from E2 cal 0x2b1 (value 0x19, unchanged). [med/b14] [med/fuel] 5-byte per-band learn step (25 26 21 18 17)",
+   "conf": "med"
+  },
+  "0x00b6": {
+   "name": "lam_adapt_band_mindelta",
+   "desc": "[e3_c] moved from E2 cal 0x2b6 (value 0x01, unchanged). [low/b14] [low/fuel] 5-byte per-band min cell span (1 0 0 0 1)",
+   "conf": "med"
+  },
+  "0x00bb": {
+   "name": "lam_adapt_cycle_max",
+   "desc": "[e3_c] moved from E2 cal 0x2bb (value 0x02, unchanged). [med/b14] [med/fuel] max value of E7C0 cycle counter (2)",
+   "conf": "med"
+  },
+  "0x00bc": {
+   "name": "lam_adapt_mul_change_thr",
+   "desc": "[e3_c] moved from E2 cal 0x2bc (value 0x05, unchanged). [med/b14] [med/fuel] min mul-fit change to commit (5)",
+   "conf": "med"
+  },
+  "0x00bd": {
+   "name": "lam_adapt_add_change_thr",
+   "desc": "[e3_c] moved from E2 cal 0x2bd (value 0x05, unchanged). [med/b14] [med/fuel] min add-fit change to commit (5)",
+   "conf": "med"
+  },
+  "0x00be": {
+   "name": "lam_adapt_add_lo",
+   "desc": "[e3_c] moved from E2 cal 0x2be (value 0x40, unchanged). [med/b14] [med/fuel] stored additive trim lower clamp (64)",
+   "conf": "med"
+  },
+  "0x00bf": {
+   "name": "lam_adapt_add_hi",
+   "desc": "[e3_c] moved from E2 cal 0x2bf (value 0xc0, unchanged). [med/b14] [med/fuel] stored additive trim upper clamp (192)",
+   "conf": "med"
+  },
+  "0x00c0": {
+   "name": "lam_adapt_mul_lo",
+   "desc": "[e3_c] moved from E2 cal 0x2c0 (value 0x40, unchanged). [med/b14] [med/fuel] stored multiplicative trim lower clamp (64)",
+   "conf": "med"
+  },
+  "0x00c1": {
+   "name": "lam_adapt_mul_hi",
+   "desc": "[e3_c] moved from E2 cal 0x2c1 (value 0xc0, unchanged). [med/b14] [med/fuel] stored multiplicative trim upper clamp (192)",
+   "conf": "med"
+  },
+  "0x00c2": {
+   "name": "lam_adapt_add_gate_lo",
+   "desc": "[e3_c] moved from E2 cal 0x2c2 (value 0x40, unchanged). [med/b14] [med/fuel] E080 window lower bound to allow per-band learn (64)",
+   "conf": "med"
+  },
+  "0x00c3": {
+   "name": "lam_adapt_add_gate_hi",
+   "desc": "[e3_c] moved from E2 cal 0x2c3 (value 0xc0, unchanged). [med/b14] [med/fuel] E080 window upper bound (192)",
+   "conf": "med"
+  },
+  "0x00c4": {
+   "name": "lam_adapt_mul_gate_lo",
+   "desc": "[e3_c] moved from E2 cal 0x2c4 (value 0x40, unchanged). [med/b14] [med/fuel] E081 window lower bound (64)",
+   "conf": "med"
+  },
+  "0x00c5": {
+   "name": "lam_adapt_mul_gate_hi",
+   "desc": "[e3_c] moved from E2 cal 0x2c5 (value 0xc0, unchanged). [med/b14] [med/fuel] E081 window upper bound (192)",
+   "conf": "med"
+  },
+  "0x00c6": {
+   "name": "lam_adapt_add_default",
+   "desc": "[e3_c] moved from E2 cal 0x2c6 (value 0x80, unchanged). [med/fuel] default additive adaptive (128)",
+   "conf": "med"
+  },
+  "0x00c7": {
+   "name": "lam_adapt_mul_default",
+   "desc": "[e3_c] moved from E2 cal 0x2c7 (value 0x80, unchanged). [med/fuel] default multiplicative adaptive (128)",
+   "conf": "med"
+  },
+  "0x00c8": {
+   "name": "lam_adapt_enable_dly_reload",
+   "desc": "[e3_c] moved from E2 cal 0x2c8 (value 0x00, unchanged). [low/b14] [low/fuel] E04B enable-delay reload (0)",
+   "conf": "med"
+  },
+  "0x00c9": {
+   "name": "lam_adapt_coolant_min2",
+   "desc": "[e3_c] moved from E2 cal 0x2c9 (value 0xd0, unchanged). [med/b14] [med/fuel] coolant threshold gating FD14.14 in lam_adapt (208)",
+   "conf": "med"
+  },
+  "0x00ca": {
+   "name": "lam_adapt_band_hi_default",
+   "desc": "[e3_c] moved from E2 cal 0x2ca (value 0x80, unchanged). [med/b14] [med/fuel] 5-byte default band upper cells (all 128)",
+   "conf": "med"
+  },
+  "0x00cf": {
+   "name": "lam_adapt_band_lo_default",
+   "desc": "[e3_c] moved from E2 cal 0x2cf (value 0x80, unchanged). [med/b14] [med/fuel] 5-byte default band lower cells (all 128)",
+   "conf": "med"
+  },
+  "0x00d4": {
+   "name": "lam_adapt_mul_default2",
+   "desc": "[e3_c] moved from E2 cal 0x2d4 (value 0x00, unchanged). [low/b14] [low/fuel] default written to E7E1 by NV restore modes 1/4 (0)",
+   "conf": "med"
+  },
+  "0x00d5": {
+   "name": "lam_adapt_add_default2",
+   "desc": "[e3_c] moved from E2 cal 0x2d5 (value 0x00, unchanged). [low/b14] [low/fuel] default written to E7E0 by NV restore modes 1/4 (0)",
+   "conf": "med"
+  },
+  "0x2a30": {
+   "name": "ac_fan_press_thr",
+   "desc": "[e3_c] fan stage pressure thresholds 110/180/240, hyst 0x2A36=40 (E2 110/210/230/20)",
+   "conf": "med"
+  },
+  "0x352a": {
+   "name": "can_cal_req_reload_1",
+   "desc": "[e3_c] network request watchdog reload (=0x20)",
+   "conf": "low"
+  }
+ }
+}

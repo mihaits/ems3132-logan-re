@@ -1,0 +1,3 @@
+10000	1000f	string_id	[high] application header id "RE043000RE0430" + 0xFFFF (header 0x110000-0x110073; the check word follows at 0x110010). Was a bogus function entry in the first E3 export (removed by FixCode). E2: same layout
+10410	10411	unused_constant	[high] word 0xE77E: first of the E2 RAM-test bound words 0x110410/0x110414 read by the E2 boot reset; the E3 boot reset uses immediate bounds, so unreferenced in E3 (see fn_docs b01 boot_reset_entry). Was a bogus function entry in the first E3 export
+00208	00209	pointer_table	[high] segment word (0x0000) of the boot export table far pointer [0x206] = 0x2810 `cks_bg_verify_step`; table 0x200-0x23D (word 0xE206, then 15 far pointers). Was a bogus function entry in the first E3 export

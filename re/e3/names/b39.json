@@ -1,0 +1,294 @@
+{
+ "functions": {
+  "0x13ecd0": {
+   "name": "lib_memcpy_b",
+   "desc": "[os] copy r14 bytes from r13 to r12 in 0x108000 window",
+   "conf": "high",
+   "e2": "0x13e09e",
+   "port": "hash_L0"
+  },
+  "0x13ecf4": {
+   "name": "lib_rand",
+   "desc": "[os] LCG rand, mult 0x41C64E6D inc 0x3039, state 0xF79C/0xF79E",
+   "conf": "high",
+   "e2": "0x13e0c2",
+   "port": "hash_L1"
+  },
+  "0x13ed42": {
+   "name": "lib_srand",
+   "desc": "[os] seed LCG: 0xF79C=r12, 0xF79E=0",
+   "conf": "high",
+   "e2": "0x13e110",
+   "port": "hash_L1"
+  },
+  "0x13ed50": {
+   "name": "lib_memcpy_w",
+   "desc": "[os] copy r14 words from r13 to r12 in 0x108000 window",
+   "conf": "high",
+   "e2": "0x13e11e",
+   "port": "hash_L0"
+  },
+  "0x13ed60": {
+   "name": "os_far_call",
+   "desc": "[os] far indirect call to r5:r4 (push r5; push r4; rets)",
+   "conf": "high",
+   "e2": "0x13e12e",
+   "port": "hash_L0"
+  },
+  "0x13ed66": {
+   "name": "lib_read_far_u32",
+   "desc": "[os] r11:r10 = *(u32 far*)r5:r4",
+   "conf": "high",
+   "e2": "0x13e134",
+   "port": "hash_L0"
+  },
+  "0x13ed74": {
+   "name": "lib_mul32",
+   "desc": "[os] 32x32 -> low 32 multiply",
+   "conf": "high",
+   "e2": "0x13e142",
+   "port": "hash_L0"
+  },
+  "0x13ed94": {
+   "name": "lib_div_s32",
+   "desc": "[os] signed 32/32 divide quotient",
+   "conf": "high",
+   "e2": "0x13e162",
+   "port": "hash_L0"
+  },
+  "0x13edfa": {
+   "name": "lib_div_u32",
+   "desc": "[os] unsigned 32/32 divide quotient",
+   "conf": "high",
+   "e2": "0x13e1c8",
+   "port": "hash_L0"
+  },
+  "0x13ee14": {
+   "name": "lib_div_u32_long",
+   "desc": "[os] 32/32 divide normalise/estimate helper",
+   "conf": "high",
+   "e2": "0x13e1e2",
+   "port": "hash_L0"
+  },
+  "0x13ee6c": {
+   "name": "lib_mod_s32",
+   "desc": "[os] signed 32-bit remainder",
+   "conf": "high",
+   "e2": "0x13e23a",
+   "port": "hash_L0"
+  },
+  "0x13ef24": {
+   "name": "lib_mod_u32",
+   "desc": "[os] unsigned 32-bit remainder",
+   "conf": "high",
+   "e2": "0x13e2f2",
+   "port": "hash_L0"
+  },
+  "0x13efa4": {
+   "name": "lib_axis_search_u8_x",
+   "desc": "[os] byte X axis search -> idx 0xF687, frac 0xF792/0xF794, clip FD52.8",
+   "conf": "high",
+   "e2": "0x13e372",
+   "port": "hash_L2"
+  },
+  "0x13eff4": {
+   "name": "lib_axis_search_u8_y",
+   "desc": "[os] byte Y axis search -> idx 0xF686, cols 0xF688, frac 0xF78E/0xF790, clip FD52.9",
+   "conf": "high",
+   "e2": "0x13e3c2",
+   "port": "hash_L2"
+  },
+  "0x13f048": {
+   "name": "lib_axis_search_u16_x",
+   "desc": "[os] word X axis search",
+   "conf": "high",
+   "e2": "0x13e416",
+   "port": "hash_L2"
+  },
+  "0x13f096": {
+   "name": "lib_interp1d_u8",
+   "desc": "[os] 1D byte table lookup with X interpolation",
+   "conf": "high",
+   "e2": "0x13e464",
+   "port": "hash_L2"
+  },
+  "0x13f0b2": {
+   "name": "lib_interp1d_u16",
+   "desc": "[os] 1D word table lookup with X interpolation",
+   "conf": "high",
+   "e2": "0x13e480",
+   "port": "hash_L2"
+  },
+  "0x13f0cc": {
+   "name": "lib_interp2d_u8",
+   "desc": "[os] 2D byte map bilinear interpolation",
+   "conf": "high",
+   "e2": "0x13e49a",
+   "port": "hash_L2"
+  },
+  "0x13f11a": {
+   "name": "lib_interp2d_u16",
+   "desc": "[os] 2D word map bilinear interpolation",
+   "conf": "high",
+   "e2": "0x13e4e8",
+   "port": "hash_L2"
+  },
+  "0x13f164": {
+   "name": "lib_interp_x",
+   "desc": "[os] a+(b-a)*fracX using 0xF792/0xF794",
+   "conf": "high",
+   "e2": "0x13e532",
+   "port": "neighbour"
+  },
+  "0x13f186": {
+   "name": "lib_interp_y",
+   "desc": "[os] a+(b-a)*fracY using 0xF78E/0xF790",
+   "conf": "high",
+   "e2": "0x13e554",
+   "port": "neighbour"
+  },
+  "0x13f1a8": {
+   "name": "lib_axis_search_u8_noint",
+   "desc": "[os] byte axis search, index only (no frac/clip)",
+   "conf": "high",
+   "e2": "0x13e576",
+   "port": "hash_L0"
+  },
+  "0x13f1f8": {
+   "name": "lib_table_u16_at_index",
+   "desc": "[os] *(word*)(ptr + idx_x*2)",
+   "conf": "high",
+   "e2": "0x13e59c",
+   "port": "hash_L0"
+  },
+  "0x13f204": {
+   "name": "lib_add_s16_sat",
+   "desc": "[os] signed 16-bit saturating add",
+   "conf": "high",
+   "e2": "0x13e5a8",
+   "port": "hash_L0"
+  },
+  "0x13f22e": {
+   "name": "lib_add_s16_sat_pos",
+   "desc": "[os] add clamp up to 0x7FFF",
+   "conf": "high",
+   "e2": "0x13e5d2",
+   "port": "hash_L0"
+  },
+  "0x13f23e": {
+   "name": "lib_add_u8_s8_sat",
+   "desc": "[os] u8 + s8 delta clamp 0..255",
+   "conf": "high",
+   "e2": "0x13e5e2",
+   "port": "hash_L0"
+  },
+  "0x13f25e": {
+   "name": "lib_add_u8_sat",
+   "desc": "[os] u8 + u8 clamp 255",
+   "conf": "high",
+   "e2": "0x13e602",
+   "port": "hash_L0"
+  },
+  "0x13f26c": {
+   "name": "lib_add_u16_s16_sat",
+   "desc": "[os] u16 + s16 clamp 0..0xFFFF",
+   "conf": "high",
+   "e2": "0x13e610",
+   "port": "hash_L0"
+  },
+  "0x13f290": {
+   "name": "lib_add_u16_sat",
+   "desc": "[os] u16 + u16 clamp 0xFFFF",
+   "conf": "high",
+   "e2": "0x13e634",
+   "port": "hash_L0"
+  },
+  "0x13f2a0": {
+   "name": "lib_add_s32_sat",
+   "desc": "[os] signed 32-bit saturating add",
+   "conf": "high",
+   "e2": "0x13e644",
+   "port": "hash_L0"
+  },
+  "0x13f2c2": {
+   "name": "lib_sub_s8_offset_sat",
+   "desc": "[os] signed byte subtract clamp -0x80",
+   "conf": "high",
+   "e2": "0x13e666",
+   "port": "hash_L0"
+  },
+  "0x13f2e4": {
+   "name": "lib_sub_u8_to_s8_sat",
+   "desc": "[os] u8-u8 -> s8 saturate",
+   "conf": "high",
+   "e2": "0x13e688",
+   "port": "hash_L0"
+  },
+  "0x13f314": {
+   "name": "lib_sub_offset16_sat",
+   "desc": "[os] signed 16-bit subtract clamp -0x8000",
+   "conf": "high",
+   "e2": "0x13e6b8",
+   "port": "hash_L0"
+  },
+  "0x13f32e": {
+   "name": "lib_sub_u16_to_s16_sat",
+   "desc": "[os] u16-u16 -> s16 saturate",
+   "conf": "high",
+   "e2": "0x13e6d2",
+   "port": "hash_L0"
+  },
+  "0x13f34c": {
+   "name": "lib_absdiff_u8",
+   "desc": "[os] |a-b| bytes",
+   "conf": "high",
+   "e2": "0x13e6f0",
+   "port": "hash_L0"
+  },
+  "0x13f36c": {
+   "name": "lib_sub_u8_floor0",
+   "desc": "[os] max(a-b,0) bytes",
+   "conf": "high",
+   "e2": "0x13e710",
+   "port": "hash_L0"
+  },
+  "0x13f384": {
+   "name": "lib_absdiff_u16",
+   "desc": "[os] |a-b| words",
+   "conf": "high",
+   "e2": "0x13e728",
+   "port": "hash_L0"
+  },
+  "0x13f394": {
+   "name": "lib_sub_u16_floor0",
+   "desc": "[os] max(a-b,0) words",
+   "conf": "high",
+   "e2": "0x13e738",
+   "port": "hash_L0"
+  },
+  "0x13f3a2": {
+   "name": "lib_sub_s16_sat",
+   "desc": "[os] signed 16-bit saturating subtract",
+   "conf": "high",
+   "e2": "0x13e746",
+   "port": "hash_L0"
+  },
+  "0x13f3be": {
+   "name": "lib_ret_stub",
+   "desc": "[os] lone rets with no callers; dead/alignment padding between lib routines",
+   "conf": "med",
+   "e2": "0x13e762",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xf7ba": {
+   "name": "lib_rand_seed_hi",
+   "desc": "[os] high 16 bits of 32-bit LCG PRNG state (low word at 0xF79C)",
+   "conf": "high",
+   "e2": "0xf79e",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

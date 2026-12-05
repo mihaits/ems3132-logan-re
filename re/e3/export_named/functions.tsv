@@ -1,0 +1,1778 @@
+entry	name	size	ncallers	callers	callees
+0000a8	isr_vec2a_asc0_tx	4	1	00323e	0035aa
+0000ac	isr_vec2b_asc0_rx	4	1	00323e	003406
+000108	isr_vec42_xp2	4	0		110318
+000110	isr_vec44_unused	4	0		110320
+000120	isr_vec48_trap_cc19_init	4	1	118ebe	110330
+00017c	isr_vec5f_trap_sync_reset	4	1	1179e4	11038c
+000180	isr_vec60_trap_cc22_seq_start	4	1	118830	110390
+000184	isr_vec61_trap_asc0_bank_clear	4	1	001e0c	003672
+000188	isr_vec62_trap_spi_diag_debounce	4	1	1187dc	110398
+00018c	isr_vec63_trap_knock_init	4	1	1135a6	11039c
+000190	isr_vec64_trap_fatal_reset	4	4	13ec10 13ec14 116952 13ec0c	
+000198	isr_vec66_trap_fatal_reset	4	2	1136dc 1164b2	
+0001f4	isr_vec7d_trap_inj_init	4	2	113578 117e72	110404
+0001f8	isr_vec7e_trap_ign_sync_init	4	3	113d02 1135a6 117d3a	110408
+0001fc	isr_vec7f_trap_1ms_ign	4	1	116112	
+000200	boot_export_table	8	0		
+000400	kwp_session_start_hook	22	1	001e0c	00048a 0033dc
+000416	kwp_dispatch_request	36	1	001e0c	0004b8 0033dc 00046c
+00043a	kwp_session_end_hook	24	1	00244a	0033dc 0005ee
+000452	kwp_post_response_hook	26	1	001e0c	000624 0033dc
+00046c	kwp_send_neg_resp	30	15	000bf8 00135e 000416 0009b0 00089c 000b02 000fca 00115c 0010ca 000cd4 000d6a 000e06 000eda 000502 001258	
+00048a	boot_session_reset	46	1	000400	
+0004b8	kwp_boot_service_dispatch	74	1	000416	0033e2
+000502	kwp_boot_service_dispatch_frag502	236	0		00046c
+0005ee	boot_session_end_wipe_reset	54	1	00043a	0019ee
+000624	boot_post_response_action	46	1	000452	0013e8 0013ee 001368
+000652	boot_mem_check_result	122	1	002810	0033dc
+0006cc	crc16_ccitt	72	5	000eda 001476 000fca 00115c 0010ca	
+000714	boot_memcpy_far_to_near	30	3	0009b0 000816 00089c	
+000732	boot_flash_write_byte	32	4	000bf8 0007bc 0007e0 001368	002e70
+000752	boot_progrec_write_marker	38	1	000fca	002e70
+000778	kwp_resp_74	22	4	000eda 0007bc 000fca 0010ca	
+00078e	boot_progrec_last_index	46	2	00089c 000fca	
+0007bc	boot_mark_programmed	36	1	000fca	000778 000732
+0007e0	boot_flash_erase_group	54	1	001368	002d1a 000732 002c76
+000816	kwp_rdlid80_ecu_ident	134	0		000714 0033dc
+00089c	kwp_rdlid_prog_history	276	0		000714 00078e 0033dc 00046c
+0009b0	kwp_rdlid_sw_ident	338	0		000714 00046c
+000b02	kwp_security_request_seed	246	0		001476 0013f2 001714 0033dc 00323e 00046c
+000bf8	kwp_security_send_key	220	0		001534 0018a0 000732 00046c
+000cd4	kwp_routine81_flash_erase	150	0		00046c
+000d6a	kwp_routine82_mem_check	156	0		0033dc 00046c
+000e06	kwp_checksum_routine	212	0		0033e2 002bd2 00046c
+000eda	kwp_flash_write_block	240	0		002dba 002e70 000778 0006cc 00046c
+000fca	kwp_write_prog_record	256	0		002e70 000778 0006cc 0007bc 00078e 000752 00046c
+0010ca	kwp_write_sec_param	146	0		002e70 000778 0006cc 00046c
+00115c	kwp_read_memory	252	0		002dba 002ec0 0006cc 0033dc 00046c
+001258	kwp_write_ram	228	0		00046c
+00133c	kwp_stop_communication	18	0		
+00134e	kwp_tester_present	16	0		
+00135e	kwp_nrc_subfn_not_supported	10	0		00046c
+001368	boot_job_erase_flash	128	1	000624	000732 0007e0
+0013e8	boot_job_exec_ram_routine	4	1	000624	
+0013ec	boot_ret_stub_13ec	2	0		
+0013ee	boot_job_handover_done	4	1	000624	
+0013f2	kwp_get_seed	1	1	000b02	
+001476	kwp_key_calc_lvl1	190	1	000b02	001558 0015da 0006cc
+001534	kwp_key_check_lvl1	36	1	000bf8	
+001558	kwp_key_lvl1_mix_a	130	1	001476	00165a 0016fc 0016a2 0016e0
+0015da	kwp_key_lvl1_mix_b	128	1	001476	00165a 0016fc 0016a2 0016e0
+00165a	lib_mul_sat_s16	72	2	001558 0015da	
+0016a2	lib_div_s32_s16_sat	60	2	001558 0015da	
+0016de	boot_rets_stub_16de	2	0		
+0016e0	lib_sub_sat_s16	28	2	001558 0015da	
+0016fc	lib_add_sat_s16	22	2	001558 0015da	
+001712	boot_rets_stub_1712	2	0		
+001714	kwp_key_algo	396	1	000b02	001998 001900 0018b4 0033f0 002bd2 00194c
+0018a0	kwp_key_check_lvl2	20	1	000bf8	
+0018b4	kwp_key_xform2	76	1	001714	
+001900	kwp_key_xform1	76	1	001714	
+00194c	kwp_key_xform0	76	1	001714	
+001998	lib_popcount32	42	1	001714	
+0019c2	boot_decide	44	1	001be0	00323e 002c54 0033dc
+0019ee	boot_software_reset	6	2	002e70 0005ee	
+0019f4	boot_reset_entry	366	0		
+001be0	boot_ram_march_test	242	0		0019c2
+001c66	boot_bytelane_test	190	0		
+001d24	boot_pad_nop_1d24	82	0		
+001d76	boot_reti_stub_1d76	2	0		
+001d78	kline_io_setup	46	1	00323e	001da6
+001da6	kline_io_setup2	76	2	00323e 001d78	002480 00244a
+001df2	kline_init_tick	26	1	00323e	001e0c 00249e
+001e0c	kline_init_sm	1598	3	00323e 001df2 00249e	000452 002480 000416 000400 000184 00244a 0033dc
+00244a	kline_session_end	54	2	001e0c 001da6	00043a
+002480	kline_restart_detect	30	2	001e0c 001da6	
+00249e	kwp_p3_timeout_tick	46	1	001df2	001e0c
+0024cc	boot_flash_program	464	1	0027da	
+00269c	boot_flash_erase_sector	318	1	0027fc	
+0027da	boot_flash_program_args	34	1	002e70	0024cc
+0027fc	boot_flash_erase_args	20	1	002d1a	00269c
+002810	cks_bg_verify_step	962	1	00323e	000652 002c22 0033e2
+002bd2	crc16_a001	80	2	000e06 001714	
+002c22	crc16_a001_byte	50	1	002810	
+002c54	boot_check_programmed	34	1	0019c2	
+002c76	boot_flash_region_blank	164	1	0007e0	002f20
+002d1a	boot_flash_region_erase	160	1	0007e0	0027fc
+002dba	boot_addr_range_valid	182	2	00115c 000eda	
+002e70	boot_flash_write	80	5	000eda 000732 000fca 000752 0010ca	0019ee 0027da
+002ec0	boot_read_mem	96	1	00115c	
+002f20	boot_flash_blank_check	160	1	002c76	
+003230	kwp_sa_delay_tick	14	1	00323e	
+00323e	boot_main_loop	324	2	000b02 0019c2	003396 003230 001da6 003384 001df2 001e0c 001d78 002810 0000ac 0000a8
+003382	boot_stub_ret_3382	2	0		
+003384	boot_t1_init	18	1	00323e	
+003396	boot_adc_key_sample	58	1	00323e	
+0033d0	boot_svc_stub_rets	2	0		
+0033d2	boot_svc_stub_clear_byte	10	0		
+0033dc	far_call_trampoline	6	12	000816 000d6a 000416 00115c 000b02 00043a 000652 00089c 001e0c 000400 0019c2 000452	
+0033e2	load_far_ptr	14	3	000e06 0004b8 002810	
+0033f0	lib_near_to_far	1	1	001714	
+003406	asc0_rx_isr	34	1	0000ac	0035a8
+003428	asc0_rx_st0_line_busy	22	0		
+00343e	asc0_rx_st1_store_byte	20	0		
+003452	asc0_rx_st2_discard	12	0		
+00345e	asc0_rx_st3_first_byte	22	0		
+003474	asc0_rx_hdr	144	0		
+003504	asc0_rx_data	164	0		
+0035a8	asc0_rx_st6_null	2	1	003406	
+0035aa	asc0_tx_isr	34	1	0000a8	003670
+0035cc	asc0_tx_st0_to_rx	8	0		
+0035d4	asc0_tx_st1_init_done	24	0		
+0035ec	asc0_tx_st2_target	20	0		
+003600	asc0_tx_st3_source	38	0		
+003626	asc0_tx_st4_data	20	0		
+00363a	asc0_tx_st5_checksum	12	0		
+003646	kwp_tx_st6_frame_done	42	0		
+003670	kwp_tx_st7_idle	2	1	0035aa	
+003672	isr_trap61_kwp_rx_hdr_reset	24	1	000184	
+00368a	isr_vec02_nmi_boot	2	0		
+00368e	isr_vec04_stkof_boot	2	0		
+003692	isr_vec06_stkuf_boot	2	0		
+003696	isr_vec0a_classb_boot	2	0		
+00369a	boot_hwtrap_record_reset	36	0		
+110214	isr_vec01_reserved_hang	4	0		
+110218	isr_vec02_nmi_app_unused	4	0		
+11021c	isr_vec03_reserved_hang	4	0		
+110220	isr_vec04_stkof_app_unused	1	0		
+110224	isr_vec05_reserved_hang	4	0		
+11022c	isr_vec07_reserved_hang	4	0		
+110230	isr_vec08_reserved_hang	4	0		
+110234	isr_vec09_reserved_hang	4	0		
+11023c	isr_vec0b_reserved_hang	4	0		
+110240	isr_vec0c_reserved_hang	4	0		
+110244	isr_vec0d_reserved_hang	4	0		
+110248	isr_vec0e_reserved_hang	4	0		
+11024c	isr_vec0f_reserved_hang	4	0		
+110250	isr_vec10_cc0_redirect	4	0		
+110254	isr_vec11_cc1_redirect	4	0		
+110258	isr_vec12_cc2_redirect	4	0		
+11025c	isr_vec13_cc3_unused_hang	4	0		
+110260	isr_vec14_cc4_redirect	4	0		
+110264	isr_vec15_cc5_unused_hang	4	0		
+110268	isr_vec16_cc6_redirect	4	0		
+11026c	isr_vec17_cc7_redirect	4	0		
+110270	isr_vec18_cc8_redirect	4	0		
+110274	isr_vec19_cc9_redirect	4	0		
+110278	isr_vec1a_cc10_unused_hang	4	0		
+11027c	isr_vec1b_cc11_redirect	4	0		
+110280	isr_vec1c_cc12_redirect	4	0		
+110284	isr_vec1d_cc13_redirect	4	0		
+110288	isr_vec1e_cc14_redirect	4	0		
+11028c	isr_vec1f_cc15_redirect	4	0		
+110290	isr_vec20_t0_unused_hang	4	0		
+110294	isr_vec21_t1_redirect	4	0		
+110298	isr_vec22_t2_unused	4	0		
+11029c	isr_vec23_t3_unused	4	0		
+1102a0	isr_vec24_t4_pec_only	4	0		
+1102a4	isr_vec25_t5	4	0		
+1102a8	isr_vec26_t6	4	0		
+1102ac	isr_vec27_crint_pec_only	4	0		
+1102b0	isr_vec28_adc_pec_only	4	0		
+1102b4	isr_vec29_adc_inject	4	0		
+1102b8	isr_vec2a_s0t_dead	4	0		
+1102bc	isr_vec2b_s0r_dead	4	0		
+1102c0	isr_vec2c_s0e_unused	4	0		
+1102c4	isr_vec2d_ssc_tx	4	0		
+1102c8	isr_vec2e_ssc_rx	4	0		
+1102cc	isr_vec2f_ssc_err	4	0		
+1102d0	isr_vec30_cc16_unused	4	0		
+1102d4	isr_vec31_cc17	4	0		
+1102d8	isr_vec32_cc18_unused	4	0		
+1102dc	isr_vec33_cc19	4	0		
+1102e0	isr_vec34_cc20	4	0		
+1102e4	isr_vec35_cc21_unused	4	0		
+1102e8	isr_vec36_cc22	4	0		
+1102ec	isr_vec37_cc23_unused	4	0		
+1102f0	isr_vec38_cc24	4	0		
+1102f4	isr_vec39_cc25	4	0		
+1102f8	isr_vec3a_cc26	4	0		
+1102fc	isr_vec3b_cc27	4	0		
+110300	isr_vec3c_cc28	4	0		
+110304	isr_vec3d_t7_unused	4	0		
+110308	isr_vec3e_t8	4	0		
+11030c	isr_vec3f_pwm	4	0		
+110310	isr_vec40_xp0_can	4	0		
+110314	isr_vec41_xp1_can2	4	0		
+110318	isr_vec42_xp2_2	4	1	000108	
+11031c	isr_vec43_xp3_inj_prime	4	0		
+110320	isr_vec44_cc29_unused	4	1	000110	
+110324	isr_vec45_cc30	4	0		
+110328	isr_vec46_cc31_unused	4	0		
+11032c	isr_vec47_s0tb_unused	4	0		
+110330	isr_vec48_trap_cc19_init_2	4	1	000120	
+110334	isr_vec49_unused	4	0		
+110338	os_vec4a_unused	4	0		
+11033c	os_vec4b_unused	4	0		
+110340	os_vec4c_unused	4	0		
+110344	os_vec4d_unused	4	0		
+110348	os_vec4e_unused	4	0		
+11034c	os_vec4f_unused	4	0		
+110350	os_vec50_unused	4	0		
+110354	os_vec51_unused	4	0		
+110358	os_vec52_unused	4	0		
+11035c	os_vec53_unused	4	0		
+110360	os_vec54_unused	4	0		
+110364	os_vec55_unused	4	0		
+110368	os_vec56_unused	4	0		
+11036c	os_vec57_unused	4	0		
+110370	os_vec58_unused	4	0		
+110374	os_vec59_unused	4	0		
+110378	os_vec5a_unused	4	0		
+11037c	os_vec5b_unused	4	0		
+110380	os_vec5c_unused	4	0		
+110384	os_vec5d_unused	4	0		
+110388	os_vec5e_unused	4	0		
+11038c	isr_vec5f_sync_reset	4	1	00017c	
+110390	os_vec60_cc22_seq_start	4	1	000180	
+110394	os_vec61_unused	4	0		
+110398	os_vec62_spi_diag_debounce	4	1	000188	
+11039c	isr_vec63_knock_init	4	1	00018c	
+1103a0	isr_vec64_fatal_reset	4	0		
+1103a4	isr_vec65_fatal_reset	4	0		
+1103a8	isr_vec66_fatal_reset	4	0		
+1103ac	os_vec67_unused	4	0		
+1103b0	os_vec68_unused	4	0		
+1103b4	os_vec69_unused	4	0		
+1103b8	os_vec6a_unused	4	0		
+1103bc	os_vec6b_unused	4	0		
+1103c0	os_vec6c_unused	4	0		
+1103c4	os_vec6d_unused	4	0		
+1103c8	os_vec6e_unused	4	0		
+1103cc	os_vec6f_unused	4	0		
+1103d0	os_vec70_unused	4	0		
+1103d4	os_vec71_unused	4	0		
+1103d8	isr_vec_72	4	0		
+1103dc	isr_vec_73	4	0		
+1103e0	isr_vec_74	4	0		
+1103e4	isr_vec_75	4	0		
+1103e8	isr_vec_76	4	0		
+1103ec	isr_vec_77	4	0		
+1103f0	isr_vec_78	4	0		
+1103f4	isr_vec_79	4	0		
+1103f8	isr_vec_7a	4	0		
+1103fc	isr_vec_7b	4	0		
+110400	isr_vec_7c	4	0		
+110404	isr_vec_7d	4	1	0001f4	
+110408	isr_vec_7e	4	1	0001f8	
+11040c	isr_vec_7f	4	0		
+113000	isr_cc24_tooth_scheduler	200	0		
+1130c8	sync_tbl_check_nop	2	0		
+1130ca	sync_start_timers	10	0		
+1130d4	sync_first_tooth	100	0		
+113138	sync_check_teeth	182	0		
+1131ee	sync_gap_search	352	0		
+11334e	sync_gap_verify	144	0		
+1133de	sync_gap_arm	54	0		
+113414	sync_gap_arm2	104	0		
+11347c	sync_gap_enter	130	0		
+1134fe	sync_gap_exit	30	0		
+11351c	sync_cycle_wrap	90	0		
+113576	sync_tbl_action_nop	2	0		
+113578	sync_reset_start_counters	40	0		0001f4
+1135a0	sync_tbl_action_nop2	6	0		
+1135a6	sync_gained	310	0		00018c 0001f8
+1136dc	crank_segment_180	644	0		000198
+113960	crank_map_sample_filter_hist	158	0		
+1139fe	crank_map_sample_filter	100	0		
+113a62	crank_tooth_act_task12_a	120	0		
+113ada	crank_seg30_irq_enable	134	0		
+113b60	crank_adc_trigger_seg	92	0		
+113bbc	crank_seg30_time_ce	70	0		
+113c02	crank_adc_trigger_seg_d0	92	0		
+113c5e	crank_seg30_time_d2	70	0		
+113ca4	crank_seg30_time_gap	94	0		
+113d02	crank_cycle_start	116	0		0001f8
+113d76	crank_adc_trigger_gap	118	0		
+113dec	crank_tooth_act_task12_b	126	0		
+113e6a	crank_seg_time_t57	70	0		
+113eb0	isr_cc17_phase_capture	152	0		
+113f48	isr_t6_gap_tooth	132	0		
+113fd0	isr_t5_stall_watchdog	114	0		
+114042	isr_cc15_crank_tooth	104	0		
+1140aa	isr_trap5f_sync_reset	18	0		
+1140bc	adc_isr_inject_done	100	0		
+114120	isr_cc13_inj0	262	0		
+114226	isr_cc14_inj1	262	0		
+11432c	isr_cc11_inj2	262	0		
+114432	isr_cc12_inj3	262	0		
+114538	isr_cc25_inj_scheduler	20	0		
+1145a2	out_inj_sched_0	280	0		114a00
+1146ba	out_inj_sched_1	280	0		114a00
+1147d2	out_inj_sched_2	280	0		114a00
+1148ea	out_inj_sched_3	278	0		114a00
+114a00	out_inj_sched_reti	6	4	1147d2 1148ea 1145a2 1146ba	
+114a06	isr_xp2_inj_update	718	0		
+114cd4	isr_xp3_inj_prime	26	0		
+114db0	isr_xp3_prime_state1	70	0		114e22
+114df6	isr_xp3_prime_state2	42	0		114e22
+114e20	isr_xp3_prime_reti_thunk	2	0		
+114e22	isr_xp3_prime_reti	6	2	114db0 114df6	
+114e28	isr_trap7d_inj_init	72	0		
+114e70	isr_cc1_ign_coil_a	212	0		1153f0
+114fe4	out_ign_a_dwell_start	224	0		1153e8
+1150c4	out_ign_a_spark_sched	314	0		1153e8
+1151fe	out_ign_a_spark_anchor	104	0		1153e8
+115266	out_ign_a_spark_fire	128	0		1153e8
+1152e6	out_ign_a_spark_done	136	0		1153e8
+11536e	out_ign_a_dwell_reanchor	122	0		1153e8
+1153e8	out_ign_a_state_exit	8	6	11536e 114fe4 115266 1151fe 1152e6 1150c4	
+1153f0	out_ign_a_test_pulse	46	1	114e70	
+11541e	isr_cc2_ign_coil_b	212	0		11599e
+115592	out_ign_b_dwell_start	224	0		115996
+115672	out_ign_b_spark_sched	314	0		115996
+1157ac	out_ign_b_spark_anchor	104	0		115996
+115814	ign_coilb_spark_isr_state	128	0		115996
+115894	ign_coilb_dwell_isr_state	136	0		115996
+11591c	ign_coilb_dwell_start_isr_state	122	0		115996
+115996	out_ign_b_state_exit	8	6	115592 115672 115814 11591c 1157ac 115894	
+11599e	out_ign_b_test_pulse	46	1	11541e	
+1159cc	isr_trap7e_ign_sync_init	146	0		
+115a5e	isr_cc8_dwell_limit	48	0		
+115a8e	isr_cc9_dwell_limit	48	0		
+115abe	isr_ign_coil_adc_diag	1164	0		
+115f4a	hw_ssc_tx_isr	62	0		
+115f88	hw_ssc_tx_cont_isr	28	0		
+115fa4	hw_ssc_err_isr	36	0		
+115fc8	isr_stub_spin_a	2	0		
+115fca	isr_stub_ret_a	2	0		
+115fcc	isr_stub_spin_b	2	0		
+115fce	isr_stub_ret_b	2	0		
+115fd0	isr_stub_spin_c	2	0		
+115fd2	isr_stub_ret_c	2	0		
+115fd4	hw_ssc_xfer_start_p62	60	0		
+116010	hw_ssc_p62_rx_cb	76	0		
+11605c	hw_ssc_p62_abort_cb	24	0		
+116074	knk_ssc_send_frame	52	0		
+1160a8	knk_ssc_verify_cb	38	0		
+1160ce	knk_ssc_retry_cb	10	0		
+1160d8	hw_ssc_p65_start_cb	34	0		
+1160fa	hw_ssc_p65_rx_cb	14	0		
+116108	hw_ssc_p65_retry_cb	10	0		
+116112	isr_cc26_tick_1ms	612	0		0001fc
+116376	isr_t1_overflow	6	0		
+11637c	isr_t8_overflow	6	0		
+116382	isr_cc28_dash_output	304	0		
+1164b2	isr_cc0_knock_window	806	0		000198
+1167d8	isr_trap63_knock_init	88	0		
+116830	isr_cc6_speed_capture	192	0		
+1168f0	os_trap48_cc19_init	98	0		119f60
+116952	idle_stepper_isr_cc19	734	0		000190 119f6c
+116c30	isr_cc4_freq_capture	58	0		
+116c6a	isr_cc30_freq_capture	58	0		
+116ca4	isr_cc20_freq_capture	58	0		
+116cde	immo_line_sample_isr	42	0		
+116d08	os_trap60_cc22_seq_start	30	0		
+116d26	os_trap62_spi_diag_debounce	290	0		
+116e48	isr_cc22_out_sequencer	70	0		
+116e8e	out_diag_ch_bit9_check	104	0		116f82 116f86
+116ef6	out_diag_ch_bit9_arm	24	0		116f82
+116f0e	out_diag_ch_bit9_spi_send	114	0		116f82
+116f80	out_diag_ret_pad0	2	0		
+116f82	out_diag_ret_tramp0	4	3	116ef6 116e8e 116f0e	
+116f86	out_diag_ch_bit8_check	100	1	116e8e	117076 11707a
+116fea	out_diag_ch_bit8_arm	24	0		117076
+117002	out_diag_ch_bit8_spi_send	114	0		117076
+117074	out_diag_ret_pad1	2	0		
+117076	out_diag_ret_tramp1	4	3	117002 116f86 116fea	
+11707a	out_diag_ch_bit10_check	104	1	116f86	117172 11716e
+1170e2	out_diag_ch_bit10_arm	24	0		11716e
+1170fa	out_diag_ch_bit10_spi_send	114	0		11716e
+11716c	out_diag_ret_pad2	2	0		
+11716e	out_diag_ret_tramp2	4	3	1170fa 1170e2 11707a	
+117172	out_diag_ch_bit14_check	104	1	11707a	11726a 117266
+1171da	out_diag_ch_bit14_arm	24	0		117266
+1171f2	out_diag_ch_bit14_spi_send	114	0		117266
+117264	out_diag_ret_pad3	2	0		
+117266	out_diag_ret_tramp3	4	3	1171f2 117172 1171da	
+11726a	out_diag_ch_bit13_check	104	1	117172	11735e 117362
+1172d2	out_diag_ch_bit13_arm	24	0		11735e
+1172ea	out_diag_ch_bit13_spi_send	114	0		11735e
+11735c	out_diag_ret_pad4	2	0		
+11735e	out_diag_ret_tramp4	4	3	1172ea 1172d2 11726a	
+117362	out_diag_ch_bit11_check	104	1	11726a	11745a 117456
+1173ca	out_diag_ch_bit11_arm	24	0		117456
+1173e2	out_diag_ch_bit11_spi_send	114	0		117456
+117454	out_diag_ret_pad5	2	0		
+117456	out_diag_ret_tramp5	4	3	1173e2 1173ca 117362	
+11745a	out_diag_ch_bit12_check	104	1	117362	117552 11754e
+1174c2	out_diag_ch_bit12_arm	24	0		11754e
+1174da	out_diag_ch_bit12_spi_send	114	0		11754e
+11754c	out_diag_ret_pad6	2	0		
+11754e	out_diag_ret_tramp6	4	3	11745a 1174c2 1174da	
+117552	out_diag_ch_p8_5_check	26	1	11745a	1175fc 1175f8
+11756c	out_diag_ch_p8_5_measure	122	0		1175fc 1175f8
+1175e6	out_seq_step_p85_set	8	0		1175f8
+1175ee	out_seq_step_p85_set_clr	10	0		1175fc
+1175f8	out_seq_nop_a	4	3	1175e6 117552 11756c	
+1175fc	out_seq_step_p80_begin	26	3	1175ee 117552 11756c	1176a4 1176a2
+117616	out_seq_step_p80_drive	122	0		1176a4 1176a2
+117690	out_seq_step_p80_release	8	0		1176a2
+117698	out_seq_step_p80_release_clr	10	0		1176a4
+1176a2	out_seq_nop_b	2	3	117616 1175fc 117690	
+1176a4	out_seq_step_p73_begin	28	3	117616 1175fc 117698	11774e 117750
+1176c0	out_seq_step_p73_drive	124	0		11774e 117750
+11773c	out_seq_step_p73_release	8	0		11774e
+117744	out_seq_step_p73_release_clr	10	0		117750
+11774e	out_seq_nop_c	2	3	1176a4 1176c0 11773c	
+117750	out_seq_nop	2	3	1176a4 1176c0 117744	
+117752	isr_cc7_pwm_capture	112	0		
+1177c2	isr_xp0_can	212	0		
+117896	isr_pwm_dispatch	66	0		
+1178d8	out_seq_nop_empty	2	0		
+1178da	out_seq_step_pwm0	74	0		
+117924	hw_init_adc_pec	34	1	11858e	
+117946	os_stub	4	1	11858e	
+11794a	adc_read_map	66	1	13bad2	
+11798c	fuel_get_map_x3	6	1	13bca6	
+117992	adc_read_map_init	66	1	13b8c4	
+1179d4	os_delay_t1	16	0		
+1179e4	crank_init	212	2	129302 11858e	00017c
+117ab8	crank_stop	40	3	118650 129302 1186ca	
+117ae0	crank_timers_disable	24	1	129302	
+117af8	hw_spi_out_refresh	358	4	11a0da 118bc4 1186ca 1187dc	
+117c5e	hw_spi_out_build	220	2	117fac 118650	
+117d3a	os_vec_7e_fwd	4	0		0001f8
+117d3e	hw_ign_outputs_init	70	5	118650 117e14 118740 13e95c 1186ca	
+117d84	hw_driver_err_clear	18	1	13e844	
+117d96	init_supply_debounce	12	1	11858e	
+117da2	pwr_supply_sync_ok_flag	80	1	13e8e8	
+117df2	ign_diag_init_thresholds	34	0		
+117e14	hw_ign_outputs_off	76	2	13e85a 11858e	117d3e
+117e60	init_adc_minmax	18	1	11858e	
+117e72	os_vec_7d_fwd	4	0		0001f4
+117e76	hw_outputs_off_cc11_14	138	5	12e458 118650 13e95c 1186ca 11858e	
+117f00	inj_pins_set_high	10	2	12e502 12e360	
+117f0a	inj_cc_int_disable	10	0		
+117f14	inj_cc_int_enable	10	0		
+117f1e	io_debounce_p2_inputs	72	2	13e8b8 11858e	
+117f66	lib_hysteresis_u16	30	1	12b048	
+117f84	os_stub_ret	2	0		
+117f86	init_wait_supply	38	1	11858e	
+117fac	hw_init_ports	84	2	118650 11858e	117c5e
+118000	hw_init_ssc	30	1	11858e	
+11801e	hw_init_capcom_timers	38	1	11858e	
+118044	os_tick_wdt	18	1	118266	
+118056	os_alarm_100ms	18	0		
+118068	os_presc_8ms	10	1	118272	
+118072	os_alarm_16ms	16	0		
+118082	os_alarm_32ms	66	0		
+1180c4	os_alarm_64ms	58	0		
+1180fe	os_presc_128ms	44	1	118272	
+11812a	os_alarm_256ms	92	0		
+118186	os_alarm_512ms	50	0		
+1181b8	os_presc_1s	44	1	118272	
+1181e4	os_alarm_4s	50	0		
+118216	os_init_alarms	52	1	128700	
+11824a	os_stub2	2	0		
+11824c	os_idle_hook	2	1	118438	
+11824e	os_init_prescalers	24	1	11858e	
+118266	os_tick	12	2	118438 118428	118044
+118272	os_tick_alarms	306	0		1180fe 13ed60 1181b8 118068
+1183a4	os_post_job_a	44	0		
+1183d0	os_post_job_b	44	0		
+1183fc	os_post_job_c	44	0		
+118428	os_scheduler_loop	16	1	11858e	118266
+118438	os_dispatch	320	0		13ed60 118266 11824c
+118578	os_idle_boot_tp_poll	20	0		13ed60
+11858c	os_stub_ret2	2	0		
+11858e	init_main	194	0		12ffde 117946 11824e 117fac 13ed60 117e14 118d8c 118756 11cd30 11cd0a 11801e 118c6c 117f86 11cd7a 117924 118830 1192b2 11c6aa 13e93c 117f1e 118c3a 117d96 13e97a 118c04 118428 118000 128700 117e76 117e60 13ec30 11bda6 118ebe 11a1ec 118cbc 1179e4
+118650	hw_outputs_safe_state	122	0		118c28 117ab8 117fac 118eb8 13eb8e 13e7c8 117d3e 118c82 117c5e 117e76
+1186ca	hw_outputs_off_powerdown	118	1	12aa6c	118c28 117ab8 117d3e 118c82 117af8 117e76
+118740	out_driver_reinit_request	8	2	13e5a2 13dbe6	117d3e
+118748	out_driver_reinit_sync	14	2	13e5a2 13dbe6	
+118756	init_hw_variant_probe	134	1	11858e	
+1187dc	out_spi_refresh_4ms	84	1	13e8b8	1188f6 118844 000188 117af8
+118830	hw_init_spi_inputs	20	1	11858e	000180 118bc4
+118844	out_diag_build_cmd	178	1	1187dc	
+1188f6	out_diag_fault_debounce	718	1	1187dc	
+118bc4	hw_spi_diag_reset	64	1	118830	117af8
+118c04	hw_init_pwm0	36	2	13e870 11858e	
+118c28	hw_pwm0_off	18	3	118650 1186ca 13e8a2	
+118c3a	hw_init_cc28_output	44	1	11858e	
+118c66	hw_cc28_int_disable	6	2	12b2bc 12afd8	
+118c6c	hw_init_cc0_output	22	1	11858e	
+118c82	hw_cc0_output_off	10	4	13e95c 118650 1186ca 13e85a	
+118c8c	knk_window_to_ticks	48	2	12e9ac 12e526	
+118cbc	init_probe_cc15_input	208	1	11858e	
+118d8c	hw_init_ssc_cs	30	1	11858e	
+118daa	idle_stepper_reset_params	128	2	13e82c 12c772	13eafe
+118e2a	nvm_check_restored_consistency	142	1	13e818	13eb1e
+118eb8	hw_cc19_int_disable	6	1	118650	
+118ebe	init_vbat_params	178	1	11858e	000120
+118f70	idle_stepper_clr_refstate	4	1	13e870	
+118f74	lib_dec_byte_if_nonzero	12	1	13e928	
+118f80	vbat_params_4ms	364	1	13e8b8	
+1190ec	idle_stepper_position	454	1	13e8e8	13edfa
+1192b2	hw_init_cc6_capture	16	1	11858e	
+1192c2	hw_cc6_int_disable_unused	4	0		
+1192c6	hw_cc6_int_enable	6	1	13c884	
+1192cc	hw_cc6_int_disable	4	2	13c884 13c3dc	
+1192d0	freqcap_cc4_start	40	2	13ceda 13cd68	
+1192f8	freqcap_cc4_stop	8	4	13ceda 13ce5c 13ccc4 13cd68	
+119300	freqcap_cc20_start	42	2	13ceda 13cd68	
+11932a	freqcap_cc20_stop	10	4	13ceda 13ce5c 13ccc4 13cd68	
+119334	freqcap_cc30_start	42	2	13ceda 13cd68	
+11935e	freqcap_cc30_stop	10	4	13ceda 13ce5c 13ccc4 13cd68	
+119368	nvm_write_snapshot	1328	2	12aa6c 1287de	119d7c 119cf8 13ea52 13ed66 13ea1e 13ed60
+119898	nvm_read_snapshot	996	1	1387c6	119d7c 13ed66 13ed60
+119c7c	eep_write_word	124	8	121e5a 12aa6c 1287de 13d8ae 129302 13db0e 12186a 1387c6	13ea1e
+119cf8	eep_find_first_blank	58	1	119368	
+119d32	eep_page_is_blank	74	1	119d7c	
+119d7c	eep_scan_pages	484	2	119368 119898	13ed66 119d32
+119f60	idle_stepper_initial_phase	12	1	1168f0	
+119f6c	idle_stepper_step	366	1	116952	
+11a0da	pwr_main_relay_selftest	148	3	121e5a 1287de 129302	117af8
+11a16e	pwr_supply_monitor_32ms	122	1	13e8f6	
+11a1e8	dtc_clear_block_bit0	4	1	13e844	
+11a1ec	can_init	14	1	11858e	11aa22 11aa3e
+11a1fa	os_task2_can	10	0		11a90e
+11a204	can_svc_dispatch	184	4	11bd2a 11a8b0 11bca8 11ab86	11a90e 11ab86 11a2bc
+11a2bc	can_if_handler	552	10	11a7a4 11b626 11b5b0 11b6f4 11b762 11b29e 11a204 11b6a6 11b51a 11a7f6	11a90e 11b29e 11aa22 13ecd0
+11a4e4	can_hw_enable	14	1	11a90e	11a4f2
+11a4f2	can_init_2	514	2	11a4e4 11a90e	13ecd0
+11a6f4	can_hw_disable	20	1	11a90e	
+11a708	can_msgobj_transmit	90	1	11a90e	13ecd0
+11a762	can_tx_status	30	1	11a90e	
+11a780	can_pop_highest_bit	36	2	11a7f6 11a7a4	
+11a7a4	can_rx_poll_obj	82	1	11a90e	11a780 11a2bc
+11a7f6	can_rx_poll_fifo	186	1	11a90e	11a780 13ecd0 11a2bc
+11a8b0	can_rx_check_obj	94	1	11a90e	11a204
+11a90e	can_drv_dispatch	276	3	11a1fa 11a204 11a2bc	11a4f2 11a6f4 11a708 11a4e4 11a7f6 11a7a4 11a8b0 11a762
+11aa22	can_obj_state_reset	28	2	11a1ec 11a2bc	
+11aa3e	can_app_reset	112	1	11a1ec	
+11aaae	can_app_cmd_dispatch	20	8	123860 12a3bc 12a44e 1239ac 12a406 12a362 12396a 12383e	
+11aac2	caseD_0	26	0		11affc
+11aadc	caseD_1	18	0		11ab86
+11aaee	caseD_2	18	0		11ab86
+11ab00	caseD_3	34	0		11b29e
+11ab22	caseD_4	34	0		11b29e
+11ab44	caseD_5	32	0		11b29e
+11ab64	caseD_6	4	0		
+11ab68	caseD_7	30	0		
+11ab86	can_nm_handler	1142	6	11aadc 11affc 11a204 11b29e 11b740 11aaee	11bb3e 11a204 11bc3e 11bb6e 11b29e 11bc00 11bca8 11bc10 11bd2a
+11affc	can_app_sm_b	674	9	11bb3e 11b880 11b6f4 11aac2 11b7aa 11b848 11b5b0 11b626 11b51a	11ab86
+11b29e	can_app_sm_c	636	7	11b8b0 11bb3e 11ab00 11ab86 11a2bc 11ab22 11ab44	13ed60 11ba26 11ab86 11a2bc 11bae2 11b9ca
+11b51a	can_rx_frame0	150	0		11affc 11a2bc
+11b5b0	can_rx_frame1	118	0		11affc 11a2bc
+11b626	can_rx_frame2	128	0		11affc 11a2bc
+11b6a6	can_rx_frame3	78	0		12aa6c 11a2bc
+11b6f4	can_rx_vehicle_speed	76	0		11affc 11a2bc
+11b740	can_nm_wakeup	34	0		11ab86
+11b762	can_rx_frame5	72	0		11a2bc
+11b7aa	can_timeout_8ms	158	1	13e8ce	11affc
+11b848	can_timeout_32ms	56	1	13e8f6	11affc
+11b880	can_timeout_128ms	48	1	13e912	11affc
+11b8b0	can_tx_build_10ms	282	1	1393ea	11b29e
+11b9ca	can_tx_fill_frame7	92	1	11b29e	12ab86
+11ba26	can_tx_fill_frame6	188	1	11b29e	12abaa
+11bae2	can_tx_fill_frame8	92	1	11b29e	12abf6
+11bb3e	can_send_status_frame	48	2	11ab86 11bd2a	11affc 11b29e
+11bb6e	can_lamp_update	146	4	11bc3e 11bca8 11bc10 11ab86	11bc00 11bd48
+11bc00	can_lamp_latch_group	16	2	11bb6e 11ab86	11bd48
+11bc10	can_lamp_decay	46	1	11ab86	11bb6e
+11bc3e	can_lamp_init_all	106	1	11ab86	11bb6e
+11bca8	diag_seq_level_ramp	130	1	11ab86	11a204 11bb6e
+11bd2a	diag_seq_event_1c	30	1	11ab86	11bb3e 11a204
+11bd48	diag_cnt_decay_floor	42	2	11bb6e 11bc00	
+11bd72	os_task11_kline	18	0		13ed60
+11bd84	os_boot_svc_216	18	1	13e8b8	13ed60
+11bd96	kline_proto_flags_clear	10	1	13e83a	
+11bda0	os_wdt_reset_cnt_clear	6	1	13e82c	
+11bda6	ccp_stack_init	14	1	11858e	11c664 11c616 11c68a
+11bdb4	can2_task	10	0		11c470
+11bdbe	can2_svc_dispatch	216	5	11c6dc 11c412 11c368 11c9d6 11c9aa	11c6dc 11c470 11be96
+11be96	can2_if_handler	572	6	11caca 11bdbe 11c314 11c368 11c82a 11ca40	11c664 11c470 11c67e 11c82a
+11c0d2	can2_hw_enable	16	1	11c470	11c0e2
+11c0e2	can2_hw_config	288	2	11c470 11c0d2	11c67e
+11c202	can2_hw_disable	18	1	11c470	
+11c214	can2_msgobj_transmit	48	1	11c470	11c67e
+11c244	can2_tx_queue_frames	142	1	11c470	11c67e
+11c2d2	can2_busoff_query	30	1	11c470	
+11c2f0	can2_pop_highest_bit	36	2	11c314 11c368	
+11c314	can2_tx_done_poll	84	1	11c470	11c2f0 11be96
+11c368	can2_rx_poll	170	1	11c470	11bdbe 11c67e 11c2f0 11be96
+11c412	can2_status_change	94	1	11c470	11bdbe
+11c470	can2_drv_dispatch	422	3	11bdbe 11bdb4 11be96	11c202 11c2d2 11c314 11c0e2 11c412 11c368 11c0d2 11c244 11c214
+11c616	can2_desc_init	78	1	11bda6	
+11c664	can2_if_reset	26	2	11bda6 11be96	
+11c67e	thunk_can2_memcpy_b	2	5	11c244 11c0e2 11c214 11c368 11be96	
+11c684	can2_memcpy_b	10	0		
+11c68a	ccp_session_reset	32	1	11bda6	11ca3a
+11c6aa	ccp_net_cmd	50	1	11858e	11c6dc
+11c6dc	ccp_net_sm	230	2	11c6aa 11bdbe	11c962 11c9d6 11c992 11c9aa 11bdbe
+11c7c2	ccp_net_mirror	104	2	11c962 11ca1e	
+11c82a	ccp_session_sm	312	3	11c962 11cab0 11be96	11cc5c 11cca0 11be96 13ed60
+11c962	ccp_net_notify	48	3	11c9d6 11c6dc 11c9aa	11c7c2 11c82a
+11c992	ccp_net_clr_c00c	24	2	11c6dc 11c9aa	
+11c9aa	ccp_net_busoff	44	1	11c6dc	11c962 11c992 11bdbe
+11c9d6	ccp_net_stop	44	1	11c6dc	11c962 11ca02 11bdbe
+11ca02	ccp_busoff_count_inc	28	2	11c9d6 11ca1e	
+11ca1e	ccp_net_abort	28	0		11c7c2 11ca02
+11ca3a	ccp_txpool_reset_wrap	6	1	11c68a	11cc5c
+11ca40	ccp_cro_rx_callback	100	0		120ed2 11be96
+11caa4	ccp_dto_tx_callback	12	0		
+11cab0	ccp_send_crm	26	2	120d5a 120000	11c82a
+11caca	ccp_daq_send_odts	402	2	120ee8 120fbe	11be96
+11cc5c	ccp_txpool_reset	68	2	11c82a 11ca3a	
+11cca0	ccp_build_crm_frame	106	1	11c82a	
+11cd0a	calram_clear_ccp_area	38	1	11858e	
+11cd30	calram_copy_flash_to_ram	74	2	11858e 11cdcc	
+11cd7a	calram_copy_tail	72	1	11858e	
+11cdc2	ccp_resume_restore_if_req	10	2	11ef6c 11cdcc	11cece
+11cdcc	calram_store_at_powerdown	244	1	1287de	11cdc2 11cd30 11cf88 11d0d4 13ed60
+11cec0	calram_select_ram_page	14	3	11eee2 11cece 11d0d4	
+11cece	ccp_resume_restore	186	1	11cdc2	11cec0
+11cf88	calram_program_flash	332	1	11cdcc	13ed60
+11d0d4	ccp_resume_save	320	1	11cdcc	11cec0 13ed60
+11d214	isr_trap64_fatal_reset	24	0		
+11d22c	isr_pad_ret_1	2	0		
+11d22e	isr_trap65_fatal_reset	24	0		
+11d246	isr_pad_ret_2	2	0		
+11d248	isr_trap66_fatal_reset	24	0		
+11d260	isr_pad_ret_3	2	0		
+11d262	isr_xp1_can2	256	0		
+11e000	init_clear_flags_fd68	62	1	128700	
+11e03e	ac_module_init	24	1	12c516	11ec5c 11ec3a
+11e056	ac_module_reset	32	1	12c3ca	11ec5c 11ec3a
+11e076	ac_module_reset2	62	1	12c5e8	11ec5c 11efb2 11ec3a
+11e0b4	ac_reset_flags	6	1	138da6	
+11e0ba	ac_fan_task	456	1	1393f4	11ea56 11e694 11e2aa 11ee2c 13f394 11efb2
+11e282	ac_dead_mask_lookup	40	0		
+11e2aa	ac_request	1002	1	11e0ba	11ecc2 13f394 13e97a
+11e694	ac_cutoff_conditions	962	1	11e0ba	13f36c 13f290 13f25e 13f394
+11ea56	ac_clutch_state	484	1	11e0ba	13f36c 13f384 11ec3a
+11ec3a	ac_clutch_state_reset	34	4	11ea56 11e03e 11e056 11e076	
+11ec5c	ac_flags_reset	102	3	11e03e 11e056 11e076	
+11ecc2	ac_torque_estimate	362	1	11e2aa	13f2a0 13f394
+11ee2c	ac_pressure_read	160	1	11e0ba	12ad44 13f5a8 13f394 129daa
+11eecc	ccp_station_id	10	1	1208f2	
+11eed6	ccp_stub_true_a	4	1	120990	
+11eeda	ccp_stub_true_b	4	1	120990	
+11eede	ccp_stub_true_c	4	1	120990	
+11eee2	ccp_select_cal_page	92	2	11ef3e 1208b0	11cec0
+11ef3e	ccp_cal_page_ram	14	1	120990	11eee2
+11ef4c	ccp_get_cal_page	32	1	120624	
+11ef6c	ccp_resume_startup	52	1	12c516	11cdc2 120000
+11efa0	ccp_resume_flags_save	18	1	1287de	
+11efb2	ac_clutch_output	28	2	11e0ba 11e076	
+11efce	lam_cl_reset	26	1	12c3ca	
+11efe8	lam_cl_status_8ms	290	1	13932a	
+11f10a	lam_adapt_init_nop	2	1	12c516	
+11f10c	lam_adapt_reset	12	1	12c3ca	11fb8c
+11f118	lam_adapt_reset2	6	1	12c5e8	11fb8c
+11f11e	lam_adapt_nv_restore	1006	1	138c52	13ea8a 11fbea 11fbc2 11fb8c 13ea72
+11f50c	lam_adapt	844	1	13932a	13ea8a 13f36c 13f25e 13f34c 11fb8c 13ea72
+11f858	lam_adapt_learn	820	0		13f5d2 11fbc2 13f410 13f48e 13ea72
+11fb8c	lam_adapt_init	54	4	11f11e 11f50c 11f10c 11f118	11fbea 11fbc2
+11fbc2	lam_adapt_cells_ready	40	3	11f11e 11f858 11fb8c	
+11fbea	lam_adapt_calc_band_center	30	2	11f11e 11fb8c	
+11fc08	diag_poweron_count_inc	34	1	12c516	13ea8a
+11fc2a	diag_counters_reset	110	2	12c6ca 138cbe	13ea8a
+11fc98	diag_runtime_minute_tick	28	1	13959a	
+11fcb4	dtc_freeze_frame_capture	82	8	129e74 129fce 129daa 129ee4 129e94 129fb2 129f82 13533c	
+11fd06	kwp_check_mem_access	78	2	122a2a 1226ae	11fe40
+11fd54	diag_immo_status_bits	58	13	1234c8 11fdd6 122b0c 123254 1232cc 123f4e 12336c 122d3a 1231a2 12340a 122cae 11fe1e 123576	
+11fd8e	kwp_immo_access_check	62	17	1234c8 11fdd6 122b0c 11fe36 122a2a 123254 1226ae 1232cc 12336c 11fdcc 122d3a 1231a2 122fd6 12340a 11fe1e 1221c2 123576	11fed4
+11fdcc	kwp_immo_access_check_40	10	0		11fd8e
+11fdd6	kwp_immo_access_gate	24	0		11fd54 11fd8e
+11fdee	obd_cond_engine_run_keyon_noimmo	28	0		11fed4
+11fe0a	obd_cond_engine_run_keyon	20	0		
+11fe1e	obd_cond_immo_gate_a	24	0		11fd54 11fd8e
+11fe36	obd_cond_immo_gate_b	10	0		11fd8e
+11fe40	diag_mem_range_check	148	1	11fd06	
+11fed4	immo_is_authorized	26	2	11fdee 11fd8e	
+11feee	fan_output	66	4	125d80 125c82 125954 125918	11ff30
+11ff30	lamp_coolant_output	28	1	11feee	
+11ff4c	pump_relay_output	28	5	128af0 128ab4 128a6e 128a62 128a88	
+11ff68	main_relay_output	42	2	128b6a 128b62	
+11ff92	stub_empty_128e58	2	0		
+11ff94	stub_ret_11ff94	2	2	1290d6 128b9c	
+11ff96	lam_heater1_drive	28	2	131948 13198a	
+11ffb2	lam_heater2_drive	38	2	131948 13198a	
+11ffd8	out_main_relay_hold_drive	38	1	1381f8	
+11fffe	os_isr_dummy_reti	2	0		
+120000	ccp_cold_start_event	122	1	11ef6c	11cab0
+12007a	ccp_cro_process	164	1	120ed2	
+12011e	ccp_cmd_connect	44	0		
+12014a	ccp_cmd_set_mta	126	0		
+1201c8	ccp_cmd_dnload	388	0		12109a 1211ba
+12034c	ccp_cmd_upload	172	0		12109a
+1203f8	ccp_cmd_test	38	0		
+12041e	ccp_cmd_start_stop	290	0		12114e
+120540	ccp_cmd_disconnect	108	0		
+1205ac	ccp_cmd_start_stop_all	120	0		
+120624	ccp_cmd_get_active_cal_page	72	0		11ef4c
+12066c	ccp_cmd_set_s_status	122	0		
+1206e6	ccp_cmd_get_s_status	42	0		
+120710	ccp_cmd_build_chksum	208	0		12109a 12111e
+1207e0	ccp_cmd_short_up	196	0		12109a
+1208a4	ccp_cmd_clear_memory	12	0		
+1208b0	ccp_cmd_select_cal_page	66	0		11eee2
+1208f2	ccp_cmd_get_seed	158	0		11eecc
+120990	ccp_cmd_unlock	186	0		11eed6 11eeda 11eede 11ef3e
+120a4a	ccp_cmd_get_daq_size	170	0		12114e 121030
+120af4	ccp_cmd_set_daq_ptr	146	0		12114e
+120b86	ccp_cmd_write_daq	276	0		121164
+120c9a	ccp_cmd_exchange_id	90	0		12106c
+120cf4	ccp_cmd_program	12	0		
+120d00	ccp_cmd_move	12	0		
+120d0c	ccp_cmd_get_ccp_version	42	0		
+120d36	ccp_cmd_diag_service	12	0		
+120d42	ccp_cmd_action_service	12	0		
+120d4e	ccp_cmd_program6	12	0		
+120d5a	ccp_cmd_dnload6	368	0		11cab0 12109a
+120ed2	ccp_task	22	1	11ca40	12100c 12007a
+120ee8	ccp_daq_list_send	166	4	12100c 120f8e 120faa 139276	11caca
+120f8e	ccp_daq_event_e0e6	28	2	1391f8 139148	120ee8
+120faa	ccp_daq_event_list4	20	1	139276	120ee8
+120fbe	ccp_daq_list5_step	78	1	1394fc	11caca
+12100c	ccp_daq_service_pending	36	1	120ed2	120ee8
+121030	ccp_daq_odt_init	2	1	120a4a	
+121062	ccp_daq_odt_init_loop	58	0		
+12106c	ccp_build_slave_id	46	1	120c9a	
+12109a	ccp_mem_access_check	132	5	1201c8 120d5a 120710 1207e0 12034c	
+12111e	ccp_crc16_ccitt	48	1	120710	
+12114e	ccp_daq_list_index	22	3	12041e 120af4 120a4a	
+121164	ccp_far_to_near	86	1	120b86	
+1211ba	ccp_far_write_dword	10	1	1201c8	
+1211c4	immo_state_machine	208	1	13951c	121d44 121a72 121c74 13820e
+121294	immo_plausibility_task	268	1	13959a	121d44 13f25e 121c74 13f36c 129e74
+1213a0	immo_is_passed	8	5	13bad2 12c93c 129302 129b84 128274	
+1213a8	immo_frame_decode	200	1	139228	1215da
+121470	immo_frame_decode_case0	74	0		121d74
+1214ba	immo_frame_decode_case1	58	0		
+1214f4	immo_frame_decode_case2	32	0		121d74
+121514	immo_frame_decode_case3	46	0		121d74
+121542	immo_frame_decode_case4	66	0		121da8
+121584	immo_frame_decode_case5	24	0		121d74
+12159c	immo_frame_decode_case6	30	0		
+1215ba	immo_frame_decode_case7	32	0		
+1215da	immo_frame_decode_tail	6	1	1213a8	121d44
+1215e0	immo_authorize_integrity_check	134	2	1387c6 138cee	
+121666	immo_init_reset	362	1	12c3ca	121d44 13f25e 121c80 121c74 129e74
+1217d0	immo_clear_penalty	70	1	12c6ca	129e74
+121816	immo_authorize_set_both	30	1	1387c6	
+121834	immo_comm_request	26	1	12c4ac	13820e
+12184e	immo_force_authorized	28	1	12c712	
+12186a	immo_key_on_manager	490	1	12c516	121e5a 13f25e 121e0e 119c7c
+121a54	immo_set_learn_pending	30	2	121e5a 129302	13e7fe
+121a72	immo_compare_dispatch	36	1	1211c4	121bec 121a96 121b2c
+121a96	immo_learn_compare	150	1	121a72	121d44 121c96 121c52 121c80
+121b2c	immo_compare_step	192	1	121a72	121d44 121c96 121c52 121c80
+121bec	immo_relearn_step	102	1	121a72	121d44 121c96 121c52 121c80
+121c52	immo_finalize	34	3	121bec 121a96 121b2c	121d44 121c80
+121c74	immo_propagate_runflag	12	3	1211c4 121294 121666	
+121c80	immo_set_authorized	22	5	121c52 121bec 121a96 121b2c 121666	
+121c96	immo_set_locked	174	3	121bec 121a96 121b2c	121e5a 121e0e
+121d44	immo_frame_restart	48	8	1211c4 121c52 121294 121bec 1215da 121a96 121b2c 121666	
+121d74	immo_get_bit	52	5	121470 1214f4 121514 121da8 121584	
+121da8	immo_decode_edge	102	1	121542	121d74
+121e0e	eep_record_present	76	2	121c96 12186a	
+121e5a	immo_eep_wipe_records	190	2	121c96 12186a	12c712 11a0da 119c7c 121a54
+121f18	dtc_ff_init	10	0		
+121f22	dtc_env_clear	76	1	12c6a6	
+121f6e	kwp_service_dispatch	72	0		12214a 1220a0 13ed60
+121fb6	kwp_session_cleanup	24	0		132b66 132bbc
+121fce	diag_lamp_on_req	10	0		13820e
+121fd8	diag_lamp_off_req	10	0		13820e
+121fe2	kwp_comm_control_reset	18	1	12c3ca	13820e
+121ff4	diag_clear_fd16_b3	4	1	12c4ac	
+121ff8	kwp_read_data_by_lid	150	0		
+12208e	stub_ret	2	0		
+122090	kwp_read_id_block_53e0	16	0		1222da
+1220a0	kwp_neg_resp	30	20	124640 12240c 1220be 122324 121f6e 122cae 122f1c 122b0c 1226ae 122d3a 1220e2 122400 122e0c 122418 123860 1223f4 122a2a 122fd6 12239c 122424	
+1220be	kwp_svc_stop_comm	36	0		1220a0
+1220e2	kwp_svc_tester_present	34	0		1220a0
+122104	diag_flash_prog_id	70	1	1287de	13ea1e
+12214a	kwp_find_service	48	1	121f6e	
+12217a	kwp_session_permitted	26	8	122e0c 122324 122cae 122a2a 122f1c 122b0c 1226ae 122d3a	
+122194	kwp_find_session_subfn	46	1	122324	
+1221c2	kwp_rdbli_find	174	1	12239c	11fd8e
+122270	kwp_wdli_check_mode	106	1	122b0c	
+1222da	kwp_rdli_emit_block	36	2	122090 122424	
+1222fe	kwp_copy_resp_to_mem	38	1	122a2a	
+122324	kwp_svc_session_control	120	0		122194 1220a0 12217a
+12239c	kwp_svc_read_data_by_lid	96	0		1220a0 1221c2
+1223f4	kwp_rdli_case1_nrc12	12	0		1220a0
+122400	kwp_rdli_case2_nrc11	12	0		1220a0
+12240c	kwp_rdli_case3_nrc22	12	0		1220a0
+122418	kwp_rdli_case4_nrc22	12	0		1220a0
+122424	kwp_rdli_case0_read	642	0		12362a 1220a0 1222da
+1226ae	kwp_svc_ddli	892	0		1220a0 12217a 11fd06 11fd8e
+122a2a	kwp_svc_write_mem_by_addr	226	0		1222fe 1220a0 12217a 11fd06 11fd8e
+122b0c	kwp_svc_write_data_by_lid	418	0		122270 13ed60 1220a0 12217a 11fd54 11fd8e
+122cae	kwp_svc_clear_diag	140	0		1220a0 12217a 11fd54 138c16 138cbe
+122d3a	kwp_svc_ecu_reset	210	0		13ed60 1220a0 12217a 11fd54 11fd8e
+122e0c	kwp_svc_start_routine	272	0		13ed60 1220a0 12217a
+122f1c	kwp_svc_stop_routine	186	0		13ed60 1220a0 12217a
+122fd6	kwp_svc_io_control	456	0		132bc4 1220a0 132c84 132ca2 11fd8e 132c12
+12319e	kwp_routine_wdli81_stub	4	0		
+1231a2	kwp_routine_a0	178	0		11fd54 11fd8e
+123254	kwp_routine_a0_stop	120	0		11fd54 11fd8e
+1232cc	kwp_routine_a1	160	0		11fd54 11fd8e
+12336c	kwp_routine_a3	158	0		138bde 11fd54 11fd8e
+12340a	kwp_routine_a4	190	0		11fd54 11fd8e
+1234c8	kwp_routine_a2	174	0		11fd54 11fd8e
+123576	kwp_routine_a6	180	0		11fd54 11fd8e
+12362a	kwp_build_status_block	532	1	122424	
+12383e	obd_svc_session_abort	34	0		11aaae
+123860	obd_service_dispatch	194	0		13ed60 11aaae 1220a0
+123922	obd_resp_continue	24	0		
+12393a	obd_resp_continue_case1	6	0		123f08
+123940	obd_resp_continue_case2	6	0		123f7e
+123946	obd_resp_continue_case3	6	0		124158
+12394c	obd_resp_continue_case4	6	0		12419e
+123952	obd_resp_continue_case9	6	0		12419e
+123958	obd_resp_continue_case17	18	0		12419e
+12396a	obd_resp_finish_tx	66	0		11aaae
+1239ac	obd_svc_stopcomm_clear	18	0		11aaae
+1239be	obd_calc_pid04_load	148	2	123a52 13559c	13e65a 13e746 13f096 13f5a8
+123a52	obd_mode01_read_current_data	828	0		124718 134d7e 1246d0 124736 124764 1239be 124686 1247a6 124640
+123d8e	obd_mode02_read_freeze_frame	38	0		
+123db4	obd_m02_pid00_case	42	0		
+123dde	obd_m02_sub02_case	26	0		
+123df8	diag_m02_pid03_fuelsys	50	0		
+123e2a	diag_m02_pid04_load	26	0		
+123e44	diag_m02_pid05_coolant	28	0		124686
+123e60	diag_m02_pid06_stft	26	0		
+123e7a	diag_m02_pid07_ltft	26	0		
+123e94	diag_m02_pid0b_map	28	0		1246d0
+123eb0	diag_m02_pid0c_rpm	38	0		124718
+123ed6	diag_m02_pid0d_speed	28	0		1247a6
+123ef2	diag_m02_pid_unsupported_a	4	0		
+123ef6	diag_m02_pid_unsupported_b	18	0		124640
+123f08	diag_mode03_read_dtc	70	1	12393a	134e4a 124640
+123f4e	diag_mode04_clear_dtc	48	0		1247ce 11fd54 138cbe 124640
+123f7e	diag_mode06_test_results	474	1	123940	124640
+124158	obd_mode07_read_pending_dtc	70	1	123946	134f78 124640
+12419e	diag_mode09_vehicle_info	30	3	12394c 123952 123958	
+1241ba	diag_m09_infotype00_case	48	0		
+1241ea	diag_m09_infotype01_case	16	0		
+1241fa	diag_m09_infotype02_case	18	0		
+12420c	diag_m09_vin_msg1	36	0		
+124230	diag_m09_vin_msg2	48	0		
+124260	diag_m09_vin_msg3	48	0		
+124290	diag_m09_vin_msg4	48	0		
+1242c0	diag_m09_vin_msg5	46	0		
+1242ee	diag_m09_seq_reset	16	0		
+1242fe	diag_m09_infotype03_count	16	0		
+12430e	diag_m09_cvn_frame	22	0		
+124324	diag_m09_cvn_msg1	170	0		
+1243ce	diag_m09_cvn_msg2	170	0		
+124478	diag_m09_calid_msg3	100	0		
+1244dc	diag_m09_calid_msg4	32	0		
+1244fc	diag_m09_calid_msg5	48	0		
+12452c	diag_m09_calid_msg6	48	0		
+12455c	diag_m09_calid_msg7	48	0		
+12458c	diag_m09_calid_msg8	46	0		
+1245ba	diag_m09_calid_seq_reset	14	0		
+1245c8	diag_m09_infotype05_count	14	0		
+1245d6	diag_m09_infotype06_cvn	104	0		124640
+124640	kwp_send_response	70	7	124158 123ef6 123a52 123f4e 123f08 123f7e 1245d6	1220a0
+124686	diag_pid_temp_conv	74	2	123a52 123e44	13f630
+1246d0	diag_pid_load_conv	72	2	123e94 123a52	13f630
+124718	diag_pid0c_rpm_conv	30	2	123eb0 123a52	
+124736	ign_obd_pid0e_convert	46	1	123a52	
+124764	diag_pid_o2_conv	66	1	123a52	
+1247a6	diag_pid_byte_select	40	2	123a52 123ed6	
+1247ce	obd_mode04_mil_off	16	1	123f4e	
+1247de	crank_phase_test	3030	1	139148	125468 13f290 13f25e 13f36c 1258ea 1258fe 12555a
+1253b4	crank_phase_test_init	48	1	12c5e8	125468 13f25e
+1253e4	crank_phase_test_keyon	10	1	12c3ca	125468 12542e
+1253ee	crank_phase_stats_clear	64	2	12c6a6 1389f6	13ea08 13ea0c
+12542e	diag_option_mirror_update	58	2	1253e4 13959a	
+125468	crank_phase_test_reset	242	3	1247de 1253e4 1253b4	
+12555a	crank_phase_test_conditions	912	1	1247de	13f34c 13f25e 13e65a 13f36c 13f3a2 13f452
+1258ea	crank_phase_acc_add	20	1	1247de	13f204
+1258fe	crank_phase_acc_sub	20	1	1247de	13f3a2
+125912	fan_init	6	1	12c516	125d80
+125918	lamp_coolant_keyon	42	1	12c3ca	11feee
+125942	fan_keyoff_hold	14	1	12c4ac	13820e
+125950	fan_afterrun_flag_clear	4	1	138da6	
+125954	fan_control	814	1	139560	125d2e 125d80 13f25e 13f36c 11feee 13820e
+125c82	lamp_coolant_logic	120	1	1393f4	13f25e 11feee
+125cfa	lamp_coolant_can_flag	52	1	12abaa	13f25e
+125d2e	fan_afterrun_start	82	1	125954	13f36c
+125d80	fan_reset	34	2	125954 125912	11feee
+125da2	os_init_stub_12638e	2	1	12c516	
+125da4	lam_purge_keyon	14	1	12c3ca	12664e
+125db2	lam_purge_keyoff	6	1	12c4ac	12664e
+125db8	lam_purge_init	6	1	12c5e8	12664e
+125dbe	lam_purge_control	1784	1	1394d8	13f290 13eff4 1266f8 1269f0 13f36c 13f11a 12690e 13f5c0 12664e 13e746
+1264b6	lam_purge_adapt_fast	54	1	13932a	12684c 126898
+1264ec	lam_purge_adapt_slow	72	1	139578	13f290 12684c 126898
+126534	lam_purge_learn	282	1	130e64	13f34c 13f290 13f630 13f602 13f394 13f36c
+12664e	lam_purge_reset	170	4	125db2 125dbe 125da4 125db8	1269f0
+1266f8	lam_purge_duty_schedule	340	1	125dbe	13f394 13f5c0
+12684c	lam_purge_conc_adapt	76	2	1264b6 1264ec	13f290 13f394 13f4b2 13f384
+126898	lam_purge_duty_ramp	90	2	1264b6 1264ec	13f290 13f394
+1268f2	lam_purge_pair_split_calc	28	1	12690e	13f630 13f5a8
+12690e	lam_purge_factor	226	1	125dbe	13f34c 1268f2 13f616 13f394 13f25e 13e65a 13f5c0 13f36c
+1269f0	out_pwm0_set_freq_duty	408	2	125dbe 12664e	
+126b88	ign_base_advance_init	10	1	12c516	
+126b92	ign_base_advance_calc	388	1	1393f4	13f590 13f0cc 13f096 13eff4 13f25e 13e69a 13e746
+126d16	ign_rpm_axis_search	18	1	13932a	13f048 13e764
+126d28	os_init_stub_nop	2	1	12c516	
+126d2a	crank_accel_a_reset_hook1	18	1	12c3ca	127a6c
+126d3c	crank_accel_a_reset_hook2	18	1	12c5e8	127a6c
+126d4e	crank_accel_a_calc_e32c	708	1	1391f8	13f3a2 13f394
+127012	crank_accel_a_calc_e32a	734	1	139148	13f204 13f3a2 13f394 127a6c
+1272f0	crank_accel_adapt_ab_nvm_init	418	1	138c8e	13ea8a 13ea72
+127492	crank_accel_a_calc_e334	766	1	1391f8	13f410 13f660 13f204 13f32e 13ea8a 13ea72 13f5a8 13f22e 13f4b2 13f314
+127790	crank_accel_adapt_c_nvm_init	220	1	138c8e	13ea8a 13ea72
+12786c	crank_accel_adapt_e7c8	512	1	1391f8	13f410 13f204 13ea8a 13f5a8 13ea72 13f22e 13f314
+127a6c	crank_accel_a_state_reset	30	3	126d2a 126d3c 127012	
+127a8a	os_init_stub_nop2	2	1	12c516	
+127a8c	crank_accel_b_reset_hook1	6	1	12c3ca	128224
+127a92	crank_accel_b_reset_hook2	6	1	12c5e8	128224
+127a98	crank_accel_adapt_de_nvm_init	638	1	138c8e	13ea8a 13ea72
+127d16	crank_accel_b_calc_e33a	436	1	139148	128224
+127eca	crank_accel_b_calc_e348	420	1	1391f8	13f204 128224
+12806e	crank_accel_adapt_de	438	1	139148	13f290 13f32e 13ea8a 13f394 13ea72 13f4ee 13f4b2
+128224	crank_accel_b_state_reset	42	4	127a8c 127d16 127eca 127a92	
+12824e	start_feature_gate_e009	38	1	12c3ca	
+128274	immo_lamp_driver	154	1	139276	1213a0
+12830e	dtc_scan_init	106	1	12c3ca	
+128378	dtc_scan_publish	76	1	12c516	
+1283c4	fault_react	656	1	13922e	129fce 129fb2 129daa
+128654	crank_output_enable_seq	22	1	1393f4	
+12866a	caseD_0	12	0		
+128676	caseD_1	20	0		
+12868a	caseD_2	20	0		
+12869e	caseD_3	20	0		
+1286b2	caseD_4	20	0		
+1286c6	caseD_5	20	0		
+1286da	caseD_6	22	0		
+1286f0	crank_output_enable_seq_done	6	0		
+1286f6	pwr_hook_12ff0e	10	1	12c5de	138206
+128700	init_engine_sw	192	1	11858e	11e000 1287de 1387c6 12c516 13f25e 129ee4 118216 13ed66 12c5e8
+1287c0	reset_counters_clear	30	1	12c6ca	
+1287de	pwr_state_machine	582	2	128700 139276	13e99c 13eb74 119368 13ebb8 12c3ca 12c712 13eb10 138206 122104 13eb4e 119c7c 11cdcc 13e870 12c4ac 13e8a2 1381f8 13f25e 11a0da 11efa0
+128a24	nvm_write_guard_clear	16	1	1387c6	13eb10
+128a34	nvm_write_guard_check	20	2	138cee 1387c6	13eb3a
+128a48	afterrun_poweroff_check	26	1	139484	13e99c
+128a62	pump_handler_powerdown	12	1	12c516	128b46 11ff4c
+128a6e	pump_handler_powerdown2	26	1	12c4ac	128b46 11ff4c
+128a88	pump_keyon_prime	44	1	12c3ca	128b6a 128b4e 11ff4c
+128ab4	pump_handler_run	38	1	12c5d8	128b46 13e582 128b4e 11ff4c
+128ada	pump_prime_req_latch	16	1	12c69a	
+128aea	main_relay_off_wrap	6	0		128b62
+128af0	pump_relay_logic	86	1	139276	128b46 128b4e 13e582 11ff4c
+128b46	pump_off	8	4	128af0 128ab4 128a6e 128a62	
+128b4e	pump_on_for	20	3	128af0 128ab4 128a88	12abfc
+128b62	main_relay_off	8	1	128aea	11ff68
+128b6a	main_relay_on	8	1	128a88	11ff68
+128b72	stub_empty_128f6a	2	0		
+128b74	ign_transient_reset_wrap1	6	1	12c3ca	1290d6
+128b7a	stub_empty_128f72	2	1	12c4ac	
+128b7c	ign_transient_reset_wrap2	6	1	12c5e8	1290d6
+128b82	antijerk_fault_cnt_clear	26	1	12c6ca	
+128b9c	ign_antijerk_calc	444	1	13932a	13e65a 13f32e 129196 129108 13f25e 11ff94 129daa
+128d58	ign_transient_enable_eval	712	1	139484	13e69a 13e65a 13f468 13f36c 13f25e 129daa
+129020	fuel_corr_e352	130	1	1393f4	13e69a 13e65a 13f616
+1290a2	ign_adv_offset_filter	52	1	139148	13f616
+1290d6	ign_transient_reset	50	2	128b74 128b7c	11ff94
+129108	ign_antijerk_integ_up	142	1	128b9c	13e65a 13f3c0
+129196	ign_antijerk_integ_down	178	1	128b9c	13f22e 13e65a 13f314
+129248	ign_run_state_reset	82	1	12c516	
+12929a	out_p85_enable_on	22	1	12c4ac	
+1292b0	crank_run_reinit	26	1	12c3ca	129a78 129a6a 129b84
+1292ca	crank_run_reinit_outputs	22	1	12c5e8	129a78 129a6a
+1292e0	nvm_fdd2_clear_variant	34	2	138da6 1389f6	
+129302	engine_run_gate	774	1	139276	117ae0 129988 119c7c 117ab8 13e582 1179e4 129b64 121a54 12c712 11a0da 1213a0 12c5d8
+129608	ign_firstsync_crank_adv_latch	36	1	139148	13e65a
+12962c	fuel_cut_logic	804	1	13932a	129a32 13e65a 1299c6 129a6a 129a8a 1299a4 129b84
+129950	out_p85_disable_logic	56	1	1393f4	
+129988	crank_run_rearm	28	1	129302	13e85a 12c5de 12c5e8
+1299a4	fuel_cut_gear_invalid	34	1	12962c	
+1299c6	fuel_cut_closed_throttle	108	1	12962c	
+129a32	fuel_cut_entry_check	56	1	12962c	
+129a6a	fuel_cut_exit	14	3	12962c 1292ca 1292b0	
+129a78	fuel_cut_substate_clear	18	2	1292ca 1292b0	
+129a8a	fuel_fullload_detect	218	1	12962c	13e746 13f096 13f2c2 13f23e
+129b64	crank_restart_permit	32	1	129302	
+129b84	crank_run_inhibit_code	74	2	12962c 1292b0	12abfc 13e582 1213a0
+129bce	dtc_clear_adapt_on_fault	152	2	138da6 12c6ca	
+129c66	dtc2_cycle_maturation	290	1	12c3ca	129ee4
+129d88	knk_window_cal_load	34	1	12c516	
+129daa	dtc2_set_clear_fault	202	24	132638 13143a 1397d2 13198a 13d000 12b048 1396f0 13bffa 11ee2c 12a44e 128d58 13b9a8 12afe2 13c884 1283c4 13cb04 12a98c 13c1a8 12a8be 13bad2 13c744 12f470 128b9c 13bca6	11fcb4 134afc
+129e74	immo_fault_flag_set	32	3	121294 1217d0 121666	11fcb4
+129e94	dtc2_counter_e653_inc	80	1	13bca6	11fcb4 134afc
+129ee4	dtc2_set_clear_fault_simple	158	7	129c66 12a1c8 129fea 1389f6 128700 12f470 1387c6	11fcb4
+129f82	dtc2_counter_e654_inc	48	1	13bffa	11fcb4
+129fb2	dtc2_fault_e66a_set	28	1	1283c4	11fcb4
+129fce	dtc2_fault_e66b_set	28	1	1283c4	11fcb4
+129fea	dtc2_status_rollup	354	1	13951c	129ee4
+12a14c	dtc2_selftest_timer	124	1	139148	13f394 13f290
+12a1c8	cks_report_callback	156	0		129ee4
+12a264	extmod_config_load	254	1	12c516	12ac70
+12a362	extmod_enable	90	1	12c3ca	11aaae 12ac70
+12a3bc	extmod_activate	56	1	12c4ac	11aaae 13820e
+12a3f4	extmod_timer_preset	18	1	12c5e8	
+12a406	extmod_reset_variant	72	2	138da6 12c6ca	11aaae
+12a44e	extmod_frame_decode_a	494	1	13932a	11aaae 12ad08 134d40 129daa
+12a63c	extmod_fault_mask_lookup	30	0		
+12a65a	extmod_duty_calc	290	1	139484	13f630 13f096 13eff4 13ed74 13e746 13f394 13f0cc
+12a77c	extmod_fault_debounce	306	1	1394fc	
+12a8ae	extmod_timer_decrement	16	1	139276	13f36c
+12a8be	net_immo_presence_eval	124	1	13932a	129daa
+12a93a	cond_speed_rpm_window	44	1	1393f4	
+12a966	immo_input_status_update	38	1	1394fc	13e23a
+12a98c	vss_network_speed	224	1	1394ba	13c5aa 129daa
+12aa6c	diag_ecu_reset_service	282	1	11b6a6	13e7fe 1186ca 119368 119c7c
+12ab86	diag_comm_mode_select	36	1	11b9ca	
+12abaa	inst_signals_update	76	1	11ba26	12feb2 125cfa 12af8a
+12abf6	diag_tick_wrap_13d7e8	6	1	11bae2	13e40a
+12abfc	immo_auth_complete_query	18	3	13e5a2 129b84 128b4e	
+12ac0e	tmr_e0f4_dec	16	1	1394fc	
+12ac1e	os_shutdown_sequencer	82	1	13959a	13820e
+12ac70	net_diag_state_reset	152	2	12a264 12a362	
+12ad08	cond_fd24_4_eval	60	1	12a44e	
+12ad44	adc_convert_desc	272	10	11ee2c 13143a 1397d2 13198a 13b8c4 13c272 13bad2 13bca6 1396f0 13bffa	13f0b2 13f048 13f26c
+12ae54	out_fuel_consumption_pulse_32ms	78	1	139484	
+12aea2	inst_fuel_rate_calc	168	1	13951c	13f616 13f642 13f502
+12af4a	fuel_consumption_accumulate	64	1	139148	
+12af8a	out_fuel_count_update	78	1	12abaa	13f290
+12afd8	ign_altin_apply_118bae	10	1	12c516	118c66
+12afe2	ign_altmap_input_reset	86	1	12c3ca	129daa
+12b038	ign_altmap_latch_clear	6	1	138da6	
+12b03e	ign_altin_apply_13dba6	10	1	12c4ac	13e7c8
+12b048	adc_ch12_threshold_input	628	1	139276	13f25e 117f66 129daa
+12b2bc	out_dash_gauge_pwm_update	400	1	13932a	13f34c 118c66 13e782
+12b44c	ign_crank_mode_init	100	1	12c5e8	12b9fe 12b9b2 132584
+12b4b0	ign_blend_state_reset	14	1	12c3ca	
+12b4be	ign_final_advance	422	1	139148	13f2e4 12b9b2 12b6aa
+12b664	ign_crank_adv_refresh	36	1	13956a	12b9b2 132584
+12b688	lib_mask_select_fdfb	34	0		
+12b6aa	ign_mode_advance_sum	776	1	12b4be	12bb72 12c034 13eff4 13f204 13f25e 13ed74 12e1f6 13e746 13f36c 13f0cc 132584
+12b9b2	out_ign_load_isr_vars	76	3	12b4be 12b44c 12b664	
+12b9fe	dwell_calc	324	2	12b44c 1393f4	13e69a 13f630 13f616 13f096 13f048 13f394 13f36c
+12bb42	ign_evt_timer_dec	14	1	139148	
+12bb50	ign_idlecorr_reset_b	6	1	12c5e8	12bb5c
+12bb56	ign_idlecorr_reset_a	6	1	12c3ca	12bb5c
+12bb5c	ign_idlecorr_state_reset	8	2	12bb56 12bb50	
+12bb64	ign_antijerk_flags_reset	14	1	12c5e8	
+12bb72	ign_antijerk_idle_corr	1218	1	12b6aa	13f616 13f630 13eff4 13f5d2 13e65a 13e746 13f4ee 13f0cc 13f32e
+12c034	ign_antijerk_filt_reset	10	1	12b6aa	
+12c03e	os_overrun_dashpot_eval	168	1	1393f4	13f34c
+12c0e6	ign_retard_evt_reset	16	1	12c5e8	
+12c0f6	ign_retard_terms_calc	724	1	139148	13f36c 13f096 13f25e 13e65a 13e746
+12c3ca	os_worker_list_a	226	1	1287de	13c43c 12cd1a 134232 13d3c4 134928 13851a 139a4a 129c66 12bb56 12a362 12824e 11efce 12e9a6 125da4 139624 121666 131416 137ee2 13d356 13b96c 138e06 1292b0 13cb74 136000 12b4b0 13b51a 135d10 12da78 13a2aa 1253e4 136560 135976 1337ae 13dbe6 1326ae 13c172 121fe2 13ccc4 12df5a 1330dc 13001a 12e48e 137196 125918 127a8c 12830e 11f10c 131f8e 12c71c 128b74 126d2a 128a88 11e056 12afe2 12fe8e
+12c4ac	os_worker_list_b	106	1	1287de	125db2 128b7a 13b534 13dcca 12cd20 13d35c 13c492 134964 121ff4 121834 12929a 128a6e 138e32 13827a 12a3bc 137ee8 12e4a8 137584 1330e2 125942 13a2ce 12c742 12b03e 130020 1326b4 132988
+12c516	init_modules_list1	194	1	128700	13d8ae 13b51e 13c35a 12e992 137560 11fc08 139a1c 125da2 13adb4 139dd4 131f82 129d88 12afd8 128a62 13a20a 1395e4 12f8e6 13c16c 13491a 11ef6c 125912 137eee 128378 126b88 1330d6 13b8c4 12186a 12da86 11e03e 1381ec 12cd26 131036 1326ba 13d362 13cd68 131946 129248 12a264 126d28 127a8a 131414 11f10a 13cb6e 13826a 12c74c 138518 130000 13c3dc
+12c5d8	os_wrap_128eac	6	1	129302	128ab4
+12c5de	os_wrap_128ada_1377ac	10	1	129988	1286f6 13828a
+12c5e8	init_modules_list2	178	2	129988 128700	11f118 12df60 128b7c 12f7ba 139dd6 12bb50 1253b4 131f88 13d364 1323ce 137ef4 13c3f8 136556 13c178 13b966 12a3f4 130002 135ffa 11e076 139a50 125db8 137190 13a20c 137668 12bb64 126d3c 12cd34 12e458 1337a8 138520 12c0e6 127a92 13757e 1292ca 12b44c 1326c0 138296 1395ee 135d0a 131948 135970 12e9ac 13adb6 13cb7a
+12c69a	os_wrap_128ed2	12	3	1387c6 138bde 138d50	128ada
+12c6a6	os_dispatch_group_a	36	3	138d7a 138bde 138d50	12df66 1253ee 13d3a6 13da14 121f22 13dbb4
+12c6ca	os_dispatch_group_b	72	4	138d7a 138c16 138bde 138d50	13652a 1217d0 135ce0 128b82 133784 11fc2a 135fd6 12a406 129bce 1287c0 13486a
+12c712	os_wrap_12204a	10	3	1287de 129302 121e5a	12f828 12184e
+12c71c	idle_worker_a	38	1	12c3ca	13820e 12cd0e
+12c742	idle_worker_b	10	1	12c4ac	13820e
+12c74c	idle_init	38	1	12c516	12da78 12cd0e 12caf2
+12c772	idle_step_cnt_reset	38	1	138c64	118daa
+12c798	idle_step_state_machine	188	1	1393f4	
+12c854	caseD_0	58	0		12ccc4 12caf2
+12c88e	caseD_1	56	0		12ccd0 13f36c 12caf2 12cd04
+12c8c6	caseD_2	118	0		13820e 12dcfc 12caf2
+12c93c	caseD_3	396	0		12ccd0 12ccea 1213a0 12ccc4 12cd04 12caf2
+12cac8	caseD_4	42	0		12caf2
+12caf2	idle_actuator_cmd	466	6	12c854 12cac8 12c8c6 12c74c 12c93c 12c88e	13f394 13f25e 13f290
+12ccc4	idle_diag_set_50	12	2	12c854 12c93c	
+12ccd0	idle_diag_set_20	26	2	12c93c 12c88e	
+12ccea	idle_diag_set_60	26	1	12c93c	
+12cd04	idle_diag_set_70	10	2	12c93c 12c88e	
+12cd0e	idle_step_reset_common	12	2	12c71c 12c74c	
+12cd1a	idle_wrap_12de1c_a	6	1	12c3ca	12da36
+12cd20	idle_wrap_12de1c_b	6	1	12c4ac	12da36
+12cd26	idle_init_12de1c	14	1	12c516	12da36
+12cd34	idle_reset_12de1c	6	1	12c5e8	12da36
+12cd3a	idle_adapt_nv_save	64	1	138c64	13ea8a
+12cd7a	idle_air_closed_loop	46	5	12da94 12deae 12dd78 12de86 12dec4	
+12cda8	caseD_0	524	0		13f616 13f394 13f26c 13e65a 13f602 13f290
+12cfb4	caseD_1	18	0		13f290
+12cfc6	caseD_2	104	0		13f290
+12d02e	caseD_3	190	0		13e65a 13f384 12d9fe 13f290
+12d0ec	caseD_4	74	0		13f384 12d9fe
+12d136	caseD_5	88	0		13e65a 13f290
+12d18e	idle_air_feedforward	558	1	12da94	13f36c 13f096 13f394 13efa4 13f25e 13f26c 13e65a 13f4ee 137b70 13f290
+12d3bc	idle_air_dashpot	216	4	12deae 12dd78 12de86 12dec4	13f3c0 13f5d2 13f384 13f32e 13f204
+12d494	idle_air_start	146	1	12dd78	13f23e 13f2e4 13f25e 13e65a 13f4ee
+12d526	idle_air_offidle	512	1	139484	13f5a8 13f096 13efa4 13f25e 13e65a 12da58
+12d726	idle_air_ac_ramp	346	1	139578	13f384 13e65a 13f394 13f616 13f290
+12d880	idle_adaptation	296	1	1395d6	13f384 13f410 13f32e 13f5d2 13ea8a 13f26c 13f204 13f602
+12d9a8	idle_air_stall_reset	80	1	12da94	13e65a 13f290
+12d9f8	idle_air_start_clear	6	1	12da94	
+12d9fe	idle_ac_flag_clear	10	3	12da94 12d0ec 12d02e	
+12da08	idle_in_band_query	46	1	12da94	13f384
+12da36	idle_pi_terms_reset	34	4	12cd26 12cd20 12cd1a 12cd34	
+12da58	idle_rpm_over_target_x2	32	1	12d526	13f36c 13f25e
+12da78	idle_disable	14	2	12c74c 12c3ca	12dcfc 12dd54
+12da86	idle_disable_2	14	1	12c516	12dcfc 12dd54
+12da94	idle_control	522	1	1393f4	13f23e 12dcfc 12da08 12dd78 13296c 12cd7a 12d9f8 13f25e 12d9fe 12d9a8 12deda 12de86 12dd92 12d18e
+12dc9e	idle_fast_governor	94	1	1394ba	13f23e 13f2e4
+12dcfc	idle_air_default_calc	88	4	12da94 12da78 12da86 12c8c6	13f096 13efa4 13f25e 13e65a 13f4ee
+12dd54	idle_pi_disable	36	2	12da78 12da86	
+12dd78	idle_offidle_outputs	26	1	12da94	1327f2 12deda 12cd7a 12d3bc 12d494
+12dd92	idle_closed_loop_state	244	1	12da94	12de86 12dec4 12deae
+12de86	idle_cl_enter_outputs	40	2	12da94 12dd92	1327f2 12deda 12cd7a 12d3bc
+12deae	idle_cl_outputs_a	22	1	12dd92	1327f2 12deda 12cd7a 12d3bc
+12dec4	idle_cl_outputs_b	22	1	12dd92	1327f2 12deda 12cd7a 12d3bc
+12deda	idle_air_command	128	5	12da94 12dd78 12de86 12dec4 12deae	13efa4 13f36c 13f26c 13f204 13f290 13f0b2
+12df5a	idle_target_rpm_call	6	1	12c3ca	12df74
+12df60	idle_target_rpm_call2	6	1	12c5e8	12df74
+12df66	idle_batt_adapt_reset	14	2	138c64 12c6a6	
+12df74	idle_target_rpm	642	3	13951c 12df5a 12df60	13f25e 13f36c 13e65a 137dea
+12e1f6	ign_idle_advance_calc	214	1	12b6aa	13f096 137d40 13efa4 13f36c 13e65a
+12e2cc	idle_batt_adapt_step	124	0		13f36c
+12e348	idle_batt_adapt_clamp	24	1	13959a	13f36c
+12e360	inj_prime_publish	48	3	13a2aa 13a20c 13a2d6	117f00
+12e390	inj_load_isr_vars	200	2	13a41c 13a2d6	
+12e458	inj_clear_pulses	54	1	12c5e8	117e76
+12e48e	inj_output_test_apply	26	1	12c3ca	12e51a 13e582
+12e4a8	inj_force_off_wrap	6	1	12c4ac	12e502
+12e4ae	inj_fire_async_pulse	72	1	13a648	
+12e4f6	inj_force_off_wrap2	6	2	13dbe6 13e5a2	12e502
+12e4fc	inj_release_wrap	6	2	13dbe6 13e5a2	12e51a
+12e502	inj_outputs_force_off	24	2	12e4a8 12e4f6	117f00
+12e51a	inj_outputs_release	12	2	12e4fc 12e48e	
+12e526	knk_eval_cylinder	1132	1	1391ee	13f23e 13f32e 13f3c0 13f5e6 12eb74 12f470 13f5c0 13f290 13f25e 13e65a 13f34c 12eed2 13f4ee 13f394 13f616 118c8c
+12e992	knk_adapt_store_wrap	20	1	12c516	12f8e6 12f69a
+12e9a6	knk_adapt_store_wrap2	6	1	12c3ca	12f69a
+12e9ac	knk_full_reset	274	1	12c5e8	12f444 12ee72 118c8c
+12eabe	knk_adapt_reset	92	1	138cac	13ea72 12ee72 12f940
+12eb1a	knk_adapt_clamp_store	90	1	139578	13ea72
+12eb74	knk_chip_param_calc	248	1	12e526	13f23e 13e65a
+12ec6c	caseD_0	82	0		
+12ecbe	caseD_1	48	0		
+12ecee	caseD_2	46	0		
+12ed1c	caseD_3	30	0		
+12ed3a	caseD_4	310	0		13f23e 13f2e4 13e746 13f0cc 13f290 13eff4
+12ee72	knk_reset	52	2	12e9ac 12eabe	
+12eea6	knk_recovery_delay_set	44	1	12eed2	
+12eed2	knk_retard_control	1394	1	12e526	13ea72 12f444 13efa4 13f36c 13f25e 13f0cc 12f976 12f6f4 13eff4 13f290 12eea6
+12f444	knk_adapt_multicyl_flag	44	2	12e9ac 12eed2	
+12f470	knk_sensor_diag	554	1	12e526	13f23e 13f616 129ee4 13f25e 13e65a 129daa 13efa4 13f0b2
+12f69a	lam_rear_adapt_save	90	2	12e992 12e9a6	13ea72
+12f6f4	knk_oct_adapt_update	176	1	12eed2	12fe2e 12fd24 12fdcc 12f9dc 12fa5c 12fb92 12fcd0 12f990 12fe62 13efa4 13f0b2
+12f7a4	knk_oct_adapt_publish	22	5	12f940 12f8e6 1391ee 12f7ba 12f828	
+12f7ba	knk_oct_adapt_reset	110	1	12c5e8	12f7a4 13efa4 13f0b2
+12f828	knk_oct_adapt_keyon	190	1	12c712	13f25e 12f7a4 13f496
+12f8e6	knk_oct_adapt_init	90	2	12c516 12e992	12f7a4 13efa4 13f0b2
+12f940	knk_oct_adapt_clear	54	1	12eabe	12f7a4
+12f976	knk_oct_map_lookup	26	2	12fdcc 12eed2	13e746 13f0cc 13eff4
+12f990	knk_oct_cell_select	76	1	12f6f4	13f1ce 13f1a8
+12f9dc	knk_oct_cyl_recover	128	1	12f6f4	13f096 13f25e 13efa4 13f0b2
+12fa5c	knk_oct_cyl_learn	310	1	12f6f4	13f23e 13f096 13f2e4 13f36c 13f0cc 13efa4 13eff4 13f0b2
+12fb92	knk_oct_cyl_restore	318	1	12f6f4	13f23e 13f2e4
+12fcd0	knk_oct_global_steps	84	1	12f6f4	13efa4 13f0b2
+12fd24	knk_oct_global_update	168	1	12f6f4	13f394 13efa4 13f290 13f0b2
+12fdcc	knk_oct_global_factor	98	1	12f6f4	13ed94 12f976 13f26c 13ed74 13f32e
+12fe2e	knk_oct_global_limit	52	1	12f6f4	13f0cc 13efa4 13eff4
+12fe62	knk_oct_mean_calc	44	1	12f6f4	13f290
+12fe8e	mil_lamp_timer_arm	18	1	12c3ca	
+12fea0	mil_lamp_output_gate	18	1	13951c	12fefc
+12feb2	mil_lamp_state_calc	74	1	12abaa	
+12fefc	mil_lamp_output	170	1	12fea0	
+12ffa6	out_stage_fdb0_3	28	2	138526 1387ac	
+12ffc2	out_stage_fdb0_2	28	2	13c35a 13c390	
+12ffde	hw_init_os_tick_cc26	24	1	11858e	
+12fff6	os_stub_ret_a	2	0		
+12fff8	stub_ret0_12fff8	4	0		
+130000	stub_ret_130000	2	1	12c516	
+130002	lam_reset_with_timer	24	1	12c5e8	1305ec
+13001a	lam_reset_wrap_13001a	6	1	12c3ca	1305ec
+130020	lam_reset_wrap_130020	6	1	12c4ac	1305ec
+130026	lam_state_machine	256	1	139484	13f36c 13062a 13f4ee 13090a 130812
+130108	caseD_0	46	0		13efa4 13f0b2
+130136	caseD_1	74	0		
+130180	caseD_2	56	0		
+1301b8	caseD_3	70	0		130718
+1301fe	caseD_4	96	0		
+13027c	caseD_0	6	0		
+130282	caseD_1	12	0		
+13028e	caseD_2	70	0		13f602 13f290
+1302d4	caseD_3	10	0		
+1302de	caseD_4	6	0		
+1302e4	lam_controller	458	1	13932a	130f7e 130718 13094c 130b0e 130bc4 130d80 1308c2 130ca6
+1304ae	lam_mean_update	290	1	139148	13f2a0 13ed74
+1305d0	lam_cl_wait_dec	28	1	139578	13f394
+1305ec	lam_reset	62	3	130002 130020 13001a	
+13062a	lam_calc_ol_target	238	1	130026	13e746 13f526 13f096 13f290
+130718	lam_cl_start	68	2	1302e4 1301b8	
+13075c	lam_calc_pjump	182	4	13094c 130d80 1308c2 130ca6	13f23e 13e65a
+130812	lam_fullload_delay	176	1	130026	13e65a
+1308c2	lam_on_switch_simple	72	1	1302e4	13075c 131002 13f26c
+13090a	lam_overrun_check	66	1	130026	13f25e
+13094c	lam_on_switch	450	1	1302e4	13075c 13f22e 13e65a 131002 13f204 13f26c 13f290 13f384
+130b0e	lam_integrate	182	1	1302e4	13f34c 131002 13f26c 130e64 13f290
+130bc4	lam_forced_excursion	226	1	1302e4	13e65a 13f394 131002 13f204 13f290
+130ca6	lam_on_switch_avg	218	1	1302e4	13075c 13f394 131002 13f204 13f290 13f384
+130d80	lam_forced_excursion_end	228	1	1302e4	13075c 131002 13f290
+130e64	lam_calc_int_step	282	1	130b0e	13f1f8 13e65a 13f1a8 126534
+130f7e	lam_test_enable	132	1	1302e4	
+131002	lam_clamp	52	6	13094c 130bc4 1308c2 130d80 130ca6 130b0e	
+131036	lam_rear_reset	28	1	12c516	1313d4
+131052	lam_rear_control	544	1	1394d8	1313d4 13f3c0 13ed74 13137c 13e69a
+131272	lam_rear_learn	244	1	139578	13f34c 13f3c0 13f204
+131366	lam_rear_delay_dec	22	1	139148	
+13137c	lam_rear_enable	88	1	131052	
+1313d4	lam_rear_delay_set	64	2	131036 131052	13f0b2 13efa4
+131414	lam_init_stub1	2	1	12c516	
+131416	lam_poweron_reset_flags	36	1	12c3ca	
+13143a	lam_read_sensors	1226	1	13932a	13ed94 129daa 12ad44 13f290
+131904	lam_o2_down_slew_filt	66	1	1394ba	13f410 13f32e 13f26c
+131946	lam_init_stub2	2	1	12c516	
+131948	lam_heater_reset_both	66	1	12c5e8	11ff96 131d6c 11ffb2
+13198a	lam_heater_control	916	1	139276	11ff96 131d34 131d6c 13f0b2 13edfa 129daa 12ad44 13f616 131d80 13f25e 131ece 13f36c 11ffb2 13e65a 13efa4
+131d1e	lam_heater2_delay_tick	22	1	139148	
+131d34	lam_heater1_reset	56	1	13198a	
+131d6c	lam_heater2_reset	20	2	131948 13198a	
+131d80	lam_heater1	334	1	13198a	13f25e 13f36c 13f290
+131ece	lam_heater2	180	1	13198a	13f25e 13f290
+131f82	load_init_capture_state	6	1	12c516	
+131f88	load_model_reset_thunk1	6	1	12c5e8	1323a4
+131f8e	load_model_reset_thunk2	6	1	12c3ca	1323a4
+131f94	load_transient_model	744	1	13932a	13f616 13f4b2 13f48e 13f36c 132368 13f0b2 13e65a 13efa4 13f4ee 13f26c 13f290
+13227c	load_pred_filt	214	1	139148	13f616 132368 13e65a
+132352	load_pred_map_cmp	22	1	139484	
+132368	load_pred_map	60	2	13227c 131f94	13e65a 13f4c6
+1323a4	load_model_reset	42	2	131f8e 131f88	
+1323ce	crank_stop_handler	82	1	12c5e8	132638 1325ea 13e65a
+132420	crank_calc_rpm	284	1	139148	13f384
+13253c	crank_rpm_filt	72	1	1394ba	13f616 13e65a
+132584	ign_crank_advance_calc	102	3	12b6aa 12b664 12b44c	13e65a
+1325ea	crank_rpm_substitute	78	2	13956a 1323ce	13e65a
+132638	crank_stall_update	118	2	1323ce 1394ee	129daa
+1326ae	crank_sync_reset_thunk1	6	1	12c3ca	132972
+1326b4	crank_sync_reset_thunk2	6	1	12c4ac	132972
+1326ba	crank_sync_reset_thunk3	6	1	12c516	132972
+1326c0	idle_decel_reset_entry	6	1	12c5e8	132972
+1326c6	idle_calc_crank_accel	300	1	139148	13f616 13f25e 13f3c0 13f32e 13f4ee
+1327f2	idle_calc_decel_airboost	216	4	12de86 12dec4 12deae 12dd78	13e65a 13f3c0
+1328ca	idle_update_decel_counter	162	1	1394ba	13e65a 13f23e 13f2c2 13f2e4
+13296c	idle_clear_decel_airboost	6	1	12da94	
+132972	idle_decel_reset	22	4	1326ae 1326ba 1326c0 1326b4	
+132988	diag_act_check_abort	20	1	12c4ac	132b66
+13299c	diag_act_runner	458	1	13932a	13e7da 132fb8 132cb8 13e7e6 13e7ce 132d46 132fca 132fa6 132dd4 132b66
+132b66	diag_act_stop	86	4	132c84 132988 121fb6 13299c	13e7e0 133088 133034 13e7d4 13820e 132e56
+132bbc	diag_act_get_active	8	1	121fb6	
+132bc4	diag_act_validate_descriptor	78	1	122fd6	
+132c12	diag_act_start	114	1	122fd6	13e7e6 13820e
+132c84	diag_act_stop_byid	30	1	122fd6	132b66
+132ca2	diag_act_query	22	1	122fd6	
+132cb8	diag_act_force_on	22	1	13299c	
+132cce	diag_act_force_on_ch0	10	0		
+132cd8	diag_act_force_on_ch1	10	0		
+132ce2	diag_act_force_on_ch2	10	0		
+132cec	diag_act_force_on_ch3	10	0		
+132cf6	diag_act_force_on_ch4	10	0		
+132d00	diag_act_force_on_ch5	10	0		
+132d0a	diag_act_force_on_ch6	10	0		
+132d14	diag_act_force_on_ch7	10	0		
+132d1e	diag_act_force_on_ch8	10	0		
+132d28	diag_act_force_on_ch9	10	0		
+132d32	diag_act_force_on_ch10	10	0		
+132d3c	diag_act_force_on_ch11	10	0		
+132d46	diag_act_force_off	24	1	13299c	
+132dd4	diag_act_save_state	22	1	13299c	
+132dea	diag_act_save_ch0	8	0		
+132df2	diag_act_save_ch1	8	0		
+132dfa	diag_act_save_ch2	8	0		
+132e02	diag_act_save_ch3	8	0		
+132e0a	diag_act_save_ch4	8	0		
+132e12	diag_act_save_ch5	8	0		
+132e1a	diag_act_save_ch6	8	0		
+132e22	diag_act_save_ch7	8	0		
+132e2a	diag_act_save_ch8	12	0		
+132e36	diag_act_save_ch9	12	0		
+132e42	diag_act_save_ch10	8	0		
+132e4a	diag_act_save_ch11	12	0		
+132e56	diag_act_restore	26	1	132b66	
+132fa6	diag_act_off_class2	18	1	13299c	
+132fb8	diag_act_on_class2	18	1	13299c	
+132fca	diag_act_start_class2	106	1	13299c	139d22 13f290
+133034	diag_act_restore_class2_a	84	1	132b66	
+133088	diag_act_restore_class2_b	78	1	132b66	
+1330d6	dtc_clear_heal_timer	6	1	12c516	
+1330dc	dtc_monitor_init_entry	6	1	12c3ca	1336d2
+1330e2	dtc_clear_fd74_bit3	4	1	12c4ac	
+1330e6	dtc_sensor_monitor_task	950	1	13932a	13365e 13363c 1335d0 1334f6 133530
+13349c	dtc_decrement_debounce	90	1	139578	13f394
+1334f6	dtc_find_highest_prio	58	1	1330e6	
+133530	dtc_confirm_fault	160	1	1330e6	
+1335d0	dtc_clear_fault	108	1	1330e6	13ed60
+13363c	dtc_find_first_confirmed	34	1	1330e6	
+13365e	dtc_reload_debounce	116	1	1330e6	
+1336d2	dtc_monitor_init	178	1	1330dc	
+133784	dtc_catmon_clear_result	36	2	12c6ca 138cbe	
+1337a8	diag_catmon_reset_entry_a	6	1	12c5e8	133e3e
+1337ae	diag_catmon_reset_entry_b	6	1	12c3ca	133e3e
+1337b4	diag_catmon_task	1674	1	13932a	13f26c 13f34c 13420c 134110 1341a2 133eca 133e9e 134154 13f630 13f290 13f36c 134afc 13f25e 13f394 13e65a 133e3e 133fa4
+133e3e	diag_catmon_reset	96	3	1337a8 1337b4 1337ae	
+133e9e	diag_catmon_capture_lambda_ref	44	1	1337b4	
+133eca	diag_steadystate_window_a	218	1	1337b4	13f34c 1340ba
+133fa4	diag_steadystate_window_b	278	1	1337b4	13f36c 13f34c 13f25e 1340ba
+1340ba	diag_monitor_master_gate	86	2	133eca 133fa4	134742
+134110	diag_slew_value_track	68	1	1337b4	13420c 13f394 13f290
+134154	diag_slew_target_update	78	1	1337b4	13420c 13f394 13f290
+1341a2	diag_slew_lambda_sync	106	1	1337b4	
+13420c	diag_scale_helper	36	3	134110 1337b4 134154	13f5c0
+134230	diag_nop_stub	2	0		
+134232	diag_clear_sensor_window	10	1	12c3ca	134762
+13423c	diag_model_load	402	1	1393f4	13f26c 13f616
+1343ce	diag_model_exh_temp	230	1	13959a	13f616 13e65a 13f36c 13e746 13eff4 13f0cc
+1344b4	diag_o2_down_filt1	46	1	13932a	13f616
+1344e2	diag_o2_down_filt2	46	1	1394ba	13f616
+134510	diag_lambda_dev_filt	58	1	13932a	13f26c 13f616
+13454a	diag_map_filt	42	1	13932a	13f616
+134574	diag_sensor_fault_debounce	448	1	139276	1347a0 13482c 134842
+134734	diag_fast_latch_update	14	1	1391f8	1347a0 13482c
+134742	diag_conditions_ok	32	4	1340ba 1373f4 135c16 1364fa	
+134762	diag_monitor_counters_reset	62	1	134232	
+1347a0	diag_dualrate_latch	140	2	134734 134574	
+13482c	diag_sample_bits	22	2	134734 134574	
+134842	diag_debounce_counter	40	1	134574	
+13486a	dtc_build_active_list	176	2	12c6ca 138cbe	13566c
+13491a	diag_set_warmup_init	14	1	12c516	
+134928	dtc_set_status	60	1	12c3ca	134d40
+134964	dtc_monitor	348	1	12c4ac	1357f8 1350b2 135160 1354d8 13533c
+134ac0	diag_warmup_latch	60	1	13951c	13f25e
+134afc	dtc_report_fault	580	9	135994 135d16 129e94 136006 13656a 136e3a 129daa 1337b4 13719c	13573e 1350b2 135160 13f25e 13533c
+134d40	dtc_update_mil	62	3	134928 12a44e 13533c	
+134d7e	dtc_count_stored	204	1	123a52	1356aa 13f25e
+134e4a	dtc_read_stored_list	302	1	123f08	1356aa 13f25e
+134f78	dtc_pending_read_list	144	1	124158	
+135008	dtc_mil_distance_counter	170	1	13959a	
+1350b2	dtc_debounce	174	2	134964 134afc	
+135160	dtc_check_enable_cond	476	2	134964 134afc	
+13533c	dtc_confirm	412	2	134964 134afc	11fcb4 13559c 134d40
+1354d8	dtc_update_status	196	1	134964	13565c
+13559c	dtc_freeze_frame_capture_2	192	1	13533c	1356aa 1239be
+13565c	dtc_freeze_frame_clear_if_match	16	1	1354d8	13566c
+13566c	dtc_freeze_frame_reset	62	2	13486a 13565c	
+1356aa	dtc_get_code	148	4	134e4a 13573e 13559c 134d7e	
+13573e	dtc_pending_add	186	1	134afc	1356aa
+1357f8	dtc_pending_prune	176	1	134964	1358a8
+1358a8	dtc_pending_monitor_passed	198	1	1357f8	
+13596e	diag_nop_135162	2	0		
+135970	diag_mon_a_reset_alias1	6	1	12c5e8	13597c
+135976	diag_mon_a_reset_alias2	6	1	12c3ca	13597c
+13597c	diag_mon_a_reset	24	3	135994 135976 135970	
+135994	diag_mon_a_run	622	1	139484	13597c 13efa4 13f384 135c16 13f36c 135c5e 134afc 13f0b2
+135c02	diag_mon_a_timer_dec	20	1	13932a	13f36c
+135c16	diag_mon_a_enable_cond	72	1	135994	134742
+135c5e	diag_steady_state_detect	130	1	135994	13f384
+135ce0	diag_clr_fdd4_b5_on_event	40	2	12c6ca 138cbe	
+135d08	diag_nop_1354e8	2	0		
+135d0a	lam_adapt_reset_alias1	6	1	12c5e8	135f86
+135d10	lam_adapt_reset_alias2	6	1	12c3ca	135f86
+135d16	lam_adapt_run	624	1	13932a	135f86 135fa4 134afc
+135f86	lam_adapt_reset_2	30	3	135d16 135d0a 135d10	
+135fa4	lam_adapt_enable_cond	50	1	135d16	
+135fd6	diag_clr_fdd4_b6_on_event	36	2	12c6ca 138cbe	
+135ffa	diag_mon_c_reset_alias1	6	1	12c5e8	136256
+136000	diag_mon_c_reset_alias2	6	1	12c3ca	136256
+136006	diag_mon_c_run	592	1	13932a	13e65a 13628c 136400 136256 134afc 13f25e 13f34c
+136256	diag_mon_c_reset	54	3	136000 136006 135ffa	
+13628c	diag_mon_c_enable_cond	372	1	136006	1364fa 13f048 13f36c 13f34c 13f25e 13f096
+136400	diag_mon_c_accumulate	250	1	136006	13f5a8 13f290
+1364fa	diag_mon_c_precond	48	1	13628c	134742
+13652a	diag_clr_fdd4_mon_d_on_event	44	2	138cbe 12c6ca	
+136556	diag_mon_d_reset_alias1	10	1	12c5e8	136f4e 136e3a
+136560	diag_mon_d_reset_alias2	10	1	12c3ca	136f4e 136e3a
+13656a	diag_mon_d_run	2046	1	1391f8	137178 136e3a 13e746 13eff4 136d7e 134afc 136ec2 13f096 13f590 13f0cc 136f90 13e69a 13f290 13f394 13efa4
+136d68	diag_copy_fdd4_fdd2_to_fd76	22	1	1394fc	
+136d7e	diag_mon_d_enable_cond	188	1	13656a	13e65a 13f25e
+136e3a	diag_mon_d_reset	136	3	136560 136556 13656a	134afc
+136ec2	diag_misfire_percyl_ratio	140	1	13656a	13f590
+136f4e	diag_mon_d_reset_history	66	2	136560 136556	
+136f90	diag_mon_d_compute	488	1	13656a	13f11a 13f384 13eff4 13f204 13f410 13f34c 13efa4 13f3a2 13f096
+137178	diag_misfire_m06_count_reset	24	1	13656a	
+137190	diag_mon_e_reset_alias1	6	1	12c5e8	1372b4
+137196	diag_mon_e_reset_alias2	6	1	12c3ca	1372b4
+13719c	diag_mon_e_run	280	1	13932a	1372dc 134afc 1372b4 1372d0 137422 13736c
+1372b4	diag_mon_e_reset	28	3	137190 137196 13719c	
+1372d0	diag_mon_e_restart	12	1	13719c	
+1372dc	diag_mon_e_enable_cond_strict	144	1	13719c	1373f4 13f34c
+13736c	diag_mon_e_enable_cond	136	1	13719c	1373f4 13f34c
+1373f4	inj_seq_gate_fd44_8	46	2	1372dc 13736c	134742
+137422	inj_seq_enr_monitor	114	1	13719c	13f26c 13e65a 13f290 13f630
+137494	inj_seq_phase_task7	204	1	13932a	13ed60 1375e2 13758a
+137560	inj_seq_init_a	30	1	12c516	
+13757e	inj_seq_init_b	6	1	12c5e8	137656
+137584	inj_seq_init_c	6	1	12c4ac	137656
+13758a	inj_seq_substep1	88	1	137494	
+1375e2	inj_seq_substep2	116	1	137494	
+137656	inj_seq_clear_e4d8	18	2	137584 13757e	
+137668	fuel_start_reset	58	1	12c5e8	137ed2
+1376a2	ign_afterstart_weight_update	736	1	139148	13f290 13f36c 13f25e
+137982	fuel_start_classify	494	1	13951c	137ed2 13f1a8 13f1f8
+137b70	fuel_afterstart_idle_air	464	1	12d18e	13e65a
+137d40	fuel_afterstart_idle_spark	170	1	12e1f6	13e65a
+137dea	fuel_afterstart_idle_term	232	1	12df74	13e65a
+137ed2	fuel_start_flags_clear	16	2	137982 137668	
+137ee2	cool_sm_init_a	6	1	12c3ca	1381d6
+137ee8	cool_sm_init_b	6	1	12c4ac	1381d6
+137eee	cool_sm_init_c	6	1	12c516	1381d6
+137ef4	cool_sm_init_d	6	1	12c5e8	1381d6
+137efa	cool_sm_clear_fdd4_12	4	1	138da6	
+137efe	cool_output_ramp_sm	698	1	1393f4	13e65a 13f36c
+1381b8	lib_cyl_portmask_const	30	0		
+1381d6	cool_sm_reset	22	4	137ee8 137eee 137ee2 137ef4	
+1381ec	pwr_relay_mode_init	12	1	12c516	1381f8
+1381f8	out_main_relay_hold	14	2	1287de 1381ec	11ffd8
+138206	pwr_relay_mode_set	8	2	1287de 1286f6	
+13820e	diag_event_counter_bump	92	21	121fce 12c742 13833a 12c71c 13dd06 121fd8 125954 121834 13827a 12c8c6 13dbe6 1211c4 13b534 121fe2 132b66 12a3bc 125942 13b542 13dcca 12ac1e 132c12	13f25e 13f36c
+13826a	restart_coolant_capture_deferred	16	1	12c516	
+13827a	restart_counter_init	16	1	12c4ac	13820e
+13828a	restart_mode_select	12	1	12c5de	
+138296	restart_factor_arm	20	1	12c5e8	13847a
+1382aa	restart_state_reset	34	1	138da6	
+1382cc	restart_fuel_decay_tdc	110	1	139148	13e65a 13f616 138454
+13833a	restart_fuel_manage_slow	70	1	13956a	13847a 138454 13820e
+138380	restart_fuel_update_4ms	212	1	139276	13e65a 13f616 13f36c
+138454	restart_counter_tick	38	3	1382cc 13833a 13847a	13f25e
+13847a	fuel_restart_factor	158	2	138296 13833a	13e65a 13f616 138454
+138518	aux_mode_init_stub	2	1	12c516	
+13851a	aux_mode_init_a	6	1	12c3ca	1387ac
+138520	aux_mode_init_b	6	1	12c5e8	1387ac
+138526	aux_mode_state_machine	614	1	13951c	13e65a 12ffa6
+13878c	ign_retard_fd70_calc	32	1	13951c	13e65a
+1387ac	aux_mode_reset	26	2	138520 13851a	12ffa6
+1387c6	nvm_startup_load	560	1	128700	13ed50 13e83a 119c7c 119898 13ebe2 13dad8 13da22 12c69a 129ee4 138bba 128a34 13eb4e 13e818 13eb8e 13eb74 138d50 138c64 121816 13e828 138d7a 1215e0 128a24
+1389f6	nvm_reset_request_dispatch	452	1	13959a	13ed50 1292e0 129ee4 138cbe 138bba 138c52 1253ee 138cac 138c8e 138c28 138bde 138c64 138c16
+138bba	nvm_mark_save_pending	36	14	138cbe 1389f6 138c52 138da6 138cac 138c8e 13951c 138c28 138bde 1387c6 138c64 138d50 138c16 138d7a	
+138bde	nvm_clear_group_a_full	56	2	1389f6 12336c	13e844 138c28 13e82c 12c6ca 138cbe 12c69a 138bba 12c6a6 13eb64
+138c16	nvm_clear_group_misc	18	2	1389f6 122cae	12c6ca 138bba
+138c28	nvm_clear_sensor_lambda_block	42	4	138bde 138d50 1389f6 138d7a	138c64 138bba 138c52 138da6 138cac 138c8e
+138c52	nvm_clear_sub_120ed6	18	2	138c28 1389f6	138bba 11f11e
+138c64	nvm_clear_lambda_trim	42	3	138c28 1387c6 1389f6	12c772 12cd3a 138bba 12df66
+138c8e	nvm_clear_block_127	30	2	138c28 1389f6	127790 138bba 1272f0 127a98
+138cac	nvm_clear_sub_12ee8c	18	2	138c28 1389f6	12eabe 138bba
+138cbe	dtc_clear_and_rebuild	48	6	123f4e 138bde 138d50 1389f6 122cae 138d7a	13486a 11fc2a 135fd6 138bba 133784 13652a 135ce0
+138cee	nvm_integrity_check	52	1	139578	13ec0c 13ec14 13dad8 128a34 13eb4e 13e828 1215e0
+138d22	cal_bitmask_compare	46	0		
+138d50	nvm_clear_bank_b	42	1	1387c6	13e844 138c28 12c6ca 138cbe 12c69a 138bba 12c6a6
+138d7a	nvm_clear_bank_a	44	1	1387c6	13e844 138c28 13e82c 12c6ca 138cbe 138bba 12c6a6 13eb64
+138da6	nvm_clear_block_outputs	96	1	138c28	13ce5c 1292e0 12a406 138bba 11e0b4 12b038 125950 13c17e 13c496 129bce 1382aa 13b98c 13e608 137efa 13d36a
+138e06	dtc_status_array_clear	44	1	12c3ca	
+138e32	diag_set_mode_fd48_200	6	1	12c4ac	
+138e38	dtc_scan_and_latch	266	0		
+138f42	lamp_fault_priority_a	40	0		
+138f6a	lamp_fault_priority_a_case10	16	0		
+138f7a	lamp_fault_priority_a_case11	12	0		
+138f86	lamp_fault_priority_a_case1	14	0		
+138f94	lamp_fault_priority_a_case2	12	0		
+138fa0	lamp_fault_priority_a_case3	12	0		
+138fac	lamp_fault_priority_a_case4	8	0		
+138fb4	lamp_fault_priority_a_case5	8	0		
+138fbc	lamp_fault_priority_a_case0	144	0		
+13904c	lamp_fault_priority_b	40	0		
+139074	lamp_fault_priority_b_case10	16	0		
+139084	lamp_fault_priority_b_case11	12	0		
+139090	lamp_fault_priority_b_case1	8	0		
+139098	lamp_fault_priority_b_case2	8	0		
+1390a0	lamp_fault_priority_b_case3	8	0		
+1390a8	lamp_fault_priority_b_case4	8	0		
+1390b0	lamp_fault_priority_b_case5	8	0		
+1390b8	lamp_fault_priority_b_case0	144	0		
+139148	os_task15_tdc	166	0		1304ae 1382cc 13a018 13cca0 127012 127d16 131d1e 12806e 13a41c 12a14c 129608 1247de 1326c6 13bfb8 120f8e 12af4a 13b86c 12bb42 139674 13227c 12b4be 1290a2 1376a2 132420 13b36e 12c0f6 131366
+1391ee	os_task14_cc0	10	0		12e526 12f7a4
+1391f8	os_task13_tdc	48	0		126d4e 120f8e 12786c 127492 127eca 13656a 134734
+139228	os_task10_33ms	6	0		1213a8
+13922e	os_task0_cc22	72	0		1283c4
+139276	os_task9_4ms	180	0		128274 120ee8 128af0 13c18c 13198a 129302 12a8ae 134574 12b048 13e8b8 1396aa 1287de 13c49e 138380 13e60e 120faa
+13932a	os_task7_8ms	192	0		1330e6 1344b4 13454a 1264b6 12a8be 13d000 134510 1302e4 131f94 13719c 135c02 13a2d6 126d16 11efe8 12962c 1337b4 13bca6 135d16 128b9c 1399d0 13143a 137494 13299c 12a44e 13e8ce 136006 12b2bc 11f50c
+1393ea	os_task8_10ms	10	0		11b8b0 13dd06
+1393f4	os_task6_16ms	138	0		13423c 137efe 125c82 12c798 129020 13c390 12b9fe 126b92 129950 12da94 13e8e8 128654 13adfa 11e0ba 12c03e 12a93a 13d36e
+13947e	os_task5_32ms	6	0		13995a
+139484	os_task4_32ms	54	0		130026 135994 128d58 128a48 13e8f6 12d526 139d22 13b542 132352 12a65a 12ae54 13a08c 13cb80
+1394ba	os_job0_32ms	30	0		12a98c 1328ca 131904 13253c 13a630 12dc9e 1344e2
+1394d8	os_task3_64ms	22	0		13c596 13ceda 131052 125dbe 13e904
+1394ee	os_job1_64ms	14	0		13bad2 132638 13c1da
+1394fc	os_task1_100ms	32	0		12ac0e 12a966 12a77c 136d68 120fbe
+13951c	os_job2_128ms	68	0		13b9a8 138526 12fea0 138bba 134ac0 12df74 13962e 129fea 12aea2 13c744 1211c4 13878c 13e912 139a56 13c1a8 137982
+139560	os_job3_256ms	10	0		13964c 125954
+13956a	os_job5_256ms	14	0		13833a 1325ea 12b664
+139578	os_job6_512ms	34	0		1305d0 1264ec 131272 138cee 13349c 12d726 12eb1a 13e922
+13959a	os_job7_1s	60	0		12e348 13bfc8 11fc98 121294 13e928 1389f6 1343ce 135008 12542e 13c20e 13e4f0 12ac1e
+1395d6	os_job8_4s	10	0		13e936 12d880
+1395e0	os_stub_ret_138aaa	2	0		
+1395e2	os_job_dummy	2	0		
+1395e4	sens_temp_reset_pair	10	1	12c516	1396f0 1397d2
+1395ee	crank_stall_timeout_init	54	1	12c5e8	
+139624	crank_sync_flags_reset	10	1	12c3ca	
+13962e	ign_iat_corr_calc	30	1	13951c	13e65a 1396f0
+13964c	crank_stall_coolant_flags	40	1	139560	1397d2
+139674	ign_iat_corr_select	54	1	139148	13f25e
+1396aa	crank_stall_timeout_set	70	1	139276	
+1396f0	sens_iat_process	226	2	1395e4 13962e	13f394 129daa 12ad44
+1397d2	sens_coolant_process	392	2	13964c 1395e4	13f394 129daa 12ad44
+13995a	os_age_counter_blocks_32ms	118	1	13947e	139a06
+1399d0	diag_debounce_tick_8ms	54	1	13932a	139a06
+139a06	lib_dec_byte_timers	2	2	13995a 1399d0	
+139a16	lib_dec_byte_timers_impl	20	0		
+139a1c	out_pwm3_gauge_init	46	1	12c516	
+139a4a	out_pwm3_gauge_reset1	6	1	12c3ca	139db8
+139a50	out_pwm3_gauge_reset2	6	1	12c5e8	139db8
+139a56	out_gauge_thermal_model	716	1	13951c	13f290 13f616 13f36c 13e65a
+139d22	out_pwm3_gauge_drive	150	2	132fca 139484	
+139db8	out_gauge_model_reset	28	2	139a4a 139a50	
+139dd4	os_stub_ret_1392d8	2	1	12c516	
+139dd6	fuel_inj_reset_pw	20	1	12c5e8	
+139dea	inj_calc_prime	240	3	13a2aa 13a2d6 13a20c	13efa4 13f096 13f394 13f468 13f4c6 13e65a
+139eda	fuel_calc_pulse	318	1	13a692	13f4ee 13f5c0 13efa4 13f096 13f394 13f26c 13f290 13a162 13e65a 13f4c6
+13a018	fuel_crank_decay	116	1	139148	13f394 13e65a
+13a08c	inj_calc_eoi_angle	82	1	139484	13f096 13e746
+13a0de	inj_calc_extra_pulse	132	1	13a648	13f290 13e65a
+13a162	fuel_apply_corrections	168	1	139eda	13f4ee 13f26c 13f290
+13a20a	fuel_inj_nop1	2	1	12c516	
+13a20c	inj_prime_reset_and_fire	158	1	12c5e8	12e360 139dea
+13a2aa	inj_prime_fire_poweron	36	1	12c3ca	12e360 139dea
+13a2ce	inj_clear_common_pulse	8	1	12c4ac	
+13a2d6	inj_state_machine	326	1	13932a	12e360 139dea 12e390 13ad82 13f36c 13a692 13e65a
+13a41c	inj_start_sequence	532	1	139148	12e390 13ad82 13e65a 13a692
+13a630	fuel_pw_common_filter	24	1	1394ba	13f616
+13a648	os_task12_cyl	74	0		13a0de 12e4ae
+13a692	inj_calc_cyl_pulses	1776	2	13a2d6 13a41c	13f23e 13f54e 13f25e 13f290 13f2e4 13f48e 13e69a 13f4ee 139eda 13f452 13f5e6 13b0c8 13e65a
+13ad82	inj_capture_cyl_load	50	2	13a2d6 13a41c	
+13adb4	fuel_inj_nop2	2	1	12c516	
+13adb6	fuel_wallfilm_init	68	1	12c5e8	
+13adfa	fuel_wallfilm_params	718	1	1393f4	13f048 13eff4 13efa4 13f26c 13f0b2 13f384 13f25e 13f0cc 13f5e6 13e65a
+13b0c8	fuel_calc_base	678	1	13a692	13f4ee 13f42a 13f394 13efa4 13f096 13f26c 13f0b2 13ed94 13f384 13ed74 13e65a
+13b36e	fuel_wallfilm_update	428	1	139148	13ed94 13f384 13ed74 13f630
+13b51a	fuel_wallfilm_poweron	4	1	12c3ca	
+13b51e	fuel_warmup_alt_reset	22	1	12c516	
+13b534	fuel_enrich_release_vote	14	1	12c4ac	13820e
+13b542	fuel_calc_enrich	810	1	139484	13f4ee 13f394 13efa4 13f096 13eff4 13f0cc 13820e 13e65a 13e746
+13b86c	fuel_afterstart_decay	88	1	139148	13f4ee 13efa4 13f096
+13b8c4	load_map_init	162	1	12c516	12ad44 13f25e 117992 13bffa 13c0a2
+13b966	fuel_inj_reset_tail	6	1	12c5e8	13c156
+13b96c	load_baro_reset	32	1	12c3ca	13c156
+13b98c	load_baro_force_store	28	1	138da6	13ea72
+13b9a8	load_baro_learn	298	1	13951c	13f36c 13f25e 13ea72 129daa 13e65a
+13bad2	load_map_update	468	1	1394ee	12ad44 13f36c 13f25e 1213a0 13e582 13ea72 13f34c 129daa 11794a
+13bca6	sens_tps_process	786	1	13932a	12ad44 13f25e 13bffa 11798c 13f290 13f34c 13f616 129daa 13c0a2 13e65a 129e94
+13bfb8	sens_tps_map_diff_inc	16	1	139148	13f25e
+13bfc8	sens_coolant_warm_flag	50	1	13959a	13f36c
+13bffa	sens_tps_read	168	2	13b8c4 13bca6	12ad44 129f82 13f34c 129daa
+13c0a2	sens_tps_relative	180	2	13b8c4 13bca6	13f36c 13e65a
+13c156	load_baro_state_reset	22	2	13b96c 13b966	
+13c16c	batt_adapt_out_recalc1	6	1	12c516	13c344
+13c172	batt_adapt_out_recalc2	6	1	12c3ca	13c344
+13c178	batt_adapt_out_recalc3	6	1	12c5e8	13c344
+13c17e	batt_adapt_reset	14	1	138da6	13c344
+13c18c	inj_calc_deadtime	28	1	139276	13c272 13e65a
+13c1a8	dtc_nvm_fault_check	50	1	13951c	129daa
+13c1da	batt_slow_filter	52	1	1394ee	13f616
+13c20e	batt_adapt_update	100	1	13959a	13f36c 13f25e 13c344 13f452
+13c272	adc_battery_filter	210	1	13c18c	12ad44 13f394 13f616 13f4b2
+13c344	batt_adapt_out_calc	22	5	13c16c 13c172 13c178 13c17e 13c20e	13e65a
+13c35a	load_lowflag_init	54	1	12c516	12ffc2 13f590 13e65a
+13c390	load_lowflag_update	76	1	1393f4	12ffc2 13f590 13e65a
+13c3dc	vss_network_init	28	1	12c516	1192cc
+13c3f8	vss_gear_reset	68	1	12c5e8	
+13c43c	vss_state_reset	86	1	12c3ca	
+13c492	vss_clear_fd4c_2	4	1	12c4ac	
+13c496	vss_speed_flags_reset	8	1	138da6	
+13c49e	vss_pulse_monitor	248	1	139276	
+13c596	vss_gear_task	20	1	1394d8	13c884 13ca06
+13c5aa	vss_nv_ratio	410	1	12a98c	13f5a8 13ed94
+13c744	vss_plausibility	320	1	13951c	13cb04 13f25e 13f34c 129daa 13e65a
+13c884	vss_speed_calc	386	1	13c596	13f36c 13ed74 1192c6 13f25e 1192cc 13f34c 129daa 13e65a
+13ca06	vss_gear_detect	254	1	13c596	13f36c 13f25e 13f34c
+13cb04	vss_plaus_counter_inc	56	1	13c744	129daa
+13cb3c	out_altmode_p73	50	2	13ccb0 13cb80	
+13cb6e	ign_altmode_reset_trampoline1	6	1	12c516	13ccb0
+13cb74	ign_altmode_reset_trampoline2	6	1	12c3ca	13ccb0
+13cb7a	ign_altmode_reset_trampoline3	6	1	12c5e8	13ccb0
+13cb80	ign_altmode_switch	288	1	139484	13eff4 13f36c 13f048 13f0cc 13f590 13cb3c
+13cca0	ign_altmode_timer_tick	16	1	139148	13f25e
+13ccb0	ign_altmode_reset	20	3	13cb7a 13cb6e 13cb74	13cb3c
+13ccc4	vss_aux_chan_enable	164	1	12c3ca	1192f8 11932a 13d332 11935e
+13cd68	vss_aux_init	244	1	12c516	1192f8 119334 119300 11932a 1192d0 11935e
+13ce5c	vss_aux_disable	126	1	138da6	1192f8 11932a 13d332 11935e
+13ceda	vss_aux_scan_task	294	1	1394d8	1192f8 119334 119300 11932a 1192d0 13d20a 11935e
+13d000	vss_aux_signal_monitor	522	1	13932a	13f5a8 13efa4 13ed74 13f0b2 13f384 13f616 129daa
+13d20a	vss_aux_plausibility	296	1	13ceda	13f25e 13f5c0 13f630
+13d332	vss_aux_detect_reset	36	2	13ccc4 13ce5c	
+13d356	idle_aux_load_clear_a	6	1	12c3ca	13d3a0
+13d35c	idle_aux_load_clear_b	6	1	12c4ac	13d3a0
+13d362	os_nop_stub_13c65c	2	1	12c516	
+13d364	idle_aux_load_clear_c	6	1	12c5e8	13d3a0
+13d36a	idle_aux_load_reset	4	1	138da6	
+13d36e	idle_aux_load_input	50	1	1393f4	
+13d3a0	idle_aux_load_clear	6	3	13d364 13d356 13d35c	
+13d3a6	immo_seed_init	30	1	12c6a6	13d748
+13d3c4	immo_challenge_gen	30	1	12c3ca	13d748 13d792
+13d3e2	immo_response_check	20	1	13dd06	
+13d3f6	immo_response_compute	850	1	13dd06	13d82c 13d870 13d83c
+13d748	immo_seed_const	74	2	13d3a6 13d3c4	
+13d792	immo_challenge_build	154	1	13d3c4	13ecf4 13ed42
+13d82c	immo_byte_add	16	1	13d3f6	
+13d83c	immo_mod256	52	1	13d3f6	13ef24
+13d870	immo_gf_mul	62	1	13d3f6	
+13d8ae	immo_auth_task	358	1	12c516	119c7c 13e4f0 13db64 13db0e
+13da14	immo_auth_count_reset	14	1	12c6a6	
+13da22	immo_auth_flag_clear	16	1	1387c6	
+13da32	immo_auth_count_inc	64	1	13dd06	13db64 13f25e
+13da72	immo_auth_level_eval	70	1	13dd06	13db64
+13dab8	immo_auth_count_dec	26	1	13dd06	
+13dad2	immo_auth_count_clear	6	1	13dd06	
+13dad8	immo_auth_state_check	54	2	1387c6 138cee	
+13db0e	immo_auth_grant	86	2	13d8ae 13dd06	119c7c 13dba0
+13db64	immo_eep_record_valid	60	3	13d8ae 13da72 13da32	
+13dba0	immo_auth_set_granted	20	1	13db0e	13e7fe
+13dbb4	immo_secret_shadow_init	50	1	12c6a6	
+13dbe6	immo_alt_init_lock	228	1	12c3ca	12e4fc 13dd06 12e4f6 13820e 118740 118748
+13dcca	immo_alt_init_wait	60	1	12c4ac	13820e
+13dd06	immo_alt_state_machine	1332	2	1393ea 13dbe6	13dab8 13dad2 13da72 13e5a2 13d3f6 13e4f0 13d3e2 13820e 13db0e 13da32
+13e23a	immo_alt_rx_unpack	464	1	12a966	
+13e40a	immo_alt_build_tx	230	1	12abf6	
+13e4f0	immo_alt_check_stored	146	3	13d8ae 13959a 13dd06	
+13e582	immo_alt_is_authorized	32	6	129b84 128ab4 128af0 12e48e 13bad2 129302	
+13e5a2	immo_alt_apply_authorize	92	1	13dd06	12e4fc 12e4f6 12abfc 118748 118740
+13e5fe	in_clear_debounce	10	0		
+13e608	out_clear_fd76_2_fdd6_5	6	1	138da6	
+13e60e	in_debounce_p29	76	1	139276	
+13e65a	lib_interp1d_u8_equidistant	64	77	12dcfc 1343ce 1327f2 13962e 131f94 13a41c 13c0a2 130bc4 12d02e 12690e 13a692 13bca6 139dea 13a0de 12c0f6 132368 13198a 130e64 12e526 130812 137efe 12d9a8 13878c 13c18c 139eda 12d136 129196 138380 1323ce 136d7e 12d526 132584 13b0c8 13c344 129608 12df74 12f470 1239be 13075c 12d494 13e69a 1328ca 138526 13c884 13a018 139a56 13c390 137dea 13b542 129108 12962c 128d58 13c744 129020 13c35a 137422 13253c 13b9a8 13847a 13094c 13adfa 137b70 128b9c 13227c 12eb74 12e1f6 1337b4 136006 12d18e 1382cc 12555a 13a2d6 12d726 12cda8 1325ea 137d40 12bb72	
+13e69a	lib_interp2d_u8_equidistant	172	7	13a692 12b9fe 126b92 13656a 128d58 131052 129020	13e65a
+13e746	lib_axis_save_x	30	15	126b92 13062a 1343ce 129a8a 13a08c 12ed3a 13b542 12a65a 13656a 12c0f6 12f976 12b6aa 125dbe 1239be 12bb72	
+13e764	lib_axis_restore_x	30	1	126d16	
+13e782	hw_init_cc28_dash_pwm	70	1	12b2bc	
+13e7c8	hw_cc28_irq_disable	6	2	12b03e 118650	
+13e7ce	stub_ret_12ffd0	6	1	13299c	
+13e7d4	stub_ret_12ffd6	6	1	132b66	
+13e7da	stub_ret_12ffdc	6	1	13299c	
+13e7e0	stub_ret_12ffe2	6	1	132b66	
+13e7e6	crank_cc15_capture_ready	24	2	13299c 132c12	
+13e7fe	os_reset_clean	10	3	121a54 13dba0 12aa6c	13e80a
+13e808	os_nop_stub	2	0		
+13e80a	os_run_marker_clear	14	1	13e7fe	
+13e818	nv_check_eep_wrap	16	1	1387c6	118e2a
+13e828	lib_clr_usr0	4	2	1387c6 138cee	
+13e82c	os_reinit_idle_crank_wdt	14	2	138d7a 138bde	118daa 11bda0 13ea16
+13e83a	kwp_clear_proto_flags	10	1	1387c6	11bd96
+13e844	os_clear_diag_counters	22	3	138d7a 138d50 138bde	13ea0c 117d84 11a1e8 13ecba
+13e85a	out_ign_knock_off	22	1	129988	117e14 118c82
+13e870	os_hook_power_on	50	1	1287de	118c04 118f70 13ed60
+13e8a2	os_hook_power_down	22	1	1287de	118c28
+13e8b8	os_hook_task9_ph0	22	1	139276	11bd84 1187dc 117f1e 118f80
+13e8ce	os_hook_task7	26	1	13932a	11b7aa 13ed60
+13e8e8	os_hook_task6	14	1	1393f4	117da2 1190ec
+13e8f6	os_hook_task4	14	1	139484	11a16e 11b848
+13e904	os_hook_task3	14	1	1394d8	
+13e912	os_hook_job2	10	1	13951c	11b880
+13e91c	os_nop_stub2	6	0		
+13e922	os_hook_job6	6	1	139578	
+13e928	os_hook_job7	14	1	13959a	118f74
+13e936	os_hook_job8	6	1	1395d6	
+13e93c	hw_init_cc27_sampler	26	1	11858e	
+13e956	hw_cc24_26_mode_off	6	0		
+13e95c	hw_engine_outputs_off	22	0		117e76 118c82 117d3e
+13e972	os_srst_loop	6	0		
+13e978	os_stub_ret_a_2	2	0		
+13e97a	hw_init_cc7_capture	30	2	11e2aa 11858e	
+13e998	hw_cc7_int_disable	4	0		
+13e99c	os_power_off	50	2	128a48 1287de	13e9d0
+13e9ce	os_stub_ret_b	2	0		
+13e9d0	os_power_off_voltage_low	52	1	13e99c	
+13ea04	crank_phase_bit_set	4	0		
+13ea08	crank_phase_bit_clear	4	1	1253ee	
+13ea0c	crank_phase_cnt_clear	10	2	1253ee 13e844	
+13ea16	crank_phase_state_reset	8	1	13e82c	
+13ea1e	flash_program_copy	52	3	119c7c 119368 122104	13ed60
+13ea52	flash_erase_page	32	1	119368	13ed60
+13ea72	nv_write_u8_cs	24	16	1272f0 127790 11f11e 12806e 127492 13bad2 127a98 12786c 12f69a 12eabe 13b98c 11f858 12eb1a 12eed2 11f50c 13b9a8	
+13ea8a	nv_write_u16_cs	40	12	12d880 1272f0 127790 12786c 12cd3a 11f11e 12806e 127492 11fc2a 11fc08 11f50c 127a98	
+13eab2	lib_store_triple_w	16	0		
+13eac2	lib_store_pair_6393	12	1	13ec30	
+13eace	lib_check_triple_w	28	0		
+13eaea	lib_check_pair_6393	20	1	13ec30	
+13eafe	lib_store_triple_b	18	1	118daa	
+13eb10	lib_store_pair_93_b	14	2	128a24 1287de	
+13eb1e	lib_check_triple_b	28	1	118e2a	
+13eb3a	lib_check_pair_93_b	20	1	128a34	
+13eb4e	nv_checksum_check	22	3	1387c6 138cee 1287de	13ec18
+13eb64	nv_checksum_update	16	2	138d7a 138bde	13ec18
+13eb74	nv_clear_e7c0	26	2	1387c6 1287de	
+13eb8e	nv_clear_e780	42	2	1387c6 118650	
+13ebb8	nv_clear_e7a0	42	1	1287de	
+13ebe2	nv_clear_e61e	42	1	1387c6	
+13ec0c	os_fatal_64_a	4	1	138cee	000190
+13ec10	os_fatal_64_b	4	0		000190
+13ec14	os_fatal_64_c	4	1	138cee	000190
+13ec18	nv_checksum_sum	24	2	13eb4e 13eb64	
+13ec30	os_reset_reason_update	138	1	11858e	13eaea 13eac2
+13ecba	os_reset_counters_clear	22	1	13e844	
+13ecd0	lib_memcpy_b	36	4	11a7f6 11a2bc 11a4f2 11a708	
+13ecf4	lib_rand	78	1	13d792	13edfa 13ee6c
+13ed42	lib_srand	14	1	13d792	
+13ed50	lib_memcpy_w	16	2	1389f6 1387c6	
+13ed60	os_far_call	6	25	11bd84 122d3a 122b0c 121f6e 137494 11cdcc 11858e 13e870 118438 11bd72 13ea1e 13e8ce 11d0d4 11c82a 122f1c 119368 118272 118578 13ea52 123860 1335d0 11cf88 11b29e 119898 122e0c	
+13ed66	lib_read_far_u32	14	4	128700 119368 119898 119d7c	
+13ed74	lib_mul32	32	9	12a65a 1304ae 13c884 13d000 131052 12fdcc 13b0c8 12b6aa 13b36e	
+13ed94	lib_div_s32	102	5	13c5aa 12fdcc 13143a 13b0c8 13b36e	13ee14
+13edfa	lib_div_u32	26	3	13ecf4 1190ec 13198a	
+13ee14	lib_div_u32_long	88	1	13ed94	
+13ee6c	lib_mod_s32	184	1	13ecf4	
+13ef24	lib_mod_u32	128	1	13d83c	
+13efa4	lib_axis_search_u8_x	80	29	12dcfc 12f8e6 135994 12f7ba 12f6f4 13d000 13b86c 131f94 12fd24 130108 13b542 139dea 12fcd0 13198a 12eed2 12deda 139eda 13adfa 12f9dc 12e1f6 12d526 12d18e 1313d4 13656a 12fa5c 13b0c8 12f470 12fe2e 136f90	
+13eff4	lib_axis_search_u8_y	84	16	126b92 1343ce 13adfa 12ed3a 13b542 12a65a 13656a 12fa5c 12eed2 12f976 12b6aa 12fe2e 125dbe 13cb80 12bb72 136f90	
+13f048	lib_axis_search_u16_x	78	6	12b9fe 13adfa 126d16 13628c 12ad44 13cb80	
+13f096	lib_interp1d_u8	28	22	12dcfc 139eda 126b92 13062a 13b86c 129a8a 12f9dc 12e1f6 12d526 12d18e 13a08c 13b542 12b9fe 139dea 12a65a 13656a 12c0f6 12fa5c 13628c 13b0c8 1239be 136f90	13f164
+13f0b2	lib_interp1d_u16	26	18	12f8e6 135994 12f7ba 13adfa 12f6f4 13d000 12f9dc 12ad44 131f94 12fd24 130108 1313d4 12fcd0 12fa5c 13198a 13b0c8 12f470 12deda	13f164
+13f0cc	lib_interp2d_u8	78	14	126b92 1343ce 13adfa 12ed3a 13b542 12a65a 13656a 12fa5c 12eed2 12f976 12b6aa 12fe2e 13cb80 12bb72	13f164 13f186
+13f11a	lib_interp2d_u16	74	2	125dbe 136f90	13f164 13f186
+13f164	lib_interp_x	34	4	13f0b2 13f0cc 13f096 13f11a	
+13f186	lib_interp_y	34	2	13f0cc 13f11a	
+13f1a8	lib_axis_search_u8_noint	38	3	137982 12f990 130e64	
+13f1ce	lib_axis_search_u8_noint_y	42	1	12f990	
+13f1f8	lib_table_u16_at_index	12	2	137982 130e64	
+13f204	lib_add_s16_sat	42	14	130ca6 12d3bc 127012 131272 127492 12d880 12deda 130bc4 127eca 12b6aa 13094c 1258ea 12786c 136f90	
+13f22e	lib_add_s16_sat_pos	16	4	13094c 127492 12786c 129196	
+13f23e	lib_add_u8_s8_sat	32	13	12e526 12da94 129a8a 12fa5c 13075c 13a692 12dc9e 1328ca 12d494 12ed3a 12fb92 12eb74 12f470	
+13f25e	lib_add_u8_sat	14	65	13d20a 12e526 133fa4 125c82 1247de 1287de 12eed2 1337b4 11e694 13820e 128b9c 134afc 134ac0 134e4a 13ca06 13c744 1376a2 126b92 13b9a8 13cca0 128700 12df74 13b8c4 12dcfc 13c884 139674 125954 131d80 136006 12b6aa 128d58 12d18e 12d494 121294 13bfb8 13c20e 136d7e 12b048 13adfa 1253b4 12da58 12555a 12c0f6 13da32 13bad2 12caf2 125cfa 11f50c 138454 13a692 12d526 13628c 12f9dc 13090a 12f470 12da94 131ece 12f828 12186a 13198a 13bca6 1326c6 134d7e 12690e 121666	
+13f26c	lib_add_u16_s16_sat	36	19	13423c 139eda 13adfa 13b0c8 1337b4 130b0e 13a162 12d880 12deda 1308c2 131904 134510 13094c 12cda8 12d18e 137422 12ad44 12fdcc 131f94	
+13f290	lib_add_u16_sat	16	50	13656a 12e526 1247de 126534 12eed2 1337b4 13a0de 11e694 130b0e 134154 130bc4 12cfc6 13028e 139a56 12ed3a 125dbe 137422 1376a2 12d02e 130ca6 126898 12d726 13a162 12fd24 13143a 131d80 12cda8 12d18e 12af8a 12cfb4 12d9a8 13062a 12806e 134110 12caf2 13a692 136400 130d80 12fe62 139eda 1264ec 131ece 12a14c 13bca6 12d136 12deda 132fca 12684c 13094c 131f94	
+13f2a0	lib_add_s32_sat	34	2	1304ae 11ecc2	
+13f2c2	lib_sub_s8_offset_sat	34	2	129a8a 1328ca	
+13f2e4	lib_sub_u8_to_s8_sat	48	8	12b4be 12fa5c 13a692 12dc9e 1328ca 12d494 12ed3a 12fb92	
+13f314	lib_sub_offset16_sat	26	3	127492 12786c 129196	
+13f32e	lib_sub_u16_to_s16_sat	30	10	12d880 12e526 12d3bc 131904 12bb72 12806e 128b9c 1326c6 127492 12fdcc	
+13f34c	lib_absdiff_u8	32	23	12e526 133fa4 126534 1337b4 12555a 13c884 130b0e 131272 13bca6 1372dc 13bffa 13ca06 13bad2 12690e 133eca 136006 13c744 12b2bc 11f50c 13628c 13736c 12c03e 136f90	
+13f36c	lib_sub_u8_floor0	24	50	133fa4 1247de 126534 12eed2 1337b4 11e694 13820e 13ca06 12fa5c 139a56 13bfc8 125dbe 1376a2 135c02 13b9a8 12df74 135994 13c884 138380 125954 131d80 12a8ae 12b6aa 128d58 12d18e 11ea56 121294 1343ce 13c20e 137efe 12da58 12555a 12c0f6 13bad2 11f50c 13628c 12e1f6 13a2d6 13c0a2 12e2cc 130026 13198a 12deda 12b9fe 13cb80 12690e 125d2e 12e348 12c88e 131f94	
+13f384	lib_absdiff_u16	16	18	130ca6 12d3bc 13adfa 13b0c8 12d726 135c5e 135994 13b36e 12d0ec 12d880 12da08 132420 13d000 12684c 13094c 11ea56 12d02e 136f90	
+13f394	lib_sub_u16_floor0	14	38	13656a 11ecc2 12e526 126d4e 126534 1337b4 13b542 12a65a 1397d2 11e694 12806e 1266f8 134154 13a018 134110 12caf2 130bc4 1396f0 13c272 130ca6 1305d0 139eda 126898 11ee2c 139dea 127012 13b0c8 12d726 12a14c 13349c 11e0ba 12fd24 12b9fe 12690e 11e2aa 12684c 12cda8 12d18e	
+13f3a2	lib_sub_s16_sat	28	5	126d4e 127012 12555a 1258fe 136f90	
+13f3be	lib_ret_stub	2	0		
+13f3c0	lib_mul_s16_u16_sat	80	7	12e526 12d3bc 129108 131052 1327f2 131272 1326c6	
+13f410	lib_mul_s16_u16_hi	24	6	12d880 131904 11f858 127492 12786c 136f90	
+13f428	lib_ret_stub_13e7cc	2	0		
+13f42a	lib_mul_u16_q8_sat	40	1	13b0c8	
+13f452	lib_mul_u8_q8	22	3	13a692 12555a 13c20e	
+13f468	lib_mul_u8_q7_sat	38	2	139dea 128d58	
+13f48e	lib_mul_u16_hi	8	3	11f858 13a692 131f94	
+13f496	lib_mul_u16_q8_sat_b	26	1	12f828	
+13f4b0	lib_ret_stub_13f4b0	2	0		
+13f4b2	lib_mul_u16_q12_sat	20	5	12684c 12806e 127492 131f94 13c272	
+13f4c6	lib_mul_u16_q15_sat	40	3	139eda 139dea 132368	
+13f4ee	lib_mul_u16_q8_sat16	20	15	139eda 12e526 12bb72 13b0c8 13b542 13b86c 12dcfc 12806e 130026 13a162 1326c6 13a692 12d18e 12d494 131f94	
+13f502	lib_mul_u32_u16_sat	36	1	12aea2	
+13f526	lib_mul_u16_q14_sat	40	1	13062a	
+13f54e	lib_mul_s16_q14_sat	64	1	13a692	
+13f58e	lib_ret_stub_13e916	2	0		
+13f590	lib_div_u16_q8	24	6	126b92 13656a 13c35a 136ec2 13cb80 13c390	
+13f5a8	lib_div_u32_u16_sat	24	9	13c5aa 11ee2c 13d000 1239be 12d526 136400 1268f2 127492 12786c	
+13f5c0	lib_muldiv_u16_sat	18	7	139eda 13d20a 12e526 12690e 1266f8 125dbe 13420c	
+13f5d2	lib_clamp_s16	20	4	12d880 12d3bc 12bb72 11f858	
+13f5e6	lib_clamp_u8	28	3	12e526 13adfa 13a692	
+13f602	lib_clamp_u16	20	4	12d880 126534 13028e 12cda8	
+13f616	lib_lerp_u16	26	30	12e526 139a56 129020 12f470 1382cc 13c272 13423c 12bb72 13847a 12d726 13c1da 1344e2 13198a 138380 13bca6 1326c6 13a630 12b9fe 12690e 13d000 1344b4 134510 1290a2 13253c 12aea2 12cda8 13454a 13227c 1343ce 131f94	
+13f630	lib_limit_u8	16	11	13d20a 124686 12b9fe 1246d0 12bb72 126534 1337b4 12a65a 13b36e 1268f2 137422	
+13f640	lib_ret_stub_13e9c8	2	0		
+13f642	lib_shr_u32_sat16	30	1	12aea2	
+13f660	lib_shl3_s16_sat	30	1	127492	

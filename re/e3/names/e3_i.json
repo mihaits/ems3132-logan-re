@@ -1,0 +1,193 @@
+{
+ "functions": {
+  "0x13c492": {
+   "name": "vss_clear_fd4c_2",
+   "desc": "clear VSS pulse-established flag FD4C.2 (E2 vss_clear_fd50_6 @0x13b950; ported name file put that name on 0x13e998)",
+   "conf": "high"
+  },
+  "0x13d3a6": {
+   "name": "immo_seed_init",
+   "desc": "immobilizer (quarantined body); E3 location of E2 0x13c794",
+   "conf": "med"
+  },
+  "0x13d3c4": {
+   "name": "immo_challenge_gen",
+   "desc": "immobilizer (quarantined body); E3 location of E2 0x13c7b2",
+   "conf": "med"
+  },
+  "0x13d748": {
+   "name": "immo_seed_const",
+   "desc": "immobilizer (quarantined body); E3 location of E2 0x13cb36",
+   "conf": "med"
+  },
+  "0x13d792": {
+   "name": "immo_challenge_build",
+   "desc": "immobilizer (quarantined body); E3 location of E2 0x13cb80",
+   "conf": "med"
+  },
+  "0x13e608": {
+   "name": "out_clear_fd76_2_fdd6_5",
+   "desc": "clear output-image bits FD76.2 and FDD6.5 set by in_debounce_p29 (E2 out_clear_fd7a2_fdd66)",
+   "conf": "high"
+  },
+  "0x13e93c": {
+   "name": "hw_init_cc27_sampler",
+   "desc": "init CC27 as 4.1 ms P2.10 sampler (E2 0x13dd02); port map wrongly named it hw_init_os_tick_cc26",
+   "conf": "high"
+  },
+  "0x12ffde": {
+   "name": "hw_init_os_tick_cc26",
+   "desc": "init CC26 1 ms system tick (E2 0x13dcea), called from init_main 0x1185ac",
+   "conf": "high"
+  },
+  "0x13e956": {
+   "name": "hw_cc24_26_mode_off",
+   "desc": "CCM6 &= 0x0FFF: disable CC24..CC26 modes (E2 0x13dd1c; no Ghidra entry in E3)",
+   "conf": "high"
+  },
+  "0x13e95c": {
+   "name": "hw_engine_outputs_off",
+   "desc": "outputs-off marker 0xF6F6=0xA5 then injector/coil/knock outputs off (E2 0x13dd22; no Ghidra entry)",
+   "conf": "high"
+  },
+  "0x13e972": {
+   "name": "os_srst_loop",
+   "desc": "SRST in an endless loop (E2 0x13dd38; no Ghidra entry)",
+   "conf": "high"
+  },
+  "0x13e978": {
+   "name": "os_stub_ret_a",
+   "desc": "single RETS after os_srst_loop (E2 0x13dd3e; no Ghidra entry)",
+   "conf": "high"
+  },
+  "0x13e97a": {
+   "name": "hw_init_cc7_capture",
+   "desc": "CC7/P2.7 falling-edge capture init; clears FD54.5, sets FD54.6, clears FD54.4, zeroes 0xF8B4/0xF8B6 (E2 0x13dd40)",
+   "conf": "high"
+  },
+  "0x13e998": {
+   "name": "hw_cc7_int_disable",
+   "desc": "CC7IC &= ~0x40 (E2 0x13dd5e)",
+   "conf": "high"
+  },
+  "0x13e99c": {
+   "name": "os_power_off",
+   "desc": "controlled shutdown: IEN off, ADC single channel, clear run markers, release P6.6, wait for supply decay, SRST (E2 0x13dd62)",
+   "conf": "high"
+  },
+  "0x13e9ce": {
+   "name": "os_stub_ret_b",
+   "desc": "single RETS after os_power_off (E2 0x13dd94; no Ghidra entry)",
+   "conf": "high"
+  },
+  "0x13e9d0": {
+   "name": "os_power_off_voltage_low",
+   "desc": "average 8 ADC samples, return avg>>3 < 0x8E (E2 0x13dd96)",
+   "conf": "high"
+  },
+  "0x13ea04": {
+   "name": "crank_phase_bit_set",
+   "desc": "nvm_status_word (0xFDFA) |= 2 (E2 0x13ddca)",
+   "conf": "high"
+  },
+  "0x13ea0c": {
+   "name": "crank_phase_cnt_clear",
+   "desc": "0xE778 = 0xE77A = 0 (E2 0x13ddd2, counters were 0xE720/0xE722)",
+   "conf": "high"
+  },
+  "0x13ea16": {
+   "name": "crank_phase_state_reset",
+   "desc": "crank_phase_saved 0xE791 = 0, clear FDFA.1 (E2 0x13dddc)",
+   "conf": "high"
+  },
+  "0x13ea1e": {
+   "name": "flash_program_copy",
+   "desc": "stage 4 args at 0xFC8C..0xFC92, far-call flash program routine, set FD52.15 unless boot (E2 0x13dde4)",
+   "conf": "high"
+  },
+  "0x13ea72": {
+   "name": "nv_write_u8_cs",
+   "desc": "write byte into NVM RAM and keep 0xE780 checksum consistent (E2 0x13de40)",
+   "conf": "high"
+  },
+  "0x13ea8a": {
+   "name": "nv_write_u16_cs",
+   "desc": "write word into NVM RAM and keep 0xE780 checksum consistent (E2 0x13de58)",
+   "conf": "high"
+  },
+  "0x13eab2": {
+   "name": "lib_store_triple_w",
+   "desc": "store v, v+1, v+2 words to three addresses (E2 0x13de80); not obd_m01_pid_unsupported_case",
+   "conf": "high"
+  },
+  "0x13eac2": {
+   "name": "lib_store_pair_6393",
+   "desc": "store v and v-0x6393 (E2 0x13de90)",
+   "conf": "high"
+  },
+  "0x13eace": {
+   "name": "lib_check_triple_w",
+   "desc": "check word triple, PSW.USR0 = bad (E2 0x13de9c; no Ghidra entry)",
+   "conf": "high"
+  },
+  "0x13eafe": {
+   "name": "lib_store_triple_b",
+   "desc": "store v, v+1, v+2 bytes (E2 0x13decc)",
+   "conf": "high"
+  },
+  "0x13eb10": {
+   "name": "lib_store_pair_93_b",
+   "desc": "store byte v and v-0x93 (E2 0x13dede)",
+   "conf": "high"
+  },
+  "0x13f1ce": {
+   "name": "lib_axis_search_u8_noint_y",
+   "desc": "new in E3: byte-axis search, index only, Y axis (0xF686 idx, 0xF688 count); called by new code 0x12f990",
+   "conf": "high"
+  },
+  "0x13f496": {
+   "name": "lib_mul_u16_q8_sat_b",
+   "desc": "new in E3: (a*b)>>8 saturated to 0xFFFF without divide unit; called by new code 0x12f828",
+   "conf": "high"
+  },
+  "0x13f4b0": {
+   "name": "lib_ret_stub_13f4b0",
+   "desc": "new in E3: lone RETS filler after lib_mul_u16_q8_sat_b",
+   "conf": "high"
+  },
+  "0x13f4b2": {
+   "name": "lib_mul_u16_q12_sat",
+   "desc": "(a*b)/0x1000 saturated (E2 0x13e83a); ported name file put this name on 0x13f496",
+   "conf": "high"
+  },
+  "0x13f4c6": {
+   "name": "lib_mul_u16_q15_sat",
+   "desc": "(a*b)>>15 saturated (E2 0x13e84e)",
+   "conf": "high"
+  },
+  "0x11fffe": {
+   "name": "os_isr_dummy_reti",
+   "desc": "single RETI; E3 app vector 0 target (E2 0x13de3e)",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xe2c6": {
+   "name": "vss_aux_flags",
+   "desc": "new in E3: aux-speed status byte. .0 channel locked (E2 FD52.3), .1 aux armed (FD52.2), .2 scan request (FD52.1), .3 candidate (FD52.0), .4 mirror FDD6.3, .5 mirror .6 (E2 FD50.14), .6 channel CC (E2 FDD6.3), .7 mirror FDD6.2",
+   "conf": "high"
+  }
+ },
+ "cal": {
+  "0x0137": {
+   "name": "vss_gear_map_option",
+   "desc": "option byte, bit7 enables FD4A.12 gear-map flag in vss_pulse_monitor (E2 cal 0x033a)",
+   "conf": "med"
+  },
+  "0x2235": {
+   "name": "vss_nv_ratio_scale",
+   "desc": "ratio scale for vss_nv_ratio (E2 cal 0x22ef)",
+   "conf": "med"
+  }
+ }
+}

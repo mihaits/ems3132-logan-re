@@ -1,0 +1,2 @@
+section	e2_addr	name	reason
+ram	0xe138	knk_rearm_delay	no match

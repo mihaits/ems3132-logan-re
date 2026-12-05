@@ -1,0 +1,428 @@
+{
+ "functions": {
+  "0x12f6f4": {
+   "name": "knk_cyl_adapt_step",
+   "desc": "per-cylinder adaptive knock step (called from knk_retard_control 0x12F288 only when cal 0x0137.5 = 1; dormant here)",
+   "conf": "med"
+  },
+  "0x12f976": {
+   "name": "knk_cyl_zone_map_lookup",
+   "desc": "reads map 0x13B1 (RPM x MAP); result compared with cal 0x1351 -> FD26.15. Correction of ported name out_main_relay_hold",
+   "conf": "med"
+  },
+  "0x12f990": {
+   "name": "knk_cyl_zone_select",
+   "desc": "2x2 learning-zone index 0xF78F from axes 0x1360/0x1363; marks per-cylinder zone change in 0xF790",
+   "conf": "med"
+  },
+  "0x12f9dc": {
+   "name": "knk_cyl_adapt_inc",
+   "desc": "knock above cal 0x147F: counter vs curve 0x2D12, then 0xE170[cyl] += curve 0x1379 (cap 0x80)",
+   "conf": "med"
+  },
+  "0x12fa5c": {
+   "name": "knk_cyl_adapt_dec",
+   "desc": "knock below threshold: map 0x1391 + cal 0x147D, curves 0x1381/0x1389, counter vs 0x2D22; decreases 0xE170[cyl] to floor cal 0x147C",
+   "conf": "med"
+  },
+  "0x12fcd0": {
+   "name": "knk_cyl_e686_steps",
+   "desc": "steps 0xF792/0xF794 = curves 0x2D32/0x2D3A / cal 0x1475",
+   "conf": "med"
+  },
+  "0x12fd24": {
+   "name": "knk_cyl_e686_update",
+   "desc": "ramps 0xE686 up/down with down-counters 0xF796/0xF798 (curves 0x2D4A/0x2D42)",
+   "conf": "med"
+  },
+  "0x12fe2e": {
+   "name": "knk_cyl_e686_limit",
+   "desc": "limits 0xE686 to map 0x1465 (coolant x charge temperature) x 256",
+   "conf": "med"
+  },
+  "0x13f1ce": {
+   "name": "lib_axis_search_u8_y_noint",
+   "desc": "byte column-axis search, index only (writes 0xF686/0xF688); used only by 0x12F990",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xe170": {
+   "name": "knk_cyl_adapt_val",
+   "desc": "per-cylinder adaptive knock value [4], centre 0x80 (dormant path)",
+   "conf": "med"
+  },
+  "0xe176": {
+   "name": "knk_cyl_adapt_state",
+   "desc": "per-cylinder adaptation state 0..4 [4] (dormant path)",
+   "conf": "med"
+  },
+  "0xe686": {
+   "name": "knk_cyl_global_val",
+   "desc": "global value ramped by 0x12FD24 and limited by map 0x1465 (dormant path)",
+   "conf": "low"
+  },
+  "0xf7b8": {
+   "name": "lib_rand_seed",
+   "desc": "32-bit LCG seed of lib_rand 0x13ECF4 (x1103515245+12345), initial value from cal 0x3544",
+   "conf": "high"
+  }
+ },
+ "cal": {
+  "0x005a": {
+   "name": "cks_cal_crc_init",
+   "desc": "E3 value 0x3334 (ASCII \"43\", tail of the ID block): CRC16/A001 init for the calibration check; far ptr at prog 0x110462; read by boot 0x2810 @0x2ABE",
+   "conf": "high"
+  },
+  "0x77f0": {
+   "name": "cal_cksum_record",
+   "desc": "calibration CRC descriptor {0x7E7B, nranges 1, start 0x10805E, end 0x10F7DF}; far ptr at prog 0x11045E; boot 0x2810 reads word0 @0x2B90; 0x7E7B = CRC16/A001(init 0x3334) over 0x10805E..0x10F7DF (verified by recomputation). Correction: it is a real checked CRC, not a tool-only stamp",
+   "conf": "high"
+  },
+  "0x77dc": {
+   "name": "cal_end_marker",
+   "desc": "bytes 9B CA DB 00, last 4 bytes inside the CRC range (same value as E2 0x7FCC); not read",
+   "conf": "high"
+  },
+  "0x00aa": {
+   "name": "lam_adapt_band_arr_a",
+   "desc": "byte array indexed by band 0xE098, read by lam_adapt_learn 0x11F872",
+   "conf": "med"
+  },
+  "0x00b1": {
+   "name": "lam_adapt_band_arr_b",
+   "desc": "byte array indexed by band 0xE098, read by lam_adapt_learn 0x11F920",
+   "conf": "med"
+  },
+  "0x0132": {
+   "name": "fuel_options",
+   "desc": "option byte, E3 = 0x88 (E2 0x80): bit3 = 1 enables downstream-O2 learning/control (lam_rear_learn 0x131286, lam_rear_enable 0x13137C); bit7 after-start idle air/term (0x137B70/0x137DEA); bit1 0x13A162, bit2 0x13A692, bit4 0x130812, bit5 0x12D02E/0x12D726, bit6 0x12D526",
+   "conf": "med"
+  },
+  "0x0137": {
+   "name": "cfg_opt_0137",
+   "desc": "option byte (=0x00): bit5 selects the new per-cylinder adaptive knock path in knk_retard_control 0x12F08A (and 0x12E992/0x12E9AC/0x12EABE); bit6 0x12F7BA/0x12F828; bit7 gear-map flag FD4A.12 (vss_pulse_monitor 0x13C49E). All off",
+   "conf": "high"
+  },
+  "0x013b": {
+   "name": "ign_altmode_enable",
+   "desc": "option byte, E3 = 0xC6 (E2 0x84): bit1 = 1 enables the RPM/MAP/speed-dependent branch of lam_heater_control 0x131B8E (curve 0x15D1, thresholds 0x15DA-0x15DC); bit6 = 1 enables the aux lamp/state output (aux_output_fdb4_9 0x12FEFC, ign_altmode_state_calc 0x12FEB2 -> CAN state 0xF68E); bit0 alt-map switch 0x13CB80 still 0",
+   "conf": "med"
+  },
+  "0x013f": {
+   "name": "ac_option_bits",
+   "desc": "option byte, E3 = 0x72 (E2 0x12): bit1 A/C pressure sensor (1); new bit5 = 1: dtc_update_mil 0x134D6C also lights the MIL (FD38.15) when FD68.9; new bit6 = 1: dtc_report_fault 0x134B7C sets FD3A.0 from FD70.9 (FD3A.0 feeds the aux lamp/state output)",
+   "conf": "med"
+  },
+  "0x0140": {
+   "name": "diag_monitor_enable_bits",
+   "desc": "option byte, E3 = 0xA2 (E2 0x00): copied by dtc_sensor_monitor_task 0x1331CC-0x133266 into FD70.7/.6/.5/.4/.1/.0 (when cal 0x0138.3 = 0). Set in E3: bit7 -> FD70.7 monitor C precondition, bit5 -> FD70.5 diag_monitor_master_gate, bit1 -> FD70.1 monitor D (misfire-type) enable. Bits 6 (inj seq), 4 (monitor A), 0 (lambda adapt) stay 0",
+   "conf": "med"
+  },
+  "0x09a9": {
+   "name": "dtc2_counter_step_tbl",
+   "desc": "46 x {step, ageing period mask (0x55 = none)} indexed by 2 x fault slot (prog 0x63E0); dtc2_set_clear_fault 0x129DFC adds, 0x129D34 subtracts on ageing",
+   "conf": "high"
+  },
+  "0x0a2b": {
+   "name": "extmod_duty_map",
+   "desc": "RPM x MAP map read by extmod_duty_calc 0x12A670, all 0 (E2 0x0C2E); lost in the E3 Ghidra export",
+   "conf": "med"
+  },
+  "0x0af3": {
+   "name": "extmod_duty_curve_a",
+   "desc": "curve over saved RPM row, read at 0x12A6B2, all 0 (E2 0x0CF6)",
+   "conf": "med"
+  },
+  "0x0adf": {
+   "name": "extmod_duty_curve_b",
+   "desc": "curve over saved RPM row, read at 0x12A706, all 0 (E2 0x0CE2)",
+   "conf": "med"
+  },
+  "0x0d46": {
+   "name": "dashpot_arr_0d46",
+   "desc": "7-byte array (all 0x10) read [r4+#0xD46] by os_overrun_dashpot_eval 0x12C07E",
+   "conf": "med"
+  },
+  "0x0d54": {
+   "name": "ign_antijerk_arr_0d54",
+   "desc": "7-byte array read [r4+#0xD54] by ign_antijerk_idle_corr 0x12BC0A",
+   "conf": "med"
+  },
+  "0x0ddc": {
+   "name": "ign_antijerk_arr_0ddc",
+   "desc": "7-byte array read [r4+#0xDDC] by ign_antijerk_idle_corr 0x12BF58",
+   "conf": "med"
+  },
+  "0x1351": {
+   "name": "knk_cyl_zone_thr",
+   "desc": "threshold for the 0x13B1 map result -> FD26.15 (0x12F272); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1352": {
+   "name": "knk_cyl_rpm_axis8",
+   "desc": "8-point RPM/32 axis (0..7, degenerate) of 0x1379/0x1381/0x1389/0x1391/0x2D12/0x2D22; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x135b": {
+   "name": "knk_cyl_rpm_axis4",
+   "desc": "4-point RPM/32 axis (0..3, degenerate) of 0x2D32..0x2D4A; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x1360": {
+   "name": "knk_cyl_zone_rpm_axis",
+   "desc": "2-point index-only RPM/32 axis (0,1) for the 2x2 learning zone (FUN_12f990); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x1363": {
+   "name": "knk_cyl_zone_map_axis",
+   "desc": "2-point index-only MAP axis (0,1), searched by new routine 0x13F1CE; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x1366": {
+   "name": "knk_cyl_thr_map_axis",
+   "desc": "4-point MAP column axis (0..3) of 0x1391; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x136b": {
+   "name": "knk_cyl_lim_clt_axis",
+   "desc": "4-point coolant axis (0..3) of 0x1465; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x1370": {
+   "name": "knk_cyl_lim_tchg_axis",
+   "desc": "4-point charge-temperature axis (0..3) of 0x1465; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "high"
+  },
+  "0x1379": {
+   "name": "knk_cyl_inc_curve",
+   "desc": "increment of per-cylinder value 0xE170[cyl] (cap 0x80) on knock (FUN_12f9dc); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1381": {
+   "name": "knk_cyl_dec_curve_a",
+   "desc": "decrement of 0xE170[cyl], state 2 (FUN_12fa5c); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1389": {
+   "name": "knk_cyl_dec_curve_b",
+   "desc": "decrement of 0xE170[cyl], state 1 (FUN_12fa5c); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1391": {
+   "name": "knk_cyl_thr_map",
+   "desc": "knock-intensity threshold RPM x MAP (+ cal 0x147D offset) compared with 0xE149[cyl]; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x13b1": {
+   "name": "knk_cyl_zone_map",
+   "desc": "RPM x MAP map read by 0x12F976 (misnamed out_main_relay_hold), compared with cal 0x1351; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1465": {
+   "name": "knk_cyl_lim_map",
+   "desc": "coolant x charge temperature limit of 0xE686 (FUN_12fe2e); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x1475": {
+   "name": "knk_cyl_step_div",
+   "desc": "divisor of the 0x2D32/0x2D3A steps (FUN_12fcd0; 0 disables); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "low"
+  },
+  "0x147c": {
+   "name": "knk_cyl_floor",
+   "desc": "lower bound of 0xE170[cyl] (FUN_12fa5c); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "low"
+  },
+  "0x147d": {
+   "name": "knk_cyl_thr_offset",
+   "desc": "signed offset (value-128) added to map 0x1391; part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "low"
+  },
+  "0x147f": {
+   "name": "knk_cyl_hi_thr",
+   "desc": "knock-intensity level above which the increment path runs (FUN_12f6f4); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "low"
+  },
+  "0x2d12": {
+   "name": "knk_cyl_inc_cnt_thr",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x2d22": {
+   "name": "knk_cyl_dec_cnt_thr",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x2d32": {
+   "name": "knk_cyl_e686_dec_step",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x2d3a": {
+   "name": "knk_cyl_e686_inc_step",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x2d42": {
+   "name": "knk_cyl_f798_reload",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x2d4a": {
+   "name": "knk_cyl_f796_reload",
+   "desc": "word curve over RPM/32 (all 0); part of the per-cylinder adaptive knock path (new in E3), active only with cal 0x0137.5 = 1 (0 here)",
+   "conf": "med"
+  },
+  "0x14ec": {
+   "name": "lam_ol_target_curve",
+   "desc": "open-loop / full-load lambda target over RPM (FD4A.12 = 0), via ptr prog 0x612E (E2 0x15AE); changed values in E3",
+   "conf": "high"
+  },
+  "0x1500": {
+   "name": "lam_ol_target_curve_alt",
+   "desc": "open-loop lambda target when FD4A.12 (gear map), all 0 (E2 0x15C2)",
+   "conf": "high"
+  },
+  "0x1630": {
+   "name": "load_trans_rpm_arr_a",
+   "desc": "20-byte RPM-index array read by load_transient_model 0x132200",
+   "conf": "high"
+  },
+  "0x1644": {
+   "name": "load_trans_rpm_arr_b",
+   "desc": "20-byte RPM-index array read by load_transient_model 0x1321E8",
+   "conf": "high"
+  },
+  "0x1658": {
+   "name": "load_trans_rpm_arr_c",
+   "desc": "20-byte RPM-index array read by load_transient_model 0x1321DA",
+   "conf": "high"
+  },
+  "0x16c6": {
+   "name": "kwp_io_ctrl_params",
+   "desc": "SID 0x30 actuator parameter records (4 B each, 0x16C6..0x16FE) pointed to by prog pool 0x1121B0; kwp_io_control 0x122FD6",
+   "conf": "med"
+  },
+  "0x1843": {
+   "name": "dtc_debounce_cfg",
+   "desc": "37 x 3 B {confirm threshold, default count, step}; [+0x1843] 0x1341E4/0x13574E/0x135EFE/0x136222/0x136C8E, [+0x1844] dtc_confirm, [+0x1845] dtc_report_fault",
+   "conf": "high"
+  },
+  "0x1844": {
+   "name": "dtc_debounce_cfg_cnt",
+   "desc": "field +1 of dtc_debounce_cfg (default count), read [r5+#0x1844] by dtc_confirm 0x1353BE/0x13540A. Correction: not an ignition step table",
+   "conf": "high"
+  },
+  "0x2224": {
+   "name": "vss_gear_table",
+   "desc": "6 bytes N/V-ratio threshold per gear index 0..5, scanned at 0x13CA8A; E3 00 DA 7A 57 3E 25 (E2 00 D6 75 4F 3A 2D). Correction: not all 0",
+   "conf": "high"
+  },
+  "0x22a2": {
+   "name": "kwp_lid80_ident",
+   "desc": "KWP LID 0x80 identification bytes 0x22A2-0x22B7 (BCD part number 8200915312, ASCII 001, BCD 8200598393 ...), listed in RDLI pool prog 0x1116C2",
+   "conf": "med"
+  },
+  "0x22b8": {
+   "name": "diag_m09_calid_bcd",
+   "desc": "Mode 09 CALID: 5 BCD bytes (8200846794) sent as 10 hex-ASCII chars by 0x124324/0x1243CE/0x124478; 0x22C2-0x22D1 (16 B, ASCII 8200915312 + zeros) sent raw by 0x1244FC-0x12458C",
+   "conf": "med"
+  },
+  "0x22bd": {
+   "name": "diag_m09_spare_bcd",
+   "desc": "BCD 8200661124, not read (E2 slot also unread)",
+   "conf": "med"
+  },
+  "0x2c6c": {
+   "name": "dtc2_rollup_words",
+   "desc": "5-word array read [r6+#0x2C6C] by dtc2_status_rollup 0x12A006 (all 0)",
+   "conf": "med"
+  },
+  "0x2e7a": {
+   "name": "dtc_code_table",
+   "desc": "37 words fault id -> P-code (FFFF = none), [r5+#0x2E7A] 0x135736, 0x2EC0 direct by dtc_get_code. Correction of ported name idle_load_seq_table",
+   "conf": "high"
+  },
+  "0x2ec4": {
+   "name": "dtc_mil_mask",
+   "desc": "4 words, per-status-word MIL-enable mask (dtc_update_mil 0x134D54)",
+   "conf": "high"
+  },
+  "0x3386": {
+   "name": "sens_desc_param_words",
+   "desc": "4 words 0x3386-0x338D referenced by sensor descriptors prog 0x62CC/0x6320 (IAT) and 0x6332 (coolant)",
+   "conf": "med"
+  },
+  "0x3500": {
+   "name": "can_msgobj_cfg",
+   "desc": "10 dwords, one per CAN message object, referenced by table prog 0x1107AE (CAN init 0x11A4F2)",
+   "conf": "high"
+  },
+  "0x3539": {
+   "name": "can_nm_dec_steps",
+   "desc": "5 per-channel decrement steps (can_nm_handler 0x11AEEA)",
+   "conf": "high"
+  },
+  "0x353e": {
+   "name": "can_nm_inc_steps",
+   "desc": "5 per-channel increment steps (can_nm_handler 0x11AF26)",
+   "conf": "high"
+  },
+  "0x3544": {
+   "name": "crt_rand_seed_init",
+   "desc": "initial value 0x00000001 of the lib_rand seed RAM 0xF7B8 (C-runtime init data)",
+   "conf": "med"
+  },
+  "0x3548": {
+   "name": "crt_init_record",
+   "desc": "copy record {6, dst 0x0003:37B8, src 0x0042:3544, len 4}; consumer not located",
+   "conf": "med"
+  },
+  "0x2ebe": {
+   "name": "dtc_code_misfire_cyl1",
+   "desc": "P-code word 0x0301 (P0301) returned by dtc_get_code 0x1356AA for fault ids 0x22/0x23 when only FDD4.7 is set (cylinder 1). Corrects ported name dtc_code_o2_1 (code values are misfire codes)",
+   "conf": "high"
+  },
+  "0x2ec0": {
+   "name": "dtc_code_misfire_cyl2",
+   "desc": "P-code word 0x0302 (P0302), selected by FDD4.8 in dtc_get_code 0x1356AA",
+   "conf": "high"
+  },
+  "0x2ecc": {
+   "name": "dtc_code_misfire_cyl3",
+   "desc": "P-code word 0x0303 (P0303), selected by FDD4.9 in dtc_get_code 0x1356AA. Corrects ported dtc_code_o2_3",
+   "conf": "high"
+  },
+  "0x2ece": {
+   "name": "dtc_code_misfire_cyl4",
+   "desc": "P-code word 0x0304 (P0304), selected by FDD4.10 in dtc_get_code 0x1356AA",
+   "conf": "high"
+  },
+  "0x2ed0": {
+   "name": "dtc_code_misfire_multi",
+   "desc": "P-code word 0x0300 (P0300), used by dtc_get_code 0x1356AA when zero or several of FDD4.7-.10 are set. Corrects ported dtc_code_o2_default",
+   "conf": "high"
+  },
+  "0x1a9c": {
+   "name": "fuel_afterstart_air_curve_a",
+   "desc": "after-start idle-air curve over time since start /16 (0xE218), read by 0x137B70 at 0x137D10 (E2 0x1B59). First 4 points 0A 16 16 15 differ from stock 8201010375 (00 02 05 0A)",
+   "conf": "med"
+  },
+  "0x1ba7": {
+   "name": "fuel_afterstart_spark_curve_a",
+   "desc": "after-start idle-spark term over time since start /16 (0xE218), FD1E.5 clear, read by 0x137D40 at 0x137DAE (E2 0x1C64, all 0). First 4 points 13 13 13 13 differ from stock 8201010375 (00 03 05 0D)",
+   "conf": "med"
+  },
+  "0x0b1c": {
+   "name": "ign_spare_cyl_offsets",
+   "desc": "4 per-cylinder offsets (all 0), added in ign_final_advance 0x12B53E only when cal 0x014D bits 4, 3 and 2 are all set; 0x014D = 0, so unused (E2 0x0D1F, option 0x0350). Corrects the E2 addresses in the ported description",
+   "conf": "high"
+  },
+  "0x0b26": {
+   "name": "ign_idle_spark_band",
+   "desc": "idle-spark-mode band above idle target, x32 rpm (E3 5 = 160 rpm, E2 0x0D29 = 2), read by ign_mode_advance_sum 0x12B6AA",
+   "conf": "med"
+  }
+ }
+}

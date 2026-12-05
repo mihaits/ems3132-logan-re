@@ -1,0 +1,203 @@
+{
+ "functions": {
+  "0x113e6a": {
+   "name": "crank_seg_time_t57",
+   "desc": "tooth 57/117 action: 30 deg segment time from CAPREL/T5-ovf into 0xF9C4, overflow -> FD68.12/.13",
+   "conf": "med",
+   "e2": "0x113e80",
+   "port": "neighbour"
+  },
+  "0x114a00": {
+   "name": "out_inj_sched_reti",
+   "desc": "RETI epilogue shared by the 4 CC25 injection-scheduler states (pop CP/regs, reti)",
+   "conf": "high",
+   "e2": "0x114a06",
+   "port": "neighbour"
+  },
+  "0x114db0": {
+   "name": "isr_xp1_prime_state1",
+   "desc": "XP1 prime state: at ref tooth either enable all 4 injector pins low (prime) or fall through, per FDC4/FDC6",
+   "conf": "med",
+   "e2": "0x114dc6",
+   "port": "hash_L2"
+  },
+  "0x114df6": {
+   "name": "isr_xp1_prime_state2",
+   "desc": "XP1 prime state: end of prime, set injector pins back high (idle) per skip mask FDC8",
+   "conf": "med",
+   "e2": "0x114e0c",
+   "port": "hash_L2"
+  },
+  "0x114e20": {
+   "name": "isr_xp1_prime_reti_thunk",
+   "desc": "jmpr to isr_xp1_prime_reti; terminal entry of XP1 prime state list 0x110612",
+   "conf": "high",
+   "e2": "0x114e36",
+   "port": "neighbour"
+  },
+  "0x114e22": {
+   "name": "isr_xp1_prime_reti",
+   "desc": "RETI epilogue for XP1 prime states (pop CP/regs, reti)",
+   "conf": "high",
+   "e2": "0x114e38",
+   "port": "neighbour"
+  },
+  "0x1151fe": {
+   "name": "out_ign_a_spark_anchor",
+   "desc": "coil A spark state: re-anchor spark compare on a T0 tooth (anchor+0x20+F92E), CC1 T0 mode 2",
+   "conf": "med",
+   "e2": "0x115212",
+   "port": "hash_L1"
+  },
+  "0x115266": {
+   "name": "out_ign_a_spark_fire",
+   "desc": "coil A spark state: convert fractional tooth offset to T1 time, arm CC1 toggle, fire P2.1 low if past, save F94A",
+   "conf": "med",
+   "e2": "0x11527a",
+   "port": "hash_L1"
+  },
+  "0x1152e6": {
+   "name": "out_ign_a_spark_done",
+   "desc": "coil A spark state: spark complete; clear dwell-guard flags FD64, handle actuator-test pulse (F914/F916), phase bookkeeping",
+   "conf": "med",
+   "e2": "0x1152fa",
+   "port": "hash_L2"
+  },
+  "0x11536e": {
+   "name": "out_ign_a_dwell_reanchor",
+   "desc": "coil A state: re-anchor dwell on next T0 tooth when dwell window needs more teeth, else force CC1 IR",
+   "conf": "med",
+   "e2": "0x115382",
+   "port": "hash_L1"
+  },
+  "0x1153e8": {
+   "name": "out_ign_a_state_exit",
+   "desc": "coil A state-machine epilogue: pop MDL/MDH/MDC, jmpr to shared CC1 ISR exit 0x11542c",
+   "conf": "high",
+   "e2": "0x1153fc",
+   "port": "neighbour"
+  },
+  "0x115592": {
+   "name": "out_ign_b_dwell_start",
+   "desc": "coil B state 0 (CC2/P2.2): compute spark pos + dwell F942, schedule dwell start, analog of out_ign_a_dwell_start",
+   "conf": "high",
+   "e2": "0x1155a6",
+   "port": "hash_L1"
+  },
+  "0x115672": {
+   "name": "out_ign_b_spark_sched",
+   "desc": "coil B state 1: arm CC8/CC9 max-dwell guard at dwell start + F942*1.25, re-anchor/schedule spark, analog of out_ign_a_spark_sched",
+   "conf": "high",
+   "e2": "0x115686",
+   "port": "neighbour"
+  },
+  "0x1157ac": {
+   "name": "out_ign_b_spark_anchor",
+   "desc": "coil B spark state: re-anchor spark compare on a T0 tooth (anchor+0x20+F93C), CC2 T0 mode 2",
+   "conf": "med",
+   "e2": "0x1157be",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xf94a": {
+   "name": "ign_coil_a_spark_pos",
+   "desc": "coil A spark position: high byte = whole-tooth offset from anchor, used to arm CC1 spark compare",
+   "conf": "med",
+   "e2": "0xf92e",
+   "port": "operand"
+  },
+  "0xf954": {
+   "name": "ign_coil_a_dwell_save",
+   "desc": "coil A dwell/spark bookkeeping word saved by dwell-start state",
+   "conf": "low",
+   "e2": "0xf938",
+   "port": "operand"
+  },
+  "0xf956": {
+   "name": "ign_coil_b_adv16",
+   "desc": "coil B advance <<4 (analog of ign_coil_a_adv16 0xF92C)",
+   "conf": "med",
+   "e2": "0xf93a",
+   "port": "operand"
+  },
+  "0xf958": {
+   "name": "ign_coil_b_spark_pos",
+   "desc": "coil B spark position: high byte = whole-tooth offset from anchor, used to arm CC2 spark compare",
+   "conf": "med",
+   "e2": "0xf93c",
+   "port": "operand"
+  },
+  "0xf95e": {
+   "name": "ign_dwell_b_used",
+   "desc": "coil B dwell actually used (min of ign_dwell_time and 30-tooth time), analog of ign_dwell_a_used 0xF934",
+   "conf": "high",
+   "e2": "0xf942",
+   "port": "operand"
+  },
+  "0xf930": {
+   "name": "ign_coil_a_test_on",
+   "desc": "coil A actuator-test pulse on-time (T1 ticks)",
+   "conf": "low",
+   "e2": "0xf914",
+   "port": "operand"
+  },
+  "0xf932": {
+   "name": "ign_coil_a_test_off",
+   "desc": "coil A actuator-test pulse off/period (T1 ticks)",
+   "conf": "low",
+   "e2": "0xf916",
+   "port": "operand"
+  },
+  "0xf9e2": {
+   "name": "crank_seg_capreL_prev",
+   "desc": "previous CAPREL value for the tooth-57/117 30 deg segment-time diff",
+   "conf": "med",
+   "e2": "0xf9c6",
+   "port": "operand"
+  },
+  "0xf9e4": {
+   "name": "crank_seg_t5ovf_prev",
+   "desc": "previous T5 overflow count for the tooth-57/117 segment-time diff",
+   "conf": "med",
+   "e2": "0xf9c8",
+   "port": "operand"
+  },
+  "0xfa00": {
+   "name": "crank_t0_at_seg1",
+   "desc": "T0 (tooth counter) latched at segment 1; zero reference for CC17 phase-input angle",
+   "conf": "med",
+   "e2": "0xf9e4",
+   "port": "operand"
+  },
+  "0xfd60": {
+   "name": "ign_coil_dwell_flags",
+   "desc": "coil dwell/spark-guard state flags: coil A .0/.1/.2/.9, coil B .4/.5/.6/.14 (CC8/CC9 guard armed, re-anchor state)",
+   "conf": "med",
+   "e2": "0xfd64",
+   "port": "operand"
+  },
+  "0xfdc6": {
+   "name": "inj_prime_flags",
+   "desc": "injection prime/sync flags set/tested by XP1 prime states (.9/.10/.11 region)",
+   "conf": "med",
+   "e2": "0xfdc4",
+   "port": "operand"
+  },
+  "0xfdc8": {
+   "name": "inj_prime_disable_mask",
+   "desc": "per-injector disable mask (bits 0-3) gating whether each pin is driven low in the prime pulse",
+   "conf": "med",
+   "e2": "0xfdc6",
+   "port": "operand"
+  },
+  "0xfdca": {
+   "name": "inj_skip_flags",
+   "desc": "per-injector skip flags (bits 8-11) gating whether each pin is set high at prime end",
+   "conf": "med",
+   "e2": "0xfdc8",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

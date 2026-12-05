@@ -1,0 +1,372 @@
+{
+ "functions": {
+  "0x0000a8": {
+   "name": "isr_vec2a_asc0_tx",
+   "desc": "vector slot trap 0x2A (S0TINT): JMPS 0x35AA asc0_tx_isr; also entered by trap #0x2A from boot loop polling (0x3378)",
+   "conf": "high",
+   "e2": "0xa8",
+   "port": "hash_L0"
+  },
+  "0x0000ac": {
+   "name": "isr_vec2b_asc0_rx",
+   "desc": "vector slot trap 0x2B (S0RINT): JMPS 0x3406 asc0_rx_isr; also trap #0x2B from boot loop (0x3370)",
+   "conf": "high",
+   "e2": "0xac",
+   "port": "hash_L0"
+  },
+  "0x000120": {
+   "name": "isr_vec48_trap_cc19_init",
+   "desc": "sw trap slot 0x48 -> 0x110330 -> 0x11692A os_trap48_cc19_init; trap from init_vbat_params 0x118EB4",
+   "conf": "high",
+   "e2": "0x120",
+   "port": "neighbour"
+  },
+  "0x000180": {
+   "name": "isr_vec60_trap_cc22_seq_start",
+   "desc": "sw trap slot 0x60 -> 0x110390 -> 0x116D42; trap at 0x118788 hw_init_spi_inputs",
+   "conf": "high",
+   "e2": "0x180",
+   "port": "neighbour"
+  },
+  "0x000184": {
+   "name": "isr_vec61_trap_asc0_bank_clear",
+   "desc": "sw trap slot 0x61 -> boot 0x3672 (clear ASC0 bank 0xFCD6 RL0/RH0/RL1, clear FD06.14); trap from kline_init_sm 0x2170/0x223E",
+   "conf": "high",
+   "e2": "0x184",
+   "port": "hash_L0"
+  },
+  "0x000188": {
+   "name": "isr_vec62_trap_spi_diag_debounce",
+   "desc": "sw trap slot 0x62 -> 0x110398 -> 0x116D60; trap at 0x118774 (4 ms SPI refresh)",
+   "conf": "high",
+   "e2": "0x188",
+   "port": "neighbour"
+  },
+  "0x00018c": {
+   "name": "isr_vec63_trap_knock_init",
+   "desc": "sw trap slot 0x63 -> 0x11039C -> 0x116812; trap at sync_gained 0x1136C8",
+   "conf": "high",
+   "e2": "0x18c",
+   "port": "neighbour"
+  },
+  "0x000190": {
+   "name": "isr_vec64_trap_fatal_reset",
+   "desc": "sw trap slot 0x64 -> 0x1103A0 -> 0x11BCCA fatal srst; traps in idle_stepper_isr_cc19 and os_fatal_64_a/b/c",
+   "conf": "high",
+   "e2": "0x190",
+   "port": "neighbour"
+  },
+  "0x000198": {
+   "name": "isr_vec66_trap_fatal_reset",
+   "desc": "sw trap slot 0x66 -> 0x1103A8 -> 0x11BCFE fatal srst; traps at 0x113944, 0x1166F2 (invalid state)",
+   "conf": "high",
+   "e2": "0x198",
+   "port": "neighbour"
+  },
+  "0x0001f4": {
+   "name": "isr_vec7d_trap_inj_init",
+   "desc": "sw trap slot 0x7D -> 0x110404 -> 0x114E3E injector compare re-arm; traps at 0x113592, stub 0x117EAC",
+   "conf": "high",
+   "e2": "0x1f4",
+   "port": "neighbour"
+  },
+  "0x0001f8": {
+   "name": "isr_vec7e_trap_ign_sync_init",
+   "desc": "sw trap slot 0x7E -> 0x110408 -> 0x1159DE; traps at 0x1136C0, 0x113D84, stub 0x117D74",
+   "conf": "high",
+   "e2": "0x1f8",
+   "port": "neighbour"
+  },
+  "0x0001fc": {
+   "name": "isr_vec7f_trap_1ms_ign",
+   "desc": "sw trap slot 0x7F -> 0x11040C -> 0x115B18 (1 ms ignition routine); trap at 0x116376 in isr_cc26_tick_1ms",
+   "conf": "high",
+   "e2": "0x1fc",
+   "port": "neighbour"
+  },
+  "0x000200": {
+   "name": "boot_export_table",
+   "desc": "DATA not code: word 0xE206 + 15 far ptrs to boot services (0x323E,0x2810,0x269C erase,0x24CC program,0x1E0C,0x1DF2,0x1D78,0x1DA6,0x3230,0x33D0x2,0x2BD2 crc16_a001,0x33D2x2,0x3F28 blank) used by app via extp #0",
+   "conf": "high",
+   "e2": "0x200",
+   "port": "hash_L0"
+  },
+  "0x000400": {
+   "name": "kwp_session_start_hook",
+   "desc": "KWP link established: boot_session_reset; in app mode far-call 0x110472 -> 0x122812",
+   "conf": "high",
+   "e2": "0x400",
+   "port": "hash_L0"
+  },
+  "0x000416": {
+   "name": "kwp_dispatch_request",
+   "desc": "handle one received request: boot dispatcher 0x4B8; unhandled -> NRC 0x11 (boot) or app dispatcher 0x122868 via 0x110476",
+   "conf": "high",
+   "e2": "0x416",
+   "port": "hash_L0"
+  },
+  "0x00043a": {
+   "name": "kwp_session_end_hook",
+   "desc": "KWP link teardown: app mode far-call 0x11047A -> 0x1228B0; boot mode -> 0x5EE wipe + srst",
+   "conf": "high",
+   "e2": "0x43a",
+   "port": "hash_L0"
+  },
+  "0x000452": {
+   "name": "kwp_post_response_hook",
+   "desc": "after response sent (FD06.9): clear FD06.9, boot mode run deferred action 0x624, app mode call 0x11047E (rets)",
+   "conf": "high",
+   "e2": "0x452",
+   "port": "hash_L0"
+  },
+  "0x00046c": {
+   "name": "kwp_send_neg_resp",
+   "desc": "negative response in place: fc1e=SID, fc1d=0x7F, fc1f=NRC(r12), fc5c=3",
+   "conf": "high",
+   "e2": "0x46c",
+   "port": "callseq"
+  },
+  "0x00048a": {
+   "name": "boot_session_reset",
+   "desc": "clear FD0A.0-5/.8, fcb0/fcb1/fcb2; if cal 0x7FF0 != 0xFF load security retry delay fca6=1250",
+   "conf": "high",
+   "e2": "0x48a",
+   "port": "hash_L0"
+  },
+  "0x0004b8": {
+   "name": "kwp_boot_service_dispatch",
+   "desc": "table dispatcher: service table 0x36A (8 x {SID,n,farptr}) -> 6-byte subentries {sub,flags,len,pad,handler}; flags b0 boot-only, b1 wildcard, b2 delegate to app, b3 no length check; returns handled flag",
+   "conf": "high",
+   "e2": "0x4b8",
+   "port": "hash_L0"
+  },
+  "0x000502": {
+   "name": "kwp_boot_service_dispatch_frag502",
+   "desc": "not a function: tail of 0x4B8 split by Ghidra (bset r9.0 reached by fall-through from 0x500)",
+   "conf": "high",
+   "e2": "0x502",
+   "port": "hash_L0"
+  },
+  "0x0005ee": {
+   "name": "boot_session_end_wipe_reset",
+   "desc": "boot mode: zero preserved RAM 0xE7A0-0xE7BF and 0xFDFC-0xFDFF (authorization mirrors, proto flags) then srst via 0x19EE",
+   "conf": "high",
+   "e2": "0x5ee",
+   "port": "hash_L0"
+  },
+  "0x000624": {
+   "name": "boot_post_response_action",
+   "desc": "run deferred action fcb2: 1 flash erase 0x1368, 2 jump to downloaded RAM routine 0xE014 (via 0x13E8), 3 clear FD06.8 (0x13EE); then fcb2=0",
+   "conf": "high",
+   "e2": "0x624",
+   "port": "hash_L0"
+  },
+  "0x000652": {
+   "name": "boot_mem_check_result",
+   "desc": "completion callback of memory-CRC engine 0x2810 (was misnamed boot_send_response): updates routine-0x82 status fcb1 from fc78 result bits, chains app->cal stage, sets FD0A.5; else calls app 0x12A5C2 self-test reporter",
+   "conf": "high",
+   "e2": "0x652",
+   "port": "hash_L0"
+  },
+  "0x0006cc": {
+   "name": "crc16_ccitt",
+   "desc": "CRC-16 poly 0x8408 reflected, init 0xFFFF, no xorout, over r13 bytes at near ptr r12; callers check X.25 residue 0xF0B8",
+   "conf": "high",
+   "e2": "0x6cc",
+   "port": "hash_L0"
+  },
+  "0x000714": {
+   "name": "boot_memcpy_far_to_near",
+   "desc": "copy r15 bytes from far r13:r12 to near r14 (near ret)",
+   "conf": "high",
+   "e2": "0x714",
+   "port": "hash_L0"
+  },
+  "0x000732": {
+   "name": "boot_flash_write_byte",
+   "desc": "program byte r14 at far r13:r12 via 0x2E70 using buffer fc27; needs flash key fcd2/fcd3=F0/5A; returns FD06.0",
+   "conf": "high",
+   "e2": "0x732",
+   "port": "hash_L0"
+  },
+  "0x000752": {
+   "name": "boot_progrec_write_marker",
+   "desc": "program byte r14 at programming-history record (r13:r12)+0x2D (0x5C valid / 0x00 failed)",
+   "conf": "high",
+   "e2": "0x752",
+   "port": "hash_L0"
+  },
+  "0x000778": {
+   "name": "kwp_resp_74",
+   "desc": "positive requestDownload response {0x74, r12}, fc5c=2",
+   "conf": "high",
+   "e2": "0x778",
+   "port": "hash_L0"
+  },
+  "0x00078e": {
+   "name": "boot_progrec_last_index",
+   "desc": "index 0..7 of last used 0x30-byte programming-history record at 0x3D74 (record i+1 status byte +0x2D == 0xFF ends)",
+   "conf": "high",
+   "e2": "0x78e",
+   "port": "hash_L0"
+  },
+  "0x0007bc": {
+   "name": "boot_mark_programmed",
+   "desc": "write 0xF0 to cal 0x7FF2 (flash 0x10FFF2), clear FD0A.5 and flash key, respond {0x74,code}",
+   "conf": "high",
+   "e2": "0x7bc",
+   "port": "hash_L0"
+  },
+  "0x0007e0": {
+   "name": "boot_flash_erase_group",
+   "desc": "erase sector group r12 (0 cal 32K, 1 EEPROM 2x8K, 2 program 3x64K, 3 none) unless blank; group 0 first clears cal 0x7FF2; returns 1 ok",
+   "conf": "high",
+   "e2": "0x7e0",
+   "port": "hash_L0"
+  },
+  "0x000816": {
+   "name": "kwp_rdlid80_ecu_ident",
+   "desc": "SID 0x21 LID 0x80: 24-byte ident (app callback 0x12298A via cal pointer list 0x1153E0 + 5 bytes from record 0x3D7D) or zeros if not programmed",
+   "conf": "high",
+   "e2": "0x816",
+   "port": "hash_L0"
+  },
+  "0x00089c": {
+   "name": "kwp_rdlid_prog_history",
+   "desc": "SID 0x21 LID 0xF0-0xFF: return 24-byte half of a programming-history record at 0x3D74 (F0/F1 first record, F2-FF newest-n); read only (was kwp_rw_param)",
+   "conf": "high",
+   "e2": "0x89c",
+   "port": "hash_L0"
+  },
+  "0x0009b0": {
+   "name": "kwp_rdlid_sw_ident",
+   "desc": "SID 0x21 LID 0x9A-0x9C (boot-only, needs FD0A.8): ID strings from boot 0x3F00-0x3FE5, app 0x110040, cal 0x10804E",
+   "conf": "high",
+   "e2": "0x9b0",
+   "port": "hash_L0"
+  },
+  "0x000b02": {
+   "name": "kwp_security_request_seed",
+   "desc": "securityAccess requestSeed levels 0x81/0xFD: preconditions FDFE.0, !FD0A.0, fca6==0, app permission; returns 4-byte seed, sets FD0A.0/.6, fc19=0x20; in app mode hands over to boot_main_loop (function level only)",
+   "conf": "high",
+   "e2": "0xb02",
+   "port": "hash_L0"
+  },
+  "0x000bf8": {
+   "name": "kwp_security_send_key",
+   "desc": "securityAccess sendKey levels 0x82/0xFE: compare via 0x1534/0x18A0; grant FD0A.1 or FD0A.8; on failure write 0x00 to cal 0x7FF0 and NRC 0x35; reload fca6 (function level only)",
+   "conf": "high",
+   "e2": "0xbf8",
+   "port": "hash_L0"
+  },
+  "0x000cd4": {
+   "name": "kwp_routine81_flash_erase",
+   "desc": "SID 0x31 routine 0x81: option 0x81/0x82 (len 5, needs FD0A.1) schedule erase action (0x82 includes program area, FD0A.7); option 0x01 returns status fcb0",
+   "conf": "high",
+   "e2": "0xcd4",
+   "port": "hash_L0"
+  },
+  "0x000d6a": {
+   "name": "kwp_routine82_mem_check",
+   "desc": "SID 0x31 routine 0x82: option 0 start flash CRC check (fcb1=1, fc78=0x80); option 1 return fcb1 (1 run, 2 pass, 4 cal bad, 8 app bad)",
+   "conf": "high",
+   "e2": "0xd6a",
+   "port": "hash_L0"
+  }
+ },
+ "ram": {
+  "0xfca6": {
+   "name": "kwp_sec_retry_delay",
+   "desc": "security-access retry delay countdown (1250 ticks); loaded on session start if cal 0x7FF0 != 0xFF and on every sendKey; requestSeed refused while nonzero; decremented by boot 0x3230",
+   "conf": "high",
+   "e2": "0xfca6",
+   "port": "operand"
+  },
+  "0xfcb0": {
+   "name": "boot_erase_status",
+   "desc": "flash erase action status for routine 0x81 option 1: 1 running, 2 ok, 4 cal/EEPROM erase failed, 8 program erase failed",
+   "conf": "high",
+   "e2": "0xfcb0",
+   "port": "operand"
+  },
+  "0xfcb1": {
+   "name": "boot_memcheck_status",
+   "desc": "routine 0x82 memory CRC check status: 1 running, 2 pass, 4 calibration CRC bad, 8 application CRC bad",
+   "conf": "high",
+   "e2": "0xfcb1",
+   "port": "operand"
+  },
+  "0xfcb2": {
+   "name": "boot_post_resp_action",
+   "desc": "deferred action after response (0x624): 1 erase, 2 run RAM routine 0xE014, 3 clear FD06.8",
+   "conf": "high",
+   "e2": "0xfcb2",
+   "port": "operand"
+  },
+  "0xfc27": {
+   "name": "boot_flash_byte_buf",
+   "desc": "1-byte source buffer for boot_flash_write_byte / progrec marker (overlaps response byte 10)",
+   "conf": "high",
+   "e2": "0xfc27",
+   "port": "operand"
+  },
+  "0xfcd2": {
+   "name": "flash_write_key_hi",
+   "desc": "flash write enable key byte 1, must be 0xF0 (from erase request byte 4) else 0x2E70 executes srst",
+   "conf": "high",
+   "e2": "0xfcd2",
+   "port": "operand"
+  },
+  "0xfcd3": {
+   "name": "flash_write_key_lo",
+   "desc": "flash write enable key byte 2, must be 0x5A (from erase request byte 5)",
+   "conf": "high",
+   "e2": "0xfcd3",
+   "port": "operand"
+  },
+  "0xfc78": {
+   "name": "cks_memcheck_flags",
+   "desc": "memory CRC engine (0x2810) state, not transport protocol: 0x1000/0x800/0x2000/0x400 boot start/run/done/match; 0x80/0x40/0x100/0x20 app; 0x4/0x2/0x8/0x1 cal",
+   "conf": "high",
+   "e2": "0xfc78",
+   "port": "operand"
+  },
+  "0xfc5c": {
+   "name": "kwp_resp_ready",
+   "desc": "KWP message length: request length on entry to dispatcher, response length (bytes from fc1d) on output",
+   "conf": "high",
+   "e2": "0xfc5c",
+   "port": "operand"
+  },
+  "0xfd06": {
+   "name": "boot_mode_bits",
+   "desc": ".4 boot loader active (set 0x3246; NOT app-present), .6 stopCommunication requested, .8 entered boot from app via requestSeed, .9 post-response action pending, .13 rx frame complete, .14 cleared by trap 0x61",
+   "conf": "high",
+   "e2": "0xfd06",
+   "port": "operand"
+  },
+  "0xfd0a": {
+   "name": "diag_session_flags",
+   "desc": ".0 seed issued, .1 level 0x82 unlocked (programming), .2 cal+EEPROM erased ok, .3 program erased ok, .4 erase done this session, .5 post-erase CRC verified, .6 security access entered, .7 erase incl. program area, .8 level 0xFE unlocked",
+   "conf": "high",
+   "e2": "0xfd0a",
+   "port": "operand"
+  },
+  "0xfdfe": {
+   "name": "kline_proto_flags",
+   "desc": ".0 5-baud init address 0x7A (programming link, required for security access), .1 address 0xFA, .2 address 0x33 (ISO 9141/OBD)",
+   "conf": "high",
+   "e2": "0xfdfe",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x7ff0": {
+   "name": "boot_seckey_fail_marker",
+   "desc": "0xFF = no security key failure recorded; programmed to 0x00 by sendKey failure (0xC94), then every session starts with 1250-tick retry delay (0x48A)",
+   "conf": "high",
+   "e2": "0x7ff0",
+   "port": "operand"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "functions": {
+  "0x117f00": {
+   "name": "inj_pins_set_high",
+   "desc": "[high/inj] drive injector pins P2.11-14 (0x800/0x1000/0x2000/0x4000) high = inactive (active-low injectors off)",
+   "conf": "high",
+   "e2": "0x117f3a",
+   "port": "hash_L0"
+  },
+  "0x117f0a": {
+   "name": "inj_cc_int_disable",
+   "desc": "[high/inj] clear IE bit (0x40) of CC13IC/CC14IC/CC11IC/CC12IC (injector compare interrupts off)",
+   "conf": "high",
+   "e2": "0x117f44",
+   "port": "hash_L0"
+  },
+  "0x117f14": {
+   "name": "inj_cc_int_enable",
+   "desc": "[high/inj] set IE bit (0x40) of CC13IC/CC14IC/CC11IC/CC12IC (injector compare interrupts on)",
+   "conf": "high",
+   "e2": "0x117f4e",
+   "port": "hash_L0"
+  },
+  "0x117f66": {
+   "name": "lib_hysteresis_u16",
+   "desc": "[med/lib] Schmitt/hysteresis comparator: state->1 if val>on_thr, ->0 if val<=off_thr; returns state, sets PSW.USR0",
+   "conf": "med",
+   "e2": "0x117fa0",
+   "port": "hash_L0"
+  },
+  "0x117f84": {
+   "name": "os_stub_ret",
+   "desc": "[high/os] empty return stub (no callers)",
+   "conf": "high",
+   "e2": "0x117fbe",
+   "port": "neighbour"
+  },
+  "0x11858c": {
+   "name": "os_stub_ret2",
+   "desc": "[high/os] empty return stub (no callers)",
+   "conf": "high",
+   "e2": "0x118574",
+   "port": "neighbour"
+  },
+  "0x118740": {
+   "name": "out_driver_reinit_request",
+   "desc": "[med/out] re-init ignition outputs (117d78) and set out_driver_flags.0 = SPI driver re-init pending",
+   "conf": "med",
+   "e2": "0x11870e",
+   "port": "neighbour"
+  },
+  "0x118748": {
+   "name": "out_driver_reinit_sync",
+   "desc": "[med/out] when out_driver_flags.0 set and crank synced (sync_status.9), set os_flags.15 and clear out_driver_flags.0",
+   "conf": "med",
+   "e2": "0x118716",
+   "port": "hash_L2"
+  },
+  "0x1187dc": {
+   "name": "out_spi_refresh_4ms",
+   "desc": "[med/out] 4 ms SPI low-side driver refresh: build status (11878c), build command/fault image (11883e), send out_driver_image (117b32), trap 0x62; manages out_driver_flags and refresh counter 0xF752",
+   "conf": "med",
+   "e2": "0x118724",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xfd56": {
+   "name": "out_driver_flags",
+   "desc": "[med/out] SPI low-side output-driver transfer/control state flags (.0 re-init pending, .7/.12/.13 refresh-phase, .14 cleared by hw_init_ssc)",
+   "conf": "med",
+   "e2": "0xfd5c",
+   "port": "operand"
+  },
+  "0xfdb0": {
+   "name": "hw_spi_status",
+   "desc": "[med/out] SSC/SPI driver status word; bit 0x1000 = transfer in progress (busy), 0x10 state bit",
+   "conf": "med",
+   "e2": "0xfdae",
+   "port": "operand"
+  },
+  "0xf752": {
+   "name": "out_spi_refresh_cnt",
+   "desc": "[med/out] SPI output-driver refresh countdown (reload 0x21 = 33 x 4 ms ~= 132 ms) in out_spi_refresh_4ms",
+   "conf": "med",
+   "e2": "0xf752",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

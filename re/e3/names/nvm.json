@@ -1,0 +1,224 @@
+{
+ "functions": {
+  "0x119d32": {
+   "name": "eep_page_is_blank",
+   "desc": "returns 1 if a flash region is all 0xFF (erased)",
+   "conf": "high",
+   "e2": "0x119c62",
+   "port": "hash_L0"
+  },
+  "0x119d7c": {
+   "name": "eep_scan_pages",
+   "desc": "fill bank sub-page blank-status arrays f6e4/f6ec, find newest valid snapshot",
+   "conf": "high",
+   "e2": "0x119cac",
+   "port": "hash_L0"
+  },
+  "0x119cf8": {
+   "name": "eep_find_newest",
+   "desc": "index of newest written sub-page in a bank",
+   "conf": "med",
+   "e2": "0x119c28",
+   "port": "hash_L0"
+  },
+  "0x119368": {
+   "name": "nvm_restore_all",
+   "desc": "read newest EEPROM snapshot, verify footer/CRC, copy descriptor blocks back to RAM",
+   "conf": "high",
+   "e2": "0x1192b0",
+   "port": "hash_L2"
+  },
+  "0x119898": {
+   "name": "nvm_save_all",
+   "desc": "build a new snapshot (counter+blocks+complement footer) and program it to next blank sub-page",
+   "conf": "high",
+   "e2": "0x1197e0",
+   "port": "neighbour"
+  },
+  "0x13ea52": {
+   "name": "flash_erase_page",
+   "desc": "erase an EEPROM sub-page/bank",
+   "conf": "med",
+   "e2": "0x13de18",
+   "port": "hash_L0"
+  },
+  "0x13ed60": {
+   "name": "flash_crc_accumulate",
+   "desc": "running checksum/CRC over a block for snapshot validation",
+   "conf": "med",
+   "e2": "0x13e12e",
+   "port": "hash_L0"
+  },
+  "0x13ed66": {
+   "name": "flash_read_far",
+   "desc": "far flash-read helper (register-passed args)",
+   "conf": "low",
+   "e2": "0x13e134",
+   "port": "hash_L0"
+  },
+  "0x119c7c": {
+   "name": "eep_write_word",
+   "desc": "write one 16-bit record into active snapshot (bounds-checked, used by immo); needs 0x65ACF05A unlock",
+   "conf": "med",
+   "e2": "0x119bac",
+   "port": "hash_L2"
+  },
+  "0x121e0e": {
+   "name": "eep_record_present",
+   "desc": "record valid when word equals its mirror copy at +4",
+   "conf": "high",
+   "e2": "0x12260a",
+   "port": "hash_L1"
+  },
+  "0x1387c6": {
+   "name": "nvm_powerdown_save",
+   "desc": "shutdown/background task: save group B then group A, run immo authorize-integrity check",
+   "conf": "med",
+   "e2": "0x137ce8",
+   "port": "hash_L2"
+  },
+  "0x129302": {
+   "name": "engine_run_gate",
+   "desc": "crank/run state machine (e35c): advances to run and sets fuel-pump latch immo_status_word.0x8000 only when immo disabled OR authorized",
+   "conf": "high",
+   "e2": "0x1296fc",
+   "port": "hash_L2"
+  },
+  "0x12c5d8": {
+   "name": "fuel_pump_run_enable",
+   "desc": "wrapper -> FUN_128eac pump prime/run (called from engine_run_gate on authorize)",
+   "conf": "med",
+   "e2": "0x12c9c6",
+   "port": "neighbour"
+  },
+  "0x128af0": {
+   "name": "pump_relay_logic",
+   "desc": "fuel pump relay: runs pump (FUN_128f46(8)) only if fd6c.0x80 && immo_status_word.0x8000",
+   "conf": "high",
+   "e2": "0x128ee8",
+   "port": "hash_L1"
+  },
+  "0x128b4e": {
+   "name": "pump_relay_request",
+   "desc": "set pump run timer + output bit fd70.0x4000",
+   "conf": "med",
+   "e2": "0x128f46",
+   "port": "hash_L1"
+  },
+  "0x129b84": {
+   "name": "fuel_cut_overrun_byte",
+   "desc": "writes e0cf overrun/cut byte: 0xCC authorized / 0xF0 not-authorized / 0x33 hard-cut",
+   "conf": "med",
+   "e2": "0x129f7e",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xf6e4": {
+   "name": "eep_bankA_subpage_status",
+   "desc": "8 bytes; 0xFF=blank 0x00=written for bank A sub-pages",
+   "conf": "high",
+   "e2": "0xf6e4",
+   "port": "operand"
+  },
+  "0xf6ec": {
+   "name": "eep_bankB_subpage_status",
+   "desc": "8 bytes; blank/written status for bank B sub-pages",
+   "conf": "high",
+   "e2": "0xf6ec",
+   "port": "operand"
+  },
+  "0xf8a6": {
+   "name": "eep_write_counter",
+   "desc": "u32 monotonic snapshot counter (newest = highest)",
+   "conf": "high",
+   "e2": "0xf88a",
+   "port": "operand"
+  },
+  "0xf8aa": {
+   "name": "eep_counter_complement",
+   "desc": "u32 footer value = 0x5CB4A746 - counter",
+   "conf": "high",
+   "e2": "0xf88e",
+   "port": "operand"
+  },
+  "0xf8ae": {
+   "name": "eep_active_data_ptr",
+   "desc": "u32 pointer to active snapshot data/record area",
+   "conf": "high",
+   "e2": "0xf892",
+   "port": "operand"
+  },
+  "0xf8b2": {
+   "name": "eep_desc_cursor",
+   "desc": "descriptor-table walk cursor during save/restore",
+   "conf": "med",
+   "e2": "0xf896",
+   "port": "operand"
+  },
+  "0xfd52": {
+   "name": "eep_status_flags",
+   "desc": "EEPROM health flags (0x1000 CRC-ok, 0x2000/0x4000 err/virgin, 0x0800 range err)",
+   "conf": "med",
+   "e2": "0xfd58",
+   "port": "operand"
+  },
+  "0xfcd0": {
+   "name": "flash_unlock_key",
+   "desc": "4-byte 65 AC F0 5A unlock written before flash program, cleared after",
+   "conf": "high",
+   "e2": "0xfcd0",
+   "port": "operand"
+  },
+  "0xfdfc": {
+   "name": "engine_authorize_flags",
+   "desc": "bit0=authorized, bit1=learn-pending; redundant with e7a0-e7a3",
+   "conf": "high",
+   "e2": "0xfdfc",
+   "port": "operand"
+  },
+  "0xe61e": {
+   "name": "nvm_adapt_block",
+   "desc": "352-byte main learned-adaptation block (saved group A/B)",
+   "conf": "high",
+   "e2": "0xe61e",
+   "port": "operand"
+  },
+  "0xfdd0": {
+   "name": "nvm_block_dtc",
+   "desc": "42-byte internal-RAM NVM block (DTC/fault & key-cycle counters, init by 0x11a00a)",
+   "conf": "med",
+   "e2": "0xfdd0",
+   "port": "operand"
+  },
+  "0xfdfa": {
+   "name": "nvm_status_word",
+   "desc": "2-byte NVM status word (saved in group A)",
+   "conf": "med",
+   "e2": "0xfdfa",
+   "port": "operand"
+  },
+  "0xe7c0": {
+   "name": "nvm_sensor_adapt_block",
+   "desc": "64-byte NVM block, sensor/fuel adaptation values",
+   "conf": "med",
+   "e2": "0xe7c0",
+   "port": "operand"
+  },
+  "0xe0e8": {
+   "name": "fuel_overrun_cut_byte",
+   "desc": "overrun/cut control byte set by fuel_cut_overrun_byte: 0xCC/0xF0/0x33",
+   "conf": "low",
+   "e2": "0xe0cf",
+   "port": "operand"
+  },
+  "0xe780": {
+   "name": "nvm_shared_block",
+   "desc": "32-byte NVM block: checksum + idle-stepper (e786-e791) + immo fields e795-e79d + other (e79e)",
+   "conf": "high",
+   "e2": "0xe780",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

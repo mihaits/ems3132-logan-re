@@ -1,0 +1,74 @@
+{
+ "functions": {
+  "0x00017c": {
+   "name": "isr_vec5f_trap_sync_reset",
+   "desc": "sw trap slot 0x5F -> 0x11038C -> 0x1140C0; trap at crank_init 0x117A1E",
+   "conf": "med",
+   "e2": "0x00017c",
+   "port": "pattern"
+  },
+  "0x110220": {
+   "name": "isr_vec04_stkof_app_unused",
+   "desc": "app vector 0x04: JMPS self; unreachable (boot vector 4 handled in boot block)",
+   "conf": "med",
+   "e2": "0x110220",
+   "port": "pattern"
+  },
+  "0x1181e4": {
+   "name": "os_alarm_4s",
+   "desc": "post job8 (C) every 4 s",
+   "conf": "med",
+   "e2": "0x11821e",
+   "port": "pattern"
+  },
+  "0x118272": {
+   "name": "os_tick_alarms",
+   "desc": "alarm counter levels 0..3 (body of os_tick)",
+   "conf": "med",
+   "e2": "0x1182a8",
+   "port": "pattern"
+  },
+  "0x118438": {
+   "name": "os_dispatch",
+   "desc": "dispatch part of scheduler loop (continuation of 0x11845E)",
+   "conf": "med",
+   "e2": "0x11846e",
+   "port": "pattern"
+  },
+  "0x118578": {
+   "name": "os_idle_boot_tp_poll",
+   "desc": "[high/os] idle-loop tail: with no task/tick pending and queues A/B/C empty, far-calls page-0 service [0x206]=tp_state_machine 0x2810 (deep-idle K-line/transport-protocol poll)",
+   "conf": "med",
+   "e2": "0x118560",
+   "port": "pattern"
+  },
+  "0x11d246": {
+   "name": "isr_pad_ret_2",
+   "desc": "[low/os] 2-byte RET pad between trap handlers (alignment)",
+   "conf": "med",
+   "e2": "0x11bcfc",
+   "port": "pattern"
+  },
+  "0x13e998": {
+   "name": "hw_cc7_int_disable",
+   "desc": "clear CC7IC interrupt-enable bit (pairs with hw_init_cc7_capture)",
+   "conf": "med",
+   "e2": "0x13dd5e",
+   "port": "pattern"
+  },
+  "0x13ea04": {
+   "name": "crank_phase_bit_set",
+   "desc": "set nvm_status_word.1 (crank half/phase select bit)",
+   "conf": "med",
+   "e2": "0x13ddca",
+   "port": "pattern"
+  },
+  "0x13eab2": {
+   "name": "lib_store_triple_w",
+   "desc": "store v,v+1,v+2",
+   "conf": "med",
+   "e2": "0x13de80",
+   "port": "pattern"
+  }
+ }
+}

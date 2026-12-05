@@ -1,0 +1,2 @@
+section	e2_addr	name	reason
+functions	0x118560	os_idle_boot_tp_poll	no match

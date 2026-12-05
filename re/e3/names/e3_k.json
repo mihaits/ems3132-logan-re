@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "0x119368": {"name": "nvm_write_snapshot", "desc": "program a full NVM snapshot (counter, footer 0x5CB4A746-counter, descriptor blocks, CRC-16 at +0x1F0) into the next blank 1 KB sub-page; erase the other bank when due. Replaces ported name nvm_restore_all (wrong in E2 too: only flash_program_copy/flash_erase_page, no RAM writes)", "conf": "high"},
+    "0x119898": {"name": "nvm_read_snapshot", "desc": "find newest valid sub-page (footer check), verify CRC-16 over +0..+0x1EF, set record pointer 0xF8AE, copy descriptor blocks flash->RAM. Replaces ported name nvm_save_all (wrong in E2 too)", "conf": "high"},
+    "0x119cf8": {"name": "eep_find_first_blank", "desc": "index of the first blank (status 0xFF) sub-page in an 8-entry bank status array, 0xFFFF if none. Replaces ported name eep_find_newest", "conf": "high"},
+    "0x119d7c": {"name": "eep_scan_pages", "desc": "fill bank status arrays 0xF6E4/0xF6EC (0xFF blank, 0 written) and return the highest snapshot counter with a valid footer", "conf": "med"},
+    "0x13ea1e": {"name": "flash_program_copy", "desc": "stage dst/dst_hi/src/len in 0xFC8C..0xFC92 and call the boot flash-program routine via boot export [0x20E]; sets 0xFD52.15 unless boot mode (E2 0x13DDE4)", "conf": "high"},
+    "0x1387c6": {"name": "nvm_startup_load", "desc": "start-up NVM load: nv_checksum_check, then nvm_read_snapshot with group B (0x11225C) or group A (0x112238), failure handling (clear E61E block, clear bank). Replaces ported name nvm_powerdown_save; no direct caller (task/init table)", "conf": "med"}
+  },
+  "ram": {
+    "0xf8ae": {"name": "eep_active_data_ptr", "desc": "u32 pointer to the discrete record area of the live snapshot (= base+0x1F2), 0 if no valid snapshot", "conf": "high"},
+    "0xf8a8": {"name": "eep_write_counter_hi", "desc": "high word of the u32 snapshot counter eep_write_counter 0xF8A6", "conf": "high"},
+    "0xf8ac": {"name": "eep_counter_complement_hi", "desc": "high word of the footer value eep_counter_complement 0xF8AA (0x5CB4 - counter_hi - borrow)", "conf": "high"}
+  }
+}

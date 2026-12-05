@@ -1,0 +1,7 @@
+section	e2_addr	name	reason
+functions	0x27a	kwp_command_table	no match
+functions	0x36a	kwp_service_dispatch_map	no match
+functions	0x3ba	asc0_rx_state_table	no match
+functions	0x3c8	asc0_tx_state_table	no match
+functions	0x3f20	boot_ecu_id_strings	no match
+ram	0x39a	kline_init_state_jmptbl	no match

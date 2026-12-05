@@ -1,0 +1,6 @@
+{
+ "_comment": "g_nvm scope is flash NVM-emulation data (file 0x4000-0x7FFF), decoded as per-sub-page snapshot fields in re/e2/gaps/g_nvm.md and re/e2/ledger/explained_g_nvm.tsv. The structures are flash snapshot images (not cal/ram/function slots), so no new cal/ram/function names are required; the RAM blocks and NVM routines they mirror are already named in re/e2/names/merged.tsv (nvm_adapt_block 0xE61E, nvm_block_dtc 0xFDD0, nvm_shared_block 0xE780, nvm_status_word 0xFDFA, nvm_sensor_adapt_block 0xE7C0, eep_active_data_ptr 0xF892, nvm_restore_all 0x1192b0, nvm_save_all 0x1197e0, eep_write_word 0x119bac, eep_record_present 0x12260a).",
+ "functions": {},
+ "ram": {},
+ "cal": {}
+}

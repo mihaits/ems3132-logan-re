@@ -1,0 +1,161 @@
+{
+ "functions": {
+  "0x1130c8": {
+   "name": "sync_tbl_check_nop",
+   "desc": "no-op check slot (bare ret) used for every synced tooth-table entry with no gap check",
+   "conf": "high",
+   "e2": "0x1130c8",
+   "port": "neighbour"
+  },
+  "0x113576": {
+   "name": "sync_tbl_action_nop",
+   "desc": "no-op action slot (bare ret) for the pre-sync first-tooth entry",
+   "conf": "high",
+   "e2": "0x113576",
+   "port": "neighbour"
+  },
+  "0x1135a0": {
+   "name": "sync_tbl_action_nop2",
+   "desc": "pre-sync check-teeth action slot: reads sync_status then returns, effectively a no-op",
+   "conf": "high",
+   "e2": "0x1135a0",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xf6f6": {
+   "name": "os_poweroff_flag",
+   "desc": "0xA5 = power-down/stop in progress (set by 0x13DD22); gates crank tooth and injection handlers",
+   "conf": "med",
+   "e2": "0x00f6f6",
+   "port": "operand"
+  },
+  "0xf721": {
+   "name": "inj_run_state",
+   "desc": "injection run-state tag written by fuel code (0x0F off / 0xF0 on); gates trap-0x7D injection re-init",
+   "conf": "med",
+   "e2": "0x00f721",
+   "port": "operand"
+  },
+  "0xf778": {
+   "name": "sync_presync_call_count",
+   "desc": "pre-sync CC24 call counter, saturating at 0xFF; parallels sync_teeth_before_sync (0xF775)",
+   "conf": "med",
+   "e2": "0x00f778",
+   "port": "operand"
+  },
+  "0xf772": {
+   "name": "sync_phase_tooth_threshold",
+   "desc": "no-cam phase decision threshold compared with (teeth-before-sync - 60)",
+   "conf": "med",
+   "e2": "0x00f772",
+   "port": "operand"
+  },
+  "0xf76a": {
+   "name": "crank_map_filter_coef",
+   "desc": "byte filter coefficient (gain/256) for the crank-synchronous MAP IIR filter",
+   "conf": "med",
+   "e2": "0x00f76a",
+   "port": "operand"
+  },
+  "0xf76b": {
+   "name": "crank_map_hist",
+   "desc": "5-deep history ring of the filtered MAP value low byte (0xF76B..0xF76F)",
+   "conf": "med",
+   "e2": "0x00f76b",
+   "port": "operand"
+  },
+  "0xf9c2": {
+   "name": "crank_map_filt_z2",
+   "desc": "MAP IIR filter state, second delay tap",
+   "conf": "med",
+   "e2": "0x00f9a6",
+   "port": "operand"
+  },
+  "0xf9c4": {
+   "name": "crank_map_filt_z1",
+   "desc": "MAP IIR filter state, first delay tap",
+   "conf": "med",
+   "e2": "0x00f9a8",
+   "port": "operand"
+  },
+  "0xf9c6": {
+   "name": "crank_map_last_raw",
+   "desc": "last raw crank-synchronous MAP sample fed to the filter",
+   "conf": "med",
+   "e2": "0x00f9aa",
+   "port": "operand"
+  },
+  "0xe778": {
+   "name": "crank_phase_agree_cnt_a",
+   "desc": "count of P8.1-vs-chosen-phase agreement (NVM bank A)",
+   "conf": "med",
+   "e2": "0x00e720",
+   "port": "operand"
+  },
+  "0xe77a": {
+   "name": "crank_phase_agree_cnt_b",
+   "desc": "count of P8.1-vs-chosen-phase agreement (NVM bank B)",
+   "conf": "med",
+   "e2": "0x00e722",
+   "port": "operand"
+  },
+  "0xf9e2": {
+   "name": "crank_seg30_capprev",
+   "desc": "previous CAPREL (T5) capture used to difference 30 deg segment times",
+   "conf": "high",
+   "e2": "0x00f9c6",
+   "port": "operand"
+  },
+  "0xf9e4": {
+   "name": "crank_seg30_ovfprev",
+   "desc": "previous T5 overflow count paired with crank_seg30_capprev",
+   "conf": "high",
+   "e2": "0x00f9c8",
+   "port": "operand"
+  },
+  "0xf9de": {
+   "name": "crank_seg30_gap_x2",
+   "desc": "30 deg segment time scaled x2 across the missing-tooth gap",
+   "conf": "med",
+   "e2": "0x00f9c2",
+   "port": "operand"
+  },
+  "0xf9e6": {
+   "name": "crank_seg30_ca",
+   "desc": "30 deg segment time slot (element of crank_seg30_times)",
+   "conf": "high",
+   "e2": "0x00f9ca",
+   "port": "operand"
+  },
+  "0xf9e8": {
+   "name": "crank_seg30_cc",
+   "desc": "30 deg segment time slot written with the ADC-trigger segment",
+   "conf": "high",
+   "e2": "0x00f9cc",
+   "port": "operand"
+  },
+  "0xf9ea": {
+   "name": "crank_seg30_ce",
+   "desc": "30 deg segment time slot (also written x3 across the gap)",
+   "conf": "high",
+   "e2": "0x00f9ce",
+   "port": "operand"
+  },
+  "0xf9ec": {
+   "name": "crank_seg30_d0",
+   "desc": "30 deg segment time slot written with the ADC-trigger segment",
+   "conf": "high",
+   "e2": "0x00f9d0",
+   "port": "operand"
+  },
+  "0xf9ee": {
+   "name": "crank_seg30_d2",
+   "desc": "30 deg segment time slot",
+   "conf": "high",
+   "e2": "0x00f9d2",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

@@ -1,0 +1,16 @@
+section	e2_addr	name	reason
+cal	0x15ae	lam_fullload_target	no match
+cal	0x15c2	lam_fullload_target_alt	no match
+cal	0x02c6	lam_adapt_add_default	no match
+cal	0x02c7	lam_adapt_mul_default	no match
+cal	0x1ec7	fuel_film_mass_map_1	no match
+cal	0x1ee0	fuel_film_mass_map_2	no match
+cal	0x1ef9	fuel_film_mass_map_3	no match
+cal	0x1f12	fuel_film_mass_map_4	no match
+cal	0x1f2b	fuel_film_mass_map_5	no match
+cal	0x1f44	fuel_film_tau_map_1	no match
+cal	0x1f5d	fuel_film_tau_map_2	no match
+cal	0x1f76	fuel_film_tau_map_3	no match
+cal	0x1f8f	fuel_film_tau_map_4	no match
+cal	0x1fa8	fuel_film_tau_map_5	no match
+cal	0x222e	fuel_density_corr	no match

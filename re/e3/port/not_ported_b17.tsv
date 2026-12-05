@@ -1,0 +1,27 @@
+section	e2_addr	name	reason
+functions	0x124422	obd_resp_continue_case2	no match
+functions	0x124428	obd_resp_continue_case4	no match
+functions	0x12442e	obd_resp_continue_case9	no match
+functions	0x12451c	obd_mode01_read_current_data	no match
+functions	0x124564	obd_m01_pid01_case	no match
+functions	0x124646	obd_m01_pid03_case	no match
+functions	0x12466c	obd_m01_pid04_case	no match
+functions	0x124682	obd_m01_pid05_case	no match
+functions	0x1246ba	obd_m01_pid0b_case	no match
+functions	0x1246ce	obd_m01_pid0c_case	no match
+functions	0x1246f0	obd_m01_pid0d_case	no match
+functions	0x124702	obd_m01_pid0e_case	no match
+functions	0x124714	obd_m01_pid0f_case	no match
+functions	0x124726	obd_m01_pid11_case	no match
+functions	0x1247b4	obd_m01_pid21_case	no match
+ram	0xe0a2	obd_pid01_mil_status	no match
+ram	0xe70d	obd_mil_distance_hi	no match
+cal	0x02d6	obd_m01_pid00_support	no match
+cal	0x02da	obd_m01_pid20_support	no match
+cal	0x02de	obd_m01_pid01_monitor_cfg	no match
+cal	0x02df	obd_m01_pid01_readiness_cfg	no match
+cal	0x02e0	obd_m01_pid1c_obd_standard	no match
+cal	0x02e1	obd_m01_pid13_o2_present	no match
+cal	0x02e2	obd_m02_pid00_support	no match
+cal	0x02ee	obd_pid04_baro_curve	no match
+cal	0x02f7	obd_pid04_load_divisor	no match

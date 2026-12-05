@@ -1,0 +1,20 @@
+{
+ "functions": {
+  "0x002dba": {
+   "name": "boot_cmp32_helper",
+   "desc": "boot 32-bit subtract/compare-with-borrow helper; range 0x2DBA-0x2E6F includes a branch (0x2E18-0x2E2B) Ghidra left undecoded",
+   "conf": "low",
+   "e2": "0x2dba",
+   "port": "hash_L0"
+  }
+ },
+ "ram": {
+  "0x3ef4": {
+   "name": "boot_download_region_desc",
+   "desc": "DATA: download descriptor {0x2716,0x0001,base=0x00000000,limit=0x36BD,0}; block-count limit 0x36BD checked vs FC84 in tp_state_machine 0x2810",
+   "conf": "med",
+   "e2": "0x3ef4",
+   "port": "operand"
+  }
+ }
+}

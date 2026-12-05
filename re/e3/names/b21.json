@@ -1,0 +1,848 @@
+{
+ "functions": {
+  "0x128274": {
+   "name": "immo_lamp_blink",
+   "desc": "[med/immo] immobilizer warning-lamp blinker (FD70.8 phase -> FD62.1/FDB0.1), 4 ms task",
+   "conf": "med",
+   "e2": "0x128658",
+   "port": "hash_L2"
+  },
+  "0x12830e": {
+   "name": "dtc_scan_init",
+   "desc": "[high/diag] clears all fault-reaction outputs over the 22x0x22 fault table (cal ~0x1B42)",
+   "conf": "high",
+   "e2": "0x1286f2",
+   "port": "hash_L2"
+  },
+  "0x128378": {
+   "name": "dtc_scan_publish",
+   "desc": "[high/diag] sets/clears reaction-output words from each fault status&mask",
+   "conf": "high",
+   "e2": "0x12875c",
+   "port": "hash_L1"
+  },
+  "0x1283c4": {
+   "name": "dtc_reaction_scan",
+   "desc": "[med/diag] per-fault reaction scanner (task 0); fans out confirmed/cleared DTCs via FUN_12a1a4",
+   "conf": "med",
+   "e2": "0x1287a8",
+   "port": "hash_L2"
+  },
+  "0x128654": {
+   "name": "crank_output_enable_seq",
+   "desc": "[high/crank_isr] re-enables injector CC13/14/11/12 then coil CC1/CC2 interrupts after sync, state 0xE34A",
+   "conf": "high",
+   "e2": "0x128a38",
+   "port": "hash_L2"
+  },
+  "0x1286f6": {
+   "name": "pwr_hook_12ff0e",
+   "desc": "[high/os] wrapper calling FUN_12ff0e(cal 0x0346)",
+   "conf": "high",
+   "e2": "0x128ada",
+   "port": "neighbour"
+  },
+  "0x128700": {
+   "name": "init_engine_sw",
+   "desc": "[med/os] software init: NV restore, module init lists, alarm init",
+   "conf": "med",
+   "e2": "0x128ae4",
+   "port": "neighbour"
+  },
+  "0x1287c0": {
+   "name": "reset_counters_clear",
+   "desc": "[med/os] clears reset-cause counters E64D/E64E/E64C and restored u32 E702/E704 on init code 0/5",
+   "conf": "med",
+   "e2": "0x128b8c",
+   "port": "hash_L1"
+  },
+  "0x1287de": {
+   "name": "pwr_state_machine",
+   "desc": "[med/os] ECU power/key state machine 0xE34E (init/run/afterrun/shutdown+EEPROM write)",
+   "conf": "med",
+   "e2": "0x128baa",
+   "port": "neighbour"
+  },
+  "0x128a24": {
+   "name": "nvm_write_guard_clear",
+   "desc": "[high/nvm] clears flash write-in-progress guard E7B6/E7B7",
+   "conf": "high",
+   "e2": "0x128dd4",
+   "port": "hash_L0"
+  },
+  "0x128a34": {
+   "name": "nvm_write_guard_check",
+   "desc": "[high/nvm] checks guard E7B6/E7B7, returns value<<8|carry",
+   "conf": "high",
+   "e2": "0x128de4",
+   "port": "hash_L0"
+  },
+  "0x128a48": {
+   "name": "afterrun_poweroff_check",
+   "desc": "[med/os] after-run timer E057 (cal 0x9E3); calls os_power_off when power gone and timer expires",
+   "conf": "med",
+   "e2": "0x128df8",
+   "port": "hash_L2"
+  },
+  "0x11ff4c": {
+   "name": "pump_relay_output",
+   "desc": "[high/sensors_idle_ac] FD70.14 -> FDB4.12 fuel pump relay",
+   "conf": "high",
+   "e2": "0x128e12",
+   "port": "callseq"
+  },
+  "0x11ff68": {
+   "name": "main_relay_output",
+   "desc": "[med/sensors_idle_ac] FD70.15 -> FDB4.11 main relay from command byte",
+   "conf": "med",
+   "e2": "0x128e2e",
+   "port": "hash_L2"
+  },
+  "0x11ff92": {
+   "name": "stub_empty_128e58",
+   "desc": "[high/os] empty RET stub, no callers",
+   "conf": "high",
+   "e2": "0x128e58",
+   "port": "neighbour"
+  },
+  "0x11ff94": {
+   "name": "pump_handler_powerdown",
+   "desc": "[med/sensors_idle_ac] power-down pump hook: clear FD1E.7, pump off, push output",
+   "conf": "med",
+   "e2": "0x128e5a",
+   "port": "neighbour"
+  },
+  "0x11ff96": {
+   "name": "pump_handler_powerdown2",
+   "desc": "[med/sensors_idle_ac] power-down pump hook gated by FD1E.7 / immo status",
+   "conf": "med",
+   "e2": "0x128e66",
+   "port": "neighbour"
+  },
+  "0x128a88": {
+   "name": "pump_keyon_prime",
+   "desc": "[med/sensors_idle_ac] key-on: main relay on, fuel pump prime cal 0x9E5",
+   "conf": "med",
+   "e2": "0x128e80",
+   "port": "callseq"
+  },
+  "0x128ab4": {
+   "name": "pump_handler_run",
+   "desc": "[med/sensors_idle_ac] run-state pump hook, immo-gated (FUN_13d960)",
+   "conf": "med",
+   "e2": "0x128eac",
+   "port": "hash_L2"
+  },
+  "0x128ada": {
+   "name": "pump_prime_req_latch",
+   "desc": "[med/sensors_idle_ac] sets/clears pump-prime request latch FDD8.0/.1",
+   "conf": "med",
+   "e2": "0x128ed2",
+   "port": "hash_L0"
+  },
+  "0x128aea": {
+   "name": "main_relay_off_wrap",
+   "desc": "[high/sensors_idle_ac] wrapper -> main_relay_output(0), no callers",
+   "conf": "high",
+   "e2": "0x128ee2",
+   "port": "neighbour"
+  },
+  "0x128af0": {
+   "name": "pump_relay_logic",
+   "desc": "[med/sensors_idle_ac] fuel pump run timer E00A / RPM condition",
+   "conf": "med",
+   "e2": "0x128ee8",
+   "port": "hash_L1"
+  },
+  "0x128b46": {
+   "name": "pump_off",
+   "desc": "[high/sensors_idle_ac] pump_timer E00A=0, clear FD70.14",
+   "conf": "high",
+   "e2": "0x128f3e",
+   "port": "hash_L1"
+  },
+  "0x128b4e": {
+   "name": "pump_on_for",
+   "desc": "[high/sensors_idle_ac] timed pump run: pump_timer=n, set FD70.14 (if FUN_12aff2 ok)",
+   "conf": "high",
+   "e2": "0x128f46",
+   "port": "hash_L1"
+  },
+  "0x128b62": {
+   "name": "main_relay_off",
+   "desc": "[high/sensors_idle_ac] main_relay_output(0)",
+   "conf": "high",
+   "e2": "0x128f5a",
+   "port": "hash_L0"
+  },
+  "0x128b6a": {
+   "name": "main_relay_on",
+   "desc": "[high/sensors_idle_ac] main_relay_output(1)",
+   "conf": "high",
+   "e2": "0x128f62",
+   "port": "hash_L0"
+  },
+  "0x128b72": {
+   "name": "stub_empty_128f6a",
+   "desc": "[high/os] empty RET stub, no callers",
+   "conf": "high",
+   "e2": "0x128f6a",
+   "port": "neighbour"
+  },
+  "0x128b74": {
+   "name": "ign_transient_reset_wrap1",
+   "desc": "[high/ignition] wrapper -> FUN_1294CE ign transient reset",
+   "conf": "high",
+   "e2": "0x128f6c",
+   "port": "callseq"
+  },
+  "0x128b7a": {
+   "name": "stub_empty_128f72",
+   "desc": "[high/os] empty RET stub hook",
+   "conf": "high",
+   "e2": "0x128f72",
+   "port": "callseq"
+  },
+  "0x128b7c": {
+   "name": "ign_transient_reset_wrap2",
+   "desc": "[high/ignition] wrapper -> FUN_1294CE ign transient reset",
+   "conf": "high",
+   "e2": "0x128f74",
+   "port": "neighbour"
+  },
+  "0x128b82": {
+   "name": "antijerk_fault_cnt_clear",
+   "desc": "[med/ignition] clears anti-jerk fault accumulators E64F/E650 on init code 0/5/2",
+   "conf": "med",
+   "e2": "0x128f7a",
+   "port": "callseq"
+  },
+  "0x128b9c": {
+   "name": "ign_antijerk_calc",
+   "desc": "[med/ignition] anti-jerk/dashpot transient spark corrector E354 (gain E0C8, integrators E356/E358); raises DTC 0x26",
+   "conf": "med",
+   "e2": "0x128f94",
+   "port": "hash_L2"
+  },
+  "0x128d58": {
+   "name": "ign_transient_enable_eval",
+   "desc": "[med/ignition] evaluates soft-transition/alt-map enable (FD1E.9) and operands E0C5/E0C6/E0CA",
+   "conf": "med",
+   "e2": "0x129150",
+   "port": "hash_L2"
+  },
+  "0x129020": {
+   "name": "fuel_corr_e352",
+   "desc": "[low/fuel] ramped base-fuel correction E352 (map 0x0A3A, rate 0x0A8C)",
+   "conf": "low",
+   "e2": "0x129418",
+   "port": "hash_L2"
+  },
+  "0x1290a2": {
+   "name": "ign_adv_offset_filter",
+   "desc": "[low/ignition] filters E0CA (map 0x09E6) into E350",
+   "conf": "low",
+   "e2": "0x12949a",
+   "port": "hash_L1"
+  },
+  "0x1290d6": {
+   "name": "ign_transient_reset",
+   "desc": "[med/ignition] resets soft-transition/anti-jerk state to neutral (E354=cal 0x273A, clear FD72.7/FD1E 8-11)",
+   "conf": "med",
+   "e2": "0x1294ce",
+   "port": "hash_L2"
+  },
+  "0x129108": {
+   "name": "ign_antijerk_integ_up",
+   "desc": "[med/ignition] up integrator E356 from MAP curve 0x0B08/0x0B11 vs E35A deadband 0x0B06",
+   "conf": "med",
+   "e2": "0x129500",
+   "port": "hash_L1"
+  },
+  "0x129196": {
+   "name": "ign_antijerk_integ_down",
+   "desc": "[med/ignition] down integrator E358 from MAP curve 0x0B1A/0x0B23 vs deadband 0x0B07",
+   "conf": "med",
+   "e2": "0x12958e",
+   "port": "hash_L1"
+  },
+  "0x129248": {
+   "name": "ign_run_state_reset",
+   "desc": "[med/ignition] run-state entry reset of ignition/transient flags; optional coil disable if cal 0x353.0",
+   "conf": "med",
+   "e2": "0x129642",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xe0d9": {
+   "name": "immo_lamp_blink_cnt",
+   "desc": "[med/immo] immo warning-lamp blink down-counter (reload 0x1F, 4 ms)",
+   "conf": "med",
+   "e2": "0xe0c0",
+   "port": "operand"
+  },
+  "0xe0da": {
+   "name": "dtc_scan_phase",
+   "desc": "[med/diag] fault-reaction scan phase (0,7,0xE,0x16)",
+   "conf": "med",
+   "e2": "0xe0c1",
+   "port": "operand"
+  },
+  "0xe0db": {
+   "name": "dtc_scan_idx",
+   "desc": "[med/diag] fault-reaction scan record index",
+   "conf": "med",
+   "e2": "0xe0c2",
+   "port": "operand"
+  },
+  "0xe044": {
+   "name": "dtc_reaction_timer",
+   "desc": "[med/diag] limp-code 0x24 debounce timer (reload cal 0x9E1)",
+   "conf": "med",
+   "e2": "0xe044",
+   "port": "operand"
+  },
+  "0xe37a": {
+   "name": "crank_output_enable_state",
+   "desc": "[high/crank_isr] CAPCOM output-enable sequencer state 0..6",
+   "conf": "high",
+   "e2": "0xe34a",
+   "port": "operand"
+  },
+  "0xe37e": {
+   "name": "pwr_state",
+   "desc": "[med/os] ECU power/key state (0 init,1 run,2 power-down,3 shutdown)",
+   "conf": "high",
+   "e2": "0xe34e",
+   "port": "operand"
+  },
+  "0xe057": {
+   "name": "afterrun_poweroff_timer",
+   "desc": "[med/os] after-run power-off countdown (reload cal 0x9E3)",
+   "conf": "med",
+   "e2": "0xe057",
+   "port": "operand"
+  },
+  "0xe058": {
+   "name": "pwr_run_delay",
+   "desc": "[med/os] power-state run entry delay/flag (init cal 0x9E2)",
+   "conf": "low",
+   "e2": "0xe058",
+   "port": "operand"
+  },
+  "0xe059": {
+   "name": "pwr_shutdown_hold",
+   "desc": "[low/os] shutdown hold threshold used by pwr_state_machine",
+   "conf": "low",
+   "e2": "0xe059",
+   "port": "operand"
+  },
+  "0xe009": {
+   "name": "immo_cond_byte",
+   "desc": "[low/immo] secondary immo/diag condition byte read by immo_lamp_blink",
+   "conf": "low",
+   "e2": "0xe009",
+   "port": "operand"
+  },
+  "0xe064": {
+   "name": "load_adapt_state",
+   "desc": "[low/fuel] load/baro adaptation state, cleared on run-state reset",
+   "conf": "low",
+   "e2": "0xe064",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "rpm_byte",
+   "desc": "[med/crank_isr] engine speed byte (~32 rpm/bit)",
+   "conf": "med",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xe195": {
+   "name": "rpm_zoom_idx",
+   "desc": "[med/crank_isr] zoomed RPM axis index for 2-D/1-D maps",
+   "conf": "med",
+   "e2": "0xe16a",
+   "port": "operand"
+  },
+  "0xe1e5": {
+   "name": "ign_altmode_load_mult",
+   "desc": "[low/ignition] q7 multiplier applied to alt-mode load map (map 0x0AAC)",
+   "conf": "low",
+   "e2": "0xe1b8",
+   "port": "operand"
+  },
+  "0xe20a": {
+   "name": "fuel_corr_e352_hold",
+   "desc": "[low/fuel] held E0CB target when FD44.7 (fuel_corr_e352)",
+   "conf": "low",
+   "e2": "0xe1dc",
+   "port": "operand"
+  },
+  "0xe0dc": {
+   "name": "ign_transient_base",
+   "desc": "[low/ignition] transient base offset (source of E0C5/E0CC)",
+   "conf": "low",
+   "e2": "0xe0c3",
+   "port": "operand"
+  },
+  "0xe0dd": {
+   "name": "ign_transient_dtc_delay",
+   "desc": "[low/ignition] DTC 0x26 re-arm delay counter (reload cal 0x0B2E)",
+   "conf": "low",
+   "e2": "0xe0c4",
+   "port": "operand"
+  },
+  "0xe0de": {
+   "name": "ign_transient_offset_out",
+   "desc": "[med/ignition] transient advance offset output (source of signed E35A)",
+   "conf": "med",
+   "e2": "0xe0c5",
+   "port": "operand"
+  },
+  "0xe0df": {
+   "name": "ign_transient_load",
+   "desc": "[med/ignition] latched transient/torque-reserve load byte",
+   "conf": "med",
+   "e2": "0xe0c6",
+   "port": "operand"
+  },
+  "0xe0e0": {
+   "name": "ign_transient_hold_cnt",
+   "desc": "[low/ignition] transient hold-down counter (reload cal 0x0B2F)",
+   "conf": "low",
+   "e2": "0xe0c7",
+   "port": "operand"
+  },
+  "0xe0e1": {
+   "name": "ign_antijerk_gain",
+   "desc": "[med/ignition] anti-jerk gain byte from curve 0x0AFD over E0C6",
+   "conf": "med",
+   "e2": "0xe0c8",
+   "port": "operand"
+  },
+  "0xe0e2": {
+   "name": "ign_antijerk_fault_cnt",
+   "desc": "[med/ignition] consecutive over-threshold sample count (vs cal 0x0B2C)",
+   "conf": "med",
+   "e2": "0xe0c9",
+   "port": "operand"
+  },
+  "0xe0e4": {
+   "name": "fuel_corr_e352_byte",
+   "desc": "[low/fuel] current E352 correction target byte (map 0x0A3A)",
+   "conf": "low",
+   "e2": "0xe0cb",
+   "port": "operand"
+  },
+  "0xe0e5": {
+   "name": "ign_transient_base_latched",
+   "desc": "[low/ignition] latched transient base added to E0C6 for E0C5",
+   "conf": "low",
+   "e2": "0xe0cc",
+   "port": "operand"
+  },
+  "0xe384": {
+   "name": "ign_antijerk_corr",
+   "desc": "[med/ignition] anti-jerk/dashpot transient spark correction (E0C8*256+3*E356+E358)",
+   "conf": "med",
+   "e2": "0xe354",
+   "port": "operand"
+  },
+  "0xe386": {
+   "name": "ign_antijerk_integ_up_val",
+   "desc": "[med/ignition] anti-jerk up integrator",
+   "conf": "med",
+   "e2": "0xe356",
+   "port": "operand"
+  },
+  "0xe388": {
+   "name": "ign_antijerk_integ_dn_val",
+   "desc": "[med/ignition] anti-jerk down integrator",
+   "conf": "med",
+   "e2": "0xe358",
+   "port": "operand"
+  },
+  "0xe38a": {
+   "name": "ign_transient_delta",
+   "desc": "[med/ignition] signed transient delta from E0C5",
+   "conf": "med",
+   "e2": "0xe35a",
+   "port": "operand"
+  },
+  "0xe38c": {
+   "name": "ign_transient_scratch_e35c",
+   "desc": "[low/ignition] transient-state word cleared on run-state reset",
+   "conf": "low",
+   "e2": "0xe35c",
+   "port": "operand"
+  },
+  "0xe2d4": {
+   "name": "ign_antijerk_gain_up",
+   "desc": "[med/ignition] up integrator gain (interp output in 0x129500)",
+   "conf": "med",
+   "e2": "0xe2a4",
+   "port": "operand"
+  },
+  "0xe2d5": {
+   "name": "ign_antijerk_gain_dn",
+   "desc": "[med/ignition] down integrator gain (interp output in 0x12958E)",
+   "conf": "med",
+   "e2": "0xe2a5",
+   "port": "operand"
+  },
+  "0xe5bc": {
+   "name": "os_spin_counter",
+   "desc": "[low/os] dead counter bumped in unreachable default branches",
+   "conf": "low",
+   "e2": "0xe58a",
+   "port": "operand"
+  },
+  "0xe6c0": {
+   "name": "reset_count_c",
+   "desc": "[low/os] reset-cause counter cleared by reset_counters_clear",
+   "conf": "low",
+   "e2": "0xe64c",
+   "port": "operand"
+  },
+  "0xe6c1": {
+   "name": "reset_count_boot400",
+   "desc": "[low/os] incremented at init when boot bit 0x400 set",
+   "conf": "low",
+   "e2": "0xe64d",
+   "port": "operand"
+  },
+  "0xe6c2": {
+   "name": "reset_count_cause",
+   "desc": "[low/os] reset-cause counter incremented on WDT/ext-RAM reset",
+   "conf": "low",
+   "e2": "0xe64e",
+   "port": "operand"
+  },
+  "0xe6c3": {
+   "name": "ign_antijerk_fault_cnt_neg",
+   "desc": "[low/ignition] accumulator incremented (cal 0x0BF4) on negative transient fault",
+   "conf": "low",
+   "e2": "0xe64f",
+   "port": "operand"
+  },
+  "0xe6c4": {
+   "name": "ign_antijerk_fault_cnt_pos",
+   "desc": "[low/ignition] accumulator incremented (cal 0x0BF4) on positive transient fault",
+   "conf": "low",
+   "e2": "0xe650",
+   "port": "operand"
+  },
+  "0xe682": {
+   "name": "eep_restored_u32_lo",
+   "desc": "[low/nvm] low word of u32 restored from active EEPROM record at init",
+   "conf": "low",
+   "e2": "0xe702",
+   "port": "operand"
+  },
+  "0xe684": {
+   "name": "eep_restored_u32_hi",
+   "desc": "[low/nvm] high word of u32 restored from active EEPROM record at init",
+   "conf": "low",
+   "e2": "0xe704",
+   "port": "operand"
+  },
+  "0xe7b6": {
+   "name": "nvm_write_guard_lo",
+   "desc": "[med/nvm] flash write-in-progress guard low byte (set around nvm_restore_all)",
+   "conf": "med",
+   "e2": "0xe7b6",
+   "port": "operand"
+  },
+  "0xe7b7": {
+   "name": "nvm_write_guard_hi",
+   "desc": "[med/nvm] flash write-in-progress guard high byte",
+   "conf": "med",
+   "e2": "0xe7b7",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x3f8b": {
+   "name": "immo_lamp_rpm_lo",
+   "desc": "[low/immo] rpm-byte window low bound for immo lamp blink",
+   "conf": "low",
+   "e2": "0x300b",
+   "port": "operand"
+  },
+  "0x3f8c": {
+   "name": "immo_lamp_rpm_hi",
+   "desc": "[low/immo] rpm-byte window high bound for immo lamp blink",
+   "conf": "low",
+   "e2": "0x300c",
+   "port": "operand"
+  },
+  "0x07de": {
+   "name": "dtc_reaction_hold",
+   "desc": "[med/diag] limp-code 0x24 debounce reload for 0xE044",
+   "conf": "med",
+   "e2": "0x09e1",
+   "port": "operand"
+  },
+  "0x07df": {
+   "name": "pwr_run_delay_init",
+   "desc": "[low/os] init value for 0xE058 in pwr_state_machine",
+   "conf": "low",
+   "e2": "0x09e2",
+   "port": "operand"
+  },
+  "0x07e0": {
+   "name": "afterrun_poweroff_time",
+   "desc": "[med/os] after-run power-off duration (32 ms units)",
+   "conf": "med",
+   "e2": "0x09e3",
+   "port": "operand"
+  },
+  "0x0143": {
+   "name": "pwr_mod_param_0346",
+   "desc": "[low/os] parameter passed to FUN_12ff0e by power-state hooks",
+   "conf": "low",
+   "e2": "0x0346",
+   "port": "operand"
+  },
+  "0x0834": {
+   "name": "ign_adv_offset_rate_up",
+   "desc": "[low/ignition] rising lerp rate for E350 (ign_adv_offset_filter)",
+   "conf": "low",
+   "e2": "0x0a37",
+   "port": "operand"
+  },
+  "0x0835": {
+   "name": "ign_adv_offset_rate_dn",
+   "desc": "[low/ignition] falling lerp rate for E350",
+   "conf": "low",
+   "e2": "0x0a38",
+   "port": "operand"
+  },
+  "0x0836": {
+   "name": "ign_adv_offset_altmode_val",
+   "desc": "[low/ignition] fixed advance-offset target when FD40.4",
+   "conf": "low",
+   "e2": "0x0a39",
+   "port": "operand"
+  },
+  "0x0892": {
+   "name": "ign_altmode_load_default",
+   "desc": "[low/ignition] default alt-mode load byte when FD40.4",
+   "conf": "low",
+   "e2": "0x0a95",
+   "port": "operand"
+  },
+  "0x0893": {
+   "name": "ign_altmode_coolant_thr",
+   "desc": "[low/ignition] coolant threshold for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a96",
+   "port": "operand"
+  },
+  "0x0894": {
+   "name": "ign_altmode_coolant_hyst",
+   "desc": "[low/ignition] coolant hysteresis for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a97",
+   "port": "operand"
+  },
+  "0x0895": {
+   "name": "ign_altmode_iat_thr",
+   "desc": "[low/ignition] IAT threshold for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a98",
+   "port": "operand"
+  },
+  "0x0896": {
+   "name": "ign_altmode_iat_hyst",
+   "desc": "[low/ignition] IAT hysteresis for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a99",
+   "port": "operand"
+  },
+  "0x0897": {
+   "name": "ign_altmode_baro_limit",
+   "desc": "[low/ignition] baro(inv) limit for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a9a",
+   "port": "operand"
+  },
+  "0x0898": {
+   "name": "ign_altmode_rpm_curve",
+   "desc": "[low/ignition] 1-D rpm-zoom curve (TPS gate) for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0a9b",
+   "port": "operand"
+  },
+  "0x08a1": {
+   "name": "ign_altmode_tps_offset",
+   "desc": "[low/ignition] TPS offset for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa4",
+   "port": "operand"
+  },
+  "0x08a2": {
+   "name": "ign_altmode_batt_thr",
+   "desc": "[low/ignition] battery-voltage threshold for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa5",
+   "port": "operand"
+  },
+  "0x08a3": {
+   "name": "ign_altmode_batt_hyst",
+   "desc": "[low/ignition] battery hysteresis for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa6",
+   "port": "operand"
+  },
+  "0x08a4": {
+   "name": "ign_altmode_vssratio_limit",
+   "desc": "[low/ignition] vss/rpm-ratio limit for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa7",
+   "port": "operand"
+  },
+  "0x08a5": {
+   "name": "ign_altmode_speed_thr",
+   "desc": "[low/ignition] vehicle-speed threshold for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa8",
+   "port": "operand"
+  },
+  "0x08a6": {
+   "name": "ign_altmode_speed_hyst",
+   "desc": "[low/ignition] vehicle-speed hysteresis for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aa9",
+   "port": "operand"
+  },
+  "0x08a7": {
+   "name": "ign_altmode_load_thr",
+   "desc": "[low/ignition] load threshold for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aaa",
+   "port": "operand"
+  },
+  "0x08a8": {
+   "name": "ign_altmode_load_hyst",
+   "desc": "[low/ignition] load hysteresis for alt-mode enable",
+   "conf": "low",
+   "e2": "0x0aab",
+   "port": "operand"
+  },
+  "0x08a9": {
+   "name": "ign_altmode_load_map",
+   "desc": "[low/ignition] 2-D rpm-zoom x air-charge alt-mode load map",
+   "conf": "low",
+   "e2": "0x0aac",
+   "port": "operand"
+  },
+  "0x08fa": {
+   "name": "ign_antijerk_gain_curve",
+   "desc": "[med/ignition] 1-D gain curve over E0C6 for anti-jerk (E0C8)",
+   "conf": "med",
+   "e2": "0x0afd",
+   "port": "operand"
+  },
+  "0x0903": {
+   "name": "ign_antijerk_db_up",
+   "desc": "[med/ignition] |E35A| deadband for up integrator",
+   "conf": "med",
+   "e2": "0x0b06",
+   "port": "operand"
+  },
+  "0x0904": {
+   "name": "ign_antijerk_db_dn",
+   "desc": "[med/ignition] |E35A| deadband for down integrator",
+   "conf": "med",
+   "e2": "0x0b07",
+   "port": "operand"
+  },
+  "0x0905": {
+   "name": "ign_antijerk_rate_up_pos",
+   "desc": "[med/ignition] up integrator gain curve over MAP (delta>0)",
+   "conf": "med",
+   "e2": "0x0b08",
+   "port": "operand"
+  },
+  "0x090e": {
+   "name": "ign_antijerk_rate_up_neg",
+   "desc": "[med/ignition] up integrator gain curve over MAP (delta<0)",
+   "conf": "med",
+   "e2": "0x0b11",
+   "port": "operand"
+  },
+  "0x0917": {
+   "name": "ign_antijerk_rate_dn_pos",
+   "desc": "[med/ignition] down integrator gain curve over MAP (delta>0)",
+   "conf": "med",
+   "e2": "0x0b1a",
+   "port": "operand"
+  },
+  "0x0920": {
+   "name": "ign_antijerk_rate_dn_neg",
+   "desc": "[med/ignition] down integrator gain curve over MAP (delta<0)",
+   "conf": "med",
+   "e2": "0x0b23",
+   "port": "operand"
+  },
+  "0x0929": {
+   "name": "ign_antijerk_fault_cnt_thr",
+   "desc": "[med/ignition] consecutive-sample threshold raising DTC 0x26",
+   "conf": "med",
+   "e2": "0x0b2c",
+   "port": "operand"
+  },
+  "0x092a": {
+   "name": "ign_antijerk_fault_mag_thr",
+   "desc": "[med/ignition] |E35A| magnitude threshold for the fault",
+   "conf": "med",
+   "e2": "0x0b2d",
+   "port": "operand"
+  },
+  "0x092b": {
+   "name": "ign_antijerk_dtc_delay",
+   "desc": "[low/ignition] reload for DTC re-arm delay 0xE0C4",
+   "conf": "low",
+   "e2": "0x0b2e",
+   "port": "operand"
+  },
+  "0x092c": {
+   "name": "ign_transient_hold_init",
+   "desc": "[low/ignition] init value for transient hold counter 0xE0C7",
+   "conf": "low",
+   "e2": "0x0b2f",
+   "port": "operand"
+  },
+  "0x092d": {
+   "name": "ign_transient_load_forced",
+   "desc": "[low/ignition] forced E0C6 value when ign_final_mode_opts bit1",
+   "conf": "low",
+   "e2": "0x0b30",
+   "port": "operand"
+  },
+  "0x09f1": {
+   "name": "ign_antijerk_fault_step",
+   "desc": "[low/ignition] increment added to E64F/E650 per transient fault",
+   "conf": "low",
+   "e2": "0x0bf4",
+   "port": "operand"
+  },
+  "0x2c58": {
+   "name": "ign_transient_neutral",
+   "desc": "[med/ignition] neutral/clamp value for E354 transient correction",
+   "conf": "med",
+   "e2": "0x273a",
+   "port": "operand"
+  },
+  "0x2c5a": {
+   "name": "ign_transient_clamp_hi",
+   "desc": "[low/ignition] upper clamp word for E354 (down integrator bound)",
+   "conf": "low",
+   "e2": "0x273c",
+   "port": "operand"
+  }
+ }
+}

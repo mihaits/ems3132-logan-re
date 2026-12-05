@@ -1,14 +1,18 @@
-"""Merge re/names/*.json into re/names/merged.tsv (for ApplyNames.java) and report conflicts.
+"""Merge re/<ver>/names/*.json into re/<ver>/names/merged.tsv (for ApplyNames.java) and report conflicts.
 
-Priority on conflict: higher confidence wins ('final' = adjudicated override, e.g. zz_resolved.json); on a tie the first file alphabetically wins and the clash is reported.
+Priority on conflict: conf 'final' (adjudicated override, e.g. zz_resolved.json) first; then a verified name (entry
+without a "port" field, e.g. re/e3/names/e3_*.json) beats a mechanically ported one; then higher confidence; on a
+tie the first file alphabetically wins. Every clash is reported.
 Names are made unique (a numeric suffix is added) and restricted to [A-Za-z0-9_].
-Run: python -I re/tools/merge_names.py [--with-quarantine]
-(--with-quarantine also merges quarantine/immobilizer/names/*.json; default leaves them out)
+Run: python -I re/tools/merge_names.py [--ver e2|e3] [--with-quarantine]
+(--with-quarantine also merges quarantine/immobilizer/<ver>/names/*.json; default leaves them out)
 """
 import glob, json, os, re, sys
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ND = os.path.join(HERE, '..', 'names')
+ND = os.path.join(VDIR, 'names')
 RANK = {'final': 9, 'high': 3, 'med': 2, 'medium': 2, 'low': 1}
 KINDS = {'functions': 'func', 'ram': 'ram', 'cal': 'cal'}
 
@@ -24,11 +28,16 @@ def norm_addr(kind, a):
     return v
 
 
+def prio(e):
+    """'final' first, then verified over ported, then confidence"""
+    return (e['conf'] == 'final', not e['ported'], RANK.get(e['conf'], 1))
+
+
 def main():
     best, clashes = {}, []
     paths = glob.glob(os.path.join(ND, '*.json'))
     if '--with-quarantine' in sys.argv:
-        paths += glob.glob(os.path.join(HERE, '..', '..', 'quarantine', 'immobilizer', 'names', '*.json'))
+        paths += glob.glob(os.path.join(QDIR, 'names', '*.json'))
     for path in sorted(paths, key=os.path.basename):
         src = os.path.basename(path)[:-5]
         try:
@@ -47,12 +56,12 @@ def main():
                 if not name:
                     continue
                 ent = {'name': name, 'desc': (v.get('desc') or '').replace('\t', ' ').replace('\n', ' '),
-                       'conf': v.get('conf', 'low'), 'src': src}
+                       'conf': v.get('conf', 'low'), 'src': src, 'ported': 'port' in v}
                 old = best.get(key)
                 if old is None:
                     best[key] = ent
                 elif old['name'] != name:
-                    if RANK.get(ent['conf'], 1) > RANK.get(old['conf'], 1):
+                    if prio(ent) > prio(old):
                         best[key] = ent
                     clashes.append((key, old, ent))
     used, rows = {}, []

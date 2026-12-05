@@ -1,0 +1,11 @@
+section	e2_addr	name	reason
+cal	0x005e	cal_override_list_0	no match
+cal	0x00b0	cal_override_list_1	no match
+cal	0x0102	cal_override_list_2	no match
+cal	0x0154	cal_override_list_3	no match
+cal	0x01a6	cal_override_list_4	no match
+cal	0x01f8	cal_override_list_5	no match
+cal	0x1787	ign_crank_param_block	no match
+cal	0x1afb	ign_crank_adv_axis	no match
+cal	0x235d	ign_altmode_cfg_record	no match
+cal	0x7fe0	cal_cksum_record_e2	no match

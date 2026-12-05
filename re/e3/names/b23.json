@@ -1,0 +1,890 @@
+{
+ "functions": {
+  "0x12a8be": {
+   "name": "net_immo_presence_eval",
+   "desc": "process network/immo presence char F6AC ('i'/'j'/'h'/'2'), set FD26.3 and DTC 0x0F, write E0F1/E0F2",
+   "conf": "low",
+   "e2": "0x12acb4",
+   "port": "hash_L2"
+  },
+  "0x12a93a": {
+   "name": "cond_speed_rpm_window",
+   "desc": "set FD24.12 when FD26.1 and idle FD6C.5 and vss_speed>=cal0x0D0D and E169>=cal0x0D0E and not FD90 blocked",
+   "conf": "low",
+   "e2": "0x12ad30",
+   "port": "hash_L2"
+  },
+  "0x12a966": {
+   "name": "immo_input_status_update",
+   "desc": "call 0x13D618 (immo) then set E0D0.1 from F6A1.1 (immo line status)",
+   "conf": "low",
+   "e2": "0x12ad5c",
+   "port": "hash_L1"
+  },
+  "0x12a98c": {
+   "name": "vss_network_speed",
+   "desc": "E281/vss_speed from network message F7A2/100 (reused existing name)",
+   "conf": "low",
+   "e2": "0x12adc0",
+   "port": "neighbour"
+  },
+  "0x12aa6c": {
+   "name": "diag_ecu_reset_service",
+   "desc": "on KWP command F6A2=='T' & F6A3==cal0x0C2A: power down outputs, restore NVM, erase immo key-count words, reset ECU",
+   "conf": "med",
+   "e2": "0x12ae62",
+   "port": "hash_L1"
+  },
+  "0x12ab86": {
+   "name": "diag_comm_mode_select",
+   "desc": "set F68B comm state to 3/0/1 from cal0x033F.4 and FD52.15",
+   "conf": "low",
+   "e2": "0x12af7c",
+   "port": "hash_L2"
+  },
+  "0x12abaa": {
+   "name": "inst_signals_update",
+   "desc": "instrument/network periodic: fuel-count (0x12B380), 0x126288, 0x12FE00; set engine-run state F68F from E438(rpm) vs cal0x2768(500)",
+   "conf": "med",
+   "e2": "0x12afa0",
+   "port": "hash_L1"
+  },
+  "0x12abf6": {
+   "name": "diag_tick_wrap_13d7e8",
+   "desc": "thin wrapper calling 0x13D7E8",
+   "conf": "low",
+   "e2": "0x12afec",
+   "port": "callseq"
+  },
+  "0x12abfc": {
+   "name": "immo_auth_complete_query",
+   "desc": "return 1 if E0F3==0x0F (authorization/handshake complete marker)",
+   "conf": "low",
+   "e2": "0x12aff2",
+   "port": "hash_L1"
+  },
+  "0x12ac0e": {
+   "name": "tmr_e0f4_dec",
+   "desc": "decrement byte timer E0F4 if non-zero (100 ms)",
+   "conf": "low",
+   "e2": "0x12b004",
+   "port": "hash_L1"
+  },
+  "0x12ac1e": {
+   "name": "os_shutdown_sequencer",
+   "desc": "after key-off (not FD6C.8, E680==0xF0): count E362 down then arm reset markers F6A2/F6A3=0xFF, E0F3/F721=0xF0, call 0x12FF16(3)",
+   "conf": "med",
+   "e2": "0x12b014",
+   "port": "hash_L1"
+  },
+  "0x12ac70": {
+   "name": "net_diag_state_reset",
+   "desc": "reset network/diagnostic state: clear many FD24/FD26/FD6C bits and E0xx vars at init",
+   "conf": "med",
+   "e2": "0x12b066",
+   "port": "hash_L2"
+  },
+  "0x12ad08": {
+   "name": "cond_fd24_4_eval",
+   "desc": "set/clear FD24.4 from FD28.5, FD24.3, idle FD6C.5, vss_speed vs cal0x0C2C, E00D; write E00D=cal0x0C2D",
+   "conf": "low",
+   "e2": "0x12b0fe",
+   "port": "hash_L2"
+  },
+  "0x12ad44": {
+   "name": "adc_convert_desc",
+   "desc": "generic sensor conversion via 16-byte descriptor (reused existing name)",
+   "conf": "high",
+   "e2": "0x12b13a",
+   "port": "hash_L0"
+  },
+  "0x12ae54": {
+   "name": "out_fuel_consumption_pulse_32ms",
+   "desc": "divide 32-bit injector-time accumulator E36A/E36C by out_fuel_pulse_div -> F6FC CC28 fuel pulse count, carry remainder",
+   "conf": "med",
+   "e2": "0x12b24a",
+   "port": "hash_L1"
+  },
+  "0x12aea2": {
+   "name": "inst_fuel_rate_calc",
+   "desc": "instantaneous fuel-rate E370 from inj_pw_max*E438, lerp filter E36E, distance delta E590 from F8BA; disabled when cal0x0D11==0",
+   "conf": "low",
+   "e2": "0x12b298",
+   "port": "hash_L2"
+  },
+  "0x12af4a": {
+   "name": "fuel_consumption_accumulate",
+   "desc": "per-180deg add inj_pw_max into 32-bit accumulators E36A/E36C and E372/E374 when injectors active and not overrun",
+   "conf": "med",
+   "e2": "0x12b340",
+   "port": "hash_L2"
+  },
+  "0x12af8a": {
+   "name": "out_fuel_count_update",
+   "desc": "divide accumulator E372/E374 by cal0x276C, add to F68D consumption count",
+   "conf": "low",
+   "e2": "0x12b380",
+   "port": "hash_L1"
+  },
+  "0x12afd8": {
+   "name": "ign_altin_apply_118bae",
+   "desc": "if FDD2.13 set, call 0x118BAE (alt-map input module init apply)",
+   "conf": "low",
+   "e2": "0x12b3ce",
+   "port": "neighbour"
+  },
+  "0x12afe2": {
+   "name": "ign_altmap_input_reset",
+   "desc": "reset alt-map A/D ch12 input state: debounce E05D/E05E/E05C, clear FD26/FD28 bits, clear DTC 0x16",
+   "conf": "med",
+   "e2": "0x12b3d8",
+   "port": "hash_L2"
+  },
+  "0x12b038": {
+   "name": "ign_altmap_latch_clear",
+   "desc": "clear FDD2.13 and FD7A.0 (alt-map input latch)",
+   "conf": "med",
+   "e2": "0x12b42e",
+   "port": "hash_L1"
+  },
+  "0x12b03e": {
+   "name": "ign_altin_apply_13dba6",
+   "desc": "if FDD2.13 set, call 0x13DBA6 (alt-map input module apply)",
+   "conf": "low",
+   "e2": "0x12b434",
+   "port": "callseq"
+  },
+  "0x12b048": {
+   "name": "ign_altmap_input_eval",
+   "desc": "FD26.6 from A/D ch12 digital threshold, debounce, DTC 0x16 (reused existing name)",
+   "conf": "low",
+   "e2": "0x12b43e",
+   "port": "hash_L2"
+  },
+  "0x12b2bc": {
+   "name": "out_dash_gauge_pwm_update",
+   "desc": "compute CC28 dashboard gauge PWM out_dash_pwm_period/high from coolant (x8+0x80) or load_map_pred, plus shadow E378/E37A",
+   "conf": "med",
+   "e2": "0x12b6b2",
+   "port": "hash_L2"
+  },
+  "0x12b44c": {
+   "name": "ign_crank_mode_init",
+   "desc": "crank-mode ignition init: ign_mode=0, compute crank advance, fill ign_adv_cyl[4], ign_adv_next=0x3F, out_ign_load_isr_vars, dwell_calc, clear history",
+   "conf": "med",
+   "e2": "0x12b842",
+   "port": "hash_L2"
+  },
+  "0x12b4b0": {
+   "name": "ign_blend_state_reset",
+   "desc": "reset ignition transition blend state E0FF=0x3F, E108=0",
+   "conf": "low",
+   "e2": "0x12b8a6",
+   "port": "hash_L1"
+  },
+  "0x12b4be": {
+   "name": "ign_final_advance",
+   "desc": "E380 from mode sum, per-cyl knock retard, clamp -> E0FB..E0FE, E100 (reused existing name; patch point 0x12B954)",
+   "conf": "high",
+   "e2": "0x12b8b4",
+   "port": "hash_L2"
+  },
+  "0x12b664": {
+   "name": "ign_crank_adv_refresh",
+   "desc": "when not FD1E.12: recompute crank advance and refill ign_adv_cyl[4], out_ign_load_isr_vars (256 ms)",
+   "conf": "med",
+   "e2": "0x12ba5a",
+   "port": "hash_L2"
+  },
+  "0x12b688": {
+   "name": "lib_mask_select_fdfb",
+   "desc": "unreferenced helper: return 0xFD for arg 0x10/0x20 else 0xFB (dead code)",
+   "conf": "low",
+   "e2": "0x12ba7e",
+   "port": "hash_L0"
+  },
+  "0x12b6aa": {
+   "name": "ign_mode_advance_sum",
+   "desc": "ignition mode E382 state machine and per-mode advance correction sum (reused existing name)",
+   "conf": "high",
+   "e2": "0x12baa0",
+   "port": "hash_L2"
+  },
+  "0x12b9b2": {
+   "name": "out_ign_load_isr_vars",
+   "desc": "F756..F759 = 0xFF - per-cyl advance E0FB..E0FE (reused existing name)",
+   "conf": "high",
+   "e2": "0x12bda8",
+   "port": "hash_L2"
+  },
+  "0x12b9fe": {
+   "name": "dwell_calc",
+   "desc": "dwell F912 = 16*(curve0x0E9C(Ubatt)*curve0x0E98(RPM)/128) T1 ticks (reused existing name)",
+   "conf": "high",
+   "e2": "0x12bdf4",
+   "port": "hash_L2"
+  },
+  "0x12bb42": {
+   "name": "ign_evt_timer_dec",
+   "desc": "decrement event timer E109 per 180 deg if non-zero",
+   "conf": "low",
+   "e2": "0x12bf38",
+   "port": "hash_L1"
+  },
+  "0x12bb50": {
+   "name": "ign_idlecorr_reset_b",
+   "desc": "module-reset entry: wrapper calling ign_idlecorr_state_reset (0x12BF52)",
+   "conf": "low",
+   "e2": "0x12bf46",
+   "port": "neighbour"
+  },
+  "0x12bb56": {
+   "name": "ign_idlecorr_reset_a",
+   "desc": "module-init entry: wrapper calling ign_idlecorr_state_reset (0x12BF52)",
+   "conf": "low",
+   "e2": "0x12bf4c",
+   "port": "callseq"
+  },
+  "0x12bb5c": {
+   "name": "ign_idlecorr_state_reset",
+   "desc": "clear E109 and FD28.9 (idle-correction/load-step state)",
+   "conf": "low",
+   "e2": "0x12bf52",
+   "port": "neighbour"
+  },
+  "0x12bb64": {
+   "name": "ign_antijerk_flags_reset",
+   "desc": "clear FD28 bits 10,11,12,13,14,15 (anti-jerk/idle-corr edge latches)",
+   "conf": "low",
+   "e2": "0x12bf5a",
+   "port": "hash_L2"
+  },
+  "0x12bb72": {
+   "name": "ign_antijerk_idle_corr",
+   "desc": "anti-jerk correction E10A (mode1) and idle-speed spark PID E10B (mode2) (reused existing name)",
+   "conf": "med",
+   "e2": "0x12bf68",
+   "port": "hash_L2"
+  },
+  "0x12c034": {
+   "name": "ign_antijerk_filt_reset",
+   "desc": "reset anti-jerk RPM filter E386 = E43E",
+   "conf": "med",
+   "e2": "0x12c42a",
+   "port": "hash_L1"
+  }
+ },
+ "ram": {
+  "0xe46e": {
+   "name": "eng_speed_rpm8",
+   "desc": "engine speed RPM x8 (0x3938000/T180); idle-governor measured speed",
+   "conf": "high",
+   "e2": "0xe43e",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "eng_speed_rpm",
+   "desc": "engine speed in rpm (dwell/consumption axis); run threshold cal0x2768=500",
+   "conf": "med",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xe194": {
+   "name": "eng_speed_rpm32",
+   "desc": "engine speed RPM/32 (mode/idle comparisons)",
+   "conf": "high",
+   "e2": "0xe169",
+   "port": "operand"
+  },
+  "0xe3b6": {
+   "name": "ign_antijerk_rpm_filt",
+   "desc": "anti-jerk filtered engine-speed reference (lerp of E43E)",
+   "conf": "med",
+   "e2": "0xe386",
+   "port": "operand"
+  },
+  "0xe3b8": {
+   "name": "ign_antijerk_rpm_dev",
+   "desc": "anti-jerk fast RPM deviation E43E-E386, clamped cal -0x278E..0x2790",
+   "conf": "med",
+   "e2": "0xe388",
+   "port": "operand"
+  },
+  "0xe3ba": {
+   "name": "ign_antijerk_rpm_dev_slow",
+   "desc": "anti-jerk slow-filtered RPM deviation",
+   "conf": "med",
+   "e2": "0xe38a",
+   "port": "operand"
+  },
+  "0xe2d9": {
+   "name": "ign_antijerk_filt_coef",
+   "desc": "anti-jerk lerp coefficient from crank_t180*coef>>5",
+   "conf": "low",
+   "e2": "0xe2a9",
+   "port": "operand"
+  },
+  "0xe125": {
+   "name": "ign_antijerk_rpm_err",
+   "desc": "signed (E43E-E386)/8 interim for anti-jerk table index",
+   "conf": "low",
+   "e2": "0xe10c",
+   "port": "operand"
+  },
+  "0xe2b1": {
+   "name": "trans_gear_index",
+   "desc": "gear/ratio index used to pick anti-jerk and idle coeffs (from E282)",
+   "conf": "low",
+   "e2": "0xe283",
+   "port": "operand"
+  },
+  "0xe299": {
+   "name": "eng_load_knock",
+   "desc": "load byte used for knock/idle-corr table lookups (axis 0x5ADB)",
+   "conf": "low",
+   "e2": "0xe26b",
+   "port": "operand"
+  },
+  "0xe458": {
+   "name": "load_map_ref",
+   "desc": "load reference (high byte compared to load_map_pred in dash PWM)",
+   "conf": "low",
+   "e2": "0xe428",
+   "port": "operand"
+  },
+  "0xe392": {
+   "name": "eng_off_delay_cnt",
+   "desc": "key-off shutdown countdown counter (0x12B014)",
+   "conf": "med",
+   "e2": "0xe362",
+   "port": "operand"
+  },
+  "0xe39a": {
+   "name": "out_fuel_injtime_acc_lo",
+   "desc": "low word of 32-bit injector on-time accumulator A -> F6FC pulse",
+   "conf": "med",
+   "e2": "0xe36a",
+   "port": "operand"
+  },
+  "0xe39c": {
+   "name": "out_fuel_injtime_acc_hi",
+   "desc": "high word of 32-bit injector on-time accumulator A",
+   "conf": "med",
+   "e2": "0xe36c",
+   "port": "operand"
+  },
+  "0xe3a2": {
+   "name": "out_fuel_injtime_acc2_lo",
+   "desc": "low word of 32-bit injector on-time accumulator B -> F68D",
+   "conf": "med",
+   "e2": "0xe372",
+   "port": "operand"
+  },
+  "0xe3a4": {
+   "name": "out_fuel_injtime_acc2_hi",
+   "desc": "high word of 32-bit injector on-time accumulator B",
+   "conf": "med",
+   "e2": "0xe374",
+   "port": "operand"
+  },
+  "0xe3a0": {
+   "name": "inst_fuel_rate",
+   "desc": "instantaneous fuel rate = inj_pw_max*E438 scaled by cal0x0D10",
+   "conf": "low",
+   "e2": "0xe370",
+   "port": "operand"
+  },
+  "0xe39e": {
+   "name": "inst_fuel_rate_filt",
+   "desc": "lerp-filtered instantaneous fuel rate (weight cal0x0D0F)",
+   "conf": "low",
+   "e2": "0xe36e",
+   "port": "operand"
+  },
+  "0xe3a6": {
+   "name": "inst_dist_prev",
+   "desc": "previous distance count F8BA for delta",
+   "conf": "low",
+   "e2": "0xe376",
+   "port": "operand"
+  },
+  "0xe5c2": {
+   "name": "inst_dist_delta",
+   "desc": "distance count delta per 128 ms (F8BA - prev)",
+   "conf": "low",
+   "e2": "0xe590",
+   "port": "operand"
+  },
+  "0xf8d6": {
+   "name": "vss_distance_count",
+   "desc": "monotonic vehicle-distance pulse counter",
+   "conf": "low",
+   "e2": "0xf8ba",
+   "port": "operand"
+  },
+  "0xf6fc": {
+   "name": "out_fuel_pulse_count",
+   "desc": "CC28 fuel-consumption pulse count to instrument cluster",
+   "conf": "med",
+   "e2": "0xf6fc",
+   "port": "operand"
+  },
+  "0xf68d": {
+   "name": "out_fuel_count2",
+   "desc": "secondary fuel-consumption count output",
+   "conf": "low",
+   "e2": "0xf68d",
+   "port": "operand"
+  },
+  "0xe3ac": {
+   "name": "out_dash_pwm_period",
+   "desc": "CC28 dashboard gauge PWM period (reused existing name)",
+   "conf": "med",
+   "e2": "0xe37c",
+   "port": "operand"
+  },
+  "0xe3ae": {
+   "name": "out_dash_pwm_high",
+   "desc": "CC28 dashboard gauge PWM high time (reused existing name)",
+   "conf": "med",
+   "e2": "0xe37e",
+   "port": "operand"
+  },
+  "0xe3a8": {
+   "name": "out_dash_pwm_period_prev",
+   "desc": "previous/shadow dash PWM period (coolant based)",
+   "conf": "low",
+   "e2": "0xe378",
+   "port": "operand"
+  },
+  "0xe3aa": {
+   "name": "out_dash_pwm_high_prev",
+   "desc": "previous/shadow dash PWM high time",
+   "conf": "low",
+   "e2": "0xe37a",
+   "port": "operand"
+  },
+  "0xfa24": {
+   "name": "out_dash_pwm_cc28_live",
+   "desc": "live CC28 period register compared to target",
+   "conf": "low",
+   "e2": "0xfa08",
+   "port": "operand"
+  },
+  "0xe122": {
+   "name": "ign_evt_timer",
+   "desc": "ignition event down-counter (per 180 deg)",
+   "conf": "low",
+   "e2": "0xe109",
+   "port": "operand"
+  },
+  "0xe120": {
+   "name": "ign_state_e107",
+   "desc": "ignition state byte cleared at crank init",
+   "conf": "low",
+   "e2": "0xe107",
+   "port": "operand"
+  },
+  "0xe121": {
+   "name": "ign_blend_e108",
+   "desc": "ignition transition-blend state (with E0FF)",
+   "conf": "low",
+   "e2": "0xe108",
+   "port": "operand"
+  },
+  "0xe2d7": {
+   "name": "ign_state_e2a7",
+   "desc": "ignition state byte cleared at crank init",
+   "conf": "low",
+   "e2": "0xe2a7",
+   "port": "operand"
+  },
+  "0xe00d": {
+   "name": "cond_e00d_state",
+   "desc": "state/flag byte for FD24.4 condition; set to cal0x0C2D",
+   "conf": "low",
+   "e2": "0xe00d",
+   "port": "operand"
+  },
+  "0xe00f": {
+   "name": "ign_altin_e00f",
+   "desc": "alt-map ch12 condition hold byte; init cal0x0D1A",
+   "conf": "low",
+   "e2": "0xe00f",
+   "port": "operand"
+  },
+  "0xe05b": {
+   "name": "inst_speedstate",
+   "desc": "instrument speed-state byte; set to cal0x0C2B",
+   "conf": "low",
+   "e2": "0xe05b",
+   "port": "operand"
+  },
+  "0xe05c": {
+   "name": "ign_altin_debounce_c",
+   "desc": "alt-map ch12 debounce byte; init cal0x0D1B",
+   "conf": "low",
+   "e2": "0xe05c",
+   "port": "operand"
+  },
+  "0xe05d": {
+   "name": "ign_altin_debounce_a",
+   "desc": "alt-map ch12 debounce byte; init cal0x0D12",
+   "conf": "low",
+   "e2": "0xe05d",
+   "port": "operand"
+  },
+  "0xe05e": {
+   "name": "ign_altin_debounce_b",
+   "desc": "alt-map ch12 debounce byte; init cal0x0D13",
+   "conf": "low",
+   "e2": "0xe05e",
+   "port": "operand"
+  },
+  "0xe0e9": {
+   "name": "net_immo_state_flags",
+   "desc": "network/immo state bitfield (.1 line,.5,.6)",
+   "conf": "low",
+   "e2": "0xe0d0",
+   "port": "operand"
+  },
+  "0xe10a": {
+   "name": "net_immo_byte1",
+   "desc": "network/immo frame byte (from F69A)",
+   "conf": "low",
+   "e2": "0xe0f1",
+   "port": "operand"
+  },
+  "0xe10b": {
+   "name": "net_immo_byte2",
+   "desc": "network/immo frame byte (from F69B)",
+   "conf": "low",
+   "e2": "0xe0f2",
+   "port": "operand"
+  },
+  "0xe10c": {
+   "name": "immo_auth_marker",
+   "desc": "authorization/handshake nibble marker (0x0F=ok,0xF0=reset)",
+   "conf": "low",
+   "e2": "0xe0f3",
+   "port": "operand"
+  },
+  "0xe10d": {
+   "name": "tmr_e0f4",
+   "desc": "100 ms down-counter byte",
+   "conf": "low",
+   "e2": "0xe0f4",
+   "port": "operand"
+  },
+  "0xe10e": {
+   "name": "os_shutdown_flags",
+   "desc": "shutdown-sequencer flag byte (.1)",
+   "conf": "low",
+   "e2": "0xe0f5",
+   "port": "operand"
+  },
+  "0xe10f": {
+   "name": "inst_dist_hold",
+   "desc": "distance-calc hold counter (cal0x0D11)",
+   "conf": "low",
+   "e2": "0xe0f6",
+   "port": "operand"
+  },
+  "0xe110": {
+   "name": "ign_altin_cnt_hi",
+   "desc": "alt-map ch12 high-level edge count",
+   "conf": "low",
+   "e2": "0xe0f7",
+   "port": "operand"
+  },
+  "0xe111": {
+   "name": "ign_altin_cnt_lo",
+   "desc": "alt-map ch12 low-level edge count",
+   "conf": "low",
+   "e2": "0xe0f8",
+   "port": "operand"
+  },
+  "0xe112": {
+   "name": "ign_altin_edge_a",
+   "desc": "alt-map ch12 transient edge counter",
+   "conf": "low",
+   "e2": "0xe0f9",
+   "port": "operand"
+  },
+  "0xe113": {
+   "name": "ign_altin_edge_b",
+   "desc": "alt-map ch12 transient edge counter",
+   "conf": "low",
+   "e2": "0xe0fa",
+   "port": "operand"
+  },
+  "0xe6f4": {
+   "name": "os_shutdown_marker1",
+   "desc": "shutdown/reset marker byte (0xF0 armed, 0x0F done)",
+   "conf": "low",
+   "e2": "0xe680",
+   "port": "operand"
+  },
+  "0xe6f5": {
+   "name": "os_shutdown_marker2",
+   "desc": "shutdown/reset marker byte",
+   "conf": "low",
+   "e2": "0xe681",
+   "port": "operand"
+  },
+  "0xf721": {
+   "name": "os_shutdown_marker3",
+   "desc": "shutdown marker byte (0x0F/0xF0)",
+   "conf": "low",
+   "e2": "0xf721",
+   "port": "operand"
+  },
+  "0xf6a2": {
+   "name": "diag_reset_cmd_byte1",
+   "desc": "KWP reset command byte1 ('T' triggers reset service)",
+   "conf": "med",
+   "e2": "0xf6a2",
+   "port": "operand"
+  },
+  "0xf6a3": {
+   "name": "diag_reset_cmd_byte2",
+   "desc": "KWP reset command byte2 (must equal cal0x0C2A)",
+   "conf": "med",
+   "e2": "0xf6a3",
+   "port": "operand"
+  },
+  "0xf68b": {
+   "name": "diag_comm_mode",
+   "desc": "communication mode state (0/1/3)",
+   "conf": "low",
+   "e2": "0xf68b",
+   "port": "operand"
+  },
+  "0xf68e": {
+   "name": "comm_state_f68e",
+   "desc": "comm state byte cleared at reset",
+   "conf": "low",
+   "e2": "0xf68e",
+   "port": "operand"
+  },
+  "0xf68f": {
+   "name": "inst_engine_run_state",
+   "desc": "engine running/stall state from E438 vs 500 rpm",
+   "conf": "low",
+   "e2": "0xf68f",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x013c": {
+   "name": "comm_option_byte",
+   "desc": "comm option bits: bit4(0x10) and bit6(0x40) gate network/immo features",
+   "conf": "low",
+   "e2": "0x033f",
+   "port": "operand"
+  },
+  "0x0a0a": {
+   "name": "net_immo_count_thr1",
+   "desc": "threshold for F6A7 immo-presence counter (=0x32)",
+   "conf": "low",
+   "e2": "0x0c0d",
+   "port": "operand"
+  },
+  "0x0a27": {
+   "name": "diag_reset_match_byte",
+   "desc": "required F6A3 value to trigger ECU reset service (=0xAB)",
+   "conf": "med",
+   "e2": "0x0c2a",
+   "port": "operand"
+  },
+  "0x0a28": {
+   "name": "inst_speedstate_val",
+   "desc": "value stored to inst_speedstate E05B (=6)",
+   "conf": "low",
+   "e2": "0x0c2b",
+   "port": "operand"
+  },
+  "0x0a29": {
+   "name": "cond_vss_thr",
+   "desc": "vss_speed threshold for FD24.4 condition (=8)",
+   "conf": "low",
+   "e2": "0x0c2c",
+   "port": "operand"
+  },
+  "0x0a2a": {
+   "name": "cond_e00d_val",
+   "desc": "value stored to E00D (=2)",
+   "conf": "low",
+   "e2": "0x0c2d",
+   "port": "operand"
+  },
+  "0x0b0a": {
+   "name": "cond_vss_thr2",
+   "desc": "vss_speed threshold for FD24.12 window (=128)",
+   "conf": "low",
+   "e2": "0x0d0d",
+   "port": "operand"
+  },
+  "0x0b0b": {
+   "name": "cond_rpm32_thr",
+   "desc": "E169 (rpm/32) threshold for FD24.12 window (=128)",
+   "conf": "low",
+   "e2": "0x0d0e",
+   "port": "operand"
+  },
+  "0x0b0c": {
+   "name": "inst_fuelrate_lerp_w",
+   "desc": "lerp weight for fuel-rate filter E36E (=0x10)",
+   "conf": "low",
+   "e2": "0x0d0f",
+   "port": "operand"
+  },
+  "0x0b0d": {
+   "name": "inst_fuelrate_mul",
+   "desc": "multiplier for instantaneous fuel rate E370",
+   "conf": "low",
+   "e2": "0x0d10",
+   "port": "operand"
+  },
+  "0x0b0e": {
+   "name": "inst_dist_enable",
+   "desc": "distance/consumption-rate enable+hold; =0 disables block here",
+   "conf": "med",
+   "e2": "0x0d11",
+   "port": "operand"
+  },
+  "0x0b0f": {
+   "name": "ign_altin_debounce_a_init",
+   "desc": "alt-map ch12 debounce E05D init (=0xFF)",
+   "conf": "low",
+   "e2": "0x0d12",
+   "port": "operand"
+  },
+  "0x0b10": {
+   "name": "ign_altin_debounce_b_init",
+   "desc": "alt-map ch12 debounce E05E init (=0x3F)",
+   "conf": "low",
+   "e2": "0x0d13",
+   "port": "operand"
+  },
+  "0x0b11": {
+   "name": "ign_altin_hi_lo",
+   "desc": "alt-map ch12 high-count lower bound",
+   "conf": "low",
+   "e2": "0x0d14",
+   "port": "operand"
+  },
+  "0x0b12": {
+   "name": "ign_altin_hi_hi",
+   "desc": "alt-map ch12 high-count upper bound",
+   "conf": "low",
+   "e2": "0x0d15",
+   "port": "operand"
+  },
+  "0x0b13": {
+   "name": "ign_altin_lo_lo",
+   "desc": "alt-map ch12 low-count lower bound",
+   "conf": "low",
+   "e2": "0x0d16",
+   "port": "operand"
+  },
+  "0x0b14": {
+   "name": "ign_altin_lo_hi",
+   "desc": "alt-map ch12 low-count upper bound",
+   "conf": "low",
+   "e2": "0x0d17",
+   "port": "operand"
+  },
+  "0x0b15": {
+   "name": "ign_altin_lo2_lo",
+   "desc": "alt-map ch12 low-count secondary lower bound",
+   "conf": "low",
+   "e2": "0x0d18",
+   "port": "operand"
+  },
+  "0x0b16": {
+   "name": "ign_altin_lo2_hi",
+   "desc": "alt-map ch12 low-count secondary upper bound",
+   "conf": "low",
+   "e2": "0x0d19",
+   "port": "operand"
+  },
+  "0x0b17": {
+   "name": "ign_altin_e00f_init",
+   "desc": "alt-map ch12 E00F hold init (=0x27)",
+   "conf": "low",
+   "e2": "0x0d1a",
+   "port": "operand"
+  },
+  "0x0b18": {
+   "name": "ign_altin_e05c_init",
+   "desc": "alt-map ch12 E05C debounce init (=0x7D)",
+   "conf": "low",
+   "e2": "0x0d1b",
+   "port": "operand"
+  },
+  "0x0b19": {
+   "name": "out_dash_load_change_thr",
+   "desc": "load-change threshold for dash PWM update (=0x10)",
+   "conf": "low",
+   "e2": "0x0d1c",
+   "port": "operand"
+  },
+  "0x2c86": {
+   "name": "inst_rpm_run_thr",
+   "desc": "engine-run rpm threshold for F68F state (=500)",
+   "conf": "med",
+   "e2": "0x2768",
+   "port": "operand"
+  },
+  "0x2c8a": {
+   "name": "out_fuel_count_div",
+   "desc": "divisor for secondary fuel count F68D (=5120)",
+   "conf": "low",
+   "e2": "0x276c",
+   "port": "operand"
+  },
+  "0x2c8c": {
+   "name": "ign_altin_batt_thr",
+   "desc": "battery threshold gating alt-map ch12 eval (=0xFFFF)",
+   "conf": "low",
+   "e2": "0x276e",
+   "port": "operand"
+  },
+  "0x2cac": {
+   "name": "ign_antijerk_dev_lo_clamp",
+   "desc": "lower clamp magnitude for anti-jerk RPM deviation E388 (=497)",
+   "conf": "low",
+   "e2": "0x278e",
+   "port": "operand"
+  },
+  "0x2cae": {
+   "name": "ign_antijerk_dev_hi_clamp",
+   "desc": "upper clamp for anti-jerk RPM deviation E388 (=0)",
+   "conf": "low",
+   "e2": "0x2790",
+   "port": "operand"
+  },
+  "0x0d51": {
+   "name": "ign_antijerk_rpm_off",
+   "desc": "offset above idle_target_rpm32 to arm anti-jerk (FD28.14)",
+   "conf": "low",
+   "e2": "0x0f54",
+   "port": "operand"
+  },
+  "0x0d52": {
+   "name": "ign_antijerk_rpm_hi",
+   "desc": "upper E169 bound; clamp E386 to this<<8",
+   "conf": "low",
+   "e2": "0x0f55",
+   "port": "operand"
+  },
+  "0x0133": {
+   "name": "ign_mode2_opt_byte",
+   "desc": "mode-2 idle-corr option bits (bit3 selects table branch)",
+   "conf": "low",
+   "e2": "0x0336",
+   "port": "operand"
+  }
+ }
+}

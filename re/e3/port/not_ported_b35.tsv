@@ -1,0 +1,5 @@
+section	e2_addr	name	reason
+cal	0x2ef	vss_nv_ratio_scale	no match
+cal	0x607c	sens_tps_conv_desc	no match
+cal	0x60b2	adc_batt_conv_desc	no match
+cal	0x60c2	adc_key_conv_desc	no match

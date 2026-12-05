@@ -1,0 +1,148 @@
+{
+ "functions": {
+  "0x000108": {
+   "name": "isr_vec42_xp2",
+   "desc": "vector slot trap 0x42 (XP2INT): JMPS 0x110318 -> E3 0x114A06; ported name isr_vec41_xp1 was wrong (slot 0x108 = 0x42*4)",
+   "conf": "high"
+  },
+  "0x000110": {
+   "name": "isr_vec44_unused",
+   "desc": "vector slot trap 0x44: JMPS 0x110320, redirect is a self-loop in E2 and E3; ported name isr_vec43_xp3_unused was wrong",
+   "conf": "high"
+  },
+  "0x00017c": {
+   "name": "isr_vec5f_trap_sync_reset",
+   "desc": "sw trap slot 0x5F -> 0x11038C -> E3 0x1140AA; trap #0x5F at crank_init 0x1179E4; not a function in the E3 export",
+   "conf": "high"
+  },
+  "0x001d24": {
+   "name": "boot_pad_nop_1d24",
+   "desc": "NOT a function: 41 NOP words 0x1D24-0x1D75 (E3 padding after the shorter reset code), runs into reti 0x1D76",
+   "conf": "high"
+  },
+  "0x001d76": {
+   "name": "boot_reti_stub_1d76",
+   "desc": "lone reti, unreferenced default ISR stub (same as E2)",
+   "conf": "high"
+  },
+  "0x001d78": {
+   "name": "kline_io_setup",
+   "desc": "K-line pins/ASC0 set-up and session-resume decision; export slot 0x21A (E3 export name FUN_001d78)",
+   "conf": "high"
+  },
+  "0x0019f4": {
+   "name": "boot_reset_entry",
+   "desc": "reset entry: RP0H-strap bus variant set-up, GPR/RAM/byte-lane self-test (parameterised subroutines 0x1BE0/0x1C66), status 0xFCA8, jmpa boot_decide",
+   "conf": "high"
+  },
+  "0x001be0": {
+   "name": "boot_ram_march_test",
+   "desc": "code block inside boot_reset_entry: RAM test r0..r1, failure bit r2 into r15, return via jmpi [r3]",
+   "conf": "high"
+  },
+  "0x001c66": {
+   "name": "boot_bytelane_test",
+   "desc": "code block inside boot_reset_entry: byte-lane test of 16-byte lines r0+0x10..r1, failure bit r2 into r15, return via jmpi [r3]",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0x027a": {
+   "name": "kwp_command_table",
+   "desc": "flash data (boot): KWP2000 sub-function tables 0x27A-0x369, 6-byte entries {match, flags, len, 0, handler}",
+   "conf": "high"
+  },
+  "0x036a": {
+   "name": "kwp_service_dispatch_map",
+   "desc": "flash data (boot): 8 x {SID, count, far ptr sub-table} at 0x36A-0x399",
+   "conf": "high"
+  },
+  "0x039a": {
+   "name": "kline_init_state_jmptbl",
+   "desc": "flash data (boot): 16 state handler words of kline_init_sm, 0x39A-0x3B9",
+   "conf": "high"
+  },
+  "0x03ba": {
+   "name": "asc0_rx_state_table",
+   "desc": "flash data (boot): 7 rx state handler words 0x3BA-0x3C7",
+   "conf": "high"
+  },
+  "0x03c8": {
+   "name": "asc0_tx_state_table",
+   "desc": "flash data (boot): 8 tx state handler words 0x3C8-0x3D7",
+   "conf": "high"
+  },
+  "0x3d72": {
+   "name": "boot_sec_param_word",
+   "desc": "flash data (boot): security parameter word, written once by SID 0x34/0x88 (0x10CA); identical in E2/E3",
+   "conf": "high"
+  },
+  "0x3d74": {
+   "name": "boot_progrec_table",
+   "desc": "flash data (boot): programming-history table 8 x 0x30 bytes 0x3D74-0x3EF3, status byte +0x2D (0x5C used)",
+   "conf": "high"
+  },
+  "0x3ef4": {
+   "name": "boot_crc_stamp",
+   "desc": "flash data (boot): {crc 0x3229 (E3), 1, start 0, end 0x36BD} checked by cks_bg_verify_step",
+   "conf": "high"
+  },
+  "0x3f20": {
+   "name": "boot_ecu_id_strings",
+   "desc": "flash data (boot): ID strings 0x3F20-0x3FE5 copied by kwp_rdlid_sw_ident 0x9B0 (LID 0x9A/0x9B/0x9C); 0x3F22 is misread as FUN_003f22 in the E3 export",
+   "conf": "high"
+  },
+  "0x3fe6": {
+   "name": "boot_crc_init_word",
+   "desc": "flash data (boot): ASCII 'A0' = 0x3041, init of the boot-block CRC (pointer at 0x110442)",
+   "conf": "high"
+  },
+  "0xfca8": {
+   "name": "boot_reset_selftest_status",
+   "desc": "reset self-test result r15: bit0 WDTR, bit1 int RAM, bit2 ext RAM, bit4 byte lanes EFxx, bit10 byte lanes EExx (variant B); E3 no longer writes 0xFCAA",
+   "conf": "high"
+  },
+  "0x000208": {
+   "name": "boot_export_table_data_208",
+   "desc": "NOT code: bytes 0x208-0x20D of boot_export_table (slots 0x206/0x20A); E3 Ghidra artefact",
+   "conf": "high"
+  },
+  "0x000210": {
+   "name": "boot_export_table_data_210",
+   "desc": "NOT code: bytes 0x210-0x21D of boot_export_table (slots 0x20E-0x21A); E3 Ghidra artefact",
+   "conf": "high"
+  },
+  "0x000308": {
+   "name": "kwp_command_table_data_308",
+   "desc": "NOT code: bytes inside the SID 0x27 sub-function table (0x2F8-0x315); E3 Ghidra artefact",
+   "conf": "high"
+  },
+  "0x000310": {
+   "name": "kwp_command_table_data_310",
+   "desc": "NOT code: last entry of the SID 0x27 sub-table (catch-all -> 0x135E); E3 Ghidra artefact",
+   "conf": "high"
+  }
+ },
+ "cal": {
+  "0x77f0": {
+   "name": "cal_crc_descriptor",
+   "desc": "E3 calibration CRC descriptor {0x7E7B, 1, 0x10805E, 0x10F7DF}, pointed to by 0x11045E (E2 at cal 0x7FE0)",
+   "conf": "high"
+  },
+  "0x005a": {
+   "name": "cal_crc_init_word",
+   "desc": "init word of the calibration CRC (E3 ASCII '43' = 0x3334), pointer at 0x110462",
+   "conf": "high"
+  },
+  "0x7ff0": {
+   "name": "boot_key_fail_marker",
+   "desc": "0xFF = no security key failure recorded; boot writes 0x00 on a wrong key (0xBF8); E3 value 0xFF",
+   "conf": "high"
+  },
+  "0x7ff2": {
+   "name": "boot_programmed_marker",
+   "desc": "0xF0..0xFE = application valid (boot_check_programmed); E3 value 0xF0",
+   "conf": "high"
+  }
+ }
+}

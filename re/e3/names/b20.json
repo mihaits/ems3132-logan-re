@@ -1,0 +1,792 @@
+{
+ "functions": {
+  "0x1266f8": {
+   "name": "lam_purge_duty_schedule",
+   "desc": "select purge duty/flow limit from run/transient flags, write E0BA/E322/E31C",
+   "conf": "low",
+   "e2": "0x126b1a",
+   "port": "neighbour"
+  },
+  "0x12684c": {
+   "name": "lam_purge_conc_adapt",
+   "desc": "while purging (FD1A.10) nudge vapour conc E320 toward lambda mean by rate cal 0x37B",
+   "conf": "med",
+   "e2": "0x126c34",
+   "port": "hash_L2"
+  },
+  "0x126898": {
+   "name": "lam_purge_duty_ramp",
+   "desc": "ramp purge duty E31E toward E0BA*256 in steps of E322",
+   "conf": "med",
+   "e2": "0x126c80",
+   "port": "hash_L1"
+  },
+  "0x1268f2": {
+   "name": "lam_purge_pair_split_calc",
+   "desc": "E0B3 = 65536/(E0B2+256), per-pair purge fuel split",
+   "conf": "med",
+   "e2": "0x126cda",
+   "port": "hash_L1"
+  },
+  "0x12690e": {
+   "name": "lam_purge_factor",
+   "desc": "purge fuel factor E0B2/E0B8 ramp (curve 0x037F) or direct from duty",
+   "conf": "med",
+   "e2": "0x126cf6",
+   "port": "neighbour"
+  },
+  "0x1269f0": {
+   "name": "out_pwm0_set_freq_duty",
+   "desc": "set CAPCOM PWM channel 0 (PT0/PW0) frequency+duty, purge valve",
+   "conf": "med",
+   "e2": "0x126dd4",
+   "port": "hash_L1"
+  },
+  "0x126b88": {
+   "name": "ign_base_advance_init",
+   "desc": "E0BF = 0x3F (about TDC)",
+   "conf": "med",
+   "e2": "0x126f6c",
+   "port": "hash_L1"
+  },
+  "0x126b92": {
+   "name": "ign_base_advance_calc",
+   "desc": "base spark map select + after-start/coolant blend -> E0BF; fuel VE map -> E0BE",
+   "conf": "high",
+   "e2": "0x126f76",
+   "port": "hash_L2"
+  },
+  "0x126d16": {
+   "name": "ign_rpm_axis_search",
+   "desc": "search ignition RPM axis cal 0x2550 with RPMx8 E43E, save/restore axis ctx",
+   "conf": "med",
+   "e2": "0x1270fa",
+   "port": "hash_L1"
+  },
+  "0x126d28": {
+   "name": "os_init_stub_nop",
+   "desc": "empty init-list1 stub",
+   "conf": "high",
+   "e2": "0x12710c",
+   "port": "neighbour"
+  },
+  "0x126d2a": {
+   "name": "crank_accel_a_reset_hook1",
+   "desc": "init-list1 hook: reset channel-A accel state + clear E334/E336/E338",
+   "conf": "med",
+   "e2": "0x12710e",
+   "port": "callseq"
+  },
+  "0x126d3c": {
+   "name": "crank_accel_a_reset_hook2",
+   "desc": "init-list2 hook: reset channel-A accel state + clear E334/E336/E338",
+   "conf": "med",
+   "e2": "0x127120",
+   "port": "neighbour"
+  },
+  "0x126d4e": {
+   "name": "crank_accel_a_calc_e32c",
+   "desc": "channel-A crank accel at teeth 20/50/80/110 from seg30 hist, minus adaptive E7C4/E7C6 -> E32C",
+   "conf": "low",
+   "e2": "0x127132",
+   "port": "hash_L2"
+  },
+  "0x127012": {
+   "name": "crank_accel_a_calc_e32a",
+   "desc": "channel-A crank accel at teeth 15/45/75/105 -> E32E, filtered signed accel E32A (gain cal 0x26FC)",
+   "conf": "low",
+   "e2": "0x1273f6",
+   "port": "hash_L2"
+  },
+  "0x1272f0": {
+   "name": "crank_accel_adapt_ab_nvm_init",
+   "desc": "NVM default/restore of accel adaptives E7C4/E7C6 and learn flag E7F1 (mode param)",
+   "conf": "med",
+   "e2": "0x1276d4",
+   "port": "hash_L1"
+  },
+  "0x127492": {
+   "name": "crank_accel_a_calc_e334",
+   "desc": "channel-A accel scaled by crank_t180^2*(MAP+28)*cal 0x1D8 -> E334/E336 (gain 0 here: dormant)",
+   "conf": "low",
+   "e2": "0x127876",
+   "port": "hash_L2"
+  },
+  "0x127790": {
+   "name": "crank_accel_adapt_c_nvm_init",
+   "desc": "NVM default/restore of accel adaptive E7C8 and learn flag E7F2 (mode param)",
+   "conf": "med",
+   "e2": "0x127b74",
+   "port": "hash_L1"
+  },
+  "0x12786c": {
+   "name": "crank_accel_adapt_e7c8",
+   "desc": "learn adaptive E7C8 from channel-A pair difference E338 (gain cal 0x1DA = 0: dormant)",
+   "conf": "low",
+   "e2": "0x127c50",
+   "port": "hash_L2"
+  },
+  "0x127a6c": {
+   "name": "crank_accel_a_state_reset",
+   "desc": "clear E32A/E32C/E32E/E330/E332 and FD1C.5/.6 (set .5/.6 invalid)",
+   "conf": "med",
+   "e2": "0x127e50",
+   "port": "hash_L2"
+  },
+  "0x127a8a": {
+   "name": "os_init_stub_nop2",
+   "desc": "empty init-list1 stub",
+   "conf": "high",
+   "e2": "0x127e6e",
+   "port": "neighbour"
+  },
+  "0x127a8c": {
+   "name": "crank_accel_b_reset_hook1",
+   "desc": "init-list1 hook: reset channel-B accel state (calls 128608)",
+   "conf": "med",
+   "e2": "0x127e70",
+   "port": "callseq"
+  },
+  "0x127a92": {
+   "name": "crank_accel_b_reset_hook2",
+   "desc": "init-list2 hook: reset channel-B accel state (calls 128608)",
+   "conf": "med",
+   "e2": "0x127e76",
+   "port": "neighbour"
+  },
+  "0x127a98": {
+   "name": "crank_accel_adapt_de_nvm_init",
+   "desc": "NVM default/restore of accel adaptives E7CA/E7CC and learn flag E7F3 (mode param)",
+   "conf": "med",
+   "e2": "0x127e7c",
+   "port": "hash_L1"
+  },
+  "0x127d16": {
+   "name": "crank_accel_b_calc_e33a",
+   "desc": "per-180deg crank angular accel E33A from seg30 hist*RPMx8, minus adaptive E7CA/E7CC (phase-test input)",
+   "conf": "med",
+   "e2": "0x1280fa",
+   "port": "hash_L2"
+  },
+  "0x127eca": {
+   "name": "crank_accel_b_calc_e348",
+   "desc": "channel-B second term E346 from prior segment accel; E348 = E33A + E346",
+   "conf": "low",
+   "e2": "0x1282ae",
+   "port": "hash_L2"
+  },
+  "0x12806e": {
+   "name": "crank_accel_adapt_de",
+   "desc": "learn adaptives E7CA/E7CC (via E71C/E71E) from channel-B accel (gain cal 0x1DC = 0: dormant)",
+   "conf": "low",
+   "e2": "0x128452",
+   "port": "hash_L2"
+  },
+  "0x128224": {
+   "name": "crank_accel_b_state_reset",
+   "desc": "clear E348/E33A/E346/E33C/E33E/E340/E342/E344 and FD1C.11/.13/.14/.15 flags",
+   "conf": "med",
+   "e2": "0x128608",
+   "port": "hash_L2"
+  },
+  "0x12824e": {
+   "name": "start_feature_gate_e009",
+   "desc": "at crank-sync init set E009 = cal 0x300A (23) when immo-ok/boot flags allow, else 0",
+   "conf": "low",
+   "e2": "0x128632",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xe0d3": {
+   "name": "lam_purge_duty_cmd",
+   "desc": "commanded purge valve duty byte (ramp target)",
+   "conf": "low",
+   "e2": "0x00e0ba",
+   "port": "operand"
+  },
+  "0xe0d2": {
+   "name": "lam_purge_factor_raw",
+   "desc": "intermediate purge duty fraction in 126cf6",
+   "conf": "low",
+   "e2": "0x00e0b9",
+   "port": "operand"
+  },
+  "0xe0cb": {
+   "name": "lam_purge_pair_split",
+   "desc": "1/(1+E0B2/256) pair split factor (Q8)",
+   "conf": "med",
+   "e2": "0x00e0b3",
+   "port": "operand"
+  },
+  "0xe0d6": {
+   "name": "pwm0_settle_cnt",
+   "desc": "PWM ch0 settle/hold-off counter after a frequency change",
+   "conf": "low",
+   "e2": "0x00e0bd",
+   "port": "operand"
+  },
+  "0xe348": {
+   "name": "lam_purge_flow_base",
+   "desc": "purge flow base (map 0x2582 output scaled)",
+   "conf": "low",
+   "e2": "0x00e318",
+   "port": "operand"
+  },
+  "0xe34c": {
+   "name": "lam_purge_flow",
+   "desc": "purge flow result after scaling+clamp",
+   "conf": "low",
+   "e2": "0x00e31c",
+   "port": "operand"
+  },
+  "0xe34e": {
+   "name": "lam_purge_duty_ramp",
+   "desc": "current ramped purge duty (x256)",
+   "conf": "low",
+   "e2": "0x00e31e",
+   "port": "operand"
+  },
+  "0xe352": {
+   "name": "lam_purge_duty_step",
+   "desc": "purge duty ramp step size",
+   "conf": "low",
+   "e2": "0x00e322",
+   "port": "operand"
+  },
+  "0xe356": {
+   "name": "lam_purge_lambda_ref",
+   "desc": "lambda mean reference for purge conc learning",
+   "conf": "low",
+   "e2": "0x00e326",
+   "port": "operand"
+  },
+  "0xe358": {
+   "name": "lam_purge_flow_sub",
+   "desc": "flow term subtracted from flow limit 0x2580",
+   "conf": "low",
+   "e2": "0x00e328",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "crank_rpm",
+   "desc": "engine speed in rpm (1:1), compared to rev-limit/windows",
+   "conf": "med",
+   "e2": "0x00e438",
+   "port": "operand"
+  },
+  "0xe46e": {
+   "name": "crank_rpm_x8",
+   "desc": "engine speed x8 = 0x3938000 / T180 (0x132042)",
+   "conf": "high",
+   "e2": "0x00e43e",
+   "port": "operand"
+  },
+  "0xe35a": {
+   "name": "crank_accel_a",
+   "desc": "filtered channel-A crank angular accel (signed); read by torque model 135C52/1365E6",
+   "conf": "med",
+   "e2": "0x00e32a",
+   "port": "operand"
+  },
+  "0xe35c": {
+   "name": "crank_accel_a_t20",
+   "desc": "channel-A accel intermediate, teeth 20/50/80/110",
+   "conf": "low",
+   "e2": "0x00e32c",
+   "port": "operand"
+  },
+  "0xe35e": {
+   "name": "crank_accel_a_t15",
+   "desc": "channel-A accel intermediate, teeth 15/45/75/105",
+   "conf": "low",
+   "e2": "0x00e32e",
+   "port": "operand"
+  },
+  "0xe360": {
+   "name": "crank_accel_a_tmp1",
+   "desc": "channel-A accel temp (cleared on reset)",
+   "conf": "low",
+   "e2": "0x00e330",
+   "port": "operand"
+  },
+  "0xe362": {
+   "name": "crank_accel_a_tmp2",
+   "desc": "channel-A accel temp (cleared on reset)",
+   "conf": "low",
+   "e2": "0x00e332",
+   "port": "operand"
+  },
+  "0xe364": {
+   "name": "crank_accel_a_scaled1",
+   "desc": "channel-A accel scaled by speed/load (gain 0: dormant)",
+   "conf": "low",
+   "e2": "0x00e334",
+   "port": "operand"
+  },
+  "0xe366": {
+   "name": "crank_accel_a_scaled2",
+   "desc": "channel-A accel scaled, 2nd (gain 0: dormant)",
+   "conf": "low",
+   "e2": "0x00e336",
+   "port": "operand"
+  },
+  "0xe368": {
+   "name": "crank_accel_a_pairdiff",
+   "desc": "channel-A per-cylinder-pair accel difference, learn input",
+   "conf": "low",
+   "e2": "0x00e338",
+   "port": "operand"
+  },
+  "0xe36a": {
+   "name": "crank_accel_b",
+   "desc": "per-180deg crank angular accel, no-cam phase-test input (see b19 1250A6)",
+   "conf": "med",
+   "e2": "0x00e33a",
+   "port": "operand"
+  },
+  "0xe36c": {
+   "name": "crank_accel_b_seg",
+   "desc": "channel-B accel intermediate from seg30 hist",
+   "conf": "low",
+   "e2": "0x00e33c",
+   "port": "operand"
+  },
+  "0xe36e": {
+   "name": "crank_accel_b_prev_be",
+   "desc": "previous segment sample F9BE (channel B)",
+   "conf": "low",
+   "e2": "0x00e33e",
+   "port": "operand"
+  },
+  "0xe370": {
+   "name": "crank_accel_b_prev_c0",
+   "desc": "previous segment sample F9C0 (channel B)",
+   "conf": "low",
+   "e2": "0x00e340",
+   "port": "operand"
+  },
+  "0xe372": {
+   "name": "crank_accel_b_odd",
+   "desc": "channel-B accel for odd cylinder segment",
+   "conf": "low",
+   "e2": "0x00e342",
+   "port": "operand"
+  },
+  "0xe374": {
+   "name": "crank_accel_b_even",
+   "desc": "channel-B accel for even cylinder segment",
+   "conf": "low",
+   "e2": "0x00e344",
+   "port": "operand"
+  },
+  "0xe376": {
+   "name": "crank_accel_b_term2",
+   "desc": "channel-B second accel term (zero in this cal)",
+   "conf": "low",
+   "e2": "0x00e346",
+   "port": "operand"
+  },
+  "0xe378": {
+   "name": "crank_accel_b_sum",
+   "desc": "E33A + E346 channel-B accel sum",
+   "conf": "low",
+   "e2": "0x00e348",
+   "port": "operand"
+  },
+  "0xe772": {
+   "name": "crank_accel_adapt_c_work",
+   "desc": "working accumulator learned into NVM E7C8",
+   "conf": "low",
+   "e2": "0x00e71a",
+   "port": "operand"
+  },
+  "0xe774": {
+   "name": "crank_accel_adapt_d_work",
+   "desc": "working accumulator (x16) learned into NVM E7CA",
+   "conf": "low",
+   "e2": "0x00e71c",
+   "port": "operand"
+  },
+  "0xe776": {
+   "name": "crank_accel_adapt_e_work",
+   "desc": "working accumulator (x16) learned into NVM E7CC",
+   "conf": "low",
+   "e2": "0x00e71e",
+   "port": "operand"
+  },
+  "0xe67a": {
+   "name": "crank_accel_adapt_a_cnt",
+   "desc": "learn-event counter (channel A adaptive)",
+   "conf": "low",
+   "e2": "0x00e6fa",
+   "port": "operand"
+  },
+  "0xe67c": {
+   "name": "crank_accel_adapt_b_cnt",
+   "desc": "learn-event counter (channel A adaptive)",
+   "conf": "low",
+   "e2": "0x00e6fc",
+   "port": "operand"
+  },
+  "0xe67e": {
+   "name": "crank_accel_adapt_c_cnt",
+   "desc": "learn-event counter for E7C8 (threshold cal 0x2714)",
+   "conf": "low",
+   "e2": "0x00e6fe",
+   "port": "operand"
+  },
+  "0xe680": {
+   "name": "crank_accel_adapt_de_cnt",
+   "desc": "learn-event counter for E7CA/E7CC (threshold cal 0x2730)",
+   "conf": "low",
+   "e2": "0x00e700",
+   "port": "operand"
+  },
+  "0xe76e": {
+   "name": "crank_accel_adapt_a_hold",
+   "desc": "channel-A adaptive hold/offset default-loaded in 1276D4",
+   "conf": "low",
+   "e2": "0x00e716",
+   "port": "operand"
+  },
+  "0xe770": {
+   "name": "crank_accel_adapt_b_hold",
+   "desc": "channel-B adaptive hold/offset default-loaded in 1276D4",
+   "conf": "low",
+   "e2": "0x00e718",
+   "port": "operand"
+  },
+  "0xe7c4": {
+   "name": "crank_accel_adapt_a",
+   "desc": "NVM-stored crank-accel adaptive A (E7C0 block)",
+   "conf": "med",
+   "e2": "0x00e7c4",
+   "port": "operand"
+  },
+  "0xe7c6": {
+   "name": "crank_accel_adapt_b",
+   "desc": "NVM-stored crank-accel adaptive B (E7C0 block)",
+   "conf": "med",
+   "e2": "0x00e7c6",
+   "port": "operand"
+  },
+  "0xe7c8": {
+   "name": "crank_accel_adapt_c",
+   "desc": "NVM-stored crank-accel adaptive C (E7C0 block)",
+   "conf": "med",
+   "e2": "0x00e7c8",
+   "port": "operand"
+  },
+  "0xe7ca": {
+   "name": "crank_accel_adapt_d",
+   "desc": "NVM-stored crank-accel adaptive D, x16 (E7C0 block)",
+   "conf": "med",
+   "e2": "0x00e7ca",
+   "port": "operand"
+  },
+  "0xe7cc": {
+   "name": "crank_accel_adapt_e",
+   "desc": "NVM-stored crank-accel adaptive E, x16 (E7C0 block)",
+   "conf": "med",
+   "e2": "0x00e7cc",
+   "port": "operand"
+  },
+  "0xe7f1": {
+   "name": "crank_accel_adapt_ab_learned",
+   "desc": "flag: adaptives A/B learned complete",
+   "conf": "low",
+   "e2": "0x00e7f1",
+   "port": "operand"
+  },
+  "0xe7f2": {
+   "name": "crank_accel_adapt_c_learned",
+   "desc": "flag: adaptive C learned complete",
+   "conf": "low",
+   "e2": "0x00e7f2",
+   "port": "operand"
+  },
+  "0xe7f3": {
+   "name": "crank_accel_adapt_de_learned",
+   "desc": "flag: adaptives D/E learned complete",
+   "conf": "low",
+   "e2": "0x00e7f3",
+   "port": "operand"
+  },
+  "0xe009": {
+   "name": "start_feature_e009",
+   "desc": "start-time feature byte set to cal 0x300A (23) or 0 by 128632",
+   "conf": "low",
+   "e2": "0x00e009",
+   "port": "operand"
+  },
+  "0xf8d8": {
+   "name": "pwm0_freq_lo",
+   "desc": "PWM ch0 frequency setpoint low word (Hz)",
+   "conf": "low",
+   "e2": "0x00f8bc",
+   "port": "operand"
+  },
+  "0xf8da": {
+   "name": "pwm0_freq_hi",
+   "desc": "PWM ch0 frequency setpoint high word",
+   "conf": "low",
+   "e2": "0x00f8be",
+   "port": "operand"
+  },
+  "0xf8dc": {
+   "name": "pwm0_freq_prev_lo",
+   "desc": "PWM ch0 previous frequency low word",
+   "conf": "low",
+   "e2": "0x00f8c0",
+   "port": "operand"
+  },
+  "0xf8de": {
+   "name": "pwm0_freq_prev_hi",
+   "desc": "PWM ch0 previous frequency high word",
+   "conf": "low",
+   "e2": "0x00f8c2",
+   "port": "operand"
+  },
+  "0xf8e0": {
+   "name": "pwm0_period",
+   "desc": "PWM ch0 PT0 reload = 250000/freq - 1",
+   "conf": "low",
+   "e2": "0x00f8c4",
+   "port": "operand"
+  },
+  "0xf8e2": {
+   "name": "pwm0_pulse",
+   "desc": "PWM ch0 PW0 pulse width = period*duty",
+   "conf": "low",
+   "e2": "0x00f8c6",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x0178": {
+   "name": "lam_purge_conc_rate",
+   "desc": "purge vapour-conc adaptation rate (Q12)",
+   "conf": "low",
+   "e2": "0x037b",
+   "port": "operand"
+  },
+  "0x0179": {
+   "name": "lam_purge_conc_scale",
+   "desc": "purge conc scale in 126cf6",
+   "conf": "low",
+   "e2": "0x037c",
+   "port": "operand"
+  },
+  "0x017a": {
+   "name": "lam_purge_flow_scale",
+   "desc": "purge flow scale factor (byte, <<8 in muldiv)",
+   "conf": "low",
+   "e2": "0x037d",
+   "port": "operand"
+  },
+  "0x2a9e": {
+   "name": "lam_purge_flow_limit",
+   "desc": "purge flow upper limit (word)",
+   "conf": "low",
+   "e2": "0x2580",
+   "port": "operand"
+  },
+  "0x0185": {
+   "name": "lam_purge_duty_tab",
+   "desc": "purge duty/flow limit table selected by FD1C bits (126b1a)",
+   "conf": "low",
+   "e2": "0x0388",
+   "port": "operand"
+  },
+  "0x2c08": {
+   "name": "lam_purge_word_tab",
+   "desc": "purge flow word params selected by FD1C bits (126b1a)",
+   "conf": "low",
+   "e2": "0x26ea",
+   "port": "operand"
+  },
+  "0x2c18": {
+   "name": "lam_purge_pwm_default_duty",
+   "desc": "default PWM duty (Q16) when purge reset",
+   "conf": "low",
+   "e2": "0x26fa",
+   "port": "operand"
+  },
+  "0x2c1a": {
+   "name": "crank_accel_a_gain",
+   "desc": "channel-A crank accel gain (Q15 ~0.625, =0x4FFE)",
+   "conf": "med",
+   "e2": "0x26fc",
+   "port": "operand"
+  },
+  "0x2c1c": {
+   "name": "crank_accel_a_rpm_min",
+   "desc": "channel-A accel RPM window min (=300)",
+   "conf": "low",
+   "e2": "0x26fe",
+   "port": "operand"
+  },
+  "0x2c1e": {
+   "name": "crank_accel_a_rpm_max",
+   "desc": "channel-A accel RPM window max (=5000)",
+   "conf": "low",
+   "e2": "0x2700",
+   "port": "operand"
+  },
+  "0x2c20": {
+   "name": "crank_accel_a_rpm_sub",
+   "desc": "channel-A secondary RPM threshold (=2500)",
+   "conf": "low",
+   "e2": "0x2702",
+   "port": "operand"
+  },
+  "0x2c28": {
+   "name": "crank_accel_b_rpm_min",
+   "desc": "127876 RPM window min (=3000)",
+   "conf": "low",
+   "e2": "0x270a",
+   "port": "operand"
+  },
+  "0x2c2a": {
+   "name": "crank_accel_b_rpm_max",
+   "desc": "127876 RPM window max (=3500)",
+   "conf": "low",
+   "e2": "0x270c",
+   "port": "operand"
+  },
+  "0x2c30": {
+   "name": "crank_accel_c_rpm_max",
+   "desc": "127c50 learn RPM window max (=2400)",
+   "conf": "low",
+   "e2": "0x2712",
+   "port": "operand"
+  },
+  "0x2c32": {
+   "name": "crank_accel_c_count_thr",
+   "desc": "127c50 learn-complete event count (=100)",
+   "conf": "low",
+   "e2": "0x2714",
+   "port": "operand"
+  },
+  "0x2c22": {
+   "name": "crank_accel_adapt_ab_default",
+   "desc": "default for E7C4/E7C6 (=0x0462=1122)",
+   "conf": "med",
+   "e2": "0x2704",
+   "port": "operand"
+  },
+  "0x2c34": {
+   "name": "crank_accel_adapt_a_restore",
+   "desc": "restore value for E7C4 (=0)",
+   "conf": "low",
+   "e2": "0x2716",
+   "port": "operand"
+  },
+  "0x2c36": {
+   "name": "crank_accel_adapt_b_restore",
+   "desc": "restore value for E7C6 (=0)",
+   "conf": "low",
+   "e2": "0x2718",
+   "port": "operand"
+  },
+  "0x2c38": {
+   "name": "crank_accel_adapt_a_hold_val",
+   "desc": "E716 default (=0)",
+   "conf": "low",
+   "e2": "0x271a",
+   "port": "operand"
+  },
+  "0x2c3a": {
+   "name": "crank_accel_adapt_b_hold_val",
+   "desc": "E718 default (=0)",
+   "conf": "low",
+   "e2": "0x271c",
+   "port": "operand"
+  },
+  "0x2c3c": {
+   "name": "crank_accel_adapt_c_hold_val",
+   "desc": "E71A default (=0)",
+   "conf": "low",
+   "e2": "0x271e",
+   "port": "operand"
+  },
+  "0x2c3e": {
+   "name": "crank_accel_adapt_c_restore",
+   "desc": "restore value for E7C8 (=0)",
+   "conf": "low",
+   "e2": "0x2720",
+   "port": "operand"
+  },
+  "0x2c40": {
+   "name": "crank_accel_b_gain",
+   "desc": "channel-B crank accel gain (=0x61B0)",
+   "conf": "med",
+   "e2": "0x2722",
+   "port": "operand"
+  },
+  "0x2c42": {
+   "name": "crank_accel_b2_rpm_min",
+   "desc": "1280fa RPM window min (=320)",
+   "conf": "low",
+   "e2": "0x2724",
+   "port": "operand"
+  },
+  "0x2c44": {
+   "name": "crank_accel_b2_rpm_max",
+   "desc": "1280fa RPM window max (=4032)",
+   "conf": "low",
+   "e2": "0x2726",
+   "port": "operand"
+  },
+  "0x2c46": {
+   "name": "crank_accel_b2_rpm_thr",
+   "desc": "1282ae RPM threshold (=0: term disabled)",
+   "conf": "low",
+   "e2": "0x2728",
+   "port": "operand"
+  },
+  "0x2c48": {
+   "name": "crank_accel_adapt_de_default",
+   "desc": "default for E7CA/E7CC (=0x041C=1052)",
+   "conf": "med",
+   "e2": "0x272a",
+   "port": "operand"
+  },
+  "0x2c4a": {
+   "name": "crank_accel_e_rpm_min",
+   "desc": "128452 learn RPM window min (=3000)",
+   "conf": "low",
+   "e2": "0x272c",
+   "port": "operand"
+  },
+  "0x2c4c": {
+   "name": "crank_accel_e_rpm_max",
+   "desc": "128452 learn RPM window max (=3500)",
+   "conf": "low",
+   "e2": "0x272e",
+   "port": "operand"
+  },
+  "0x2c4e": {
+   "name": "crank_accel_de_count_thr",
+   "desc": "128452 learn-complete event count (=0x0900)",
+   "conf": "low",
+   "e2": "0x2730",
+   "port": "operand"
+  },
+  "0x3382": {
+   "name": "crank_accel_adapt_block_default_sel",
+   "desc": "FDA4 default-select source (=0)",
+   "conf": "low",
+   "e2": "0x2e18",
+   "port": "operand"
+  },
+  "0x3f8a": {
+   "name": "start_feature_e009_val",
+   "desc": "value written to E009 by 128632 (=23)",
+   "conf": "low",
+   "e2": "0x300a",
+   "port": "operand"
+  }
+ }
+}

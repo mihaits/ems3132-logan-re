@@ -1,4 +1,4 @@
-"""Query helper for the exported EMS3132 firmware (run with: python -I re/tools/q.py <cmd> ...).
+"""Query helper for the exported EMS3132 firmware (run with: python -I re/tools/q.py [--ver e2|e3] <cmd> ...; default e3).
 
   fn <addr> [asm]      decompiled C of the function containing/at <addr> (hex), plus callers/callees;
                        add 'asm' to print the disassembly instead
@@ -11,10 +11,11 @@
   tree <addr> [depth]  call tree below a function
 """
 import os, re, sys, bisect, collections
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-EXP = os.path.join(HERE, '..', 'export_named')
-IMG = os.path.join(HERE, '..', '..', 'firmware', 'extracted', 'logan16_S110140011A_E2_full.bin')
+EXP = os.path.join(VDIR, 'export_named')
 
 
 def load_funcs():

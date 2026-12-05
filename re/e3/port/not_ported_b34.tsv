@@ -1,0 +1,4 @@
+section	e2_addr	name	reason
+ram	0xfd4e	fuel_enrich_flags	no match
+ram	0xfd66	inj_cyl_request	no match
+cal	0x2012	fuel_film_gain_fixed_up	no match

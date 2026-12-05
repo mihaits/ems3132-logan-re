@@ -1,0 +1,400 @@
+{
+ "functions": {
+  "0x1395e0": {
+   "name": "os_stub_ret_138aaa",
+   "desc": "empty stub (RET only), unused hook slot",
+   "conf": "high",
+   "e2": "0x138aaa",
+   "port": "neighbour"
+  },
+  "0x1395ee": {
+   "name": "crank_stall_timeout_init",
+   "desc": "init: set stall tooth timeout 0xF9E8=0x208d and coolant FD6A.3/.4/.7 flags",
+   "conf": "low",
+   "e2": "0x138ab8",
+   "port": "gap"
+  },
+  "0x139624": {
+   "name": "crank_sync_flags_reset",
+   "desc": "clear 0xE229 and FD48.12/.13 sync flags (reset path)",
+   "conf": "med",
+   "e2": "0x138b0e",
+   "port": "hash_L2"
+  },
+  "0x13964c": {
+   "name": "crank_stall_coolant_flags",
+   "desc": "job3 256ms: coolant process + FD6A.3/.4/.7 coolant threshold flags",
+   "conf": "low",
+   "e2": "0x138b36",
+   "port": "neighbour"
+  },
+  "0x1396aa": {
+   "name": "crank_stall_timeout_set",
+   "desc": "task9: when running, pick stall tooth timeout 0xF9E8 by coolant/battery (FD6A.5)",
+   "conf": "med",
+   "e2": "0x138bae",
+   "port": "hash_L2"
+  },
+  "0x13995a": {
+   "name": "diag_debounce_tick_32ms",
+   "desc": "task5 32ms: decrement a base timer block + one round-robin block (idx 0xE50A)",
+   "conf": "med",
+   "e2": "0x138e5e",
+   "port": "hash_L1"
+  },
+  "0x1399d0": {
+   "name": "diag_debounce_tick_8ms",
+   "desc": "task7 ph0: decrement timer block(s), round-robin idx 0xE22C",
+   "conf": "med",
+   "e2": "0x138ed4",
+   "port": "hash_L1"
+  },
+  "0x139a06": {
+   "name": "lib_dec_byte_timers",
+   "desc": "thunk of 0x138f1a: decrement a block of byte down-counters toward 0",
+   "conf": "high",
+   "e2": "0x138f0a",
+   "port": "hash_L0"
+  },
+  "0x139a16": {
+   "name": "lib_dec_byte_timers_impl",
+   "desc": "decrement a block of byte down-counters toward 0 (floor at 0)",
+   "conf": "high",
+   "e2": "0x138f1a",
+   "port": "hash_L0"
+  },
+  "0x139a1c": {
+   "name": "out_pwm3_gauge_init",
+   "desc": "if cfg 0x341 bit7 set, set up P7.3 PWM3 output; copy IAT to 0xE22F",
+   "conf": "med",
+   "e2": "0x138f20",
+   "port": "hash_L1"
+  },
+  "0x139a4a": {
+   "name": "out_pwm3_gauge_reset1",
+   "desc": "reset-path wrapper calling gauge-model reset 0x1392bc",
+   "conf": "high",
+   "e2": "0x138f4e",
+   "port": "callseq"
+  },
+  "0x139a50": {
+   "name": "out_pwm3_gauge_reset2",
+   "desc": "reset-path wrapper calling gauge-model reset 0x1392bc",
+   "conf": "high",
+   "e2": "0x138f54",
+   "port": "neighbour"
+  },
+  "0x139a56": {
+   "name": "out_gauge_thermal_model",
+   "desc": "job2 128ms: IAT/coolant/battery thermal-warning model -> level 0xE22D (0..3), out 0xE50C",
+   "conf": "low",
+   "e2": "0x138f5a",
+   "port": "hash_L2"
+  },
+  "0x139d22": {
+   "name": "out_pwm3_gauge_drive",
+   "desc": "task4 32ms: drive P7.3 PWM3 period/pulse from gauge level 0xE22D (gated by cfg 0x341 bit7)",
+   "conf": "med",
+   "e2": "0x139226",
+   "port": "hash_L2"
+  },
+  "0x139db8": {
+   "name": "out_gauge_model_reset",
+   "desc": "reset gauge thermal model state (integrators, level, FD4A bits)",
+   "conf": "high",
+   "e2": "0x1392bc",
+   "port": "hash_L2"
+  },
+  "0x139dd4": {
+   "name": "os_stub_ret_1392d8",
+   "desc": "empty stub (RET only), unused init slot",
+   "conf": "high",
+   "e2": "0x1392d8",
+   "port": "neighbour"
+  }
+ },
+ "ram": {
+  "0xfa04": {
+   "name": "crank_stall_tooth_timeout",
+   "desc": "per-tooth stall timeout, 4us ticks (0x208d=33.3ms default); read by CC15 crank ISR",
+   "conf": "high",
+   "e2": "0x00f9e8",
+   "port": "operand"
+  },
+  "0xe257": {
+   "name": "crank_e229_state",
+   "desc": "byte cleared during crank stall/sync init; role unidentified",
+   "conf": "low",
+   "e2": "0x00e229",
+   "port": "operand"
+  },
+  "0xe25a": {
+   "name": "diag_debounce_idx8",
+   "desc": "round-robin index for 0x138ed4 timer-block tick",
+   "conf": "med",
+   "e2": "0x00e22c",
+   "port": "operand"
+  },
+  "0xe53c": {
+   "name": "diag_debounce_idx32",
+   "desc": "round-robin bitmask/index for 0x138e5e timer-block tick",
+   "conf": "med",
+   "e2": "0x00e50a",
+   "port": "operand"
+  },
+  "0xe25d": {
+   "name": "gauge_iat_peak",
+   "desc": "IAT copy with peak-hold, input to thermal-warning model",
+   "conf": "low",
+   "e2": "0x00e22f",
+   "port": "operand"
+  },
+  "0xe25f": {
+   "name": "gauge_iat_index",
+   "desc": "heating index from IAT ((IAT-0x18)*4 clamp 0..255)",
+   "conf": "low",
+   "e2": "0x00e231",
+   "port": "operand"
+  },
+  "0xe260": {
+   "name": "gauge_rpm_index",
+   "desc": "heating index from 0xE169 ((v*3-0x3c) clamp 0..255)",
+   "conf": "low",
+   "e2": "0x00e232",
+   "port": "operand"
+  },
+  "0xe25e": {
+   "name": "gauge_threshold",
+   "desc": "interp threshold (table 0x1d25) for integrator comparison",
+   "conf": "low",
+   "e2": "0x00e230",
+   "port": "operand"
+  },
+  "0xe25b": {
+   "name": "gauge_warn_level",
+   "desc": "thermal-warning level 0..3 produced by 0x138f5a",
+   "conf": "low",
+   "e2": "0x00e22d",
+   "port": "operand"
+  },
+  "0xe25c": {
+   "name": "gauge_warn_output",
+   "desc": "coolant-interp (table 0x1d41) output when warn active",
+   "conf": "low",
+   "e2": "0x00e22e",
+   "port": "operand"
+  },
+  "0xe261": {
+   "name": "gauge_level_factor",
+   "desc": "per-level factor (cal 0x1d35/36/37 = 10/20/30)",
+   "conf": "low",
+   "e2": "0x00e233",
+   "port": "operand"
+  },
+  "0xe53e": {
+   "name": "gauge_model_out",
+   "desc": "model output = interp(0x1d38)*gauge_level_factor",
+   "conf": "low",
+   "e2": "0x00e50c",
+   "port": "operand"
+  },
+  "0xe540": {
+   "name": "gauge_batt_filt",
+   "desc": "filtered battery for gauge model (from adc_batt_filt, lerped)",
+   "conf": "low",
+   "e2": "0x00e50e",
+   "port": "operand"
+  },
+  "0xe542": {
+   "name": "gauge_integ_up",
+   "desc": "gauge model up-integrator (sat u16)",
+   "conf": "low",
+   "e2": "0x00e510",
+   "port": "operand"
+  },
+  "0xe544": {
+   "name": "gauge_integ_dn",
+   "desc": "gauge model down-integrator (sat u16)",
+   "conf": "low",
+   "e2": "0x00e512",
+   "port": "operand"
+  },
+  "0xe546": {
+   "name": "pwm3_period",
+   "desc": "PWM3 (P7.3) period value written to PP3",
+   "conf": "med",
+   "e2": "0x00e514",
+   "port": "operand"
+  },
+  "0xe548": {
+   "name": "pwm3_pulse",
+   "desc": "PWM3 (P7.3) pulse width written to PW3",
+   "conf": "med",
+   "e2": "0x00e516",
+   "port": "operand"
+  },
+  "0xe01a": {
+   "name": "gauge_batt_init_flag",
+   "desc": "flag: battery filter initialised (from cal 0x1d32)",
+   "conf": "low",
+   "e2": "0x00e01a",
+   "port": "operand"
+  },
+  "0xe01b": {
+   "name": "gauge_level_hold_flag",
+   "desc": "flag gating level up/down counting (from cal 0x1d34)",
+   "conf": "low",
+   "e2": "0x00e01b",
+   "port": "operand"
+  },
+  "0xe02a": {
+   "name": "gauge_immo_ok_flag",
+   "desc": "flag used in FD4A.4 (immo/enable) gating (from cal 0x1d33)",
+   "conf": "low",
+   "e2": "0x00e02a",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x013c": {
+   "name": "cfg_flags_33f",
+   "desc": "feature bits: bit4 task6/9 alt path, bit7 enables PWM3 gauge/thermal model (=0x00 here, both off)",
+   "conf": "med",
+   "e2": "0x033f",
+   "port": "operand"
+  },
+  "0x1c5a": {
+   "name": "coolant_thr_fd6a3",
+   "desc": "coolant threshold: below -> set FD6A.3",
+   "conf": "med",
+   "e2": "0x1d16",
+   "port": "operand"
+  },
+  "0x1c5b": {
+   "name": "coolant_thr_fd6a4",
+   "desc": "coolant threshold: below -> set FD6A.4",
+   "conf": "med",
+   "e2": "0x1d17",
+   "port": "operand"
+  },
+  "0x1c5c": {
+   "name": "crank_stall_coolant_thr",
+   "desc": "coolant threshold: below -> keep long stall timeout (FD6A.5)",
+   "conf": "med",
+   "e2": "0x1d18",
+   "port": "operand"
+  },
+  "0x1c5d": {
+   "name": "crank_stall_coolant_thr2",
+   "desc": "coolant threshold: below -> use timeout 0x2eac else 0x2eae",
+   "conf": "med",
+   "e2": "0x1d19",
+   "port": "operand"
+  },
+  "0x3414": {
+   "name": "crank_stall_ubatt_thr",
+   "desc": "battery threshold (word ~0x4400); below -> keep long stall timeout",
+   "conf": "med",
+   "e2": "0x2eaa",
+   "port": "operand"
+  },
+  "0x3416": {
+   "name": "crank_stall_timeout_a",
+   "desc": "stall tooth timeout, warm/colder branch (0x1388=5000 ticks=20ms)",
+   "conf": "med",
+   "e2": "0x2eac",
+   "port": "operand"
+  },
+  "0x3418": {
+   "name": "crank_stall_timeout_b",
+   "desc": "stall tooth timeout, warmest branch (0x1194=4500 ticks=18ms)",
+   "conf": "med",
+   "e2": "0x2eae",
+   "port": "operand"
+  },
+  "0x341a": {
+   "name": "gauge_integ_up_thr",
+   "desc": "gauge up-integrator threshold (0x8000)",
+   "conf": "low",
+   "e2": "0x2eb0",
+   "port": "operand"
+  },
+  "0x341c": {
+   "name": "gauge_integ_dn_thr",
+   "desc": "gauge down-integrator threshold (0x8000)",
+   "conf": "low",
+   "e2": "0x2eb2",
+   "port": "operand"
+  },
+  "0x1c70": {
+   "name": "gauge_integ_up_gain",
+   "desc": "gauge up-integrator gain (128)",
+   "conf": "low",
+   "e2": "0x1d2e",
+   "port": "operand"
+  },
+  "0x1c71": {
+   "name": "gauge_integ_dn_gain",
+   "desc": "gauge down-integrator gain (13)",
+   "conf": "low",
+   "e2": "0x1d2f",
+   "port": "operand"
+  },
+  "0x1c72": {
+   "name": "gauge_batt_lerp",
+   "desc": "gauge battery filter lerp factor (76)",
+   "conf": "low",
+   "e2": "0x1d30",
+   "port": "operand"
+  },
+  "0x1c73": {
+   "name": "gauge_iat_thr",
+   "desc": "param for IAT-index floor compare (0)",
+   "conf": "low",
+   "e2": "0x1d31",
+   "port": "operand"
+  },
+  "0x1c74": {
+   "name": "gauge_batt_init",
+   "desc": "init value for gauge_batt_init_flag (78)",
+   "conf": "low",
+   "e2": "0x1d32",
+   "port": "operand"
+  },
+  "0x1c75": {
+   "name": "gauge_immo_ok_init",
+   "desc": "init value for gauge_immo_ok_flag (0)",
+   "conf": "low",
+   "e2": "0x1d33",
+   "port": "operand"
+  },
+  "0x1c76": {
+   "name": "gauge_level_hold_init",
+   "desc": "init value for gauge_level_hold_flag (0)",
+   "conf": "low",
+   "e2": "0x1d34",
+   "port": "operand"
+  },
+  "0x1c77": {
+   "name": "gauge_level_factor_1",
+   "desc": "level-1 factor (10)",
+   "conf": "low",
+   "e2": "0x1d35",
+   "port": "operand"
+  },
+  "0x1c78": {
+   "name": "gauge_level_factor_2",
+   "desc": "level-2 factor (20)",
+   "conf": "low",
+   "e2": "0x1d36",
+   "port": "operand"
+  },
+  "0x1c79": {
+   "name": "gauge_level_factor_3",
+   "desc": "level-3 factor (30)",
+   "conf": "low",
+   "e2": "0x1d37",
+   "port": "operand"
+  }
+ }
+}

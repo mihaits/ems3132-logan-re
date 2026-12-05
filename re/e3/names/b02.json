@@ -1,0 +1,504 @@
+{
+ "functions": {
+  "0x00249e": {
+   "name": "kwp_p3_timeout_tick",
+   "desc": "4 ms two-stage down-counter fc62(0x3F)/fc63(0x14) ~5.12 s K-line session timeout; on expiry calls kline_init_sm",
+   "conf": "med",
+   "e2": "0x249e",
+   "port": "hash_L0"
+  },
+  "0x0024cc": {
+   "name": "boot_flash_program",
+   "desc": "copies RAM word-program routine 0x2FC0 to 0xE000 and programs fc92 bytes from fc90 to fc8c (write window 0x14xxxx); result fd06.0; wipes 0xE000-0xE137",
+   "conf": "high",
+   "e2": "0x24cc",
+   "port": "hash_L0"
+  },
+  "0x00269c": {
+   "name": "boot_flash_erase_sector",
+   "desc": "copies RAM sector-erase routine 0x30F8 to 0xE000 and erases sector at fc8c; result fd06.1, time fc94; fcd1=0x96 variant aborts (SRST) if AN13 key voltage returns",
+   "conf": "high",
+   "e2": "0x269c",
+   "port": "hash_L0"
+  },
+  "0x0027da": {
+   "name": "boot_flash_program_args",
+   "desc": "stores r13:r14->fc8c/8e, r12->fc90, r15->fc92 and calls boot_flash_program",
+   "conf": "high",
+   "e2": "0x27da",
+   "port": "hash_L0"
+  },
+  "0x0027fc": {
+   "name": "boot_flash_erase_args",
+   "desc": "stores r12:r13->fc8c/8e and calls boot_flash_erase_sector",
+   "conf": "high",
+   "e2": "0x27fc",
+   "port": "hash_L0"
+  },
+  "0x002810": {
+   "name": "cks_bg_verify_step",
+   "desc": "background CRC-16/A001 verifier (1 byte/call) of boot (0x3EF4 stamp), program (table 0x110010) and cal (table 0x10FFE0) areas, ASCII init words via app header ptrs; status in fc78. Replaces wrong name tp_state_machine",
+   "conf": "high",
+   "e2": "0x2810",
+   "port": "hash_L0"
+  },
+  "0x002bd2": {
+   "name": "crc16_a001",
+   "desc": "CRC-16 poly 0xA001 reflected over far buffer (r12 init, r13:r14 ptr, r15 len); also boot export 0x22E used by app NVM",
+   "conf": "high",
+   "e2": "0x2bd2",
+   "port": "hash_L0"
+  },
+  "0x002c22": {
+   "name": "crc16_a001_byte",
+   "desc": "fold byte at far r12:r13 into CRC-16/A001 accumulator word at near ptr r14 (fc7a/fc7c/fc7e); earlier desc of 0x108000 accumulator was wrong",
+   "conf": "high",
+   "e2": "0x2c22",
+   "port": "hash_L0"
+  },
+  "0x002c54": {
+   "name": "boot_check_programmed",
+   "desc": "cal 0x7FF2: <0xF0 ->0xFF, ==0xFF ->1, 0xF0..0xFE ->0 (run app)",
+   "conf": "high",
+   "e2": "0x2c54",
+   "port": "hash_L0"
+  },
+  "0x002c76": {
+   "name": "boot_flash_region_blank",
+   "desc": "region 0 cal 0x8000/32K, 1 EEPROM 0x4000+0x6000 (8K each), 2 program 0x10000/0x20000/0x30000; returns 1 if all 0xFF; region 3 (boot) -> 0",
+   "conf": "high",
+   "e2": "0x2c76",
+   "port": "hash_L0"
+  },
+  "0x002d1a": {
+   "name": "boot_flash_region_erase",
+   "desc": "erases every AM29F200B sector of region 0/1/2 with keys 65/AC; returns 1 if all erased; region 3 (boot sector) never erased",
+   "conf": "high",
+   "e2": "0x2d1a",
+   "port": "hash_L0"
+  },
+  "0x002dba": {
+   "name": "boot_addr_range_valid",
+   "desc": "block [addr,addr+len-1] inside class 0 cal 0x8000-0xFFEF, 1 cal tail 0xFFF0-0xFFF7, 2 program 0x10000-0x3FFFF -> 1",
+   "conf": "high",
+   "e2": "0x2dba",
+   "port": "hash_L0"
+  },
+  "0x002e70": {
+   "name": "boot_flash_write",
+   "desc": "flash write entry (r12:r13 dst, r14 src, r15 len) with keys 65/AC; SRST if fcd2/fcd3 not F0/5A afterwards; returns fd06.0",
+   "conf": "high",
+   "e2": "0x2e70",
+   "port": "hash_L0"
+  },
+  "0x002ec0": {
+   "name": "boot_read_mem",
+   "desc": "copy r15 bytes from logical address r12:r13 (0x8000..0x107FFF remapped +0x100000) to near buffer r14",
+   "conf": "high",
+   "e2": "0x2ec0",
+   "port": "hash_L0"
+  },
+  "0x002f20": {
+   "name": "boot_flash_blank_check",
+   "desc": "returns 1 if r14:r15 bytes from logical r12:r13 are all 0xFF; WDTCON 0x6D01 during scan",
+   "conf": "high",
+   "e2": "0x2f20",
+   "port": "hash_L0"
+  },
+  "0x003230": {
+   "name": "kwp_sa_delay_tick",
+   "desc": "8 ms decrement of fca6 (security-access lockout delay, loaded 0x4E2 = 10 s); boot export 0x222",
+   "conf": "med",
+   "e2": "0x3230",
+   "port": "hash_L0"
+  },
+  "0x00323e": {
+   "name": "boot_main_loop",
+   "desc": "boot loop: T1 1 ms tick, 4/8 ms K-line and WDT service, AN13 key-off -> drop main relay P6.6 then SRST on key-on, ASC0 polled via TRAP 0x2B/0x2A, cks_bg_verify_step each pass",
+   "conf": "high",
+   "e2": "0x323e",
+   "port": "hash_L0"
+  },
+  "0x003382": {
+   "name": "boot_stub_ret_3382",
+   "desc": "lone RET, unreferenced (dead)",
+   "conf": "high",
+   "e2": "0x3382",
+   "port": "neighbour"
+  },
+  "0x003384": {
+   "name": "boot_t1_init",
+   "desc": "T1REL=0, T1IC=0, T01CON hi=0x43: T1 running, 4 us/tick at 16 MHz. Replaces wrong name boot_asc0_init",
+   "conf": "high",
+   "e2": "0x3384",
+   "port": "callseq"
+  },
+  "0x003396": {
+   "name": "boot_adc_key_sample",
+   "desc": "1 ms: accumulate AN13 (ignition key voltage) into fc6c, every 8 samples fc6e=avg; restarts ADC. Replaces wrong name boot_tick_helper",
+   "conf": "high",
+   "e2": "0x3396",
+   "port": "hash_L0"
+  },
+  "0x0033d0": {
+   "name": "boot_svc_stub_rets",
+   "desc": "empty RETS behind reserved boot exports 0x226/0x22A",
+   "conf": "high",
+   "e2": "0x33d0",
+   "port": "neighbour"
+  },
+  "0x0033d2": {
+   "name": "boot_svc_stub_clear_byte",
+   "desc": "writes 0 to byte at far r12:r13, returns 0; target of unused boot exports 0x232/0x236",
+   "conf": "high",
+   "e2": "0x33d2",
+   "port": "hash_L0"
+  },
+  "0x0033dc": {
+   "name": "far_call_trampoline",
+   "desc": "push r5; push r4; rets -- far jump/call to r5:r4",
+   "conf": "high",
+   "e2": "0x33dc",
+   "port": "callseq"
+  },
+  "0x0033e2": {
+   "name": "load_far_ptr",
+   "desc": "read dword at far r4:r5 into r10(lo)/r11(hi)",
+   "conf": "high",
+   "e2": "0x33e2",
+   "port": "callseq"
+  },
+  "0x0033f0": {
+   "name": "lib_near_to_far",
+   "desc": "convert DPP-relative near address r4 to linear r4(offset)/r5(segment) using DPPn; 0x16 bytes. Replaces wrong name kwp_key_buf6",
+   "conf": "high",
+   "e2": "0x33f0",
+   "port": "callseq"
+  },
+  "0x003406": {
+   "name": "asc0_rx_isr",
+   "desc": "ASC0 rx ISR (bank CP=0xFCD6), dispatch fc66 (<=6) via table 0x3BA = 3428,343E,3452,345E,3474,3504,35A8; shared by app via vector 0xAC",
+   "conf": "high",
+   "e2": "0x3406",
+   "port": "hash_L0"
+  },
+  "0x003428": {
+   "name": "asc0_rx_st0_line_busy",
+   "desc": "rx state 0: disable receiver, timestamp fcac, raise K-line event fd00.11",
+   "conf": "high",
+   "e2": "0x3428",
+   "port": "hash_L0"
+  },
+  "0x00343e": {
+   "name": "asc0_rx_st1_store_byte",
+   "desc": "rx state 1: store byte in fc65, fc66=2, raise K-line event (init answer)",
+   "conf": "high",
+   "e2": "0x343e",
+   "port": "hash_L0"
+  },
+  "0x003452": {
+   "name": "asc0_rx_st2_discard",
+   "desc": "rx state 2: read and discard one byte (echo), fc66=0",
+   "conf": "med",
+   "e2": "0x3452",
+   "port": "hash_L0"
+  },
+  "0x00345e": {
+   "name": "asc0_rx_st3_first_byte",
+   "desc": "rx state 3: store byte in fc65, set fd06.15, fc66=4 (header), raise K-line event",
+   "conf": "high",
+   "e2": "0x345e",
+   "port": "hash_L0"
+  },
+  "0x003474": {
+   "name": "asc0_rx_hdr",
+   "desc": "rx state 4 (not 5): KWP header window, source 0xF1, fmt 0x80 phys / 0xC0+tgt 0x33 in OBD mode, len 1..63 -> fc5c, buffer 0xFC1D, fc66=5",
+   "conf": "high",
+   "e2": "0x3474",
+   "port": "hash_L0"
+  },
+  "0x003504": {
+   "name": "asc0_rx_data",
+   "desc": "rx state 5 (not 6): data into 0xFC1D.., checksum + target check (0x33 / 0x7A / 0xFF), fd06.13 request ready, receiver off, K-line event",
+   "conf": "high",
+   "e2": "0x3504",
+   "port": "hash_L0"
+  },
+  "0x0035a8": {
+   "name": "asc0_rx_st6_null",
+   "desc": "rx state 6 / clamp: RET",
+   "conf": "high",
+   "e2": "0x35a8",
+   "port": "neighbour"
+  },
+  "0x0035aa": {
+   "name": "asc0_tx_isr",
+   "desc": "ASC0 tx ISR (bank 0xFCD6), dispatch fc67 (<=7) via table 0x3C8 = 35CC,35D4,35EC,3600,3626,363A,3646,3670",
+   "conf": "high",
+   "e2": "0x35aa",
+   "port": "hash_L0"
+  },
+  "0x0035cc": {
+   "name": "asc0_tx_st0_to_rx",
+   "desc": "tx state 0: tx IRQ off, receiver + rx IRQ on",
+   "conf": "high",
+   "e2": "0x35cc",
+   "port": "hash_L0"
+  },
+  "0x0035d4": {
+   "name": "asc0_tx_st1_init_done",
+   "desc": "tx state 1: end of init transmission; fd06.15 = !fdfe.2, fc67=2, receiver on",
+   "conf": "med",
+   "e2": "0x35d4",
+   "port": "hash_L0"
+  },
+  "0x0035ec": {
+   "name": "asc0_tx_st2_target",
+   "desc": "tx state 2: send target 0xF1, checksum seed len+0x71 (fmt 0x80|len + 0xF1)",
+   "conf": "high",
+   "e2": "0x35ec",
+   "port": "hash_L0"
+  },
+  "0x003600": {
+   "name": "asc0_tx_st3_source",
+   "desc": "tx state 3: send source (fc6a in OBD mode, else 0x7A), set up r2=0xFC1D, RL0=fc5c",
+   "conf": "high",
+   "e2": "0x3600",
+   "port": "hash_L0"
+  },
+  "0x003626": {
+   "name": "asc0_tx_st4_data",
+   "desc": "tx state 4: send [r2+], update checksum, -> state 5 when done",
+   "conf": "high",
+   "e2": "0x3626",
+   "port": "hash_L0"
+  },
+  "0x00363a": {
+   "name": "asc0_tx_st5_checksum",
+   "desc": "tx state 5: send checksum RH1, -> state 6",
+   "conf": "high",
+   "e2": "0x363a",
+   "port": "hash_L0"
+  }
+ },
+ "ram": {
+  "0xfc62": {
+   "name": "kwp_p3_timer_lo",
+   "desc": "inner K-line session timer (reload 0x3F, 4 ms ticks)",
+   "conf": "high",
+   "e2": "0xfc62",
+   "port": "operand"
+  },
+  "0xfc63": {
+   "name": "kwp_p3_timer_hi",
+   "desc": "outer K-line session timer (0x14 -> ~5.12 s; 1 -> ~256 ms)",
+   "conf": "high",
+   "e2": "0xfc63",
+   "port": "operand"
+  },
+  "0xfc65": {
+   "name": "kline_rx_byte",
+   "desc": "single received byte during init (rx states 1/3)",
+   "conf": "high",
+   "e2": "0xfc65",
+   "port": "operand"
+  },
+  "0xfc5c": {
+   "name": "kwp_resp_ready",
+   "desc": "actually KWP message length (fmt&0x3F) for rx and tx frames; name kept, earlier 'ready flag' meaning is incomplete",
+   "conf": "high",
+   "e2": "0xfc5c",
+   "port": "operand"
+  },
+  "0xfc6a": {
+   "name": "kwp_obd_src_addr",
+   "desc": "ECU source address sent in OBD (fdfe.2) mode, written by app 0x12432E",
+   "conf": "med",
+   "e2": "0xfc6a",
+   "port": "operand"
+  },
+  "0xfc6c": {
+   "name": "boot_key_adc_sum",
+   "desc": "sum of AN13 samples (8 per average)",
+   "conf": "high",
+   "e2": "0xfc6c",
+   "port": "operand"
+  },
+  "0xfc6e": {
+   "name": "boot_key_adc_avg",
+   "desc": "average of 8 AN13 (key voltage) samples, 10-bit raw; <0x8E = key off",
+   "conf": "med",
+   "e2": "0xfc6e",
+   "port": "operand"
+  },
+  "0xfc16": {
+   "name": "boot_key_adc_cnt",
+   "desc": "AN13 sample down-counter (reload 8)",
+   "conf": "high",
+   "e2": "0xfc16",
+   "port": "operand"
+  },
+  "0xfc17": {
+   "name": "cks_prog_region_idx",
+   "desc": "current region index of program-area CRC check",
+   "conf": "high",
+   "e2": "0xfc17",
+   "port": "operand"
+  },
+  "0xfc18": {
+   "name": "cks_cal_region_idx",
+   "desc": "current region index of cal-area CRC check",
+   "conf": "high",
+   "e2": "0xfc18",
+   "port": "operand"
+  },
+  "0xfc78": {
+   "name": "cks_flags",
+   "desc": "CRC-check request/run/result bits (boot 0x1000/0x800, prog 0x80/0x40/0x100/0x20, cal 0x4/0x2/0x8/0x1); old name tp_state_flags wrong",
+   "conf": "high",
+   "e2": "0xfc78",
+   "port": "operand"
+  },
+  "0xfc7a": {
+   "name": "cks_prog_crc",
+   "desc": "program-area CRC-16/A001 accumulator (init word at 0x110070)",
+   "conf": "high",
+   "e2": "0xfc7a",
+   "port": "operand"
+  },
+  "0xfc7c": {
+   "name": "cks_boot_crc",
+   "desc": "boot-block CRC accumulator (init word at 0x3FE6)",
+   "conf": "high",
+   "e2": "0xfc7c",
+   "port": "operand"
+  },
+  "0xfc7e": {
+   "name": "cks_cal_crc",
+   "desc": "cal-area CRC accumulator (init word at cal 0x005A)",
+   "conf": "high",
+   "e2": "0xfc7e",
+   "port": "operand"
+  },
+  "0xfc80": {
+   "name": "cks_prog_addr",
+   "desc": "dword current address of program CRC check",
+   "conf": "high",
+   "e2": "0xfc80",
+   "port": "operand"
+  },
+  "0xfc84": {
+   "name": "cks_boot_addr",
+   "desc": "dword current address of boot CRC check",
+   "conf": "high",
+   "e2": "0xfc84",
+   "port": "operand"
+  },
+  "0xfc88": {
+   "name": "cks_cal_addr",
+   "desc": "dword current address of cal CRC check",
+   "conf": "high",
+   "e2": "0xfc88",
+   "port": "operand"
+  },
+  "0xfc8c": {
+   "name": "flash_op_addr",
+   "desc": "dword flash target address (logical in, converted to write window 0x14xxxx)",
+   "conf": "high",
+   "e2": "0xfc8c",
+   "port": "operand"
+  },
+  "0xfc90": {
+   "name": "flash_op_src",
+   "desc": "near pointer to source data for flash program",
+   "conf": "high",
+   "e2": "0xfc90",
+   "port": "operand"
+  },
+  "0xfc92": {
+   "name": "flash_op_len",
+   "desc": "byte count for flash program; after failure, bytes done",
+   "conf": "high",
+   "e2": "0xfc92",
+   "port": "operand"
+  },
+  "0xfc96": {
+   "name": "os_ms_counter",
+   "desc": "1 ms counter (boot loop T1 tick or app CC26); used for K-line gap timing",
+   "conf": "high",
+   "e2": "0xfc96",
+   "port": "operand"
+  },
+  "0xfc98": {
+   "name": "boot_div4_cnt",
+   "desc": "boot loop 1 ms->4 ms divider (reload 4)",
+   "conf": "high",
+   "e2": "0xfc98",
+   "port": "operand"
+  },
+  "0xfc9a": {
+   "name": "boot_div8_cnt",
+   "desc": "boot loop 4 ms->8 ms divider (reload 2)",
+   "conf": "high",
+   "e2": "0xfc9a",
+   "port": "operand"
+  },
+  "0xfc9c": {
+   "name": "boot_unused_cnt128",
+   "desc": "4 ms counter reload 0x20, never read (vestigial)",
+   "conf": "high",
+   "e2": "0xfc9c",
+   "port": "operand"
+  },
+  "0xfc9e": {
+   "name": "boot_unused_cnt1s",
+   "desc": "4 ms counter reload 0xFA, never read (vestigial)",
+   "conf": "high",
+   "e2": "0xfc9e",
+   "port": "operand"
+  },
+  "0xfca0": {
+   "name": "boot_t1_last",
+   "desc": "T1 value of last 1 ms tick",
+   "conf": "high",
+   "e2": "0xfca0",
+   "port": "operand"
+  },
+  "0xfca2": {
+   "name": "boot_unused_fca2",
+   "desc": "set to 1 by boot_main_loop, never read",
+   "conf": "high",
+   "e2": "0xfca2",
+   "port": "operand"
+  },
+  "0xfca6": {
+   "name": "kwp_sa_delay_timer",
+   "desc": "security-access delay, 8 ms ticks, 0x4E2 = 10 s",
+   "conf": "med",
+   "e2": "0xfca6",
+   "port": "operand"
+  },
+  "0xfcd6": {
+   "name": "kline_isr_regbank",
+   "desc": "register bank (CP) of ASC0 ISRs, 0xFCD6-0xFCF5: RL0 count, RH0 prev byte, RL1 last byte, RH1 checksum, r2 buf ptr",
+   "conf": "high",
+   "e2": "0xfcd6",
+   "port": "operand"
+  },
+  "0xfd06": {
+   "name": "boot_mode_bits",
+   "desc": ".0 program ok .1 erase ok .2 odd start .3 odd end .4 boot loop running .5 rx target 0xFF .13 request received .15 notify on header",
+   "conf": "high",
+   "e2": "0xfd06",
+   "port": "operand"
+  },
+  "0xfd08": {
+   "name": "kline_rx_flags",
+   "desc": ".0 frame reception in progress",
+   "conf": "high",
+   "e2": "0xfd08",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}

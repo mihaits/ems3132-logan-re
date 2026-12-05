@@ -1,0 +1,573 @@
+{
+ "functions": {
+  "0x11ff94": {
+   "name": "stub_ret_11ff94",
+   "desc": "empty rets hook called by ign_transient_reset/ign_antijerk_calc (E2 stub_ret_129640); replaces wrong port name pump_handler_powerdown",
+   "conf": "high"
+  },
+  "0x11ff96": {
+   "name": "lam_heater1_drive",
+   "desc": "O2 heater 1 output P8.0: request FD6E.3, shadow FD58.6, diag inhibit FD58.5, gate FD32.10 (E2 0x12FD9A); replaces wrong port name pump_handler_powerdown2",
+   "conf": "high"
+  },
+  "0x11ffb2": {
+   "name": "lam_heater2_drive",
+   "desc": "O2 heater 2 output P8.5: request FD6E.4, shadow FD58.8, diag inhibit FD58.7, gate FD32.11 and cal 0x013C bit5 (E2 0x12FDB6)",
+   "conf": "high"
+  },
+  "0x11fffe": {
+   "name": "os_isr_dummy_reti",
+   "desc": "application vector 0 handler (reti), jumped to from vector slot 0x110210 (E2 0x13DE3E)",
+   "conf": "high"
+  },
+  "0x120000": {
+   "name": "ccp_cold_start_event",
+   "desc": "CCP init at start-up: resource availability 0xB804 (3 if FD56.2 else 2), resume DAQ restart, sends CCP event message FE 20 (cold-start request); replaces wrong port name obd_m02_sub00_case",
+   "conf": "high"
+  },
+  "0x12007a": {
+   "name": "ccp_cro_process",
+   "desc": "CCP command processor: pre-fills DTO, CONNECT/TEST when disconnected (station address 0x0001), else dispatches CRO command 0x01-0x23 via jump table 0x111502",
+   "conf": "high"
+  },
+  "0x12011e": {
+   "name": "ccp_cmd_connect",
+   "desc": "CCP 0x01 CONNECT (connected state): station address 0x0001 -> ack, other address -> disconnect (0xC018=0)",
+   "conf": "high"
+  },
+  "0x12014a": {
+   "name": "ccp_cmd_set_mta",
+   "desc": "CCP 0x02 SET_MTA: MTA0 (0xBF48/4A) or MTA1 (0xBF4C/4E) = 32-bit address, ext must be 0",
+   "conf": "high"
+  },
+  "0x1201c8": {
+   "name": "ccp_cmd_dnload",
+   "desc": "CCP 0x03 DNLOAD: write 1-5 bytes at MTA0 after write-permission check, returns new MTA0",
+   "conf": "high"
+  },
+  "0x12034c": {
+   "name": "ccp_cmd_upload",
+   "desc": "CCP 0x04 UPLOAD: read 1-5 bytes from MTA0 after read-permission check",
+   "conf": "high"
+  },
+  "0x1203f8": {
+   "name": "ccp_cmd_test",
+   "desc": "CCP 0x05 TEST: ack if station address = 0x0001",
+   "conf": "high"
+  },
+  "0x12041e": {
+   "name": "ccp_cmd_start_stop",
+   "desc": "CCP 0x06 START_STOP: stop/start/prepare one DAQ list (state record 0xBEF4+8n)",
+   "conf": "high"
+  },
+  "0x120540": {
+   "name": "ccp_cmd_disconnect",
+   "desc": "CCP 0x07 DISCONNECT: end-session clears privileges, cal-page offset, DAQ lists (or resume-mode keep), 0xC018=0",
+   "conf": "high"
+  },
+  "0x1205ac": {
+   "name": "ccp_cmd_start_stop_all",
+   "desc": "CCP 0x08 START_STOP_ALL: stop all DAQ lists or start all prepared lists",
+   "conf": "high"
+  },
+  "0x120624": {
+   "name": "ccp_cmd_get_active_cal_page",
+   "desc": "CCP 0x09 GET_ACTIVE_CAL_PAGE via 0x11EF4C; replaces wrong port name obd_m01_pid15_case",
+   "conf": "high"
+  },
+  "0x12066c": {
+   "name": "ccp_cmd_set_s_status",
+   "desc": "CCP 0x0C SET_S_STATUS: session status 0xB807 (mask 0xC7); STORE -> FD66.7, RESUME -> FD66.8/0xC012",
+   "conf": "high"
+  },
+  "0x1206e6": {
+   "name": "ccp_cmd_get_s_status",
+   "desc": "CCP 0x0D GET_S_STATUS: returns 0xB807, no qualifier",
+   "conf": "high"
+  },
+  "0x120710": {
+   "name": "ccp_cmd_build_chksum",
+   "desc": "CCP 0x0E BUILD_CHKSUM: CRC-16/CCITT over <=0x80 bytes at MTA0",
+   "conf": "high"
+  },
+  "0x1207e0": {
+   "name": "ccp_cmd_short_up",
+   "desc": "CCP 0x0F SHORT_UP: read 1-5 bytes at given address (ext 0)",
+   "conf": "high"
+  },
+  "0x1208a4": {
+   "name": "ccp_cmd_clear_memory",
+   "desc": "CCP 0x10 CLEAR_MEMORY: not supported (error 0x36)",
+   "conf": "high"
+  },
+  "0x1208b0": {
+   "name": "ccp_cmd_select_cal_page",
+   "desc": "CCP 0x11 SELECT_CAL_PAGE (needs CAL privilege) via 0x11EEE2; replaces wrong port name obd_m01_pid14_case",
+   "conf": "high"
+  },
+  "0x1208f2": {
+   "name": "ccp_cmd_get_seed",
+   "desc": "CCP 0x12 GET_SEED: protection status + seed for requested resource (security access; algorithm not documented)",
+   "conf": "med"
+  },
+  "0x120990": {
+   "name": "ccp_cmd_unlock",
+   "desc": "CCP 0x13 UNLOCK: checks key, grants privileges in 0xB806 (security access; algorithm not documented)",
+   "conf": "med"
+  },
+  "0x120a4a": {
+   "name": "ccp_cmd_get_daq_size",
+   "desc": "CCP 0x14 GET_DAQ_SIZE: clears DAQ list, inits its ODTs, returns ODT count and first PID",
+   "conf": "high"
+  },
+  "0x120af4": {
+   "name": "ccp_cmd_set_daq_ptr",
+   "desc": "CCP 0x15 SET_DAQ_PTR: list/ODT/element cursor 0xB810-0xB812",
+   "conf": "high"
+  },
+  "0x120b86": {
+   "name": "ccp_cmd_write_daq",
+   "desc": "CCP 0x16 WRITE_DAQ: append 1/2/4-byte element (byte pointers) to current ODT",
+   "conf": "high"
+  },
+  "0x120c9a": {
+   "name": "ccp_cmd_exchange_id",
+   "desc": "CCP 0x17 EXCHANGE_ID: builds slave ID at 0xBF24, sets MTA0, returns length, type 0xD7, availability/protection masks",
+   "conf": "high"
+  },
+  "0x120cf4": {
+   "name": "ccp_cmd_program",
+   "desc": "CCP 0x18 PROGRAM: not supported (0x36)",
+   "conf": "high"
+  },
+  "0x120d00": {
+   "name": "ccp_cmd_move",
+   "desc": "CCP 0x19 MOVE: not supported (0x36)",
+   "conf": "high"
+  },
+  "0x120d0c": {
+   "name": "ccp_cmd_get_ccp_version",
+   "desc": "CCP 0x1B GET_CCP_VERSION: returns 2.1",
+   "conf": "high"
+  },
+  "0x120d36": {
+   "name": "ccp_cmd_diag_service",
+   "desc": "CCP 0x20 DIAG_SERVICE: not supported (0x36)",
+   "conf": "high"
+  },
+  "0x120d42": {
+   "name": "ccp_cmd_action_service",
+   "desc": "CCP 0x21 ACTION_SERVICE: not supported (0x36); replaces wrong port name obd_m01_pid06_case",
+   "conf": "high"
+  },
+  "0x120d4e": {
+   "name": "ccp_cmd_program6",
+   "desc": "CCP 0x22 PROGRAM_6: not supported (0x36); replaces wrong port name obd_m01_pid07_case",
+   "conf": "high"
+  },
+  "0x120d5a": {
+   "name": "ccp_cmd_dnload6",
+   "desc": "CCP 0x23 DNLOAD_6: write 6 bytes at MTA0; common DTO send tail at 0x120EA2",
+   "conf": "high"
+  },
+  "0x120ed2": {
+   "name": "ccp_task",
+   "desc": "OS task slot 0x1106EA: FD66.3 -> ccp_cro_process, FD66.4 -> ccp_daq_service_pending",
+   "conf": "high"
+  },
+  "0x120ee8": {
+   "name": "ccp_daq_list_send",
+   "desc": "transmit due ODTs of an active DAQ list (0x11CACA); returns 1 when list complete",
+   "conf": "high"
+  },
+  "0x120f8e": {
+   "name": "ccp_daq_event_e0e6",
+   "desc": "DAQ trigger for list number in 0xE0E6 (called from 0x139148/0x1391F8); sets pending bit in 0xB80E if not complete",
+   "conf": "high"
+  },
+  "0x120faa": {
+   "name": "ccp_daq_event_list4",
+   "desc": "DAQ trigger for list index 4 (from task 0x139276); pending bit 0x0800 in 0xB80E",
+   "conf": "high"
+  },
+  "0x120fbe": {
+   "name": "ccp_daq_list5_step",
+   "desc": "sends one ODT of DAQ list 5 (state 0xBF1C) per call (from 0x1394FC)",
+   "conf": "high"
+  },
+  "0x12100c": {
+   "name": "ccp_daq_service_pending",
+   "desc": "sends the highest-priority pending DAQ list from 0xB80E, clears its bit when done",
+   "conf": "high"
+  },
+  "0x121030": {
+   "name": "ccp_daq_odt_init",
+   "desc": "init N ODTs (16 B each): ctrl=0, PID=first++, 7 element pointers = 0x5224 (constant 0x55); replaces wrong port name os_srst_loop",
+   "conf": "high"
+  },
+  "0x121062": {
+   "name": "ccp_daq_odt_init_loop",
+   "desc": "Ghidra-split loop test of ccp_daq_odt_init (same function)",
+   "conf": "high"
+  },
+  "0x12106c": {
+   "name": "ccp_build_slave_id",
+   "desc": "copies {ptr,len} items of 0x111228 into a buffer, returns length",
+   "conf": "high"
+  },
+  "0x12109a": {
+   "name": "ccp_mem_access_check",
+   "desc": "returns privilege mask required for [addr,len] from read table 0x11126A (7) or write table 0x11124C (3); sets FD10.11 cal-page redirection flag; 0xBC if outside",
+   "conf": "high"
+  },
+  "0x12111e": {
+   "name": "ccp_crc16_ccitt",
+   "desc": "CRC-16 poly 0x1021 init 0xFFFF over far memory, table 0x1112B0",
+   "conf": "high"
+  },
+  "0x12114e": {
+   "name": "ccp_daq_list_index",
+   "desc": "maps CCP DAQ list number to index 0-5 via 0x1114FC {1,2,3,4,0x1E,0x1F}; 6 = invalid; replaces wrong port name lib_check_triple_w",
+   "conf": "high"
+  },
+  "0x121164": {
+   "name": "ccp_far_to_near",
+   "desc": "converts 24-bit address to a DPP near pointer (DPP0-3 compare), 0 if not reachable",
+   "conf": "high"
+  },
+  "0x1211ba": {
+   "name": "ccp_far_write_dword",
+   "desc": "writes two words at far address r13:r12",
+   "conf": "high"
+  },
+  "0x121470": {
+   "name": "immo_frame_decode_case0",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x1214ba": {
+   "name": "immo_frame_decode_case1",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x1214f4": {
+   "name": "immo_frame_decode_case2",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x121514": {
+   "name": "immo_frame_decode_case3",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x121542": {
+   "name": "immo_frame_decode_case4",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x121584": {
+   "name": "immo_frame_decode_case5",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x12159c": {
+   "name": "immo_frame_decode_case6",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x1215ba": {
+   "name": "immo_frame_decode_case7",
+   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "conf": "med"
+  },
+  "0x1215da": {
+   "name": "immo_frame_decode_tail",
+   "desc": "tail of immo_frame_decode switch (quarantined)",
+   "conf": "med"
+  },
+  "0x12393a": {
+   "name": "obd_resp_continue_case1",
+   "desc": "pager state 1 -> Mode 03",
+   "conf": "high"
+  },
+  "0x123940": {
+   "name": "obd_resp_continue_case2",
+   "desc": "pager state 2 -> Mode 06",
+   "conf": "high"
+  },
+  "0x123946": {
+   "name": "obd_resp_continue_case3",
+   "desc": "pager state 3 -> Mode 07 (new in E3)",
+   "conf": "high"
+  },
+  "0x12394c": {
+   "name": "obd_resp_continue_case4",
+   "desc": "pager states 4-8 -> Mode 09; replaces wrong port name os_power_off",
+   "conf": "high"
+  },
+  "0x123952": {
+   "name": "obd_resp_continue_case9",
+   "desc": "pager states 9-16 -> Mode 09",
+   "conf": "high"
+  },
+  "0x123958": {
+   "name": "obd_resp_continue_case17",
+   "desc": "pager state 0x11: re-issue Mode 09 INFOTYPE 06 (CVN pending); replaces wrong port name obd_m01_pid1c_case",
+   "conf": "high"
+  },
+  "0x123a52": {
+   "name": "obd_mode01_read_current_data",
+   "desc": "OBD Mode 01: PID compare chain 00,01,03-07,0B-0F,11,13,14,15,1C,20,21,30,31",
+   "conf": "high"
+  },
+  "0x123db4": {
+   "name": "obd_m02_pid00_case",
+   "desc": "Mode 02 PID 00: support mask cal 0x00E2-0x00E5; replaces wrong port name obd_m01_pid00_case",
+   "conf": "high"
+  },
+  "0x124158": {
+   "name": "obd_mode07_read_pending_dtc",
+   "desc": "OBD Mode 07 (new in E3): pending DTCs, 3 per frame, via 0x134F78",
+   "conf": "high"
+  },
+  "0x1241ba": {
+   "name": "diag_m09_infotype00_case",
+   "desc": "Mode 09 INFOTYPE 00: support mask cal 0x00E7-0x00EA (FC 00 00 00)",
+   "conf": "high"
+  },
+  "0x1241ea": {
+   "name": "diag_m09_infotype01_case",
+   "desc": "Mode 09 INFOTYPE 01: VIN message count 5",
+   "conf": "high"
+  },
+  "0x1241fa": {
+   "name": "diag_m09_infotype02_case",
+   "desc": "Mode 09 INFOTYPE 02: VIN frame dispatch by 0xE0B6 via table 0x1115AE",
+   "conf": "high"
+  },
+  "0x1245d6": {
+   "name": "diag_m09_infotype06_cvn",
+   "desc": "Mode 09 INFOTYPE 06 CVN = boot checksum 0xFC7E; pending -> NRC 0x78 + pager state 0x11 retry (E2 name diag_m09_infotype06_perf was a misreading)",
+   "conf": "high"
+  },
+  "0x1247ce": {
+   "name": "obd_mode04_mil_off",
+   "desc": "after Mode 04: clear MIL status FD6C.10, request FD5A.8, lamp output FDB6.9 unless FD5A.7",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xc09e": {
+   "name": "ccp_cro_buf",
+   "desc": "CCP CRO (8 B 0xC09E-0xC0A5): CMD, CTR, params",
+   "conf": "high"
+  },
+  "0xc0a6": {
+   "name": "ccp_cro_len",
+   "desc": "CCP CRO length (DLC)",
+   "conf": "high"
+  },
+  "0xc0a8": {
+   "name": "ccp_dto_buf",
+   "desc": "CCP DTO (8 B 0xC0A8-0xC0AF): PID 0xFF/0xFE, ERR, CTR, data",
+   "conf": "high"
+  },
+  "0xc0b0": {
+   "name": "ccp_dto_len",
+   "desc": "CCP DTO length to send (0 = none)",
+   "conf": "high"
+  },
+  "0xc012": {
+   "name": "ccp_resume_flag",
+   "desc": "CCP RESUME requested (from NV 0xE642)",
+   "conf": "med"
+  },
+  "0xc014": {
+   "name": "ccp_calpage_offset",
+   "desc": "32-bit offset 0xC014/0xC016 added to MTA when FD10.11 (cal-page redirection)",
+   "conf": "med"
+  },
+  "0xc018": {
+   "name": "ccp_connected",
+   "desc": "CCP connection state 0/1",
+   "conf": "high"
+  },
+  "0xb800": {
+   "name": "ccp_seed",
+   "desc": "4-byte seed of last GET_SEED (security access)",
+   "conf": "med"
+  },
+  "0xb804": {
+   "name": "ccp_res_avail",
+   "desc": "CCP resource availability mask (CAL=1, DAQ=2)",
+   "conf": "high"
+  },
+  "0xb805": {
+   "name": "ccp_seed_resource",
+   "desc": "resource of the pending GET_SEED",
+   "conf": "med"
+  },
+  "0xb806": {
+   "name": "ccp_res_unlocked",
+   "desc": "CCP unlocked privilege mask",
+   "conf": "high"
+  },
+  "0xb807": {
+   "name": "ccp_session_status",
+   "desc": "CCP session status (SET_S_STATUS)",
+   "conf": "high"
+  },
+  "0xb808": {
+   "name": "ccp_last_bytes",
+   "desc": "copy of 0xBF32-0xBF35 after DNLOAD (4 B)",
+   "conf": "low"
+  },
+  "0xb80c": {
+   "name": "ccp_daq_sized_mask",
+   "desc": "bit n = DAQ list n initialised by GET_DAQ_SIZE",
+   "conf": "high"
+  },
+  "0xb80e": {
+   "name": "ccp_daq_pending_mask",
+   "desc": "DAQ lists pending transmission (bit 15-n)",
+   "conf": "high"
+  },
+  "0xb810": {
+   "name": "ccp_daq_ptr",
+   "desc": "SET_DAQ_PTR cursor: list 0xB810, ODT 0xB811, element 0xB812",
+   "conf": "high"
+  },
+  "0xbef4": {
+   "name": "ccp_daq_state",
+   "desc": "6 x 8 B DAQ list state {state 0/1/2/3, last ODT, cur ODT, -, prescaler, counter}",
+   "conf": "high"
+  },
+  "0xbf24": {
+   "name": "ccp_slave_id_buf",
+   "desc": "EXCHANGE_ID slave ID buffer",
+   "conf": "high"
+  },
+  "0xbf48": {
+   "name": "ccp_mta0",
+   "desc": "CCP MTA0 32-bit address",
+   "conf": "high"
+  },
+  "0xbf4c": {
+   "name": "ccp_mta1",
+   "desc": "CCP MTA1 32-bit address",
+   "conf": "high"
+  },
+  "0xe717": {
+   "name": "obd_warmups_since_clear",
+   "desc": "Mode 01 PID 0x30 source",
+   "conf": "high"
+  },
+  "0xe694": {
+   "name": "obd_dist_since_clear",
+   "desc": "Mode 01 PID 0x31 source word (E695:E694)",
+   "conf": "high"
+  },
+  "0xe68e": {
+   "name": "obd_mil_distance",
+   "desc": "Mode 01 PID 0x21 word (E68F:E68E)",
+   "conf": "high"
+  },
+  "0xe0b8": {
+   "name": "obd_pid01_byte_d",
+   "desc": "Mode 01 PID 01 byte D (readiness incomplete bits)",
+   "conf": "high"
+  },
+  "0xe696": {
+   "name": "diag_ff_owner",
+   "desc": "freeze-frame present word; Mode 02 PIDs 03-0D answer only when non-zero",
+   "conf": "high"
+  },
+  "0xe692": {
+   "name": "diag_ff_dtc",
+   "desc": "freeze-frame DTC word (E693:E692), Mode 02 PID 02",
+   "conf": "high"
+  },
+  "0xe742": {
+   "name": "dtc_pending_count",
+   "desc": "number of pending DTCs for Mode 07",
+   "conf": "med"
+  },
+  "0xe69a": {
+   "name": "dtc_pending_list",
+   "desc": "pending DTC code words for Mode 07",
+   "conf": "med"
+  },
+  "0xe1e3": {
+   "name": "obd_m07_cursor",
+   "desc": "Mode 07 frame cursor (0xE1E3 index, 0xE1E4 count)",
+   "conf": "med"
+  },
+  "0xf78e": {
+   "name": "kwp_lid_aa_byte12",
+   "desc": "new 13th byte of RDLI LID 0xAA: high byte of 0xE686 or 0xFF if FD8C.9 (writer 0x12F7A4)",
+   "conf": "low"
+  }
+ },
+ "cal": {
+  "0x00d6": {
+   "name": "obd_m01_pid00_support",
+   "desc": "Mode 01 PIDs 01-20 mask = 9E 3E B8 10 (E2 0x2D6)",
+   "conf": "high"
+  },
+  "0x00da": {
+   "name": "obd_m01_pid20_support",
+   "desc": "Mode 01 PIDs 21-40 mask = 80 00 00 00 (PID 0x30/0x31 coded but not advertised)",
+   "conf": "high"
+  },
+  "0x00de": {
+   "name": "obd_m01_pid01_monitor_support",
+   "desc": "PID01 byte B support bits = 0x05",
+   "conf": "high"
+  },
+  "0x00df": {
+   "name": "obd_m01_pid01_readiness_support",
+   "desc": "PID01 byte C = 0x21",
+   "conf": "high"
+  },
+  "0x00e0": {
+   "name": "obd_m01_pid1c_obd_standard",
+   "desc": "PID 1C = 0x06 (EOBD)",
+   "conf": "high"
+  },
+  "0x00e1": {
+   "name": "obd_m01_pid13_o2_present",
+   "desc": "PID 13 = 0x03 (B1S1, B1S2)",
+   "conf": "high"
+  },
+  "0x00e2": {
+   "name": "obd_m02_pid00_support",
+   "desc": "Mode 02 mask = 7E 38 00 00",
+   "conf": "high"
+  },
+  "0x00e6": {
+   "name": "obd_m06_tid80_support",
+   "desc": "Mode 06 TID 0x80 mask byte = 0xF0 (TIDs 81-84)",
+   "conf": "high"
+  },
+  "0x00e7": {
+   "name": "obd_m09_infotype00_support",
+   "desc": "Mode 09 mask 0xE7-0xEA = FC 00 00 00 (INFOTYPE 01-06)",
+   "conf": "high"
+  },
+  "0x0139": {
+   "name": "obd_iso_tx_enable",
+   "desc": "bit0 gates the second OBD TX queue (E2 0x033C)",
+   "conf": "high"
+  },
+  "0x22b8": {
+   "name": "diag_calid_cvn_data",
+   "desc": "CVN bytes + CALID \"8200915312\" (E2 0x2372)",
+   "conf": "high"
+  },
+  "0x22a2": {
+   "name": "kwp_lid80_id_block",
+   "desc": "24-byte LID 0x80 block (E2 0x235C)",
+   "conf": "high"
+  }
+ }
+}

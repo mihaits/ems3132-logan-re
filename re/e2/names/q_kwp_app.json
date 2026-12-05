@@ -1,0 +1,52 @@
+{
+  "_comment": "q_kwp_app: application-side KWP2000/ISO14230 + OBD-II diagnostic comm. See re/e2/questions/q_kwp_app.md. Tables live in program flash (0x11xxxx) and are listed under 'prog'; the data-logging LID map resolves each scatter list to the RAM cells named in 'ram'.",
+  "functions": {
+    "0x11bc96": {"name": "os_task11_kline", "desc": "scheduler task bit11: far-calls boot kline_init_sm (seg2:0x212=0x1E0C) to service the K-line in the running application", "conf": "high"}
+  },
+  "prog": {
+    "0x110472": {"name": "diag_comm_callback_vtable", "desc": "16-entry far-ptr vtable the shared K-line transport invokes by index: [1]=kwp_service_dispatch, [0]=dtc_ff_init start, [2]=session_cleanup, [4]=read_id_block, [5]=hw_outputs_safe_state, [6]=rdli_dynamic, [10/11]=immo gates, [12-15]=obd condition predicates", "conf": "high"},
+    "0x1117f4": {"name": "kwp_session_code_table", "desc": "4 StartDiagnosticSession sub-function codes {C0,B0,A0,80}", "conf": "high"},
+    "0x1117f8": {"name": "kwp_service_table", "desc": "12 x 6B {SID,access,handler_off,seg} KWP2000 service dispatch table (SIDs 10,11,14,21,2C,30,31,32,3B,3D,3E,82)", "conf": "high"},
+    "0x111840": {"name": "kwp_rdli_record_table", "desc": "32 x 6B {LID,access,len(word),scatter_ptr(word)} ReadDataByLocalId record table; scatter_ptr->array of len 16-bit source addresses, 1 byte each (the data-logging map)", "conf": "high"},
+    "0x111900": {"name": "kwp_wdli_record_table", "desc": "WriteDataByLocalId record table (stride 8); LID 0x81=prog-id stub, LID 0xD1->0x12E6B2", "conf": "med"},
+    "0x111910": {"name": "kwp_ecureset_record_table", "desc": "ECUReset (0x11) reset-id table (stride 8), RIDs FF/80/82/83", "conf": "med"},
+    "0x111930": {"name": "kwp_routine_table", "desc": "StartRoutineByLocalId (0x31) table (stride 10), RIDs A0-A6 -> handlers 0x123A9C..0x123E70", "conf": "high"},
+    "0x11196c": {"name": "kwp_stop_routine_table", "desc": "StopRoutineByLocalId (0x32) table (stride 8), only RID A0 -> 0x123B4E", "conf": "high"},
+    "0x111974": {"name": "kwp_io_control_table", "desc": "InputOutputControlByLocalId (0x30) table (stride 4, 42 entries LIDs 0x80-0xA8,0xB5) {LID,00,primitive_off}", "conf": "high"},
+    "0x111a1c": {"name": "kwp_rdli_valid_ranges", "desc": "RDLI valid-LID ranges {80-80,82-82,90-9F,A0-CF,E0-E1,81-81}", "conf": "high"},
+    "0x111a28": {"name": "kwp_rd_addr_windows", "desc": "ReadMemory/DDLI read address whitelist (9 x {start32,len32}); all-FF here = disabled", "conf": "high"},
+    "0x111a70": {"name": "kwp_wr_addr_windows", "desc": "WriteMemoryByAddress write address whitelist (4 x {start32,len32}); all-FF here = disabled", "conf": "high"},
+    "0x111a90": {"name": "obd_service_table", "desc": "8 x 6B {SID,len,handler_off,seg} OBD-II dispatch table (modes 01,02,03,04,06,09 + 3E,82)", "conf": "high"},
+    "0x111178": {"name": "dtc_statusword_idx_table", "desc": "per-fault status-word index (0=FD9C,1=FD9E,2=FDA0,3=FDA2)", "conf": "high"},
+    "0x1111c2": {"name": "dtc_monitortype_table", "desc": "per-fault monitor-type byte: 0x80 latched, 0x40 memory, 0x21/0x20 sample-now", "conf": "high"},
+    "0x1121e6": {"name": "dtc_bitmask_table", "desc": "per-fault bit mask within its status word (word LE)", "conf": "high"},
+    "0x11119d": {"name": "dtc_ext_id_table", "desc": "per-fault external/latched fault id (used by dtc_scan_and_latch)", "conf": "med"},
+    "0x10a912": {"name": "dtc_pcode_table", "desc": "per-fault 2-byte SAE P-code (id*2), hi byte first on wire; 0xFFFF=no code. See q_kwp_app.md DTC list", "conf": "high"},
+    "0x10a956": {"name": "dtc_misfire_code_table", "desc": "cylinder/bit-specific DTC codes for sample-now faults 0x22/0x23 (P0301,P0302,P0303,P0304,P0300) selected by FDD4 bits", "conf": "med"},
+    "0x110110": {"name": "diag_ecu_id_block", "desc": "19-byte ECU-ID / VIN block 'X7LLSRAHH6H01438'+36 88 42; RDLI LID 0x81 & OBD Mode09 VIN; valid when marker 0x110123==0x5C", "conf": "high"}
+  },
+  "ram": {
+    "0xe444": {"name": "diag_rpm_lo", "desc": "engine-speed low byte echoed as first telemetry byte of most RDLI live blocks (A2/A3/A4...); pairs with diag_rpm_hi 0xE445", "conf": "med"},
+    "0xe445": {"name": "diag_rpm_hi", "desc": "engine-speed high byte in RDLI live blocks (word E444:E445)", "conf": "med"},
+    "0xe26f": {"name": "sens_map_obd", "desc": "MAP byte used by RDLI blocks and OBD PID0x0B (diag_pid_load_conv source)", "conf": "med"},
+    "0xe227": {"name": "sens_iat_conv", "desc": "intake-air-temp processed byte (OBD PID0x0F temp conv source, A-40C)", "conf": "med"},
+    "0xe70c": {"name": "obd_mil_distance_lo", "desc": "distance-with-MIL km counter low byte (OBD PID0x21)", "conf": "high"},
+    "0xe70d": {"name": "obd_mil_distance_hi", "desc": "distance-with-MIL km counter high byte (OBD PID0x21)", "conf": "high"},
+    "0xe09d": {"name": "kwp_status_immo_byte", "desc": "packed immo/engine status byte built by RDLI case0 from immo_disabled_authorize (E798) and E299; emitted in LID 0xBD", "conf": "med"},
+    "0xe09e": {"name": "obd_pid04_load", "desc": "OBD PID0x04 calculated engine load byte (obd_calc_pid04_load output)", "conf": "high"},
+    "0xe0a2": {"name": "obd_pid01_mil_status", "desc": "OBD PID0x01 computed MIL/readiness status byte", "conf": "high"},
+    "0xe438": {"name": "crank_rpm_word", "desc": "engine RPM word (crank_calc_rpm output) feeding OBD PID0x0C (=rpm, encoded rpm*4)", "conf": "high"},
+    "0xe089": {"name": "kwp_status_block", "desc": "17-byte packed measurement/DTC status block (E089..E099) built by kwp_build_status_block, returned by RDLI LID 0x82", "conf": "high"},
+    "0xe64a": {"name": "kwp_session_mask", "desc": "current KWP diagnostic session bitmask (1<<session index); gates every service via kwp_session_permitted", "conf": "high"},
+    "0xf77a": {"name": "diag_prog_id_buf", "desc": "20-byte ECU-ID/programming staging buffer written by WriteDataByLocalId LID 0x81, flashed by diag_flash_prog_id at power-down", "conf": "high"},
+    "0xfdc6": {"name": "diag_actuator_fdc6", "desc": "RoutineControl RID 0xA0 4-channel actuator-test request bits 0-3", "conf": "med"}
+  },
+  "cal": {
+    "0x033c": {"name": "obd_iso_tx_enable", "desc": "bit0 enables the OBD-II ISO/aux TX queue (FUN_11a9d2 descriptors 0xF7C0/0xF7D8); =0 in this calibration", "conf": "high"},
+    "0x02d6": {"name": "obd_m01_pid00_support", "desc": "OBD Mode01 supported-PID (01-20) bitmask = 0x9E3EB810", "conf": "high"},
+    "0x02da": {"name": "obd_m01_pid20_support", "desc": "OBD Mode01 supported-PID (21-40) bitmask = 0x80000000 (PID21 only)", "conf": "high"},
+    "0x02e0": {"name": "obd_m01_pid1c_obd_standard", "desc": "OBD PID0x1C conformance byte = 0x06 (EOBD)", "conf": "high"},
+    "0x02e1": {"name": "obd_m01_pid13_o2_present", "desc": "OBD PID0x13 O2-sensors-present mask = 0x03 (B1S1+B1S2)", "conf": "high"},
+    "0x235c": {"name": "diag_lid80_id_field", "desc": "24-byte fixed identification field returned by RDLI LID 0x80 (cal 0x235C..0x2371)", "conf": "med"}
+  }
+}

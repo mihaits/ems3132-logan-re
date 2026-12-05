@@ -1,0 +1,1373 @@
+{
+ "functions": {
+  "0x130812": {
+   "name": "lam_fullload_delay",
+   "desc": "[b27/e3] Decide the open-loop full-load (power) enrichment request FD2A.6 and apply a delay before it engages, so the mixture is not forced rich until load/RPM/coolant have been in the full-load region for ...",
+   "conf": "med"
+  },
+  "0x1308c2": {
+   "name": "lam_on_switch_simple",
+   "desc": "[b27/e3] Apply the proportional lambda jump at an O2 rich/lean transition without the load/speed bias term",
+   "conf": "med"
+  },
+  "0x13090a": {
+   "name": "lam_overrun_check",
+   "desc": "[b27/e3] During overrun fuel cut, check whether the upstream O2 reads lean long enough to set the \"lean during overrun\" flag FD2C.1",
+   "conf": "low"
+  },
+  "0x13094c": {
+   "name": "lam_on_switch",
+   "desc": "[b27/e3] Full proportional-jump handler at an O2 switch, including the load/speed-dependent bias (mixture asymmetry) term, the downstream-trim contribution and the running mean of the switch factor",
+   "conf": "high"
+  },
+  "0x130b0e": {
+   "name": "lam_integrate",
+   "desc": "[b27/e3] Integrator ramp between O2 switches",
+   "conf": "high"
+  },
+  "0x130bc4": {
+   "name": "lam_forced_excursion",
+   "desc": "[b27/e3] Drive a forced rich or lean lambda step (open-loop excursion), with the step size taken from RPM and load curves and accumulated until a limit is reached",
+   "conf": "low"
+  },
+  "0x130ca6": {
+   "name": "lam_on_switch_avg",
+   "desc": "[b27/e3] Alternative O2-switch handler that keeps the running mean of the lambda factor at the two switch points and applies the P-jump symmetrically (rich side subtracts, lean side adds)",
+   "conf": "med"
+  },
+  "0x130d80": {
+   "name": "lam_forced_excursion_end",
+   "desc": "[b27/e3] Terminate a forced excursion: restore the proportional jump (sign per `lam_excursion_phase`), fold the accumulated excursion back into the factor, re-clamp and clear the excursion state",
+   "conf": "low"
+  },
+  "0x130e64": {
+   "name": "lam_calc_int_step",
+   "desc": "[b27/e3] Compute the integrator per-pass step `lam_int_step` from RPM and load curves, gated by the integrator window (compared against the predicted-MAP deviation), and write the signed step to a caller-su...",
+   "conf": "high"
+  },
+  "0x130f7e": {
+   "name": "lam_test_enable",
+   "desc": "[b27/e3] Evaluate the enable conditions for the forced-excursion test and set FD2C.2",
+   "conf": "low"
+  },
+  "0x131002": {
+   "name": "lam_clamp",
+   "desc": "[b27/e3] Clamp the pending lambda factor `lam_factor_next` to the authority limits (±cal 0x1545/0x1546 around 1.0) when FD8E.15 is set",
+   "conf": "med"
+  },
+  "0x131036": {
+   "name": "lam_rear_reset",
+   "desc": "[b27/e3] Reset the downstream O2 trim controller: clear the trim, proportional, integral and learned-offset terms and the \"trim active\"/\"learning\" flags, then re-arm the startup delay",
+   "conf": "high"
+  },
+  "0x131052": {
+   "name": "lam_rear_control",
+   "desc": "[b27/e3] Slow PI controller for the downstream (post-catalyst) O2 sensor",
+   "conf": "med"
+  },
+  "0x131272": {
+   "name": "lam_rear_learn",
+   "desc": "[b27/e3] Transfer part of the rear integral 0xE42C into the learned offset 0xE426 when operating conditions are stable, or force it while FD3C.5 is set",
+   "conf": "med"
+  },
+  "0x131366": {
+   "name": "lam_rear_delay_dec",
+   "desc": "[b27/e3] Decrement the downstream-trim startup delay `lam_rear_delay` 0xE428 while FD68.5 is clear and FD1C.0 is set and the counter is non-zero",
+   "conf": "med"
+  },
+  "0x13137c": {
+   "name": "lam_rear_enable",
+   "desc": "[b27/e3] Decide whether the downstream O2 trim may run and set/clear `immo_status_word` 0xFD6A.5",
+   "conf": "high"
+  },
+  "0x1313d4": {
+   "name": "lam_rear_delay_set",
+   "desc": "[b27/e3] (Re)load the startup delay 0xE428 from a coolant curve (cal 0x2DCA, axis 0x5DC5) either unconditionally (param != 0) or when FD1A.13 is set; clamp it to cal 0x2DC8 when FD70.3",
+   "conf": "med"
+  },
+  "0x131414": {
+   "name": "lam_init_stub1",
+   "desc": "[b27/e3] Empty init stub registered in `init_modules_list1`",
+   "conf": "high"
+  },
+  "0x131416": {
+   "name": "lam_poweron_reset_flags",
+   "desc": "[b27/e3] Power-on clear of the lambda status bits so closed loop and sensor diagnosis start from a known state",
+   "conf": "high"
+  },
+  "0x13143a": {
+   "name": "lam_read_sensors",
+   "desc": "[b27/e3] Read both O2 sensors from the ADC, scale them with their descriptors, derive the rich/lean flag FD2C.4/.5, and run the upstream and downstream sensor range and plausibility diagnosis (fault ids 0x1...",
+   "conf": "high"
+  },
+  "0x131904": {
+   "name": "lam_o2_down_slew_filt",
+   "desc": "[b27/e3] Slew-rate-limited filter of the downstream O2 reading into 0xE42E; when FD1C.0 is clear it just latches the raw value",
+   "conf": "med"
+  },
+  "0x131946": {
+   "name": "lam_init_stub2",
+   "desc": "[b27/e3] Empty init stub, second lambda slot in `init_modules_list1`",
+   "conf": "high"
+  },
+  "0x131948": {
+   "name": "lam_heater_reset_both",
+   "desc": "[b27/e3] Reset both O2-heater controllers to their off/preset state and drive both heater pins",
+   "conf": "med"
+  },
+  "0x13198a": {
+   "name": "lam_heater_control",
+   "desc": "[b27/e3] Top-level O2-heater manager: measures heater resistance from the ADC and diagnoses open/short (fault id 0x29 upstream, 0x2B downstream), decides the heater-on windows from RPM/MAP/speed limits, and...",
+   "conf": "med"
+  },
+  "0x131d1e": {
+   "name": "lam_heater2_delay_tick",
+   "desc": "[b27/e3] Decrement the downstream-heater startup delay 0xE440 once per 180° while FD68.5 is clear and FD1C.0 is set, so the second heater turns on after a delay",
+   "conf": "high"
+  },
+  "0x131d34": {
+   "name": "lam_heater1_reset",
+   "desc": "[b27/e3] Reset the upstream heater state: clear its timer/flags and either load the duty preset (cal 0x15DE) or request the soft start via `out_driver_fault` 0xF900 bit 0, per the mode cal",
+   "conf": "med"
+  },
+  "0x131d6c": {
+   "name": "lam_heater2_reset",
+   "desc": "[b27/e3] Reset the downstream heater to its off/preset state",
+   "conf": "high"
+  },
+  "0x131d80": {
+   "name": "lam_heater1",
+   "desc": "[b27/e3] Upstream O2-heater soft-start driver",
+   "conf": "med"
+  },
+  "0x131ece": {
+   "name": "lam_heater2",
+   "desc": "[b27/e3] Downstream O2-heater soft-start driver (same structure as `lam_heater1`)",
+   "conf": "low"
+  },
+  "0x131f82": {
+   "name": "load_init_capture_state",
+   "desc": "[b27/e3] Load-model init thunk: copy FDDA.12 into FD30.6",
+   "conf": "med"
+  },
+  "0x131f88": {
+   "name": "load_model_reset_thunk1",
+   "desc": "[b27/e3] Forwards to `load_model_reset` 0x1323A4",
+   "conf": "high"
+  },
+  "0x131f8e": {
+   "name": "load_model_reset_thunk2",
+   "desc": "[b27/e3] Forwards to `load_model_reset` 0x1323A4",
+   "conf": "high"
+  },
+  "0x131f94": {
+   "name": "load_transient_model",
+   "desc": "[b27/e3] Transient (speed-density) air/load model",
+   "conf": "med"
+  },
+  "0x13227c": {
+   "name": "load_pred_filt",
+   "desc": "[b27/e3] Filter the predicted-load signal: low-pass the predicted MAP into 0xE458 (fast) and 0xE45A (slow), recompute the predicted MAP via `load_pred_map`, limit it to the full-scale reference, form the va...",
+   "conf": "med"
+  },
+  "0x132352": {
+   "name": "load_pred_map_cmp",
+   "desc": "[b27/e3] Compare 0xE45E with 0xE460 and set/clear the direction latch FD30.4, unless FD26.9",
+   "conf": "med"
+  },
+  "0x132368": {
+   "name": "load_pred_map",
+   "desc": "[b27/e3] Predicted MAP 0xE460 = air charge 0xE464 × pred-curve output 0xE192 (Q15), limited by the RPM curve cal 0x15FE",
+   "conf": "low"
+  },
+  "0x1323a4": {
+   "name": "load_model_reset",
+   "desc": "[b27/e3] Shared reset of the transient air/load model: air charge and predicted-MAP accumulators to the full-scale reference, lead/vacuum terms cleared, pred-curve output reset",
+   "conf": "high"
+  },
+  "0x1323ce": {
+   "name": "crank_stop_handler",
+   "desc": "[b27/e3] Engine-stop handler: when the coarse RPM drops below the running threshold, mark the engine stopped, latch the sync-loss condition, force the 180° time to invalid, substitute a coolant-based RPM an...",
+   "conf": "med"
+  },
+  "0x132420": {
+   "name": "crank_calc_rpm",
+   "desc": "[b27/e3] Convert the measured 180° crank time into engine speed: RPMx8 (0xE46E = 0x3938000 / T180), RPM 0xE468, coarse byte 0xE194 and axis index 0xE195; shift the 4-deep RPM history; set the rapid-decelera...",
+   "conf": "high"
+  },
+  "0x13253c": {
+   "name": "crank_rpm_filt",
+   "desc": "[b27/e3] Reload the RPM filter coefficient 0xF76A and blend the filtered RPM 0xE474 toward 0xE468 while running and below the blend threshold",
+   "conf": "med"
+  },
+  "0x132584": {
+   "name": "ign_crank_advance_calc",
+   "desc": "[b27/e3] Cranking spark advance `ign_crank_adv` 0xE196 from an RPM-indexed curve, warm/cold by coolant, or a fixed value when FD1C.3 is set",
+   "conf": "high"
+  },
+  "0x1325ea": {
+   "name": "crank_rpm_substitute",
+   "desc": "[b27/e3] While FD18.15 (running) is clear, put a coolant-dependent pseudo-RPM into all RPM variables",
+   "conf": "med"
+  },
+  "0x132638": {
+   "name": "crank_stall_update",
+   "desc": "[b27/e3] Stall bookkeeping: hysteresis on 0xE194 vs the running threshold to set/clear FD30.11, propagate FD64.7, and report status id 0x0A via `dtc2_set_clear_fault` 0x129DAA",
+   "conf": "med"
+  },
+  "0x1326ae": {
+   "name": "crank_sync_reset_thunk1",
+   "desc": "[b27/e3] Forwards to `idle_decel_reset` 0x132972",
+   "conf": "high"
+  },
+  "0x1326b4": {
+   "name": "crank_sync_reset_thunk2",
+   "desc": "[b27/e3] Forwards to `idle_decel_reset` 0x132972",
+   "conf": "high"
+  },
+  "0x1326ba": {
+   "name": "crank_sync_reset_thunk3",
+   "desc": "[b27/e3] Forwards to `idle_decel_reset` 0x132972",
+   "conf": "high"
+  },
+  "0x1326c0": {
+   "name": "idle_decel_reset_entry",
+   "desc": "[b28/e3] Thin entry that resets the idle/decel crank-acceleration state by calling 0x132972",
+   "conf": "high"
+  },
+  "0x1326c6": {
+   "name": "idle_calc_crank_accel",
+   "desc": "[b28/e3] Crankshaft angular acceleration from the change in 180° period; signed acceleration 0xE197 and the up/down deceleration persistence counter 0xE198",
+   "conf": "med"
+  },
+  "0x1327f2": {
+   "name": "idle_calc_decel_airboost",
+   "desc": "[b28/e3] Idle-air feed-forward correction during deceleration (dash-pot)",
+   "conf": "med"
+  },
+  "0x1328ca": {
+   "name": "idle_update_decel_counter",
+   "desc": "[b28/e3] Update the deceleration persistence counter 0xE198 from an RPM curve and the current acceleration",
+   "conf": "med"
+  },
+  "0x13296c": {
+   "name": "idle_clear_decel_airboost",
+   "desc": "[b28/e3] Clear the decel air-boost term 0xE47A",
+   "conf": "high"
+  },
+  "0x132972": {
+   "name": "idle_decel_reset",
+   "desc": "[b28/e3] Full reset of the idle/decel crank-acceleration state",
+   "conf": "high"
+  },
+  "0x132988": {
+   "name": "diag_act_check_abort",
+   "desc": "[b28/e3] Abort the running actuator test if the active descriptor is no longer testable (descriptor byte 0 bit 0 clear)",
+   "conf": "med"
+  },
+  "0x13299c": {
+   "name": "diag_act_runner",
+   "desc": "[b28/e3] Cyclic actuator-test state machine",
+   "conf": "med"
+  },
+  "0x132b66": {
+   "name": "diag_act_stop",
+   "desc": "[b28/e3] Stop an actuator test: clear the active flag, notify the event module (0x13820E with code 3) and, if an output was forced, restore it via the class-specific routine",
+   "conf": "med"
+  },
+  "0x132bbc": {
+   "name": "diag_act_get_active",
+   "desc": "[b28/e3] Return the actuator-test-active flag FD30.15 as 0/1 in the low byte",
+   "conf": "high"
+  },
+  "0x132bc4": {
+   "name": "diag_act_validate_descriptor",
+   "desc": "[b28/e3] Validate an actuator-test descriptor: return its flags byte (masked 0xFF80) or 0 if the entry is blocked",
+   "conf": "med"
+  },
+  "0x132c12": {
+   "name": "diag_act_start",
+   "desc": "[b28/e3] Start an actuator test for the descriptor in the KWP request: check no test is running, not immobilizer-locked and comm state / descriptor OK; latch channel, class and descriptor pointer; initialis...",
+   "conf": "med"
+  },
+  "0x132c84": {
+   "name": "diag_act_stop_byid",
+   "desc": "[b28/e3] Stop the running test only if the supplied id matches 0xE486",
+   "conf": "med"
+  },
+  "0x132ca2": {
+   "name": "diag_act_query",
+   "desc": "[b28/e3] Return 5 if the test with the given id is active, else 4",
+   "conf": "med"
+  },
+  "0x132cb8": {
+   "name": "diag_act_force_on",
+   "desc": "[b28/e3] Jump-table dispatcher (table at DPP address 0x5620, 12 entries) that forces the selected channel 0xE19A to its active level via the `caseD_n` fragments 0x132CCE-0x132D3C",
+   "conf": "med"
+  },
+  "0x132cce": {
+   "name": "diag_act_force_on_ch0",
+   "desc": "[b28/e3] Force channel 0 on: set FD5A.0; if FD58.15 clear, set FDB6.12",
+   "conf": "high"
+  },
+  "0x132cd8": {
+   "name": "diag_act_force_on_ch1",
+   "desc": "[b28/e3] set FD5A.4; if FD5A.3 clear, set FDB6.13",
+   "conf": "high"
+  },
+  "0x132ce2": {
+   "name": "diag_act_force_on_ch2",
+   "desc": "[b28/e3] set FD5C.2; if FD5C.1 clear, set FDB2.3",
+   "conf": "high"
+  },
+  "0x132cec": {
+   "name": "diag_act_force_on_ch3",
+   "desc": "[b28/e3] set FD5C.6; if FD5C.5 clear, set FDB2.1",
+   "conf": "high"
+  },
+  "0x132cf6": {
+   "name": "diag_act_force_on_ch4",
+   "desc": "[b28/e3] set FD5A.12; if FD5A.11 clear, set FDB6.8",
+   "conf": "high"
+  },
+  "0x132d00": {
+   "name": "diag_act_force_on_ch5",
+   "desc": "[b28/e3] set FD5A.6; if FD5A.5 clear, set FDB6.14",
+   "conf": "high"
+  },
+  "0x132d0a": {
+   "name": "diag_act_force_on_ch6",
+   "desc": "[b28/e3] set FD58.12; if FD58.11 clear, set FDB6.10",
+   "conf": "high"
+  },
+  "0x132d14": {
+   "name": "diag_act_force_on_ch7",
+   "desc": "[b28/e3] set FD5A.8; if FD5A.7 clear, set FDB6.9",
+   "conf": "high"
+  },
+  "0x132d1e": {
+   "name": "diag_act_force_on_ch8",
+   "desc": "[b28/e3] clear FD58.6; if FD58.5 clear, clear P8.0 (active-low)",
+   "conf": "high"
+  },
+  "0x132d28": {
+   "name": "diag_act_force_on_ch9",
+   "desc": "[b28/e3] clear FD58.8; if FD58.7 clear, clear P8.5 (active-low)",
+   "conf": "high"
+  },
+  "0x132d32": {
+   "name": "diag_act_force_on_ch10",
+   "desc": "[b28/e3] set FD5C.4; if FD5C.3 clear, set FDB2.2",
+   "conf": "high"
+  },
+  "0x132d3c": {
+   "name": "diag_act_force_on_ch11",
+   "desc": "[b28/e3] clear FD5A.10; if FD5A.9 clear, clear P7.3 (active-low); 0x132D44 is the shared `RETS`. Trigger: 0x132CB8",
+   "conf": "high"
+  },
+  "0x132d46": {
+   "name": "diag_act_force_off",
+   "desc": "[b28/e3] Inverse of 0x132CB8 for the off half-cycle: for each channel, clear (or, for the active-low channels 8/9/11, set) the \"forced\" bit and, unless the lock bit is set, drive the output to its inactive ...",
+   "conf": "med"
+  },
+  "0x132dd4": {
+   "name": "diag_act_save_state",
+   "desc": "[b28/e3] Jump-table dispatcher (table at DPP address 0x5650) that saves the current level of the selected output into FD34.0 and marks the channel \"under test\" in FD32.2-FD32.13",
+   "conf": "med"
+  },
+  "0x132dea": {
+   "name": "diag_act_save_ch0",
+   "desc": "[b28/e3] FD34.0 = FDB6.12; set FD32.2",
+   "conf": "high"
+  },
+  "0x132df2": {
+   "name": "diag_act_save_ch1",
+   "desc": "[b28/e3] FD34.0 = FDB6.13; set FD32.3",
+   "conf": "high"
+  },
+  "0x132dfa": {
+   "name": "diag_act_save_ch2",
+   "desc": "[b28/e3] FD34.0 = FDB2.3; set FD32.4",
+   "conf": "high"
+  },
+  "0x132e02": {
+   "name": "diag_act_save_ch3",
+   "desc": "[b28/e3] FD34.0 = FDB2.1; set FD32.5",
+   "conf": "high"
+  },
+  "0x132e0a": {
+   "name": "diag_act_save_ch4",
+   "desc": "[b28/e3] FD34.0 = FDB6.8; set FD32.6",
+   "conf": "high"
+  },
+  "0x132e12": {
+   "name": "diag_act_save_ch5",
+   "desc": "[b28/e3] FD34.0 = FDB6.14; set FD32.7",
+   "conf": "high"
+  },
+  "0x132e1a": {
+   "name": "diag_act_save_ch6",
+   "desc": "[b28/e3] FD34.0 = FDB6.10; set FD32.8",
+   "conf": "high"
+  },
+  "0x132e22": {
+   "name": "diag_act_save_ch7",
+   "desc": "[b28/e3] FD34.0 = FDB6.9; set FD32.9",
+   "conf": "high"
+  },
+  "0x132e2a": {
+   "name": "diag_act_save_ch8",
+   "desc": "[b28/e3] FD34.0 = NOT P8.0; set FD32.10",
+   "conf": "high"
+  },
+  "0x132e36": {
+   "name": "diag_act_save_ch9",
+   "desc": "[b28/e3] FD34.0 = NOT P8.5; set FD32.11",
+   "conf": "high"
+  },
+  "0x132e42": {
+   "name": "diag_act_save_ch10",
+   "desc": "[b28/e3] FD34.0 = FDB2.2; set FD32.12",
+   "conf": "high"
+  },
+  "0x132e4a": {
+   "name": "diag_act_save_ch11",
+   "desc": "[b28/e3] FD34.0 = NOT P7.3; set FD32.13",
+   "conf": "high"
+  },
+  "0x132e56": {
+   "name": "diag_act_restore",
+   "desc": "[b28/e3] Restore a class-1 output to its saved level at test end (FD34.0 set → force-on path, clear → force-off path, each gated by the channel's lock bit), then clear the channel's \"under test\" bit FD32.(2...",
+   "conf": "med"
+  },
+  "0x132fa6": {
+   "name": "diag_act_off_class2",
+   "desc": "[b28/e3] Drive a class-2 output low: channel 0 → clear FDB2.0, channel 1 → clear P7.0",
+   "conf": "high"
+  },
+  "0x132fb8": {
+   "name": "diag_act_on_class2",
+   "desc": "[b28/e3] Drive a class-2 output high: channel 0 → set FDB2.0, channel 1 → set P7.0",
+   "conf": "high"
+  },
+  "0x132fca": {
+   "name": "diag_act_start_class2",
+   "desc": "[b28/e3] Start a class-2 actuator",
+   "conf": "med"
+  },
+  "0x133034": {
+   "name": "diag_act_restore_class2_a",
+   "desc": "[b28/e3] Restore a class-2 PWM output at test end (used when `immo_comm_state` < 2)",
+   "conf": "med"
+  },
+  "0x133088": {
+   "name": "diag_act_restore_class2_b",
+   "desc": "[b28/e3] Same as 0x133034 for `immo_comm_state` ≥ 2; channel 1 disables PWM0 and drives P7.0 instead of restarting it",
+   "conf": "med"
+  },
+  "0x1330d6": {
+   "name": "dtc_clear_heal_timer",
+   "desc": "[b28/e3] Clear the fault-heal delay timer 0xE017",
+   "conf": "high"
+  },
+  "0x1330dc": {
+   "name": "dtc_monitor_init_entry",
+   "desc": "[b28/e3] Initialise the fault-monitor framework by calling 0x1336D2",
+   "conf": "high"
+  },
+  "0x1330e2": {
+   "name": "dtc_clear_fd74_bit3",
+   "desc": "[b28/e3] Clear FD70.3 (alternate-threshold select bit set by 0x1330E6)",
+   "conf": "high"
+  },
+  "0x1330e6": {
+   "name": "dtc_sensor_monitor_task",
+   "desc": "[b28/e3] Core monitor scheduler",
+   "conf": "high"
+  },
+  "0x13349c": {
+   "name": "dtc_decrement_debounce",
+   "desc": "[b28/e3] Once per cycle, decrement (floor 0) the six monitor down-counters while FD1C.1 is set",
+   "conf": "med"
+  },
+  "0x1334f6": {
+   "name": "dtc_find_highest_prio",
+   "desc": "[b28/e3] Among the pending slots (0xE1A6), return the slot with the highest priority byte (0xE19D-0xE1A0) and its mask",
+   "conf": "med"
+  },
+  "0x133530": {
+   "name": "dtc_confirm_fault",
+   "desc": "[b28/e3] Confirm a fault for the selected slot: OR the slot mask into 0xE1A7 (gated by FD12.0 / FD12.1), update FD34.8-.10, return whether the store condition (mask & 2) holds",
+   "conf": "med"
+  },
+  "0x1335d0": {
+   "name": "dtc_clear_fault",
+   "desc": "[b28/e3] Heal the selected slot when nothing is pending: 0xE1A7 = 0, clear FD34.8-.10, update 0xE1A5 or call the store helper, reload the heal timer 0xE017",
+   "conf": "med"
+  },
+  "0x13363c": {
+   "name": "dtc_find_first_confirmed",
+   "desc": "[b28/e3] Return the first of the four slots whose mask is set in the given confirmed byte",
+   "conf": "med"
+  },
+  "0x13365e": {
+   "name": "dtc_reload_debounce",
+   "desc": "[b28/e3] Reload the monitor down-counters from calibration for each enabled monitor bit in FD70, with FD70.3 selecting the alternate value for some",
+   "conf": "med"
+  },
+  "0x1336d2": {
+   "name": "dtc_monitor_init",
+   "desc": "[b28/e3] Initialise the framework: clear the state bits, zero the counters and fault bytes, seed the slot masks (1, 2, 4, 8) and store the four monitor reset-routine far pointers",
+   "conf": "high"
+  },
+  "0x133784": {
+   "name": "dtc_catmon_clear_result",
+   "desc": "[b28/e3] Clear the stored catalyst-monitor result (NVM-backed), its readiness bit and the new readiness counter on the selected events",
+   "conf": "high"
+  },
+  "0x1337a8": {
+   "name": "diag_catmon_reset_entry_a",
+   "desc": "[b28/e3] Reset the catalyst monitor by calling 0x133E3E",
+   "conf": "high"
+  },
+  "0x1337ae": {
+   "name": "diag_catmon_reset_entry_b",
+   "desc": "[b28/e3] Reset the catalyst monitor by calling 0x133E3E",
+   "conf": "high"
+  },
+  "0x1337b4": {
+   "name": "diag_catmon_task",
+   "desc": "[b28/e3] Catalyst monitor (fault id 0x20 → P0420 per the P-code table cal 0x2E7A)",
+   "conf": "high"
+  },
+  "0x133e3e": {
+   "name": "diag_catmon_reset",
+   "desc": "[b28/e3] Reset the catalyst monitor to idle and seed its working registers",
+   "conf": "high"
+  },
+  "0x133e9e": {
+   "name": "diag_catmon_capture_lambda_ref",
+   "desc": "[b28/e3] When the lambda factor crosses the stored reference, copy it (0xE4A4 = 0xE4A6) and set FD36.3; used to time the forced excursion",
+   "conf": "med"
+  },
+  "0x133eca": {
+   "name": "diag_steadystate_window_a",
+   "desc": "[b29/e3] steady-state detector (no-hysteresis variant)",
+   "conf": "med"
+  },
+  "0x133fa4": {
+   "name": "diag_steadystate_window_b",
+   "desc": "[b29/e3] identical window test to 0x133ECA but with hysteresis margins applied to the vss, rpm and load limits (sub margin on the low edge, add margin on the high edge)",
+   "conf": "med"
+  },
+  "0x1340ba": {
+   "name": "diag_monitor_master_gate",
+   "desc": "[b29/e3] global precondition gate for the steady-state detectors",
+   "conf": "med"
+  },
+  "0x134110": {
+   "name": "diag_slew_value_track",
+   "desc": "[b29/e3] slews the tracked value 0xE4A4 toward target 0xE4AC by a rate derived from `diag_scale_helper` over cal 0x2E78; adds when below target, subtracts when above",
+   "conf": "med"
+  },
+  "0x134154": {
+   "name": "diag_slew_target_update",
+   "desc": "[b29/e3] moves the slew target 0xE4AC up or down depending on whether input high-byte 0xE4AA exceeds cal 0x171F, using rate values from cals 0x2E74 (up) / 0x2E76 (down) through `diag_scale_helper`",
+   "conf": "med"
+  },
+  "0x1341a2": {
+   "name": "diag_slew_lambda_sync",
+   "desc": "[b29/e3] end-of-test step of the catalyst monitor",
+   "conf": "med"
+  },
+  "0x13420c": {
+   "name": "diag_scale_helper",
+   "desc": "[b29/e3] shared scaling helper computing `lib_muldiv_u16_sat(param1, (param2>>8)+0x100, 0x180)`, i.e",
+   "conf": "med"
+  },
+  "0x134230": {
+   "name": "diag_nop_stub",
+   "desc": "[b29/e3] empty function (single RET)",
+   "conf": "med"
+  },
+  "0x134232": {
+   "name": "diag_clear_sensor_window",
+   "desc": "[b29/e3] clears FD38.14 and FD38.5 (two sensor-monitor window flags) and then runs `diag_monitor_counters_reset` (0x134762)",
+   "conf": "med"
+  },
+  "0x13423c": {
+   "name": "diag_model_load",
+   "desc": "[b29/e3] computes a modeled load / air-charge estimate for diagnostics",
+   "conf": "med"
+  },
+  "0x1343ce": {
+   "name": "diag_model_exh_temp",
+   "desc": "[b29/e3] computes a modeled exhaust/cat-temperature-like signal 0xE4C0 (16-bit)",
+   "conf": "med"
+  },
+  "0x1344b4": {
+   "name": "diag_o2_down_filt1",
+   "desc": "[b29/e3] low-pass filter of the downstream-O2 voltage lam_o2_down into 0xE4B6 (filter cal 0x1835); when monitoring is off it tracks instantly",
+   "conf": "med"
+  },
+  "0x1344e2": {
+   "name": "diag_o2_down_filt2",
+   "desc": "[b29/e3] second, slower low-pass filter of lam_o2_down into 0xE4B8 (filter cal 0x1836)",
+   "conf": "med"
+  },
+  "0x134510": {
+   "name": "diag_lambda_dev_filt",
+   "desc": "[b29/e3] filters the closed-loop lambda deviation (lam_factor − 0xE40C) into 0xE4BA with cal 0x1837; outside closed loop it is set to lam_factor_mean",
+   "conf": "med"
+  },
+  "0x13454a": {
+   "name": "diag_map_filt",
+   "desc": "[b29/e3] low-pass filter of sens_map into 0xE4BC with cal 0x1838; tracks instantly when FD1A.1 set",
+   "conf": "med"
+  },
+  "0x134574": {
+   "name": "diag_sensor_fault_debounce",
+   "desc": "[b29/e3] samples six hardware/plausibility conditions (from flag words FD8E/FD8C/FD90/FD74/FD10 via the carry bit) and debounces each through `diag_debounce_counter` into per-fault counters 0xE1BC, 0xE1BD, ...",
+   "conf": "med"
+  },
+  "0x134734": {
+   "name": "diag_fast_latch_update",
+   "desc": "[b29/e3] the 180°-rate companion of the 4 ms monitor path: samples two bits via `diag_sample_bits` (0x13482C) then runs `diag_dualrate_latch(0x5A)` (the fast-decrement selector)",
+   "conf": "med"
+  },
+  "0x134742": {
+   "name": "diag_conditions_ok",
+   "desc": "[b29/e3] returns 1 when the generic diagnostic preconditions hold: FD3C.12 clear, (FD14.3 clear or FD70.3 set), FD14.6 clear, FD40.12 clear and FD38.5 clear",
+   "conf": "med"
+  },
+  "0x134762": {
+   "name": "diag_monitor_counters_reset",
+   "desc": "[b29/e3] resets the monitor state: clears FD38.8–.13, FD36.15, FD38.0–.4, FD38.6, FD38.7, and zeroes the debounce counters 0xE1BC–0xE1C3",
+   "conf": "med"
+  },
+  "0x1347a0": {
+   "name": "diag_dualrate_latch",
+   "desc": "[b29/e3] dual-rate latch for two confirmed-fault flags (FD38.7 and FD38.6)",
+   "conf": "med"
+  },
+  "0x13482c": {
+   "name": "diag_sample_bits",
+   "desc": "[b29/e3] samples two condition bits into FD38.10 (FD90.7 vs FD90.6) and FD38.12 (FD8E.15 / FD90.4 / FD90.3) via the PSW carry",
+   "conf": "med"
+  },
+  "0x134842": {
+   "name": "diag_debounce_counter",
+   "desc": "[b29/e3] generic debounce counter",
+   "conf": "med"
+  },
+  "0x13486a": {
+   "name": "dtc_build_active_list",
+   "desc": "[b29/e3] clear-codes / re-initialisation of the DTC machinery for init modes 0, 2, 3 and 5: clears the 10-slot active-fault list `dtc_active_list` (0xE736, 0xFF = empty) and its parallel counter arrays 0xE7...",
+   "conf": "med"
+  },
+  "0x13491a": {
+   "name": "diag_set_warmup_init",
+   "desc": "[b29/e3] power-on init — writes cal 0x18B5 (= 0xE1) into 0xE054 (the warm-up/drive-cycle latch default) and (E3) zeroes the distance-since-clear sub-km accumulator 0xE4D8",
+   "conf": "med"
+  },
+  "0x134928": {
+   "name": "dtc_set_status",
+   "desc": "[b29/e3] clears the live DTC status array `dtc_status_array` (0xFD98, 4 words) and the 30-entry per-fault occurrence counter array 0xE1C4, then recomputes the MIL (`dtc_update_mil` 0x134D40) and clears FD3A...",
+   "conf": "med"
+  },
+  "0x134964": {
+   "name": "dtc_monitor",
+   "desc": "[b29/e3] fault/DTC end-of-cycle engine",
+   "conf": "med"
+  },
+  "0x134ac0": {
+   "name": "diag_warmup_latch",
+   "desc": "[b29/e3] warm-up / first-drive-cycle gate",
+   "conf": "med"
+  },
+  "0x134afc": {
+   "name": "dtc_report_fault",
+   "desc": "[b29/e3] central fault report/set entry called from many monitors",
+   "conf": "med"
+  },
+  "0x134d40": {
+   "name": "dtc_update_mil",
+   "desc": "[b29/e3] recomputes the MIL/warning request",
+   "conf": "med"
+  },
+  "0x134d7e": {
+   "name": "dtc_count_stored",
+   "desc": "[b29/e3] counts distinct stored DTCs for OBD mode 01 PID 0x01",
+   "conf": "med"
+  },
+  "0x134e4a": {
+   "name": "dtc_read_stored_list",
+   "desc": "[b29/e3] pages the stored DTCs into a caller buffer (param2) for OBD mode 03: on the first call (param1 flag) it resets the scan; each call writes up to 3 DTC codes (2 bytes each) and returns true when a fu...",
+   "conf": "med"
+  },
+  "0x134f78": {
+   "name": "dtc_pending_read_list",
+   "desc": "E3 new: pages pending-DTC codes 0xE69A[] (count 0xE742) 3 per call into OBD mode-07 response buffer; returns more-flag",
+   "conf": "high"
+  },
+  "0x135008": {
+   "name": "dtc_mil_distance_counter",
+   "desc": "[b29/e3] (1) accumulates distance travelled while the MIL (FD3A.9) is on: adds vss_speed into the sub-km accumulator 0xE698; every 0xE10 (3600) units increments the km counter 0xE68E (PID 0x21, saturating 0...",
+   "conf": "med"
+  },
+  "0x1350b2": {
+   "name": "dtc_debounce",
+   "desc": "[b29/e3] consolidates many individual fault-status bits (live FD98/FD9A/FD9C + stored FDE4/FDE8/FDEC) into six grouped \"any fault present in group\" summary flags FD3A.1–FD3A.6",
+   "conf": "med"
+  },
+  "0x135160": {
+   "name": "dtc_check_enable_cond",
+   "desc": "[b29/e3] maps internal enable-condition ids 0x1E–0x24 (with a 0x40/0x20 selector) to specific status-bit tests across FD3A/FD98/FD9A/FD9C/FD9E/FDE4/FDE8/FDEC/FDF0 and returns the result in PSW.C",
+   "conf": "med"
+  },
+  "0x13533c": {
+   "name": "dtc_confirm",
+   "desc": "[b29/e3] the confirm/age state machine for one fault slot",
+   "conf": "med"
+  },
+  "0x1354d8": {
+   "name": "dtc_update_status",
+   "desc": "[b29/e3] per-fault heal/aging",
+   "conf": "med"
+  },
+  "0x13559c": {
+   "name": "dtc_freeze_frame_capture_2",
+   "desc": "[b29/e3] captures a freeze-frame snapshot when a fault confirms (with a priority arbitration on FDD4 bits so a higher-priority freeze frame is not overwritten)",
+   "conf": "med"
+  },
+  "0x13565c": {
+   "name": "dtc_freeze_frame_clear_if_match",
+   "desc": "[b29/e3] clears the freeze frame only if the healed fault id (param1) equals the stored freeze-frame fault id 0xE696",
+   "conf": "med"
+  },
+  "0x13566c": {
+   "name": "dtc_freeze_frame_reset",
+   "desc": "[b29/e3] resets the freeze-frame block to defaults — 0xE696/0xE690/0xE692/0xE711/0xE714/0xE715/0xE716 = 0, the three adaptive snapshots 0xE712/0xE740/0xE713 = 0x80 (neutral), clears FDD2.15 and FDD4.1/.2, s...",
+   "conf": "med"
+  },
+  "0x1356aa": {
+   "name": "dtc_get_code",
+   "desc": "[b29/e3] maps an internal fault id to its stored 2-byte DTC/P-code",
+   "conf": "med"
+  },
+  "0x13573e": {
+   "name": "dtc_pending_add",
+   "desc": "E3 new: add newly set fault (if cal 0x1843[id*3]!=0) to pending-DTC list 0xE69A/0xE743, count 0xE742 (max 10)",
+   "conf": "high"
+  },
+  "0x1357f8": {
+   "name": "dtc_pending_prune",
+   "desc": "E3 new: remove pending-DTC entries whose fault ids all pass dtc_pending_monitor_passed; called from dtc_monitor",
+   "conf": "high"
+  },
+  "0x1358a8": {
+   "name": "dtc_pending_monitor_passed",
+   "desc": "E3 new: 1 if fault id absent and its monitor completed (0x20:FD36.2, 0x1E:FD3C.4, 0x24:FD3C.1, 0x22/23:FD3C.15, else FD3A.8)",
+   "conf": "high"
+  },
+  "0x13596e": {
+   "name": "diag_nop_135162",
+   "desc": "[b30/e3] Empty function (single `RETS`)",
+   "conf": "med"
+  },
+  "0x135970": {
+   "name": "diag_mon_a_reset_alias1",
+   "desc": "[b30/e3] Calls `diag_mon_a_reset` 0x13597C and returns (bytes `DA 13 7C 59 DB 00`)",
+   "conf": "med"
+  },
+  "0x135976": {
+   "name": "diag_mon_a_reset_alias2",
+   "desc": "[b30/e3] Calls `diag_mon_a_reset` 0x13597C and returns",
+   "conf": "med"
+  },
+  "0x13597c": {
+   "name": "diag_mon_a_reset",
+   "desc": "[b30/e3] Resets monitor A: E4DC = E4DA = 0, clears FD72.4 (enable), FD3C.0 (running), FD72.12 (done), FD74.12 (fail), FD3A.12 (phase-timer flag), state E1EA = 0",
+   "conf": "med"
+  },
+  "0x135994": {
+   "name": "diag_mon_a_run",
+   "desc": "monitor A: two timed phases (FD3A.11/FD3A.10 ignition/torque-mode commands), compares lam_factor_mean at end of each vs curves 0x2ED4/0x2EF6; fault id 0x21 (no P-code); disabled by cal 0x18B7=0xFF",
+   "conf": "med"
+  },
+  "0x135c02": {
+   "name": "diag_mon_a_timer_dec",
+   "desc": "[b30/e3] When FD2C.5 is set, E1E6 = max(E1E6 − 1, 0) (`lib_sub_u8_floor0`)",
+   "conf": "med"
+  },
+  "0x135c16": {
+   "name": "diag_mon_a_enable_cond",
+   "desc": "[b30/e3] Sets FD72.4 when monitor A may run, else clears it",
+   "conf": "med"
+  },
+  "0x135c5e": {
+   "name": "diag_steady_state_detect",
+   "desc": "[b30/e3] Steady operating-point detector",
+   "conf": "med"
+  },
+  "0x135ce0": {
+   "name": "diag_clr_fdd4_b5_on_event",
+   "desc": "[b30/e3] Event handler for the fuel-system monitor: for event code 0, 2, 3 or 5 it clears readiness FDD4.5 and the fail counter E761, and resets the Mode 06 record (E6AE = 0x8000, E6B0 = 0, E6B2 = 0xFFFF)",
+   "conf": "med"
+  },
+  "0x135d08": {
+   "name": "diag_nop_1354e8",
+   "desc": "[b30/e3] Empty stub (single `RETS`)",
+   "conf": "med"
+  },
+  "0x135d0a": {
+   "name": "lam_adapt_reset_alias1",
+   "desc": "[b30/e3] Calls `lam_adapt_reset_2` 0x135F86 and returns (bytes `DA 13 86 5F DB 00`)",
+   "conf": "med"
+  },
+  "0x135d10": {
+   "name": "lam_adapt_reset_alias2",
+   "desc": "[b30/e3] Calls `lam_adapt_reset_2` 0x135F86 and returns",
+   "conf": "med"
+  },
+  "0x135d16": {
+   "name": "lam_adapt_run",
+   "desc": "fuel-system monitor (mean lambda window / adaptation limits), fault id 0x24 (no P-code in E3 cal); E3 adds readiness FDD4.5 and Mode06 TID 0x84 record E6AE/E6B0/E6B2",
+   "conf": "med"
+  },
+  "0x135f86": {
+   "name": "lam_adapt_reset_2",
+   "desc": "[b30/e3] Resets the fuel-system monitor: clears FD74.8 and FD72.0, reloads E1EC/E1ED from `lam_adapt_add_nv` 0xE7E0 / `lam_adapt_mul_nv` 0xE7E1, state E1EE = 0, clears FD3C.1 and FD3C.2",
+   "conf": "med"
+  },
+  "0x135fa4": {
+   "name": "lam_adapt_enable_cond",
+   "desc": "[b30/e3] Sets FD72.0 when the fuel-system monitor may run: FD74.8 clear, FD6A.7 set, FD3C.12 clear, FD14.3 and FD14.6 clear, FD40.12 clear, FD38.5 and FD38.2 clear, FD70.0 set, E492 = 0; else clears FD72.0",
+   "conf": "med"
+  },
+  "0x135fd6": {
+   "name": "diag_clr_fdd4_b6_on_event",
+   "desc": "[b30/e3] Event handler for monitor C: for event code 0, 2, 3 or 5 clears readiness FDD4.6, the fail counter E764, the Mode 06 bytes E763/E762 and the load copy E68C",
+   "conf": "med"
+  },
+  "0x135ffa": {
+   "name": "diag_mon_c_reset_alias1",
+   "desc": "[b30/e3] Tail-calls `diag_mon_c_reset` 0x136256",
+   "conf": "med"
+  },
+  "0x136000": {
+   "name": "diag_mon_c_reset_alias2",
+   "desc": "[b30/e3] Tail-calls `diag_mon_c_reset` 0x136256",
+   "conf": "med"
+  },
+  "0x136006": {
+   "name": "diag_mon_c_run",
+   "desc": "monitor C = upstream O2 sensor ageing (mean switch period vs load limit) + rear-trim offset window; fault id 0x1E = P0130; readiness FDD4.6; Mode06 TID 0x81 (E762/E763)",
+   "conf": "med"
+  },
+  "0x136256": {
+   "name": "diag_mon_c_reset",
+   "desc": "[b30/e3] Resets monitor C: clears FD3C.7/.8/.4/.11/.9/.5, FD72.7, FD74.15; E4DE = E4E0 = 0; E1F5 = E1F0 = E1F1 = E1F2 = 0; state E1FA = 0; E1F7 = E1F8 = 0",
+   "conf": "med"
+  },
+  "0x13628c": {
+   "name": "diag_mon_c_enable_cond",
+   "desc": "[b30/e3] Steady-cruise window with hysteresis for monitor C. Loads a window set from cal by FD70.3: FD70.3 = 0 → speed 0x18FB-0x18FC, RPM/32 0x18FD-0x18FE, coolant 0x18FF, MAP low = curve 0x190F over `crank...",
+   "conf": "med"
+  },
+  "0x136400": {
+   "name": "diag_mon_c_accumulate",
+   "desc": "[b30/e3] Measures the upstream O2 switch period",
+   "conf": "med"
+  },
+  "0x1364fa": {
+   "name": "diag_mon_c_precond",
+   "desc": "[b30/e3] Sets FD3C.10 when FD38.4 is clear, `diag_conditions_ok` 0x134742 is true, FD6A.5 is set, E48A = 0, FD70.7 is set, FD3C.4 (done) is clear and activation count E1F7 ≤ cal 0x18D7 (0xFF); else clears F...",
+   "conf": "med"
+  },
+  "0x13652a": {
+   "name": "diag_clr_fdd4_mon_d_on_event",
+   "desc": "[b30/e3] Event handler for the misfire monitor: for event code 0, 2, 3 or 5 clears E765, the cylinder bits FDD4.7-.10, readiness FDD4.11, the fail counters E766/E767 and the Mode 06 misfire count E6B4",
+   "conf": "med"
+  },
+  "0x136556": {
+   "name": "diag_mon_d_reset_alias1",
+   "desc": "[b30/e3] Calls `diag_mon_d_reset_history` 0x136F4E then `diag_mon_d_reset` 0x136E3A",
+   "conf": "med"
+  },
+  "0x136560": {
+   "name": "diag_mon_d_reset_alias2",
+   "desc": "[b30/e3] Same as 0x136556",
+   "conf": "med"
+  },
+  "0x13656a": {
+   "name": "diag_mon_d_run",
+   "desc": "[b30/e3] Misfire monitor state machine (state E1FE: 0/0x10/0x20/0x40)",
+   "conf": "med"
+  },
+  "0x136d68": {
+   "name": "diag_copy_fdd4_fdd2_to_fd76",
+   "desc": "[b30/e3] Mirrors readiness bits into FD72: FDD4.11 → FD72.11 (misfire), FDD4.6 → FD72.15 (O2 sensor, monitor C), FDD4.5 → FD72.10 (fuel system), FDD4.0 → FD72.9, FDD2.14 → FD72.13 (catalyst, b28)",
+   "conf": "med"
+  },
+  "0x136d7e": {
+   "name": "diag_mon_d_enable_cond",
+   "desc": "[b30/e3] Sets FD72.1 (misfire monitor enable) when all gates pass, else clears it",
+   "conf": "med"
+  },
+  "0x136e3a": {
+   "name": "diag_mon_d_reset",
+   "desc": "[b30/e3] Resets the misfire monitor: sets FD3C.12, clears FD3C.13/.14/.15, FD3E.0/.1/.2/.15, FD40.0, FD40.1, FD72.1, FD74.9, FD74.10; reports `dtc_report_fault(0, 0x23, 0)`; zeroes E068, E200-E209, E4E4-E4F...",
+   "conf": "med"
+  },
+  "0x136ec2": {
+   "name": "diag_misfire_percyl_ratio",
+   "desc": "[b30/e3] Unless FDF0.10 or FDF0.9 is set, computes each cylinder's share of the misfire counts (`lib_div_u16_q8`(E20x, E205+E206+E207+E208)) and sets FDD4.7/.8/.9/.10 when the share exceeds cal 0x1A29 (0x33...",
+   "conf": "med"
+  },
+  "0x136f4e": {
+   "name": "diag_mon_d_reset_history",
+   "desc": "[b30/e3] Clears the misfire reference/history words E4F2-E504 (ten words) and FD3E.3-.14",
+   "conf": "med"
+  },
+  "0x136f90": {
+   "name": "diag_mon_d_compute",
+   "desc": "[b30/e3] Per-segment misfire signal processing",
+   "conf": "med"
+  },
+  "0x137178": {
+   "name": "diag_misfire_m06_count_reset",
+   "desc": "(new E3) clears Mode06 misfire count E6B4 when FD1C.0 and stored FD40.2 set; FD40.2 = FD1A.15",
+   "conf": "med"
+  },
+  "0x137190": {
+   "name": "diag_mon_e_reset_alias1",
+   "desc": "[b30/e3] Tail-calls `diag_mon_e_reset` 0x1372B4",
+   "conf": "med"
+  },
+  "0x137196": {
+   "name": "diag_mon_e_reset_alias2",
+   "desc": "[b30/e3] Tail-calls `diag_mon_e_reset` 0x1372B4",
+   "conf": "med"
+  },
+  "0x13719c": {
+   "name": "diag_mon_e_run",
+   "desc": "monitor E: intrusive enrichment test (FD40.3) counting upstream-O2-lean passes E508 vs cal 0x32C2; fault id 0x1F (no P-code); disabled by cal",
+   "conf": "med"
+  },
+  "0x1372b4": {
+   "name": "diag_mon_e_reset",
+   "desc": "[b30/e3] Resets monitor E: E20C = 0, E03C = 0, E508 = 0; clears FD72.14, FD72.6, FD40.6, FD74.14, FD40.3, FD40.4, FD40.5",
+   "conf": "med"
+  },
+  "0x1372d0": {
+   "name": "diag_mon_e_restart",
+   "desc": "[b30/e3] Abort-and-retry: E20C = 0x10, clears FD40.3 (test active)",
+   "conf": "med"
+  },
+  "0x1372dc": {
+   "name": "diag_mon_e_enable_cond_strict",
+   "desc": "[b30/e3] Entry window for monitor E (strict comparisons)",
+   "conf": "med"
+  },
+  "0x13736c": {
+   "name": "diag_mon_e_enable_cond",
+   "desc": "[b30/e3] Hold window for monitor E: same tests as 0x1372DC with inclusive comparisons, gated only by FD40.4 (no FD40.5 guard)",
+   "conf": "med"
+  }
+ },
+ "ram": {
+  "0xe69a": {
+   "name": "dtc_pending_codes",
+   "desc": "E3 new: pending-DTC list, 10 x DTC code word (OBD mode 07)",
+   "conf": "high"
+  },
+  "0xe742": {
+   "name": "dtc_pending_count",
+   "desc": "E3 new: number of entries in dtc_pending_codes (0..10)",
+   "conf": "high"
+  },
+  "0xe743": {
+   "name": "dtc_pending_ids",
+   "desc": "E3 new: 3x10 bytes, fault ids per pending entry, index k*10+i, 0xFF = free",
+   "conf": "high"
+  },
+  "0xe1e3": {
+   "name": "dtc_pending_read_idx",
+   "desc": "E3 new: read index for dtc_pending_read_list",
+   "conf": "high"
+  },
+  "0xe1e4": {
+   "name": "dtc_pending_read_cnt",
+   "desc": "E3 new: count snapshot for dtc_pending_read_list",
+   "conf": "high"
+  },
+  "0xe717": {
+   "name": "obd_warmups_since_clear",
+   "desc": "E3 new: warm-ups since codes cleared (PID 0x30), +1 per dtc_monitor run with FD3A.7, sat 0xFF",
+   "conf": "med"
+  },
+  "0xe694": {
+   "name": "obd_distance_since_clear",
+   "desc": "E3 new: km since codes cleared (PID 0x31), from 0xE4D8 speed integral / 3600",
+   "conf": "high"
+  },
+  "0xe4d8": {
+   "name": "obd_distance_since_clear_accum",
+   "desc": "E3 new: sub-km accumulator (vss km/h summed per second) for 0xE694; zeroed at power-on",
+   "conf": "high"
+  },
+  "0xe741": {
+   "name": "obd_readiness_force_cnt",
+   "desc": "E3 new: += cal 0x18B6 per drive cycle; at 0xFF forces all readiness bits; 0 when all complete",
+   "conf": "high"
+  },
+  "0xe710": {
+   "name": "diag_catmon_ready_cnt",
+   "desc": "E3 new: catalyst readiness counter after a fail result (+= cal 0x18A3 per test); FDD2.14 set at 0xFF",
+   "conf": "high"
+  },
+  "0xe054": {
+   "name": "diag_warmup_latch",
+   "desc": "warm-up/trip latch counter, inits to cal 0x18B5 (0x13491A/0x134AC0)",
+   "conf": "med"
+  },
+  "0xe6ae": {
+   "name": "diag_m06_fuelsys_value",
+   "desc": "(new E3) Mode06 TID 0x84 test value = lam_factor_mean at capture (reset 0x8000)",
+   "conf": "high"
+  },
+  "0xe6b0": {
+   "name": "diag_m06_fuelsys_min",
+   "desc": "(new E3) Mode06 TID 0x84 min limit = cal 0x2F18 (reset 0)",
+   "conf": "high"
+  },
+  "0xe6b2": {
+   "name": "diag_m06_fuelsys_max",
+   "desc": "(new E3) Mode06 TID 0x84 max limit = cal 0x2F1A (reset 0xFFFF)",
+   "conf": "high"
+  },
+  "0xe6b4": {
+   "name": "diag_m06_misfire_count",
+   "desc": "(new E3) Mode06 TID 0x83: count of misfire segments (FD3C.13), sat 0xFFFF; cleared by 0x137178 and event handler 0x13652A",
+   "conf": "med"
+  },
+  "0xe761": {
+   "name": "diag_rdy_failcnt_fuelsys",
+   "desc": "(new E3) fuel-system readiness fail counter (+= cal 0x18AF per failed completion; FDD4.5 at 0xFF)",
+   "conf": "high"
+  },
+  "0xe762": {
+   "name": "diag_m06_o2_period",
+   "desc": "Mode06 TID 0x81 copy of monitor-C mean switch period E1F3 (E2 0xE6BB)",
+   "conf": "high"
+  },
+  "0xe763": {
+   "name": "diag_m06_o2_period_limit",
+   "desc": "Mode06 TID 0x81 copy of monitor-C limit E1F4 (E2 0xE6BC)",
+   "conf": "high"
+  },
+  "0xe764": {
+   "name": "diag_rdy_failcnt_o2",
+   "desc": "(new E3) monitor-C (O2 sensor) readiness fail counter (+= cal 0x189D; FDD4.6 at 0xFF)",
+   "conf": "high"
+  },
+  "0xe765": {
+   "name": "diag_misfire_fault_cnt",
+   "desc": "(new E3) count of misfire id-0x23 faults while FD38.5 set, sat 0xFF",
+   "conf": "low"
+  },
+  "0xe766": {
+   "name": "diag_rdy_failcnt_misfire_23",
+   "desc": "(new E3) misfire readiness fail counter for id 0x23 (+= cal 0x18AC; FDD4.11 at 0xFF)",
+   "conf": "high"
+  },
+  "0xe767": {
+   "name": "diag_rdy_failcnt_misfire_22",
+   "desc": "(new E3) misfire readiness fail counter for id 0x22 (+= cal 0x18A9; FDD4.11 at 0xFF)",
+   "conf": "high"
+  },
+  "0xe68c": {
+   "name": "diag_mon_c_load_at_end",
+   "desc": "monitor-C copy of diag_model_load_filt E4B4 at evaluation end",
+   "conf": "med"
+  },
+  "0xe1f3": {
+   "name": "diag_mon_c_period",
+   "desc": "monitor-C mean upstream O2 switch period (E4DE/E4E0)>>1, 8 ms ticks/2",
+   "conf": "med"
+  },
+  "0xe1f4": {
+   "name": "diag_mon_c_period_limit",
+   "desc": "monitor-C period limit = curve cal 0x18EA over E2EE",
+   "conf": "med"
+  },
+  "0xe2ee": {
+   "name": "diag_mon_c_load_idx",
+   "desc": "monitor-C load index = 2*hi(E4B4) (sat)",
+   "conf": "med"
+  },
+  "0xe1e6": {
+   "name": "diag_mon_a_timer",
+   "desc": "monitor-A phase timer, preset cal 0x18C1/0x18C2, dec by 0x135C02 on FD2C.5",
+   "conf": "med"
+  },
+  "0xe025": {
+   "name": "lam_adapt_cond_timer0",
+   "desc": "fuel-system test-1 persistence timer (preset cal 0x18C4); 0 => fault id 0x24",
+   "conf": "med"
+  },
+  "0xe026": {
+   "name": "lam_adapt_cond_timer1",
+   "desc": "fuel-system test-2 persistence timer (preset cal 0x18C5); 0 => fault",
+   "conf": "med"
+  },
+  "0xe027": {
+   "name": "lam_adapt_cond_timer2",
+   "desc": "fuel-system test-3 persistence timer (preset cal 0x18C6); 0 => fault",
+   "conf": "med"
+  },
+  "0xe028": {
+   "name": "lam_adapt_eval_timer",
+   "desc": "fuel-system evaluation time (preset cal 0x18C4); 0 => evaluation finished (FD3C.1)",
+   "conf": "med"
+  },
+  "0xe072": {
+   "name": "diag_mon_c_opt0",
+   "desc": "monitor-C delay timer before rear-offset capture (preset cal 0x18CF/0x18D0 by FD70.3)",
+   "conf": "med"
+  },
+  "0xe073": {
+   "name": "diag_mon_c_opt1",
+   "desc": "monitor-C start delay timer (preset cal 0x18D1/0x18D2 by FD70.3)",
+   "conf": "med"
+  },
+  "0xe1f7": {
+   "name": "diag_mon_c_activation_count",
+   "desc": "monitor-C activation count (sat-inc), vs cal 0x18D7",
+   "conf": "med"
+  },
+  "0xe1f8": {
+   "name": "diag_mon_c_latch",
+   "desc": "monitor-C latched diag_model_load E1B8 at measurement start",
+   "conf": "med"
+  },
+  "0xe1fc": {
+   "name": "diag_mon_d_idx_hi",
+   "desc": "misfire RPM index: hi byte of (E46A-600)*16",
+   "conf": "med"
+  },
+  "0xe1fd": {
+   "name": "diag_mon_d_idx_q8",
+   "desc": "misfire RPM index: lib_div_u16_q8(E46A, 0x2000)",
+   "conf": "med"
+  },
+  "0xe200": {
+   "name": "diag_mon_d_enable_flag",
+   "desc": "misfire monitor start delay (preset cal 0x191A)",
+   "conf": "med"
+  },
+  "0xe504": {
+   "name": "diag_mon_d_threshold",
+   "desc": "misfire threshold from 2D map cal 0x2F4E / 0x3108",
+   "conf": "med"
+  },
+  "0xe508": {
+   "name": "diag_mon_e_counter",
+   "desc": "monitor-E count of O2-lean passes, compared to cal 0x32C2",
+   "conf": "med"
+  },
+  "0xe03c": {
+   "name": "diag_mon_e_flag0",
+   "desc": "monitor-E phase timer (preset cal 0x1A61)",
+   "conf": "med"
+  },
+  "0xe03d": {
+   "name": "diag_mon_e_flag1",
+   "desc": "monitor-E count-window timer (preset cal 0x1A62)",
+   "conf": "med"
+  },
+  "0xe1ea": {
+   "name": "diag_mon_a_state",
+   "desc": "monitor-A state (0/0x10/0x20/0x30/0x40/0x50)",
+   "conf": "high"
+  },
+  "0xfd70": {
+   "name": "diag_monitor_enable_flags",
+   "desc": "E3: bits 0/1/4/5/6/7 = per-monitor enable (fuel system/misfire/mon A/catalyst/mon E/O2 sensor) copied from cal 0x140 by 0x1330E6; bit 3 = alternate-threshold select (set 0x1330E6, cleared 0x1330E2). Ported name diag_flags_fd74 kept the E2 word",
+   "conf": "high"
+  },
+  "0xe70f": {
+   "name": "diag_catmon_result",
+   "desc": "catalyst monitor stored result byte (copy of E1AA at state 0x40->0x50, 0x1337B4); E2 0xE68B; cleared by 0x133784",
+   "conf": "high"
+  },
+  "0xe688": {
+   "name": "diag_catmon_result_integ",
+   "desc": "catalyst monitor stored integrator (E4A8) result, NVM-backed; cleared by 0x133784",
+   "conf": "med"
+  },
+  "0xe68a": {
+   "name": "diag_catmon_result_b",
+   "desc": "catalyst monitor stored result word (E1AF), NVM-backed; cleared by 0x133784",
+   "conf": "med"
+  },
+  "0xe424": {
+   "name": "lam_rear_trim",
+   "desc": "downstream O2 total trim (PI output of 0x131052), added in lam_on_switch 0x13094C; active in E3 (cal 0x132 bit 3)",
+   "conf": "med"
+  },
+  "0xe426": {
+   "name": "lam_rear_offset",
+   "desc": "learned downstream-trim offset (0x131272)",
+   "conf": "med"
+  },
+  "0xe428": {
+   "name": "lam_rear_delay",
+   "desc": "downstream-trim startup delay counter (load 0x1313D4 from curve cal 0x2DCA, dec 0x131366)",
+   "conf": "med"
+  },
+  "0xe42a": {
+   "name": "lam_rear_prop",
+   "desc": "downstream trim proportional term (0x131052)",
+   "conf": "med"
+  },
+  "0xe42c": {
+   "name": "lam_rear_integ",
+   "desc": "downstream trim integral accumulator (0x131052/0x131272)",
+   "conf": "med"
+  },
+  "0xe187": {
+   "name": "lam_rear_target",
+   "desc": "downstream O2 target byte (map cal 0x154C or cal 0x15A7)",
+   "conf": "med"
+  },
+  "0xe070": {
+   "name": "lam_rear_init_flag",
+   "desc": "downstream-trim learn init value/flag (cal 0x15A6), 0x131272",
+   "conf": "low"
+  }
+ },
+ "cal": {
+  "0x18b6": {
+   "name": "obd_readiness_force_step",
+   "desc": "E3 new: per-cycle step added to 0xE741 (=0, feature inert)",
+   "conf": "high"
+  },
+  "0x18c1": {
+   "name": "diag_mon_a_timer_init",
+   "desc": "monitor-A phase-1 time (E1E6)",
+   "conf": "med"
+  },
+  "0x18c2": {
+   "name": "diag_mon_a_timer2_init",
+   "desc": "monitor-A phase-2 time (E1E6)",
+   "conf": "med"
+  },
+  "0x18c0": {
+   "name": "diag_mon_a_altmode_mult",
+   "desc": "value for ign_altmode_load_mult E1E5 when cal 0x138 bits 3 and 4 set",
+   "conf": "med"
+  },
+  "0x2ed2": {
+   "name": "diag_mon_a_lam_dev_max",
+   "desc": "monitor-A abort limit |lam_factor_mean - lam_factor_switch_mean| (word)",
+   "conf": "med"
+  },
+  "0x2ed4": {
+   "name": "diag_mon_a_shift_max_pos",
+   "desc": "monitor-A curve: max (phase1 - phase2) mean lambda vs air charge",
+   "conf": "med"
+  },
+  "0x2ef6": {
+   "name": "diag_mon_a_shift_max_neg",
+   "desc": "monitor-A curve: max (phase2 - phase1) mean lambda vs air charge",
+   "conf": "med"
+  },
+  "0x18c4": {
+   "name": "lam_adapt_timer_init",
+   "desc": "fuel-system persistence/evaluation timer preset (30)",
+   "conf": "med"
+  },
+  "0x2f18": {
+   "name": "lam_adapt_mean_lo",
+   "desc": "fuel-system mean lambda window low (0x5DC0); also Mode06 TID 0x84 min",
+   "conf": "high"
+  },
+  "0x2f1a": {
+   "name": "lam_adapt_mean_hi",
+   "desc": "fuel-system mean lambda window high (0x9C40); also Mode06 TID 0x84 max",
+   "conf": "high"
+  },
+  "0x2f44": {
+   "name": "diag_misfire_win_a_len",
+   "desc": "misfire short window length (E4E4/E4E6)",
+   "conf": "low"
+  },
+  "0x2f46": {
+   "name": "diag_misfire_win_a_thr",
+   "desc": "misfire short window count threshold (E4E8) -> id 0x23",
+   "conf": "low"
+  },
+  "0x2f48": {
+   "name": "diag_misfire_win_b_len",
+   "desc": "misfire long window length (E4EA)",
+   "conf": "low"
+  },
+  "0x2f4a": {
+   "name": "diag_misfire_win_b_thr",
+   "desc": "misfire long window count threshold (E4EC) -> id 0x22",
+   "conf": "low"
+  },
+  "0x1a23": {
+   "name": "diag_misfire_win_b_repeat",
+   "desc": "consecutive long windows over threshold before id 0x22 fault",
+   "conf": "med"
+  },
+  "0x2f4c": {
+   "name": "diag_mon_d_rpm_delta_max",
+   "desc": "misfire: max |crank_rpm E468 - E46C| before FD3E.9 transient flag",
+   "conf": "med"
+  },
+  "0x191a": {
+   "name": "diag_mon_d_start_delay",
+   "desc": "misfire monitor start delay preset (E200)",
+   "conf": "med"
+  },
+  "0x0140": {
+   "name": "diag_monitor_enable_mask",
+   "desc": "E3: OBD monitor enable mask copied to FD70 by 0x1330E6 (bit7 O2 sensor mon C, bit5 catalyst, bit1 misfire, bit0 fuel system, bit4 mon A, bit6 mon E); E3 = 0xA2, E2 (cal 0x343) = 0x00",
+   "conf": "high"
+  },
+  "0x0132": {
+   "name": "fuel_options",
+   "desc": "fuel option bits; bit 3 = downstream O2 trim enable (0x13137C/0x131272), bit 4 used by 0x130812; E3 = 0x88 (trim on), E2 cal 0x335 = 0x80",
+   "conf": "high"
+  },
+  "0x013b": {
+   "name": "cfg_opt_013b",
+   "desc": "option byte (E2 0x33E): bit 0 = alternate ignition map switch, bit 1 = downstream O2 heater enable (0x13198A at 0x131B8E); E3 = 0xC6, E2 = 0x84. Ported name ign_altmode_enable covered bit 0 only",
+   "conf": "high"
+  },
+  "0x15b0": {
+   "name": "lam_o2_down_hi_thr",
+   "desc": "downstream O2 high-voltage fault threshold (0x13143A, FD2C.14); E3 0xF6, E2 0xFF (disabled)",
+   "conf": "high"
+  },
+  "0x15b2": {
+   "name": "lam_o2_down_lo_thr",
+   "desc": "downstream O2 low-voltage fault threshold while trim active (0x13143A, FD2C.15); E3 0x02, E2 0x00 (disabled)",
+   "conf": "high"
+  },
+  "0x15b3": {
+   "name": "lam_o2_down_overrun_thr",
+   "desc": "downstream O2 must fall below this in overrun after integral > cal 0x2DE2, else FD2E.0 (0x13143A); E3 0x25, E2 0xFF (disabled); 0x15B4 = FD70.3 variant",
+   "conf": "med"
+  },
+  "0x15b6": {
+   "name": "lam_o2_down_overrun_gain",
+   "desc": "overrun airflow integral gain for the downstream lean-response check (0x13143A); E3 1, E2 0",
+   "conf": "med"
+  }
+ }
+}

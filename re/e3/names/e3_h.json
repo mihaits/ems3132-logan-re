@@ -1,0 +1,88 @@
+{
+ "functions": {
+  "0x1381ec": {
+   "name": "pwr_relay_mode_init",
+   "desc": "[high/e3_h] module init: 0xE059=0, out_main_relay_hold(1); moved from E2 0x12FEF4 (port mislabelled it restart_coolant_capture_deferred)",
+   "conf": "high"
+  },
+  "0x1381f8": {
+   "name": "out_main_relay_hold",
+   "desc": "[high/e3_h] wrapper to P6.6 main-relay-hold driver 0x11FFD8; moved from E2 0x12FF00 (port mislabelled it restart_counter_init)",
+   "conf": "high"
+  },
+  "0x138206": {
+   "name": "pwr_relay_mode_set",
+   "desc": "[high/e3_h] stores param into pwr_afterrun_timer 0xE059; moved from E2 0x12FF0E (port mislabelled it restart_mode_select)",
+   "conf": "high"
+  },
+  "0x13826a": {
+   "name": "restart_coolant_capture_deferred",
+   "desc": "[high/e3_h] if FD42.8: E768=sens_coolant, clear FD42.8 (E2 0x13778C; port mislabelled it crank_phase_state_reset)",
+   "conf": "high"
+  },
+  "0x13827a": {
+   "name": "restart_counter_init",
+   "desc": "[med/e3_h] clear FD42.9; once per power cycle diag_event_counter_bump(0) and set FD42.7 (E2 0x13779C)",
+   "conf": "med"
+  },
+  "0x13828a": {
+   "name": "restart_mode_select",
+   "desc": "[high/e3_h] FD42.6 clear -> FDD4.14 else FD42.9 (E2 0x1377AC)",
+   "conf": "high"
+  },
+  "0x1395e2": {
+   "name": "os_job_dummy",
+   "desc": "[high/e3_h] empty RET for background jobs 9-15 (job table 0x110772); E2 0x138AAC (port named os_stub_ret_b)",
+   "conf": "high"
+  },
+  "0x1395e4": {
+   "name": "sens_temp_reset_pair",
+   "desc": "[high/e3_h] calls sens_iat_process then sens_coolant_process (E2 0x138AAE)",
+   "conf": "high"
+  }
+ },
+ "ram": {
+  "0xbfee": {
+   "name": "daq_raster_rr_idx",
+   "desc": "[low/e3_h] round-robin index 0..3 for FD56.2-gated measurement capture in os_task9_4ms (new in E3; outside normal RAM, probably emulator RAM)",
+   "conf": "low"
+  },
+  "0xe225": {
+   "name": "pwr_cycle_counter",
+   "desc": "[med/e3_h] counter bumped once per power cycle by restart_counter_init via diag_event_counter_bump(0), decremented by restart_fuel_manage_slow (E2 0xE1F7)",
+   "conf": "med"
+  }
+ },
+ "cal": {
+  "0x1a83": {
+   "name": "ign_cyl_trim_ol",
+   "desc": "[high/e3_h] after-start per-cylinder spark trim, idle closed-loop inactive (FD26.7=0), bytes 0x1A83/0x1A87/0x1A89/0x1A85 for cyl idx 0..3; interleaved with ign_cyl_trim (0x1A84..) set for FD26.7=1; all 0 (new layout in E3)",
+   "conf": "high"
+  },
+  "0x1d28": {
+   "name": "inj_cyl_trim_cl",
+   "desc": "[high/e3_h] class-0x40 start per-cylinder fuel trim set for idle closed-loop active (FD26.7=1): 0x1D28/0x1D2A/0x1D2C/0x1D2E; inj_cyl_trim 0x1D27/29/2B/2D is the FD26.7=0 set; all 0x80 (x1.0)",
+   "conf": "high"
+  },
+  "0x1bed": {
+   "name": "fuel_start_class_exit_en",
+   "desc": "[med/e3_h] fuel_start_classify: if nonzero and FD6E.10 set -> start class 0x60 (new in E3, value 0)",
+   "conf": "med"
+  },
+  "0x337a": {
+   "name": "fuel_start_cl_time_offs",
+   "desc": "[med/e3_h] word subtracted from start curve 0x3314 for the idle-closed-loop time gate of the FD40.12 arm (new in E3)",
+   "conf": "med"
+  },
+  "0x1c25": {
+   "name": "aux_mode_map_hyst_on",
+   "desc": "[high/e3_h] aux_mode_state_machine: FD42.13 set when sens_map > this; cleared below this minus cal 0x1C26 (E2 0x1CE1/0x1CE2)",
+   "conf": "high"
+  },
+  "0x13d": {
+   "name": "sens_opt_byte_13d",
+   "desc": "[high/e3_h] option byte (E2 cal 0x340): bit1 selects IAT descriptor 0x112320, bit7 enables battery-scaled prime pulse; E3 value 0x02",
+   "conf": "high"
+  }
+ }
+}

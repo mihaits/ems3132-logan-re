@@ -1,0 +1,5 @@
+section	e2_addr	name	reason
+ram	0xe6bb	diag_m06_result_lo	no match
+ram	0xe6bc	diag_m06_result_hi	no match
+cal	0x02e2	diag_m02_pid00_support	no match
+cal	0x02e6	diag_m06_pid00_support	no match

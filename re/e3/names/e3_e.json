@@ -1,0 +1,20 @@
+{
+  "functions": {
+    "0x128a62": {"name": "pump_handler_powerdown", "desc": "init-list hook: clear pump-prime flag FD18.A, pump_off 0x128B46, pump_relay_output 0x11FF4C (= E2 0x128E5A, reported new by the port)", "conf": "high"},
+    "0x128a6e": {"name": "pump_handler_powerdown2", "desc": "key-off hook: if FD18.A clear it and stop pump, else stop pump unless immo_status_word.15; push pump output (= E2 0x128E66, reported new by the port)", "conf": "high"},
+    "0x1286f0": {"name": "crank_output_enable_seq_done", "desc": "tail of crank_output_enable_seq 0x128654: state E37A = 0, rets (split off by Ghidra)", "conf": "high"}
+  },
+  "ram": {
+    "0xe0c5": {"name": "crank_phase_test_flags_a", "desc": "phase-test byte flags (E2 FD18.3-.A): .7 conditions met, .6 part-load steady, .5 general enable, .4 window running, .3-.0 snapshot of FD6E.D/FD68.F/FD6E.A/FD6C.D", "conf": "high"},
+    "0xe0c6": {"name": "crank_phase_test_flags_b", "desc": "phase-test byte flags (E2 FD18.B-.F, FD1A.0/.1): .7 snapshot FD6C.C, .6 snapshot closed loop, .5 snapshot part-load mode, .4 stall/resync event, .3 part-load test mode, .2 idle test mode, .0 result split flag", "conf": "high"},
+    "0xe0d0": {"name": "lam_purge_flags", "desc": "purge byte flags (E2 FD1A.E/.F, FD1C.0-.4): .7 not FD48.1 and not FD26.A, .6 part-load purge mode, .5 no-learning purge mode, .4 idle purge mode, .3 learning done, .2 fixed (no-correction) mode, .1 engine running (PWM frequency)", "conf": "high"}
+  },
+  "cal": {
+    "0x7d4": {"name": "crank_accel_a_gear_mask", "desc": "per-gear enable bitmask of channel-A scaled acceleration 0x127492 (0x3C = gears 2-5); E2 0x9D7 (E2 doc misread as 0x1D7)", "conf": "high"},
+    "0x7d5": {"name": "crank_accel_a_scale", "desc": "scale of crank_t180^2*(MAP+28) term in 0x127492 (122)", "conf": "med"},
+    "0x7d6": {"name": "crank_accel_ab_learn_gain", "desc": "slow-tracking gain of adaptives E7C4/E7C6 after first learn (16)", "conf": "med"},
+    "0x7d7": {"name": "crank_accel_c_learn_gain", "desc": "learn gain of adaptive E7C8 in 0x12786C (16)", "conf": "med"},
+    "0x7d8": {"name": "crank_accel_b_scale", "desc": "scale of crank_t180^2*(MAP+28) term in 0x12806E (116)", "conf": "med"},
+    "0x7d9": {"name": "crank_accel_de_learn_gain", "desc": "learn gain of adaptives E7CA/E7CC in 0x12806E (16)", "conf": "med"}
+  }
+}

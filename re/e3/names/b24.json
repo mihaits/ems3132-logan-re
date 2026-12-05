@@ -1,0 +1,848 @@
+{
+ "functions": {
+  "0x12c03e": {
+   "name": "os_overrun_dashpot_eval",
+   "desc": "[med/os] 16ms: maintains FD28 overrun/dashpot-enable flags from RPM/MAP/coolant and MAP prediction",
+   "conf": "med",
+   "e2": "0x12c434",
+   "port": "hash_L2"
+  },
+  "0x12c0e6": {
+   "name": "ign_retard_evt_reset",
+   "desc": "[high/ignition] resets event-retard outputs E114/E115 and FD2A bit0",
+   "conf": "high",
+   "e2": "0x12c4dc",
+   "port": "hash_L2"
+  },
+  "0x12c3ca": {
+   "name": "os_worker_list_a",
+   "desc": "[high/os] fixed-order dispatcher calling ~56 subsystem workers",
+   "conf": "high",
+   "e2": "0x12c7c0",
+   "port": "hash_L0"
+  },
+  "0x12c4ac": {
+   "name": "os_worker_list_b",
+   "desc": "[high/os] second worker dispatcher (~26 functions incl dtc_monitor)",
+   "conf": "high",
+   "e2": "0x12c8a2",
+   "port": "hash_L0"
+  },
+  "0x12c5d8": {
+   "name": "os_wrap_128eac",
+   "desc": "[high/os] thin wrapper calling FUN_128EAC",
+   "conf": "high",
+   "e2": "0x12c9c6",
+   "port": "neighbour"
+  },
+  "0x12c5de": {
+   "name": "os_wrap_128ada_1377ac",
+   "desc": "[high/os] wrapper calling FUN_128ADA then FUN_1377AC",
+   "conf": "high",
+   "e2": "0x12c9cc",
+   "port": "neighbour"
+  },
+  "0x12c69a": {
+   "name": "os_wrap_128ed2",
+   "desc": "[high/os] thin wrapper forwarding arg to FUN_128ED2",
+   "conf": "high",
+   "e2": "0x12ca84",
+   "port": "hash_L0"
+  },
+  "0x12c6a6": {
+   "name": "os_dispatch_group_a",
+   "desc": "[high/os] dispatcher calling 6 handlers (event/mode id)",
+   "conf": "high",
+   "e2": "0x12ca90",
+   "port": "hash_L0"
+  },
+  "0x12c6ca": {
+   "name": "os_dispatch_group_b",
+   "desc": "[high/os] dispatcher calling 11 handlers, ends dtc_build_active_list",
+   "conf": "high",
+   "e2": "0x12cab4",
+   "port": "hash_L0"
+  },
+  "0x12c712": {
+   "name": "os_wrap_12204a",
+   "desc": "[high/os] thin wrapper calling FUN_12204A",
+   "conf": "high",
+   "e2": "0x12cafc",
+   "port": "callseq"
+  },
+  "0x12c71c": {
+   "name": "idle_worker_a",
+   "desc": "[med/sensors_idle_ac] idle worker: reset-common, E118 from cal 0x913B, phase set(3)",
+   "conf": "med",
+   "e2": "0x12cb02",
+   "port": "hash_L2"
+  },
+  "0x12c742": {
+   "name": "idle_worker_b",
+   "desc": "[med/sensors_idle_ac] idle worker: phase set(2), FD2A bit6",
+   "conf": "med",
+   "e2": "0x12cb28",
+   "port": "hash_L2"
+  },
+  "0x12c74c": {
+   "name": "idle_init",
+   "desc": "[med/sensors_idle_ac] idle-air init: clears flags, E38E=3, NV restore, one actuator cmd",
+   "conf": "med",
+   "e2": "0x12cb32",
+   "port": "hash_L2"
+  },
+  "0x12c772": {
+   "name": "idle_step_cnt_reset",
+   "desc": "[high/sensors_idle_ac] event hook: clears stepper counters E682/E683/E684 (id 0/5)",
+   "conf": "high",
+   "e2": "0x12cb58",
+   "port": "hash_L1"
+  },
+  "0x12c798": {
+   "name": "idle_step_state_machine",
+   "desc": "[med/sensors_idle_ac] stepper startup/homing/run state machine (E38E states 0..4)",
+   "conf": "med",
+   "e2": "0x12cb7e",
+   "port": "hash_L2"
+  },
+  "0x12ccc4": {
+   "name": "idle_diag_set_50",
+   "desc": "[high/sensors_idle_ac] sets stepper diag E2AC=0x50, FD2A bit9",
+   "conf": "high",
+   "e2": "0x12d0aa",
+   "port": "hash_L2"
+  },
+  "0x12ccd0": {
+   "name": "idle_diag_set_20",
+   "desc": "[high/sensors_idle_ac] diag E2AC=0x20, clears step counters, flags",
+   "conf": "high",
+   "e2": "0x12d0b6",
+   "port": "callseq"
+  },
+  "0x12ccea": {
+   "name": "idle_diag_set_60",
+   "desc": "[high/sensors_idle_ac] diag E2AC=0x60, clears step counters, flags",
+   "conf": "high",
+   "e2": "0x12d0d0",
+   "port": "neighbour"
+  },
+  "0x12cd04": {
+   "name": "idle_diag_set_70",
+   "desc": "[high/sensors_idle_ac] sets stepper diag E2AC=0x70",
+   "conf": "high",
+   "e2": "0x12d0ea",
+   "port": "hash_L1"
+  },
+  "0x12cd0e": {
+   "name": "idle_step_reset_common",
+   "desc": "[high/sensors_idle_ac] clears FD2A bit1, loads E119 step delay from cal 0x9139",
+   "conf": "high",
+   "e2": "0x12d0f4",
+   "port": "hash_L2"
+  },
+  "0x12cd1a": {
+   "name": "idle_wrap_12de1c_a",
+   "desc": "[high/sensors_idle_ac] thin wrapper calling FUN_12DE1C",
+   "conf": "high",
+   "e2": "0x12d100",
+   "port": "callseq"
+  },
+  "0x12cd20": {
+   "name": "idle_wrap_12de1c_b",
+   "desc": "[high/sensors_idle_ac] thin wrapper calling FUN_12DE1C",
+   "conf": "high",
+   "e2": "0x12d106",
+   "port": "callseq"
+  },
+  "0x12cd26": {
+   "name": "idle_init_12de1c",
+   "desc": "[high/sensors_idle_ac] init: clears E398 and FD2C bits2/3, calls FUN_12DE1C",
+   "conf": "high",
+   "e2": "0x12d10c",
+   "port": "hash_L2"
+  },
+  "0x12cd34": {
+   "name": "idle_reset_12de1c",
+   "desc": "[high/sensors_idle_ac] thin reset wrapper calling FUN_12DE1C",
+   "conf": "high",
+   "e2": "0x12d11a",
+   "port": "neighbour"
+  },
+  "0x12cd3a": {
+   "name": "idle_adapt_nv_save",
+   "desc": "[med/sensors_idle_ac] writes learned idle-air adapt E7CE to EEPROM on event",
+   "conf": "med",
+   "e2": "0x12d120",
+   "port": "hash_L1"
+  },
+  "0x12cd7a": {
+   "name": "idle_air_closed_loop",
+   "desc": "[med/sensors_idle_ac] closed-loop idle-air integrator E390 (RPM error, gains 0x91D9/0x91DA)",
+   "conf": "med",
+   "e2": "0x12d160",
+   "port": "hash_L2"
+  },
+  "0x12d3bc": {
+   "name": "idle_air_dashpot",
+   "desc": "[med/sensors_idle_ac] dashpot/rpm-error air term E394 (cal 0x9213-0x9217, clamp 0xA7AC/AE)",
+   "conf": "med",
+   "e2": "0x12d7a2",
+   "port": "hash_L1"
+  },
+  "0x12d494": {
+   "name": "idle_air_start",
+   "desc": "[med/sensors_idle_ac] start/warm-up idle-air term E396 from rpm error and coolant",
+   "conf": "med",
+   "e2": "0x12d87a",
+   "port": "hash_L2"
+  },
+  "0x12d526": {
+   "name": "idle_air_offidle",
+   "desc": "[med/sensors_idle_ac] off-idle/anti-stall transient air E398 (32ms task)",
+   "conf": "med",
+   "e2": "0x12d90c",
+   "port": "hash_L2"
+  },
+  "0x12d726": {
+   "name": "idle_air_ac_ramp",
+   "desc": "[med/sensors_idle_ac] A/C-compressor idle setpoint/pre-load ramp E39A/E3A2",
+   "conf": "med",
+   "e2": "0x12db0c",
+   "port": "hash_L2"
+  },
+  "0x12d9a8": {
+   "name": "idle_air_stall_reset",
+   "desc": "[med/sensors_idle_ac] re-seeds E390/E39A from coolant tables + baro term",
+   "conf": "med",
+   "e2": "0x12dd8e",
+   "port": "hash_L1"
+  },
+  "0x12d9f8": {
+   "name": "idle_air_start_clear",
+   "desc": "[high/sensors_idle_ac] clears start-air term E396=0",
+   "conf": "high",
+   "e2": "0x12ddde",
+   "port": "neighbour"
+  },
+  "0x12d9fe": {
+   "name": "idle_ac_flag_clear",
+   "desc": "[high/sensors_idle_ac] clears A/C latch E051 when FD10 bit5 set",
+   "conf": "high",
+   "e2": "0x12dde4",
+   "port": "hash_L0"
+  },
+  "0x12da08": {
+   "name": "idle_in_band_query",
+   "desc": "[high/sensors_idle_ac] returns 1 if idle active and rpm within deadband",
+   "conf": "high",
+   "e2": "0x12ddee",
+   "port": "hash_L2"
+  }
+ },
+ "ram": {
+  "0xe3bc": {
+   "name": "idle_step_cmd",
+   "desc": "[med/sensors_idle_ac] stepper actuator output command (position/duty), E38C",
+   "conf": "med",
+   "e2": "0xe38c",
+   "port": "operand"
+  },
+  "0xe3be": {
+   "name": "idle_step_state",
+   "desc": "[med/sensors_idle_ac] IAC stepper state machine state (0..4)",
+   "conf": "med",
+   "e2": "0xe38e",
+   "port": "operand"
+  },
+  "0xe3c0": {
+   "name": "idle_air_integrator",
+   "desc": "[med/sensors_idle_ac] closed-loop idle-air integrator term",
+   "conf": "med",
+   "e2": "0xe390",
+   "port": "operand"
+  },
+  "0xe3c4": {
+   "name": "idle_air_dashpot",
+   "desc": "[med/sensors_idle_ac] dashpot/rpm-error proportional air term",
+   "conf": "med",
+   "e2": "0xe394",
+   "port": "operand"
+  },
+  "0xe3c6": {
+   "name": "idle_air_start",
+   "desc": "[med/sensors_idle_ac] start/warm-up idle-air term",
+   "conf": "med",
+   "e2": "0xe396",
+   "port": "operand"
+  },
+  "0xe3c8": {
+   "name": "idle_air_offidle",
+   "desc": "[med/sensors_idle_ac] off-idle/anti-stall transient air term",
+   "conf": "med",
+   "e2": "0xe398",
+   "port": "operand"
+  },
+  "0xe3ca": {
+   "name": "idle_air_setpoint",
+   "desc": "[med/sensors_idle_ac] closed-loop idle-air setpoint/reference",
+   "conf": "med",
+   "e2": "0xe39a",
+   "port": "operand"
+  },
+  "0xe3cc": {
+   "name": "idle_air_offidle_tgt",
+   "desc": "[med/sensors_idle_ac] off-idle transient air target (ramp destination)",
+   "conf": "med",
+   "e2": "0xe39c",
+   "port": "operand"
+  },
+  "0xe3ce": {
+   "name": "idle_air_integ_hold",
+   "desc": "[low/sensors_idle_ac] integrator hold/limit value for E390",
+   "conf": "low",
+   "e2": "0xe39e",
+   "port": "operand"
+  },
+  "0xe3d2": {
+   "name": "idle_air_ac_ref",
+   "desc": "[med/sensors_idle_ac] A/C-compressor idle-air reference (baro-table ramped)",
+   "conf": "med",
+   "e2": "0xe3a2",
+   "port": "operand"
+  },
+  "0xe2dc": {
+   "name": "idle_step_diag",
+   "desc": "[med/sensors_idle_ac] stepper diagnostic/status code (0x20..0x70, immo codes 0x30-0x42)",
+   "conf": "med",
+   "e2": "0xe2ac",
+   "port": "operand"
+  },
+  "0xe2dd": {
+   "name": "idle_rpm_hi_idx",
+   "desc": "[low/sensors_idle_ac] (E169*3-0x5A) clamped, used as table index in feed-forward",
+   "conf": "low",
+   "e2": "0xe2ad",
+   "port": "operand"
+  },
+  "0xe2de": {
+   "name": "idle_offidle_idx",
+   "desc": "[low/sensors_idle_ac] off-idle table index (from FUN_12DE3E)",
+   "conf": "low",
+   "e2": "0xe2ae",
+   "port": "operand"
+  },
+  "0xe2df": {
+   "name": "idle_rpm_err_idx",
+   "desc": "[low/sensors_idle_ac] rpm-error index for start-air tables ((E169-target)*2)",
+   "conf": "low",
+   "e2": "0xe2af",
+   "port": "operand"
+  },
+  "0xe131": {
+   "name": "idle_step_home_cnt",
+   "desc": "[med/sensors_idle_ac] stepper home/calibration step down-counter (reload cal 0x913B)",
+   "conf": "med",
+   "e2": "0xe118",
+   "port": "operand"
+  },
+  "0xe132": {
+   "name": "idle_step_delay",
+   "desc": "[med/sensors_idle_ac] stepper step-delay counter (reload cal 0x9139)",
+   "conf": "med",
+   "e2": "0xe119",
+   "port": "operand"
+  },
+  "0xe133": {
+   "name": "idle_step_timer",
+   "desc": "[low/sensors_idle_ac] stepper 16ms timer (reload 0x3E)",
+   "conf": "low",
+   "e2": "0xe11a",
+   "port": "operand"
+  },
+  "0xe135": {
+   "name": "idle_offidle_ramp_cnt",
+   "desc": "[low/sensors_idle_ac] off-idle air ramp step counter",
+   "conf": "low",
+   "e2": "0xe11c",
+   "port": "operand"
+  },
+  "0xe137": {
+   "name": "idle_ac_air_cnt",
+   "desc": "[low/sensors_idle_ac] A/C-compressor air ramp counter",
+   "conf": "low",
+   "e2": "0xe11e",
+   "port": "operand"
+  },
+  "0xe138": {
+   "name": "idle_ac_air_cnt2",
+   "desc": "[low/sensors_idle_ac] A/C-compressor air ramp sub-counter",
+   "conf": "low",
+   "e2": "0xe11f",
+   "port": "operand"
+  },
+  "0xe139": {
+   "name": "idle_ac_air_add",
+   "desc": "[low/sensors_idle_ac] A/C-compressor air add (ramped)",
+   "conf": "low",
+   "e2": "0xe120",
+   "port": "operand"
+  },
+  "0xe6f6": {
+   "name": "idle_step_total",
+   "desc": "[med/sensors_idle_ac] total commanded stepper step count",
+   "conf": "med",
+   "e2": "0xe682",
+   "port": "operand"
+  },
+  "0xe6f7": {
+   "name": "idle_step_cnt_a",
+   "desc": "[med/sensors_idle_ac] stepper step counter, direction/bank A",
+   "conf": "med",
+   "e2": "0xe683",
+   "port": "operand"
+  },
+  "0xe6f8": {
+   "name": "idle_step_cnt_b",
+   "desc": "[med/sensors_idle_ac] stepper step counter, direction/bank B",
+   "conf": "med",
+   "e2": "0xe684",
+   "port": "operand"
+  },
+  "0xe468": {
+   "name": "eng_rpm_filt",
+   "desc": "[med/crank] filtered engine speed (16-bit), compared to idle target",
+   "conf": "med",
+   "e2": "0xe438",
+   "port": "operand"
+  },
+  "0xe023": {
+   "name": "idle_step_var23",
+   "desc": "[low/sensors_idle_ac] idle state byte (init from cal 0x9140)",
+   "conf": "low",
+   "e2": "0xe023",
+   "port": "operand"
+  },
+  "0xe022": {
+   "name": "idle_step_var22",
+   "desc": "[low/sensors_idle_ac] idle state byte (init from cal 0x913C)",
+   "conf": "low",
+   "e2": "0xe022",
+   "port": "operand"
+  }
+ },
+ "cal": {
+  "0x0f36": {
+   "name": "idle_step_delay_reload",
+   "desc": "[med/sensors_idle_ac] stepper step-delay counter reload (E119)",
+   "conf": "med",
+   "e2": "0x9139",
+   "port": "operand"
+  },
+  "0x0f37": {
+   "name": "idle_coolant_thr",
+   "desc": "[low/sensors_idle_ac] coolant threshold in stepper enable logic",
+   "conf": "low",
+   "e2": "0x913a",
+   "port": "operand"
+  },
+  "0x0f38": {
+   "name": "idle_step_home_steps",
+   "desc": "[med/sensors_idle_ac] stepper home/calibration step count (E118)",
+   "conf": "med",
+   "e2": "0x913b",
+   "port": "operand"
+  },
+  "0x0f39": {
+   "name": "idle_var22_init",
+   "desc": "[low/sensors_idle_ac] E022 init value",
+   "conf": "low",
+   "e2": "0x913c",
+   "port": "operand"
+  },
+  "0x0f3a": {
+   "name": "idle_step_home_margin",
+   "desc": "[low/sensors_idle_ac] step-count margin vs E118 (state 1)",
+   "conf": "low",
+   "e2": "0x913d",
+   "port": "operand"
+  },
+  "0x0f3b": {
+   "name": "idle_step_pos_lo",
+   "desc": "[low/sensors_idle_ac] stepper position window low (vs E26B)",
+   "conf": "low",
+   "e2": "0x913e",
+   "port": "operand"
+  },
+  "0x0f3c": {
+   "name": "idle_step_pos_hi",
+   "desc": "[low/sensors_idle_ac] stepper position window high add (vs E26B)",
+   "conf": "low",
+   "e2": "0x913f",
+   "port": "operand"
+  },
+  "0x0f2f": {
+   "name": "idle_coolant_thr2",
+   "desc": "[low/sensors_idle_ac] coolant threshold (state machine)",
+   "conf": "low",
+   "e2": "0x9132",
+   "port": "operand"
+  },
+  "0x0f30": {
+   "name": "idle_step_cnt_thr",
+   "desc": "[low/sensors_idle_ac] step-counter threshold for FD2A bit2",
+   "conf": "low",
+   "e2": "0x9133",
+   "port": "operand"
+  },
+  "0x0f31": {
+   "name": "idle_step_init_cmd",
+   "desc": "[low/sensors_idle_ac] initial stepper command high byte (E38C)",
+   "conf": "low",
+   "e2": "0x9134",
+   "port": "operand"
+  },
+  "0x0f32": {
+   "name": "idle_vss_thr_lo",
+   "desc": "[low/sensors_idle_ac] vss low threshold (homing gate)",
+   "conf": "low",
+   "e2": "0x9135",
+   "port": "operand"
+  },
+  "0x0f33": {
+   "name": "idle_vss_ratio_thr",
+   "desc": "[low/sensors_idle_ac] vss ratio threshold (homing gate)",
+   "conf": "low",
+   "e2": "0x9136",
+   "port": "operand"
+  },
+  "0x0f34": {
+   "name": "idle_map_thr",
+   "desc": "[low/sensors_idle_ac] MAP threshold (homing gate)",
+   "conf": "low",
+   "e2": "0x9137",
+   "port": "operand"
+  },
+  "0x0f35": {
+   "name": "idle_step_cnt_target",
+   "desc": "[low/sensors_idle_ac] step-counter target (E683/E684 compare)",
+   "conf": "low",
+   "e2": "0x9138",
+   "port": "operand"
+  },
+  "0x0f3d": {
+   "name": "idle_var23_init",
+   "desc": "[low/sensors_idle_ac] E023 init value",
+   "conf": "low",
+   "e2": "0x9140",
+   "port": "operand"
+  },
+  "0x0f3e": {
+   "name": "idle_ff_tgt_gain",
+   "desc": "[med/sensors_idle_ac] feed-forward target-error gain (FD24.2 clear)",
+   "conf": "med",
+   "e2": "0x9141",
+   "port": "operand"
+  },
+  "0x0f3f": {
+   "name": "idle_ff_tgt_gain_alt",
+   "desc": "[med/sensors_idle_ac] feed-forward target-error gain (FD24.2 set)",
+   "conf": "med",
+   "e2": "0x9142",
+   "port": "operand"
+  },
+  "0x0f40": {
+   "name": "idle_ac_air_decay",
+   "desc": "[low/sensors_idle_ac] A/C air ramp decay step",
+   "conf": "low",
+   "e2": "0x9143",
+   "port": "operand"
+  },
+  "0x0f41": {
+   "name": "idle_ac_air_reload",
+   "desc": "[low/sensors_idle_ac] A/C air ramp counter reload",
+   "conf": "low",
+   "e2": "0x9144",
+   "port": "operand"
+  },
+  "0x0fd6": {
+   "name": "idle_cl_gain_up",
+   "desc": "[med/sensors_idle_ac] closed-loop integrator up gain (rpm below target)",
+   "conf": "med",
+   "e2": "0x91d9",
+   "port": "operand"
+  },
+  "0x0fd7": {
+   "name": "idle_cl_gain_dn",
+   "desc": "[med/sensors_idle_ac] closed-loop integrator down gain (rpm above target)",
+   "conf": "med",
+   "e2": "0x91da",
+   "port": "operand"
+  },
+  "0x0ff6": {
+   "name": "idle_ac_lerp_a",
+   "desc": "[low/sensors_idle_ac] A/C setpoint lerp rate",
+   "conf": "low",
+   "e2": "0x91f9",
+   "port": "operand"
+  },
+  "0x0ff7": {
+   "name": "idle_ac_lerp_b",
+   "desc": "[low/sensors_idle_ac] A/C setpoint lerp rate",
+   "conf": "low",
+   "e2": "0x91fa",
+   "port": "operand"
+  },
+  "0x0ff8": {
+   "name": "idle_ac_lerp_c",
+   "desc": "[low/sensors_idle_ac] A/C setpoint lerp rate",
+   "conf": "low",
+   "e2": "0x91fb",
+   "port": "operand"
+  },
+  "0x0ff9": {
+   "name": "idle_ac_lerp_d",
+   "desc": "[low/sensors_idle_ac] A/C setpoint lerp rate",
+   "conf": "low",
+   "e2": "0x91fc",
+   "port": "operand"
+  },
+  "0x0ffa": {
+   "name": "idle_setpoint_lerp",
+   "desc": "[low/sensors_idle_ac] setpoint lerp rate toward cal 0xA7A6",
+   "conf": "low",
+   "e2": "0x91fd",
+   "port": "operand"
+  },
+  "0x0ffb": {
+   "name": "idle_baro_add_gain",
+   "desc": "[med/sensors_idle_ac] baro (load_baro_inv) air-add gain in stall-reset",
+   "conf": "med",
+   "e2": "0x91fe",
+   "port": "operand"
+  },
+  "0x100e": {
+   "name": "idle_ac_latch_val",
+   "desc": "[low/sensors_idle_ac] value latched to E051 on A/C ramp",
+   "conf": "low",
+   "e2": "0x9211",
+   "port": "operand"
+  },
+  "0x100f": {
+   "name": "idle_ac_ref_rate",
+   "desc": "[med/sensors_idle_ac] A/C air-reference E3A2 ramp rate",
+   "conf": "med",
+   "e2": "0x9212",
+   "port": "operand"
+  },
+  "0x1010": {
+   "name": "idle_dashpot_dn_m0",
+   "desc": "[low/sensors_idle_ac] dashpot step, rpm-low, mode0",
+   "conf": "low",
+   "e2": "0x9213",
+   "port": "operand"
+  },
+  "0x1011": {
+   "name": "idle_dashpot_up_m0",
+   "desc": "[low/sensors_idle_ac] dashpot step, rpm-high, mode0",
+   "conf": "low",
+   "e2": "0x9214",
+   "port": "operand"
+  },
+  "0x1012": {
+   "name": "idle_dashpot_dn_m1",
+   "desc": "[low/sensors_idle_ac] dashpot step, rpm-low, mode1",
+   "conf": "low",
+   "e2": "0x9215",
+   "port": "operand"
+  },
+  "0x1013": {
+   "name": "idle_dashpot_up_m1",
+   "desc": "[low/sensors_idle_ac] dashpot step, rpm-high, mode1",
+   "conf": "low",
+   "e2": "0x9216",
+   "port": "operand"
+  },
+  "0x1014": {
+   "name": "idle_dashpot_rpm_thr",
+   "desc": "[med/sensors_idle_ac] rpm-error threshold to enable dashpot term",
+   "conf": "med",
+   "e2": "0x9217",
+   "port": "operand"
+  },
+  "0x1015": {
+   "name": "idle_adapt_coolant_thr",
+   "desc": "[med/sensors_idle_ac] coolant threshold to allow idle adaptation",
+   "conf": "med",
+   "e2": "0x9218",
+   "port": "operand"
+  },
+  "0x1016": {
+   "name": "idle_adapt_gain",
+   "desc": "[med/sensors_idle_ac] adaptation gain (FD24.2 clear)",
+   "conf": "med",
+   "e2": "0x9219",
+   "port": "operand"
+  },
+  "0x1017": {
+   "name": "idle_adapt_gain_alt",
+   "desc": "[med/sensors_idle_ac] adaptation gain (FD24.2 set)",
+   "conf": "med",
+   "e2": "0x921a",
+   "port": "operand"
+  },
+  "0x103d": {
+   "name": "idle_offidle_rpm_off1",
+   "desc": "[low/sensors_idle_ac] off-idle rpm offset above target (enable)",
+   "conf": "low",
+   "e2": "0x9240",
+   "port": "operand"
+  },
+  "0x103e": {
+   "name": "idle_offidle_rpm_off2",
+   "desc": "[low/sensors_idle_ac] off-idle rpm offset (decay gate)",
+   "conf": "low",
+   "e2": "0x9241",
+   "port": "operand"
+  },
+  "0x103f": {
+   "name": "idle_offidle_tps_thr",
+   "desc": "[low/sensors_idle_ac] off-idle TPS threshold",
+   "conf": "low",
+   "e2": "0x9242",
+   "port": "operand"
+  },
+  "0x1040": {
+   "name": "idle_offidle_vss_ratio_thr",
+   "desc": "[low/sensors_idle_ac] off-idle vss-ratio threshold",
+   "conf": "low",
+   "e2": "0x9243",
+   "port": "operand"
+  },
+  "0x1041": {
+   "name": "idle_offidle_vss_thr",
+   "desc": "[low/sensors_idle_ac] off-idle vss-speed threshold",
+   "conf": "low",
+   "e2": "0x9244",
+   "port": "operand"
+  },
+  "0x1042": {
+   "name": "idle_offidle_decay_init",
+   "desc": "[low/sensors_idle_ac] E11D decay counter init",
+   "conf": "low",
+   "e2": "0x9245",
+   "port": "operand"
+  },
+  "0x1043": {
+   "name": "idle_offidle_ramp_steps",
+   "desc": "[low/sensors_idle_ac] off-idle air ramp-up step count (E11C)",
+   "conf": "low",
+   "e2": "0x9246",
+   "port": "operand"
+  },
+  "0x1044": {
+   "name": "idle_offidle_ramp_div",
+   "desc": "[low/sensors_idle_ac] off-idle air ramp divisor",
+   "conf": "low",
+   "e2": "0x9247",
+   "port": "operand"
+  },
+  "0x2cb0": {
+   "name": "idle_step_cmd_base",
+   "desc": "[med/sensors_idle_ac] stepper base command value (E38C)",
+   "conf": "med",
+   "e2": "0xa792",
+   "port": "operand"
+  },
+  "0x2cb2": {
+   "name": "idle_step_cmd_delta",
+   "desc": "[med/sensors_idle_ac] stepper command +/- delta per phase step",
+   "conf": "med",
+   "e2": "0xa794",
+   "port": "operand"
+  },
+  "0x2cb8": {
+   "name": "idle_setpoint_offset",
+   "desc": "[low/sensors_idle_ac] setpoint offset added in closed loop",
+   "conf": "low",
+   "e2": "0xa79a",
+   "port": "operand"
+  },
+  "0x2cba": {
+   "name": "idle_cl_gain_sel_a",
+   "desc": "[low/sensors_idle_ac] closed-loop gain select (FD4E.15 set)",
+   "conf": "low",
+   "e2": "0xa79c",
+   "port": "operand"
+  },
+  "0x2cbc": {
+   "name": "idle_cl_gain_sel_b",
+   "desc": "[low/sensors_idle_ac] closed-loop gain select (FD4E.15 clear)",
+   "conf": "low",
+   "e2": "0xa79e",
+   "port": "operand"
+  },
+  "0x2cc2": {
+   "name": "idle_rpm_deadband",
+   "desc": "[med/sensors_idle_ac] rpm-error deadband (|E438-target|) for in-band/adapt",
+   "conf": "med",
+   "e2": "0xa7a4",
+   "port": "operand"
+  },
+  "0x2cc4": {
+   "name": "idle_setpoint_base",
+   "desc": "[med/sensors_idle_ac] base idle-air setpoint target",
+   "conf": "med",
+   "e2": "0xa7a6",
+   "port": "operand"
+  },
+  "0x2cc6": {
+   "name": "idle_integ_marker",
+   "desc": "[low/sensors_idle_ac] special E390 marker value (in-band bypass)",
+   "conf": "low",
+   "e2": "0xa7a8",
+   "port": "operand"
+  },
+  "0x2cc8": {
+   "name": "idle_ac_setpoint",
+   "desc": "[med/sensors_idle_ac] A/C idle-air setpoint",
+   "conf": "med",
+   "e2": "0xa7aa",
+   "port": "operand"
+  },
+  "0x2cca": {
+   "name": "idle_dashpot_clamp_lo",
+   "desc": "[med/sensors_idle_ac] dashpot term clamp low (E394)",
+   "conf": "med",
+   "e2": "0xa7ac",
+   "port": "operand"
+  },
+  "0x2ccc": {
+   "name": "idle_dashpot_clamp_hi",
+   "desc": "[med/sensors_idle_ac] dashpot term clamp high (E394)",
+   "conf": "med",
+   "e2": "0xa7ae",
+   "port": "operand"
+  },
+  "0x2cce": {
+   "name": "idle_adapt_clamp_lo",
+   "desc": "[med/sensors_idle_ac] adaptation clamp low (E7CE)",
+   "conf": "med",
+   "e2": "0xa7b0",
+   "port": "operand"
+  },
+  "0x2cd0": {
+   "name": "idle_adapt_clamp_hi",
+   "desc": "[med/sensors_idle_ac] adaptation clamp high (E7CE)",
+   "conf": "med",
+   "e2": "0xa7b2",
+   "port": "operand"
+  },
+  "0x2cd2": {
+   "name": "idle_adapt_default",
+   "desc": "[med/sensors_idle_ac] default idle adaptation value for NV save",
+   "conf": "med",
+   "e2": "0xa7b4",
+   "port": "operand"
+  }
+ }
+}

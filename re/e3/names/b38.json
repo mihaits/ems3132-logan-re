@@ -1,0 +1,77 @@
+{
+ "functions": {
+  "0x11bda6": {
+   "name": "hw_engine_outputs_off",
+   "desc": "set outputs-off marker 0xA5 then force injectors, ignition coils and knock window inactive",
+   "conf": "med",
+   "e2": "0x13dd22",
+   "port": "similar"
+  },
+  "0x12fff6": {
+   "name": "os_stub_ret_a",
+   "desc": "empty stub (RET), function-pointer-table placeholder",
+   "conf": "high",
+   "e2": "0x13dd3e",
+   "port": "gap_sim"
+  },
+  "0x1395e2": {
+   "name": "os_stub_ret_b",
+   "desc": "empty stub (RET), function-pointer-table placeholder",
+   "conf": "high",
+   "e2": "0x13dd94",
+   "port": "gap_sim"
+  },
+  "0x13ea08": {
+   "name": "crank_phase_bit_clear",
+   "desc": "clear nvm_status_word.1 (crank half/phase select bit)",
+   "conf": "high",
+   "e2": "0x13ddce",
+   "port": "callseq"
+  },
+  "0x13826a": {
+   "name": "crank_phase_state_reset",
+   "desc": "clear crank_phase_saved and nvm_status_word.1",
+   "conf": "med",
+   "e2": "0x13dddc",
+   "port": "similar"
+  }
+ },
+ "ram": {
+  "0xf6f6": {
+   "name": "os_outputs_off_marker",
+   "desc": "0xA5 = engine outputs forced off; checked before driving injection",
+   "conf": "med",
+   "e2": "0xf6f6",
+   "port": "operand"
+  },
+  "0xe778": {
+   "name": "crank_phase_cnt_a",
+   "desc": "phase-detection event counter (NVM adaptive block A), selected by nvm_status_word.1",
+   "conf": "med",
+   "e2": "0xe720",
+   "port": "operand"
+  },
+  "0xe77a": {
+   "name": "crank_phase_cnt_b",
+   "desc": "complementary phase-detection event counter (NVM adaptive block A)",
+   "conf": "med",
+   "e2": "0xe722",
+   "port": "operand"
+  },
+  "0xf8b4": {
+   "name": "hw_cc7_period_a",
+   "desc": "P2.7 (CC7) captured interval, T1 ticks (in_r2-in_r4)",
+   "conf": "low",
+   "e2": "0xf898",
+   "port": "operand"
+  },
+  "0xf8b6": {
+   "name": "hw_cc7_period_b",
+   "desc": "second P2.7 (CC7) captured interval, T1 ticks (in_r3-in_r4)",
+   "conf": "low",
+   "e2": "0xf89a",
+   "port": "operand"
+  }
+ },
+ "cal": {}
+}
