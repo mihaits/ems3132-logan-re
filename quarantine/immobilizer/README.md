@@ -18,7 +18,7 @@ One folder per software version, same layout as `re/<ver>/`:
 | `IMMO_BRIEF.md` | the brief the immobilizer pass was run under (scope limits) |
 | `SESSION_HANDOVER.md` | that session's hand-over note (E2 work) |
 | `e2/` | **E2, complete.** `FIRMWARE_section12.md` (full summary behind the §12 stub), `subsys/immo_full.md`, `subsys/nvm_immo.md`, `names/`, `ledger/explained_immo.tsv`, `fn_docs/`, `gaps/` and `export_named/` (sections and bodies cut from `re/e2/`, stubs left there) |
-| `e3/` | **E3, mechanical only.** Immobilizer function bodies cut from `re/e3/export_named/` by `quarantine_split.py --ver e3`, name files ported from E2 by address matching (`names/`), E2 ledger ranges ported by byte pattern (`ledger/`), entries that could not be ported (`port/`). Not analysed or verified; no immobilizer documentation exists yet for E3. |
+| `e3/` | **E3, mechanical only.** Immobilizer function bodies cut from `re/e3/export_named/` by `quarantine_split.py --ver e3`, name files ported from E2 by address matching (`names/`), E2 ledger ranges ported by byte pattern (`ledger/`), entries that could not be ported (`port/`). **E3 functional write-up: `e3/subsys/immo_full.md`** (purpose/inputs/outputs; the E3 addresses, flags and cal, with the directly re-verified points vs the parts ported from E2). |
 
 Files inside `e2/` were written before the repo was split by version; their `re/...` paths mean `re/e2/...`.
 

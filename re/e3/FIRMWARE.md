@@ -657,8 +657,9 @@ Detail: `subsys/nvm.md`, `port/findings_k.md`. Format identical to E2.
 The ECU has a Renault/Dacia UCH-linked immobilizer (input P2.10 sampled by CC27, task FD00.10; master option cal 0x013E
 bit 5, 0 = active in this image). Its documentation is **quarantined** under `../../quarantine/immobilizer/` and is not
 part of the default context; the E3 immobilizer functions (0x1211C4.., 0x13D3A6-0x13E5A2) appear as stubs in
-`fn_docs/`. Open it only for work on the owner's own unit that needs it; read
-[../../quarantine/immobilizer/README.md](../../quarantine/immobilizer/README.md) first.
+`fn_docs/`. The E3 functional write-up (purpose/inputs/outputs) is
+`../../quarantine/immobilizer/e3/subsys/immo_full.md`. Open it only for work on the owner's own unit that needs it;
+read [../../quarantine/immobilizer/README.md](../../quarantine/immobilizer/README.md) first.
 
 ---
 

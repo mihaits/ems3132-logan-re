@@ -23,8 +23,9 @@
 | cal | table_axis | 289 | 0.9 |
 | cal | unused_constant | 37 | 0.1 |
 | nvm | checksum_stamp | 42 | 0.3 |
-| nvm | erased | 12800 | 78.1 |
+| nvm | erased | 12792 | 78.1 |
 | nvm | header | 28 | 0.2 |
+| nvm | immo | 8 | 0.0 |
 | nvm | nvm_record | 3514 | 21.4 |
 | prog | code | 178958 | 91.0 |
 | prog | data_table | 2067 | 1.1 |
