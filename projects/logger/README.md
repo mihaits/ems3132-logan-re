@@ -12,7 +12,7 @@ car or a real ELM327 yet.** Values are only trustworthy after the first-run chec
 | File | Contents |
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
-| [logger.py](logger.py) | the logger (pyserial only). `--probe`, `--lids A2,A4`, `--session`, `--ver e3/e2`, `--raw`, `--mock` |
+| [logger.py](logger.py) | the logger (pyserial, or `--port bt:<MAC>` for a Bluetooth adapter over RFCOMM on Linux). `--probe`, `--lids A2,A4`, `--session`, `--ver e3/e2`, `--raw`, `--mock` |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`
 (StartDiagnosticSession), identification with `21 80` / `21 81`, then round-robin `21 <LID>`
@@ -28,6 +28,59 @@ with E3 RAM sources and units), §9 (OBD modes); `../../re/e3/questions/q_units.
 **Needs the car.** ELM327 clone support for `ATIIA` / `ATAL`; LID 0x80 identity and LID 0xAA length (13 = E3);
 whether a generic OBD app answers on address 0x33 (expected yes on E3); MAP kPa vs barometer; battery `8 + x/32` vs
 a meter; spark zero ±1°; session 0x80 for the raw-ADC identifiers 0x94–0x96; scaling of the raw-logged cells.
+
+## First run on the car (2026-12-05, KONNWEI KW901 over Bluetooth, ignition on, engine off)
+
+| Check | Result |
+| --- | --- |
+| Adapter | ELM327 v1.5 clone; accepts `ATSP4`, `ATIIA 7A`, `ATAL`; 5-baud init to 0x7A **works** |
+| Link | `--port bt:<adapter MAC>` (RFCOMM ch 1, paired); every LID 0x80-0xAF answered with valid checksums |
+| `10 C0` | ECU answers a bare **`50`** (no session echo, RE expected `50 C0`); logger accepts both |
+| Re-init | a 5-baud init within ~5 s of the previous link gives `BUS INIT: ...ERROR`; logger now waits 6 s after `ATZ` |
+| VIN (`21 81`) | `UU1LSDABH34xxxxxx` (masked) = the car's own VIN (ECU original / correctly tagged) |
+| Ident (`21 80`) | `82 00 48 37 39 15 30 30 31 82 00 32 63 80 00 E1 F0 00 8F 07 E0 FF 00 00`: software part **8200483739**; record bytes `82 00 32 63 80 00 E1 F0 00` = the **E2** image's programming record (0x3D7D), not E3 |
+| LID 0xAA | **12 bytes = E2 layout**. Use `--ver e2`. The car is E2-family (not S110140023A); exact software not in `firmware/` |
+| Values (cold, engine off) | ECT -2.5 °C, IAT -3.8 °C, battery 12.0 V, MAP 97 kPa = baro 97: plausible. TPS 17.6 % with closed-throttle flag set: scaling suspect |
+| Rate | one LID (0xA2) round-robin: **~3.7 Hz** (55 rows / 15 s), below the 6-8 Hz estimate |
+
+### Second run: engine running, cold idle (2026-12-05, `--ver e2 --lids A2,A4,AA`, 60 s, log `logs/run1_idle_cold.csv`)
+
+| Signal | Seen | Verdict |
+| --- | --- | --- |
+| rpm (all three LIDs agree) | 1036-1081, mean 1064 (target 1072 from LID A7) | good |
+| MAP | 38-39 kPa | plausible for idle |
+| battery | 14.3-14.6 V | charging, good |
+| coolant / intake air | -2.5 → 6.2 °C in 60 s / -3.8 → -3.1 °C | good |
+| injection time | 5.7 → 4.6 ms as it warms | plausible |
+| spark advance | 8.5-17.5° BTDC, idle spark control moving it | plausible |
+| O2 upstream / closed loop | 0.79-0.89 V, open loop (cold) | plausible (rich warm-up) |
+| O2 downstream | flat 0.41 V | no sensor or not used on this software (E2 family) |
+| TPS | flat byte 45 with closed-throttle flag | resolved in run 3: byte = ADC/4, 45 = 0.88 V closed |
+| `lam_adapt_mul` 15.6 %, `lam_adapt_add` -54 | constant | scaling unconfirmed |
+| Rate | 0.8 s per A2+A4+AA cycle = ~3.8 requests/s; rpm comes in every LID so rpm is ~3.8 Hz | as in run 1 |
+
+### Third run: throttle blips (2026-12-05, `--ver e2 --lids A2 --raw`, 30 s, log `logs/run2_tps_blips.csv`)
+
+TPS byte (A2 byte 10) = ADC/4, 0-255 ↔ 0-5 V (`re/e2/subsys/sensors_idle_ac.md` §1, `0xE26D = raw/4`): closed **45 = 0.88 V**
+(= the ECU's learned closed position, LID A9 byte 10), blips 148 / 221 / 231 = 2.90 / 4.33 / 4.53 V; the full-throttle
+flag set at 221 and 231, not at 148. RPM peaked 4251, MAP 97 kPa (= baro) during the full blips, 20-22 kPa on the overrun.
+The old `raw/255` "%" was the sensor voltage fraction, not the opening. The logger now logs `tps_v` (V) and `tps` (%
+opening above the learned zero, `(raw - closed) / (255 - closed)`; zero read from LID A9 at start). 100 % = the wide-open value from run 4.
+At ~3.7 Hz only 3 samples landed inside the blips: short events need A2 alone, or a faster adapter.
+
+### Fourth run: TPS sweep, engine off (2026-12-05, `--ver e2 --lids A2 --raw`, 40 s, log `logs/run4_tps_sweep_engine_off.csv`)
+
+Ignition on, engine off, slow pedal press / hold / release ×3 (cable throttle). Run 3 (`run3_…`) missed the press
+because the logger takes ~10 s to start (6 s reset wait + 5-baud init + LID A9); keep sweeps going for the whole window.
+
+| Point | TPS byte | V | Notes |
+| --- | --- | --- | --- |
+| closed | 45 | 0.88 | = learned closed position (LID A9); closed-throttle flag set at ≤ 48, clear at 50 |
+| wide open (pedal on floor) | 228-232, plateau 230 | 4.47-4.55 | 4 counts of pedal/cable variation between presses |
+| full-throttle flag | on at ≥ 209 (208 no, 209 yes) | 4.10 | off again between 204 and 180 on release: hysteresis |
+
+Track smooth and monotonic in both directions, no flat spots or jumps: sensor healthy. Logger: `tps` % =
+`(raw - closed) / (230 - closed)`, capped at 100.
 
 **Next steps.**
 1. First run on the car with `--probe` (checklist in `LOGGER_DESIGN.md` §6); fix the script against real adapter output.

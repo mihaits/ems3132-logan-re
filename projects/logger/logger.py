@@ -81,8 +81,19 @@ def _o2(x):                # OBD PID 14/15: raw*125/64 * 5 mV
     return round(x * 0.009766, 3)
 
 
+# TPS byte = ADC/4 (0-255 <-> 0-5 V; E2 0xE26D, E3 0xE29E): 45 = 0.88 V at closed throttle on the car.
+# Throttle opening is measured from the ECU's learned closed position (LID A9 byte 10), read once at start,
+# to the pedal-on-the-floor plateau measured on the car (engine-off sweep, 228-232 -> 230 = 4.51 V).
+TPS_CLOSED = 45
+TPS_WOT = 230
+
+
+def _tps_v(x):
+    return round(x * 5 / 255, 3)
+
+
 def _tps(x):
-    return round(x * 100 / 255, 1)
+    return round(min(100.0, max(0, x - TPS_CLOSED) * 100 / (TPS_WOT - TPS_CLOSED)), 1)
 
 
 def _adv(x):               # 0.375 deg/bit, TDC at raw ~61.3 (+-1 deg, confirm with a timing light)
@@ -158,7 +169,8 @@ DECODE_E3 = {
         ("closed_loop", "flag", (2,), _bbit(7)),           # FD6A.7 (PID 03 source)
         ("rpm", "rpm", (7, 8), RPM),                       # E475:E474
         ("map", "kPa", (9,), _map_kpa),                    # E29D
-        ("tps", "%", (10,), _tps),                         # E29E
+        ("tps_v", "V", (10,), _tps_v),                     # E29E
+        ("tps", "%", (10,), _tps),                         # opening above the learned closed position
         ("o2_up", "V", (11,), _o2),                        # E189
         ("o2_down", "V", (12,), _o2),                      # E188
         ("ect", "C", (13,), _temp),                        # E254
@@ -202,6 +214,7 @@ DECODE_E3 = {
         ("rpm", "rpm", (0, 1), RPM),
         ("batt", "V", (2,), _batt),
         ("map", "kPa", (3,), _map_kpa),
+        ("tps_v", "V", (4,), _tps_v),
         ("tps", "%", (4,), _tps),
         ("ect", "C", (5,), _temp),
         ("iat", "C", (6,), _temp),
@@ -371,7 +384,9 @@ class Kwp:
     def setup_adapter(self):
         e = self.elm
         e.cmd("ATZ", timeout=5)
-        time.sleep(0.5)
+        # ATZ stops the old link's 3E keep-alive; the ECU only drops a session after 5.12 s of bus silence and
+        # ignores a 5-baud init until then (seen on the car: BUS INIT ERROR on a quick re-run)
+        time.sleep(0.5 if isinstance(self.elm.ser, MockSerial) else 6.0)
         ver = " ".join(e.cmd("ATI"))
         for c in ("ATE0", "ATL0", "ATS0", "ATH1", "ATAL"):
             e.at(c)
@@ -419,8 +434,9 @@ class Kwp:
         except LinkError:
             pass
         r = self.send_kwp([0x10, self.session], timeout=INIT_TIMEOUT_S)
-        if len(r) < 2 or r[1] != self.session:
-            raise LinkError("unexpected session response %s" % r)
+        # the car (E3) answers a bare `50` without the session echo the RE predicted; accept both
+        if not r or r[0] != 0x50 or (len(r) >= 2 and r[1] != self.session):
+            raise LinkError("unexpected session response %s" % " ".join("%02X" % x for x in r))
 
     def read_lid(self, lid):
         r = self.send_kwp([0x21, lid])
@@ -545,15 +561,78 @@ class MockSerial:
         pass
 
 
+class BtSerial:
+    """Bluetooth SPP adapter over a raw RFCOMM socket (Linux, no rfcomm bind / root needed)."""
+
+    def __init__(self, mac, channel=1):
+        import socket
+        self._timeout = socket.timeout
+        self.sock = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
+        self.sock.settimeout(10)
+        self.sock.connect((mac, channel))
+        self.sock.settimeout(0.05)
+        self.buf = b""
+
+    def _fill(self):
+        try:
+            d = self.sock.recv(4096)
+            if d:
+                self.buf += d
+        except (self._timeout, BlockingIOError):
+            pass
+
+    @property
+    def in_waiting(self):
+        self._fill()
+        return len(self.buf)
+
+    def read(self, n=1):
+        if not self.buf:
+            self._fill()
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def write(self, data):
+        self.sock.sendall(data)
+
+    def reset_input_buffer(self):
+        self.buf = b""
+        self.sock.setblocking(False)
+        try:
+            while self.sock.recv(4096):
+                pass
+        except (BlockingIOError, OSError):
+            pass
+        self.sock.settimeout(0.05)
+
+    def close(self):
+        self.sock.close()
+
+
 # ---------------------------------------------------------------- main
 def open_port(args):
     if args.mock:
         return MockSerial(args.ver)
+    if args.port.startswith("bt:"):                       # --port bt:AA:BB:CC:DD:EE:FF[/channel]
+        mac, _, ch = args.port[3:].partition("/")
+        return BtSerial(mac, int(ch or 1))
     try:
         import serial
     except ImportError:
         sys.exit("pyserial missing: pip install pyserial")
     return serial.Serial(args.port, args.baud, timeout=0.05)
+
+
+def learn_tps_closed(kwp):
+    """Take the throttle zero from the ECU's own learned closed position (LID A9 byte 10)."""
+    global TPS_CLOSED
+    try:
+        d = kwp.read_lid(0xA9)
+        if len(d) > 10 and 0 < d[10] < 200:
+            TPS_CLOSED = d[10]
+    except LinkError:
+        pass
+    print("TPS closed position (learned, LID A9): %d = %.2f V" % (TPS_CLOSED, _tps_v(TPS_CLOSED)))
 
 
 def probe(kwp, lids, ver):
@@ -623,6 +702,7 @@ def main():
     try:
         print("adapter:", kwp.setup_adapter())
         kwp.connect()
+        learn_tps_closed(kwp)
     except LinkError as ex:
         ser.close()
         sys.exit("init failed: %s\n(the ECU accepts 5-baud init to 0x7A only; try --session A0/B0, --no-count, -v,"

@@ -11,6 +11,7 @@
 | --- | --- |
 | [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md) | generic OBD-II, reader paths (DDLI windows, boot loader, CCP, bench), flasher paths, E3 checksums, board variant B |
 | `../logger/LOGGER_DESIGN.md` §7 | pointer back here from the logger |
+| [ddli_dump.py](ddli_dump.py) | DDLI/RDLI-0xE1 partial reader (resumable, writes `.bin`/`.map`/`.status.json`); read-only; tested on the car only up to the first word |
 
 **Key facts from the E3 RE** (`../../re/e3/questions/q_kwp_app.md` §3, §5; `../../re/e3/subsys/diag_comm_boot.md`
 §1, §3, §4, §6, §7):
@@ -35,6 +36,21 @@ restore the car's own backup. Bench-test every modified image on a spare ECU bef
 
 **Needs the car.** Generic OBD (address 0x33) answers; LID 0x80 / DDLI identity against the E3 image; board variant
 (RP0H strap) and whether CAN2 is wired.
+
+## Car results (2026-12-05, KW901 ELM327 v1.5 clone over Bluetooth)
+
+The car is **not E3**: hardware **8200326380**, software **8200483739** (LID 0x80; web listings pair the two numbers
+as "Dacia Logan 1.6 8V Siemens EMS3132"). E2-family (LID 0xAA 12 bytes, programming record = E2's). Use the E2 RE.
+
+| Finding | Detail |
+| --- | --- |
+| DDLI windows | as E2: cal **0x10805E-0x10ADFF**, program **0x1104F0-0x13FFFF**, headers 0x108000+0E / 0x110000+0E (0x10AE00 and 0x10BF7E refused, 0x13FFFE accepted) |
+| Define format | `2C E1 03 <pos> <size 1-2> <addr24>`, 1-4 items per request; **a request with fewer than 4 items closes the definition** (E2 0x122FA8 sets FD16.8) |
+| Read format | **`21 E1 04`** (3-byte request) reads the list; it also starts periodic repeats (boot_mode_bits.7) that left the bus `BUS BUSY`; `21 E1 05` stops. Handle this before any longer run |
+| ELM limit | 8 data bytes per request (and only without the ` 1` count suffix) → one 2-byte item per definition: clear + define + read per word, **≈2.3 B/s** → cal ≈ 85 min, program ≈ 24 h. Not practical |
+| First word | 0x108000 = `46 30` ("F0") = E2 image |
+| Fix | a raw K-line cable (VAG KKL 409.1, FTDI/CH340): 4-item requests → 24 bytes per read, est. 20× faster; `ddli_dump.py --items4` (untested) |
+| Stock file online | automoto-firmware.com "Dacia Logan 1,6L 8V Siemens 8200483739 ORIGINAL" (id 97045, 6.26 KB: probably the calibration only); not downloaded |
 
 **Next steps.**
 1. Confirm the software non-invasively: logger `--probe` (LID 0x80, LID 0xAA length), then optionally a reviewed
