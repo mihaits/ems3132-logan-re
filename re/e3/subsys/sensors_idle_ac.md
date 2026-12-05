@@ -237,7 +237,8 @@ of 0x166, §3.3).
 A/C: FD10.10 pre-engage, E076 curves, target 0xE141/cal 0x1072, `idle_air_ac_ramp` 0x12D726 (job 6, 512 ms). Fans:
 0xE344 `fan_idle_load` = (high fan: cal 0x164 = 40 with FDD2.0, else cal 0x166 = 5; low fan: cal 0x163 = 10 / cal 0x165 = 5;
 + cal 0x167 = 9 for 63 × 16 ms after switch-on, timer 0xE05A) << 6, only while the fan runs (FD14.14). Power steering
-switch (P2.9 → FD68.2): floor cal 0x106F, adaptation inhibited. Battery: cal 0x10C4 − E6F9.
+switch (P2.9 → FD68.2): floor cal 0x106F, adaptation inhibited. Cabin blower (P2.8, probable, §4.3.1): air step
+0xE516, floor 0xE21F, idle spark offset 0xE220, adaptation inhibited. Battery: cal 0x10C4 − E6F9.
 
 ---------------------------------------------------------------------------------------------------------------
 
@@ -271,9 +272,35 @@ Job 3 (256 ms). Option cal 0x013B bit 7 = 1. Thresholds (coolant byte, °C = 0.6
 
 ### 4.3 Digital inputs (`io_debounce_p2_inputs` 0x117F1E, med)
 P2 debounced twice 10 T1 ticks apart into **0xFDB8** (mask 0x3A8; P2.7, P2.8 inverted), at init and every 4 ms:
-P2.3 = **A/C request** (byte 0xE087), P2.5 → FD68.1 (gear/N-V map gate, unknown switch), P2.8 → FD68.3 (unknown,
-inhibits idle adaptation when warm), P2.9 → FD68.2 (**power-steering pressure switch**) / FD68.8 (inverted). P2.7 has no
-consumer.
+P2.3 = **A/C request** (byte 0xE087), P2.5 → FD68.1 (gear/N-V map gate, unknown switch), P2.8 → FD68.3 (**load input,
+most probably the cabin blower "on" signal from the climate panel**, §4.3.1), P2.9 → FD68.2 (**power-steering pressure
+switch**) / FD68.8 (inverted). P2.7 has no consumer.
+
+#### 4.3.1 P2.8: idle load input, probably the cabin blower (code high, identity med)
+`cool_output_ramp_sm` 0x137EFE (task 6, 16 ms; the name is historical, the function is an idle load handler):
+- FD68.3 = FDB8.8 (inverted in the debounce: **active = pin pulled low**). FD42.3 = FD68.3, forced 0 while coolant
+  E253 < cal 0x1BFB = 56 raw (≈ −5 °C). Edge code 0xE518 from FD42.3 / previous FD42.4: 0 switched on, 1 on, 2 switched
+  off, 3 off.
+- **Idle air step** 0xE516 (read by `idle_air_feedforward` 0x12D18E): switch-on cal 0x1BF3 = 50, held on cal 0x1BF4 =
+  38 (FD4A.11 set: cal 0x1BF6/0x1BF7 = 60/50), after switch-off cal 0x1BF5/0x1BF8 = 0 for timer cal 0x1BFA; × 64.
+- **Idle speed floor** 0xE21F: loaded with cal 0x1BEE = 47 or cal 0x1BEF = 53 (by FD1E.5) at switch-on; `idle_target_rpm`
+  0x12DF74 uses max(target, E21F) (47/53 × 16 = 752/848 rpm, the warm idle and the A/C floor); decays by curve cal 0x1BF0
+  every cal 0x1BF2 passes.
+- **Idle spark offset** 0xE220: ramped toward curve cal 0x1BFC(coolant) (tick cal 0x1C05 = 7), subtracted in
+  `ign_idle_advance_calc` 0x12E1F6.
+- **Idle learning inhibited**: `idle_adaptation` 0x12D880 (0x12D8F2) and `idle_actuator_cmd` 0x12CAF2 (0x12CC48) skip
+  while FD42.3, E21F or E220 is non-zero, next to the same check of the power-steering switch FD68.2.
+- Latch FDD4.12 → FD76.3 (LID 0xA3) once the input has been seen.
+
+This is the anticipation of a switched load (air, floor, spark, no learning), the same treatment as A/C and power
+steering. The L90 service manual (62C "Tablou de comandă: Branșare", climate panel connector) lists exactly one
+panel-to-ECU signal besides the A/C request: **A4 "Informație GMV viteză 0" → injection ECU (not on K9)**, with **A5 =
+A/C request** (→ P2.3), A6 ground, A7 position lamp, **B1 + accessories** (the A/C button is not fed through the blower
+switch), B2-B5 blower speeds 1-4 → resistor box, B6 + blower motor. P2.8 is the only live digital input left that acts
+as a load signal (P2.5 feeds only the dormant FD4A.12, P2.4/P2.7 are capture inputs), so **P2.8 = panel A4 (med)**.
+Polarity: the code treats "pin low" as load on. **The A/C compressor logic does not read P2.8**: nothing in the firmware
+blocks the compressor when the blower is off. Check on the car: LID 0xA3, warm idle, blower off ↔ speed 1-4, FD68.3
+must follow (FIRMWARE §18 item 17).
 
 ### 4.4 Vehicle speed (med)
 Wired VSS on **P2.6 / CC6** (`isr_cc6_speed_capture` 0x116830): edge counter 0xF6F8/0xF6F9, mean pulse period over
@@ -298,7 +325,8 @@ E2 network/immobilizer pre-processing) is documented only at stub level.
 ## 5. Open questions
 1. Physical pin ↔ AN channel mapping (pin 18 = AN10 assumed from the A/C pressure code).
 2. E2FC engineering unit (0.1 bar?). MAP kPa is now given by the OBD PID formula (§1.5); confirm on the car.
-3. ch12 signal; P2.5/P2.8 inputs; load on FDB6.9 (MIL assumed) and P7.4 gauge.
+3. ch12 signal; P2.5 input; P2.8 = cabin blower (med, §4.3.1, confirm on the car); load on FDB6.9 (MIL assumed) and
+   P7.4 gauge.
 4. Meaning of FD4A.11 (also used by the idle-spark band and the idle closed-loop sub-state).
 5. CC26 tick: 250 T8 ticks at 4 µs = 1 ms (high, `../questions/q_units.md` §6); the ADC scan runs every 1 ms.
 

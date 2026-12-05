@@ -512,7 +512,7 @@ Detail: `questions/q_io.md`.
 | P2.5 | — | in | switch → FD68.1 (gear / alternate-map gate, part of dormant FD4A.12) | med |
 | P2.6 | CC6 | in | **vehicle-speed sensor** | med |
 | P2.7 | CC7 | in | alternative A/C PWM request input (used only with cal 0x013D bit 5 = 1; not here) | med |
-| P2.8 | — | in | switch (inverted) → FD68.3, inhibits warm idle adaptation | med |
+| P2.8 | — | in | load input (active low) → FD68.3: idle air step, idle floor, idle spark offset, idle learning off; **probably the cabin blower signal, climate panel pin A4** (`subsys/sensors_idle_ac.md` §4.3.1) | high (code) / med (identity) |
 | P2.9 | — | in | **power-steering pressure switch** → FD68.2 | med |
 | P2.10 | CC27 | in | **immobilizer line** | high |
 | P2.11-P2.14 | CC11-CC14 | out | injectors (k2, k3, k0, k1) | high |
@@ -548,6 +548,9 @@ FD70/FD72 → E3 FD6C/FD6E with the same bit numbers. (high)
 ### 9.3 A/C and pin 18
 - Request P2.3 → delay cal 0x095 → FD68.15 A/C on → clutch state machine `ac_clutch_state` 0x11EA56 → FD6E.10 → FDB6.10.
   E3 keeps the A/C flags in RAM bytes 0xE077-0xE092 (E2 bit flags).
+- The compressor logic reads no blower input: the climate panel feeds the A/C button from + accessories (panel pin B1,
+  L90 service manual 62C), and the blower signal (panel A4, probably P2.8) only acts on idle control (§9.1). (high code /
+  med wiring)
 - **Pressure (ch10, pin 18) is read only if cal 0x013F bit 1 = 1 (yes) and FDD2.0 = 1** (A/C switched on at least once
   since init). Before that, pin 18 is ignored completely (DTC actively cleared).
 - After that: < 0.15 V or > 4.75 V → fault slot 0x13; 0.44 V low-pressure cut; fan stages **1.63/2.55/3.33 V,
@@ -1052,7 +1055,9 @@ Everything else is settled from the code. These items need the car, a bench, or 
     PID 01 byte D readiness polarity after a clear and after a full drive cycle.
 16. **Ignition-off threshold.** raw 0x8E on ch13 ≈ 4.0 V if ch13 shares ch8's divider; confirm with a variable supply
     on the bench.
-17. **CC22 serial device / P7.3 load / ch12, P2.4, P2.5, P2.8 signals.** Scope the candidate outputs and inputs during
+17. **P2.8 = cabin blower?** Warm idle, logger on LID 0xA3: switch the blower off ↔ speed 1-4; FD68.3 must follow
+    (and give the polarity), and idle should bump briefly at switch-on.
+    **CC22 serial device / P7.3 load / ch12, P2.4, P2.5 signals.** Scope the candidate outputs and inputs during
     key-on (only matters for full output-stage documentation).
 18. **Knock chip part number and frequency per code.** Read the chip marking on the board (bench).
 19. **Front/rear O2 heater and sensor identity** (part of item 10) and heater resistance limits cal 0x2E0C-0x2E12.
