@@ -83,6 +83,8 @@ because the logger takes ~10 s to start (6 s reset wait + 5-baud init + LID A9);
 Track smooth and monotonic in both directions, no flat spots or jumps: sensor healthy. Logger: `tps` % =
 `(raw - closed) / (230 - closed)`, capped at 100.
 
+**A/C flag (2026-12-05, dashboard bit grid):** A2 byte 1 bit 7 follows the A/C = FD6C.15 (E2; E3 FD68.15), the ECU's accepted A/C state (`ac_request` E2 0x120290: P2.3 + delay cal 0x295). Logged as `ac_on`.
+
 **Next steps.**
 1. First run on the car with `--probe` (checklist in `LOGGER_DESIGN.md` §6); fix the script against real adapter output.
 2. Decode the flag bytes of LIDs 0xA0/0xA1/0xA8 once their bits are named, and add LIDs 0x90/0x91 (session 0x80).

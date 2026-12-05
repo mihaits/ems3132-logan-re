@@ -166,6 +166,7 @@ DECODE_E3 = {
         ("closed_thr", "flag", (0, 1), _bit(5)),          # FD68 eng_throttle_flags
         ("full_thr", "flag", (0, 1), _bit(6)),
         ("running", "flag", (0, 1), _bit(7)),
+        ("ac_on", "flag", (0, 1), _bit(15)),               # A/C accepted (P2.3 request + delay); E2 FD6C.15, car-confirmed
         ("closed_loop", "flag", (2,), _bbit(7)),           # FD6A.7 (PID 03 source)
         ("rpm", "rpm", (7, 8), RPM),                       # E475:E474
         ("map", "kPa", (9,), _map_kpa),                    # E29D
