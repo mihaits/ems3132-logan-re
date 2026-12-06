@@ -1,5 +1,10 @@
 # Tooling feasibility — E3 (design only)
 
+> **The car is E2 code + calibration 8200483739, not E3** (`CAR_VS_E2.md`). The K-line read path was built and run on
+> the car (`ddli_dump.py`, README "Car results"). For E2 the CRC layout is program stamp 0x110010 = 0x2FBA (range to
+> 0x12FFFF, init 0x110070) and calibration descriptor cal 0x7FE0 (`re/e2/subsys/diag_comm_boot.md` §4); CCP/CAN2 does not
+> exist in E2. The rest of this document is the original E3 study.
+
 Target: the car's ECU, **E3 software S110140023A** (cal 8201010375). E2 differences are noted where they matter.
 Sources: `../../re/e3/questions/q_kwp_app.md` (application services, memory windows, OBD),
 `../../re/e3/subsys/diag_comm_boot.md` (boot loader, checksums, CCP, board variant B),

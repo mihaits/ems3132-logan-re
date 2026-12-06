@@ -93,7 +93,7 @@ Raw units are not yet confirmed. The live maps span 58-170, which fits about 0.3
 | [0x06D1](#t06d1) | 0x086D1 | 2D | 9x9 | byte | computed in function (`RL7`) | computed in function (`RL6`) | `ign_afterstart_corr_map_cold` (med) | Same as 0x0680, used when coolant-at-start <= cal 0x345. |
 | [0x0722](#t0722) | 0x08722 | 2D | 17x9 | byte | Coolant temperature (byte) `0xe225` | Engine load (byte) `0xe26c` | `ign_coolant_corr_map` (high) | Signed spark correction (value-128) over coolant x load; blended with 0x0680 by 0xE1E5; forced 0 when FD50.0. |
 | [0x07BB](#t07bb) | 0x087BB | 2D | 20x9 | byte | RPM x8 (word) `0xe43e` | Engine load (byte) `0xe26c` | `ign_base_map_fd50_0` (high) | Base spark advance used only when FD50.0 is set. FD50.0 needs option bit 0x33A.7, which is 0 here: dormant. Values 1-42, not in the same range as the live maps. |
-| [0x086F](#t086f) | 0x0886F | 2D | 20x9 | byte | RPM x8 (word) `0xe43e` | Engine load (byte) `0xe26c` | `fuel_ve_map` (high) | Second ignition-function output 0xE0BE (RPM x load), when FD50.9=0. Purpose not yet known (dwell or knock-safe limit candidate). |
+| [0x086F](#t086f) | 0x0886F | 2D | 20x9 | byte | RPM x8 (word) `0xe43e` | Engine load (byte) `0xe26c` | `fuel_ve_map` (high) | Output 0xE0BE (RPM x load), computed in the spark function when FD50.9=0 but read only by `fuel_calc_base` 0x13A586 and `diag_model_load` 0x133E1E: a fuel/load table (ERRATA). |
 | [0x0923](#t0923) | 0x08923 | 2D | 20x9 | byte | RPM x8 (word) `0xe43e` | Engine load (byte) `0xe26c` | `fuel_ve_map_alt` (med) | As 0x086F, used when FD50.9=1. |
 | [0x09E6](#t09e6) | 0x089E6 | 2D | 9x9 | byte | RPM zoom (byte) `0xe16a` | Air charge (byte) `0xe163` | `ign_adv_offset_map` (low) | Constant 0 (placeholder or unused feature). |
 | [0x0A3A](#t0a3a) | 0x08A3A | 2D | 9x9 | byte | RPM zoom (byte) `0xe16a` | Air charge (byte) `0xe163` | `fuel_corr_e352_map` (low) | Constant 0 (placeholder or unused feature). |
@@ -629,7 +629,7 @@ Raw units are not yet confirmed. The live maps span 58-170, which fits about 0.3
 - File offset 0x0886F; read by function(s) 0x126F76 at 0x126F98
 - Rows: RPM x8 (word) `0xe43e`; axis cal 0x2550 (w, 20 pts)
 - Columns: Engine load (byte) `0xe26c`; axis prog 0x5ADB (b, 9 pts)
-- Second ignition-function output 0xE0BE (RPM x load), when FD50.9=0. Purpose not yet known (dwell or knock-safe limit candidate).
+- Output 0xE0BE (RPM x load), computed in the spark function when FD50.9=0 but read only by `fuel_calc_base` 0x13A586 and `diag_model_load` 0x133E1E: a fuel/load table (ERRATA).
 
 | ↓ / → | 0 | 32 | 64 | 96 | 128 | 160 | 192 | 224 | 255 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

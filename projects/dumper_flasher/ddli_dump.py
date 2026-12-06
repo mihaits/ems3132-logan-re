@@ -21,7 +21,7 @@ Checks: every frame's KWP checksum and echo; the calibration ID field (cal 0x235
 live `21 80`; a re-read of random blocks at the end (`--verify`, default 3 %).
 
 Output: <out>.bin (256 KB image, 0xFF where not read), <out>.map (1 byte per 2-byte word: 1 = read),
-<out>.nv.bin (64-byte RAM snapshot of the NV adaptives 0xE7C0-0xE7FF), <out>.status.json. Resumable: rerun with
+<out>.nv (64-byte RAM snapshot of the NV adaptives 0xE7C0-0xE7FF), <out>.json (live stats). Resumable: rerun with
 the same --out. `--http 8771` serves live stats at http://127.0.0.1:8771.
 
   python3 -I projects/dumper_flasher/ddli_dump.py --port kkl:/dev/ttyUSB0 --out projects/dumper_flasher/dumps/car --http 8771
@@ -78,7 +78,7 @@ class Dump:
         self.state = "starting"
         self.checks = {}
         self.log = []
-        self.json = "{}"
+        self.status_text = "{}"
 
     def save(self):
         for ext, data in ((".bin", self.img), (".map", self.map)):
@@ -138,11 +138,11 @@ class Dump:
              "errors": self.errors, "reinits": self.reinits, "last_error": self.last_error, "checks": self.checks,
              "regions": regions, "pages": pages, "page": PAGE, "base": BASE, "match": match, "log": self.log,
              "updated": time.strftime("%H:%M:%S")}
-        self.json = json.dumps(s)
-        tmp = self.out + ".status.json.tmp"
+        self.status_text = json.dumps(s)
+        tmp = self.out + ".json.tmp"
         with open(tmp, "w") as f:
-            f.write(self.json)
-        os.replace(tmp, self.out + ".status.json")
+            f.write(self.status_text)
+        os.replace(tmp, self.out + ".json")
 
 
 def item(pos, addr):
@@ -215,7 +215,7 @@ def serve(d, port):
 
         def do_GET(self):
             body, ctype = ((open(page, "rb").read(), "text/html; charset=utf-8") if self.path in ("/", "/index.html")
-                           else (d.json.encode(), "application/json") if self.path == "/status"
+                           else (d.status_text.encode(), "application/json") if self.path == "/status"
                            else (b"not found", "text/plain"))
             self.send_response(200 if ctype != "text/plain" else 404)
             self.send_header("Content-Type", ctype)
@@ -231,7 +231,7 @@ def serve(d, port):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", required=True, help="kkl:/dev/ttyUSB0 (raw cable), bt:<MAC> or a serial ELM port")
-    ap.add_argument("--out", required=True, help="path prefix for .bin/.map/.nv.bin/.status.json")
+    ap.add_argument("--out", required=True, help="path prefix for the <out>.bin, <out>.map, <out>.nv and <out>.json files")
     ap.add_argument("--p3", type=float, default=2, help="raw cable: gap before each request, ms (default 2; 0 measured OK)")
     ap.add_argument("--st", type=lambda s: int(s, 16), default=0x0C, help="ELM only: ATST value, hex")
     ap.add_argument("--regions", default=None, help="comma list of region names to read (default all)")
@@ -322,7 +322,7 @@ def main():
             nv = read_block(state["kwp"], list(range(NV[0], NV[1], 2))[:12])
             nv += read_block(state["kwp"], list(range(NV[0] + 24, NV[1], 2))[:12])
             nv += read_block(state["kwp"], list(range(NV[0] + 48, NV[1], 2)) + [NV[0]] * 4)[:16]
-            open(args.out + ".nv.bin", "wb").write(nv[:64])
+            open(args.out + ".nv", "wb").write(nv[:64])
             d.note("NV adaptives snapshot (RAM 0xE7C0, 64 B) saved")
         except (lg.LinkError, OSError) as ex:
             d.note("NV snapshot failed: %s" % ex)

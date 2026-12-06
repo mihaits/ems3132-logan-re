@@ -1,175 +1,271 @@
-# Subproject: two-step launch limiter (E3)
+# Subproject: two-step launch limiter (owner's car)
 
 **Goal.** A second, lower rev limit that is active only while the car is stopped and a trigger is held, so the
 engine sits at a fixed launch RPM; the normal 6000 rpm limit applies as soon as the car moves.
 
-**Target.** E3 software **S110140023A** (cal 8201010375). All addresses are E3.
+**Target.** The owner's car: **E2 program code S110140011A** (byte for byte, analysis in [`re/e2/`](../../re/e2/))
+with its **own calibration 8200483739** ([`../dumper_flasher/CAR_VS_E2.md`](../dumper_flasher/CAR_VS_E2.md)). All
+addresses below are E2. An earlier version of this design targeted E3 (S110140023A); none of the E3 addresses apply to
+the car. The E3 → E2 mapping is in §9.
 
-**Status.** Design and a build script. The script builds and checks an image file. Nothing is assembled into the
-car's ECU and nothing is flashed. Untested on a bench or car.
+**Status.** Design and a build script, ported to E2 on 2026-12-06. The script has only been run on the
+**reconstructed stand-in image**, so every image it has produced is **NOT FLASHABLE**. Nothing is flashed. Untested on
+a bench or car. **First step: a complete read of the car's ECU (RET tool or bench), see §7.**
 
 | File | Contents |
 | --- | --- |
 | `README.md` | this design |
-| [`build_two_step.py`](build_two_step.py) | applies the changes below (fuel or spark cut) to a 256 KB E3 image and recomputes the CRC stamps |
+| [`build_two_step.py`](build_two_step.py) | applies the changes in §3 to a 256 KB image of the car, checks every changed byte against the car's K-line dump, recomputes the E2 CRC stamps, writes the patch list `<out>_patches` (JSON) |
 
 ## 1. Key finding: the stock code already has a two-step (high)
 
-The fuel rev limiter in `fuel_cut_logic` 0x12962C (8 ms task) has two limits:
+The fuel rev limiter in `fuel_cut_logic` 0x129A26 (8 ms task `os_task7_8ms` 0x138802), code at 0x129C8E-0x129CEA,
+RPM word E438:
 
-| Flag FD4A.12 | Limit | Release |
+| Flag FD50.0 | Limit (car values = E2 values) | Release |
 | --- | --- | --- |
-| 0 | cal 0x2C62 = 6000 rpm (0x2C64/0x2C66 when warm, also 6000) | limit − cal 0x2C68 (9 rpm) |
-| 1 | **cal 0x2C60 = 5500 rpm** | cal 0x2C60 − 9 rpm |
+| 0 | cal 0x2744 = 6000 rpm (FD22.6 warm path: cal 0x2746 / 0x2748, also 6000) | limit − cal 0x274A (9 rpm) |
+| 1 | **cal 0x2742 = 5500 rpm** | cal 0x2742 − 9 rpm |
 
-`vss_pulse_monitor` 0x13C49E (4 ms task) sets FD4A.12 (code at 0x13C550-0x13C594):
+`vss_pulse_monitor` 0x13B95C (4 ms task `os_task9_4ms` 0x138780) drives FD50.0 (code at 0x13BA12-0x13BA4E,
+disassembly checked):
 
 ```
-if cal 0x0137 bit 7 == 0:  FD4A.12 = 0                         <- stock: 0x0137 = 0x00, feature off
-FD68.1 = FDB8.5                                                <- debounced input P2.5
-if FD68.1 and (E2B0 > cal 0x2233 or VSS fault FD8C.7):  FD4A.12 = 1, FD76.1 = FDD6.1 = 1 (latched "used")
-elif not FD68.1 or E2B0 <= cal 0x2234:                  FD4A.12 = 0
+if cal 0x033A bit 7 == 0:  FD50.0 = 0                       <- stock (car and E2): 0x033A = 0x00, feature off
+FD6C.1 = FDB6.5                                             <- debounced input P2.5 (0x13BA1C, bmov)
+if FD6C.1 and (E282 > cal 0x22ED or VSS fault FD90.7):  FD50.0 = 1, FDD6.1 = FD7A.1 = 1 (latched "used")
+elif not FD6C.1 or E282 <= cal 0x22EE:                   FD50.0 = 0
 ```
 
-E2B0 (`vss_nv_ratio`) is the engine-speed / road-speed ratio. It is **0xFF when the speed sensor sees no pulses**
-(timeout in `vss_speed_calc` 0x13C884), so "E2B0 = 0xFF" means stopped or crawling. In the stock calibration
-(set 128 / keep 112) FD4A.12 also stays on in low gears, so the factory use is probably a switch-selected low-gear
-limit. Calibration-only changes turn it into a launch limiter.
+E282 (`vss_nv_ratio`) is the engine-speed / road-speed ratio. `vss_speed_calc` 0x13BD42 writes **0xFF on VSS
+time-out** (no pulses), so E282 = 0xFF means stopped or crawling (high; [`sensors_idle_ac.md` §2.1](../../re/e2/subsys/sensors_idle_ac.md)).
+The car uses the wired-VSS path (cal 0x0341 = 0x10, bit 6 = 0: CAN speed off). Stock set/keep thresholds are 128 / 112
+(car = E2), so the factory use is a switch-selected low-gear limit ([FIRMWARE §7.2](../../re/e2/FIRMWARE.md), I/O table
+§9: P2.5 → FD6C.1). Calibration-only changes turn it into a launch limiter.
 
-The limiter cuts **fuel only** (FD1A.10 zeroes all injector pulses). It never cuts spark, so no unburnt fuel reaches
-the exhaust, and it is safe for the catalyst. It sounds like a soft stutter, not a spark-cut "bang".
+FD50.0 is written only by this function (all bit and word writes to FD50 checked). The limiter cuts **fuel only**
+(FD20.7 zeroes every injector pulse, [`fuel.md` §4](../../re/e2/subsys/fuel.md)); stock never cuts spark, so no unburnt
+fuel reaches the exhaust.
 
-## 2. Other things FD4A.12 switches, and what the patch does with them (high)
+## 2. Other things FD50.0 switches, and what the patch does with them
 
-| Consumer | Stock effect while FD4A.12 = 1 | Patch |
-| --- | --- | --- |
-| `ign_base_advance_calc` 0x126B92 | base spark map **0x05B8**: 1..42 raw = **7-22° ATDC** (heavy retard, hot exhaust) | copy 0x0199 → 0x05B8, optional retard `--retard` |
-| same | warm-up advance term and curve 0x0469 (0..1.1°) are off | none (only a cold engine loses a few degrees) |
-| `lam_calc_ol_target` 0x13062A | full-load lambda curve 0x1500 (all 0 → no enrichment beyond cal 0x1493 / WOT minimum 0x1496) | copy 0x14EC → 0x1500 |
-| `fuel_fullload_detect` 0x129A8A | full-load threshold curve 0x098B (all 0 → full load always detected) | copy 0x0977 → 0x098B |
-| `diag_mon_d_enable_cond` 0x136D7E | **misfire monitor paused** | none. This is wanted: the fuel cut does not raise P0300-P0304 |
-| `ign_altmode_switch` 0x13CB80 | blocks entry to an alternate mode | none (that function is dormant: cal 0x013B bit 0 = 0) |
-| FD76.1 / FDD6.1 | latched "alternate limit was used" | none. FD76 is in LID 0xA3, so a logger can see it |
+All eight readers of FD50.0 in the E2 code (grep of the E2 disassembly, each checked):
 
-After the copies, the engine runs exactly as stock while the launch limit is active, apart from the limit itself.
+| Consumer (E2) | Stock effect while FD50.0 = 1 | Patch | Conf |
+| --- | --- | --- | --- |
+| `fuel_cut_logic` 0x129A26 @0x129CAC | second limit cal 0x2742 (§1) | `--rpm` | high |
+| `ign_base_advance_calc` 0x126F76 @0x126FE2 | base spark map **0x07BB** instead of 0x039C: 1..42 raw = **7-22° ATDC** (0.375°/bit, deg BTDC = 0.375·raw − 23) | copy 0x039C → 0x07BB, optional `--retard` | high |
+| same @0x127034 | wide-open-throttle add-on curve 0x066C (car: 0..3 raw, max +1.1° at mid rpm) skipped | none (cannot be done in the calibration) | high |
+| same @0x12707C | coolant correction map 0x0722 term forced to 0 (car: +13 raw = +4.9° cold, 0 when warm) | none: only a cold engine loses some advance | high |
+| `fuel_fullload_detect` 0x129E84 @0x129EF0 | full-load threshold curve 0x0B8E (all 0 → full load always detected) | copy 0x0B7A → 0x0B8E | high |
+| `lam_calc_ol_target` 0x13062A @0x130632 | full-load lambda curve 0x15C2 (all 0), via pointer table prog 0x111E44 = {0x15AE, 0x15C2} | copy 0x15AE → 0x15C2 | high |
+| `lam_fullload_delay` 0x130812 @0x13086E | FD30.6 held clear: open loop at full load starts with no delay (curve 0x15DE skipped) | none. Harmless while stopped. **New in E2 analysis, not in the E3 design** | med |
+| `diag_mon_d_enable_cond` 0x1363D6 @0x136484 | monitor D enable FD76.1 cleared: **misfire-type monitor paused** (fault 0x23) | none. Wanted: the cut does not count as misfire | med (monitor meaning) |
+| `ign_altmode_switch` 0x13C03E @0x13C09A/0x13C0CC | blocks entry to the alternate mode | none (dormant: car cal 0x033E = 0xC6, bit 0 = 0) | high |
+| FD7A.1 / FDD6.1 | latched "alternate limit was used" | none. FD7A is in LID 0xA2 and 0xA3, so a logger can see it | high |
+
+After the copies, the engine runs as stock while the launch limit is active, apart from the limit itself and the
+three small effects marked "none" above.
+
+Open point (med): the normal base map is 0x039C only while FD26.6 = 0 (FD26.6 = FD6C.0, the ch12 input, copied at
+0x12B6A0); with FD26.6 = 1 it is 0x0504, which differs strongly from 0x039C in the car. The copy assumes FD6C.0 = 0
+on the car; check it in a LID 0xA2 log (§7).
 
 ## 3. Changes made by `build_two_step.py`
 
-| Where | Stock | New |
+| Where | Stock (car) | New |
 | --- | --- | --- |
-| cal 0x0137 | 0x00 | bit 7 set (0x80); bits 5/6 (knock adaptation) stay off |
-| cal 0x2C60 (word, rpm) | 5500 | `--rpm`, default **3500** (fuel cut) |
-| cal 0x2233 / 0x2234 | 128 / 112 | **0xFE / 0xFE**: on only while E2B0 = 0xFF (stopped), off at the first valid speed reading |
-| cal 0x05B8 (20×9) | retard map | = cal 0x0199 − `--retard` (°, 0.375° steps) |
-| cal 0x1500, cal 0x098B (20 each) | zeros | = cal 0x14EC, cal 0x0977 |
-| prog 0x114EDA, 0x115488 (`--cut spark` only) | factory spark-cut test blocks (88 B each) | launch spark cut (§5) |
-| cal 0x2900 (word) | 0 | `--cut spark`: spark-cut rpm; cal 0x2C60 then = rpm + `--fuel-margin` (default 250) |
-| prog 0x13C55E (`--trigger wot` only) | `4A 5C 34 51` bmov FD68.1, FDB8.5 | `4A 34 34 61` bmov FD68.1, FD68.6 |
-| calibration CRC stamp, cal 0x77F0 | 0x7E7B | recomputed |
-| program CRC stamp, 0x110010 | 0xBDFB | recomputed (changes only with `--trigger wot`) |
+| cal 0x033A | 0x00 | bit 7 set (0x80) |
+| cal 0x2742 (word, rpm) | 5500 | `--rpm`, default **3500** (fuel cut) |
+| cal 0x22ED / 0x22EE | 128 / 112 | **0xFE / 0xFE**: on only while E282 = 0xFF (stopped), off at the first valid speed reading |
+| cal 0x07BB (20×9) | dormant retard map | = cal 0x039C (the car's own base map) − `--retard` (0.375° steps) |
+| cal 0x0B8E, cal 0x15C2 (20 each) | zeros | = cal 0x0B7A, cal 0x15AE (the car's own curves) |
+| prog 0x114EF0, 0x11549C (`--cut spark` only) | factory spark-cut test blocks (88 B each) | launch spark cut (§5) |
+| cal 0x23E2 (word) | 0 | `--cut spark`: spark-cut rpm; cal 0x2742 then = rpm + `--fuel-margin` (default 250) |
+| prog 0x13BA1C (`--trigger wot` only) | `4A 5B 36 51` bmov FD6C.1, FDB6.5 | `4A 36 36 61` bmov FD6C.1, FD6C.6 |
+| program CRC stamp 0x110010 | 0x2FBA (E2; not read from the car) | recomputed (changes only with `--trigger wot` or `--cut spark`) |
+| calibration CRC stamp, descriptor cal 0x7FE0 | 0xF5FF (E2; not read from the car) | recomputed |
 
-The script refuses an image that is not S110140023A, whose CRC stamps do not already verify, or whose code at
-0x13C55E or in the two coil blocks is neither stock nor this patch. Running it again on its own output with other
-options gives the same result as building from stock (`--cut fuel` restores the coil blocks).
+E2 CRC layout used (high, recomputed on the E2 image: 0x2FBA and 0xF5FF match; [`re/e2/ERRATA.md`](../../re/e2/ERRATA.md)
+rows for FIRMWARE §13.4 and gaps/g_boot.md; the E2 text in [`diag_comm_boot.md` §4](../../re/e2/subsys/diag_comm_boot.md)
+still calls the record a tool stamp, which ERRATA overturns):
+
+| Stamp | Range | Init | Pointer (prog) |
+| --- | --- | --- | --- |
+| program 0x110010 | 0x110210-0x11FFFF, 0x120000-0x12FFFF, 0x130000-0x13FFFF (segment table 0x110012) | word 0x110070 (0x3046) | 0x11043A / 0x11043E |
+| calibration, descriptor cal 0x7FE0 = {CRC, 1, 0x10805E, 0x10FFCF} | cal 0x005E-0x7FCF | word cal 0x005A (0x3046) | 0x11045E / 0x110462 |
+
+Stale stamps do not stop the engine; they raise faults 0x37 (program) / 0x36 (calibration) and fail tester routine
+0x82 (ERRATA, high).
+
+### What the script checks
+
+| Check | Refuses when |
+| --- | --- |
+| identity | no `S110140011A` in the image, or no `8200483739` at cal 0x237C |
+| CRC layout | pointer table, program segment table or calibration descriptor differ from E2's |
+| program stamp | does not verify |
+| calibration stamp | does not verify, unless `--reconstructed` is given |
+| stock code | trigger at 0x13BA1C or either coil block is not stock (build from an unmodified read only) |
+| **car dump** | any byte the script changes, or copies from, was not read in `../dumper_flasher/dumps/car_8200483739.bin` (`.map`) or differs from it. The two stamp words are exempt: neither was read over K-line, they are recomputed |
+| options | `--rpm` < 1000, or the fuel limit above the main limit cal 0x2744; `--retard` outside 0..15° |
+
+Output: the image, the JSON patch list `<out>_patches` (address, old, new, meaning of every changed run, plus input/output
+stamps and options) and the same list on the console.
+
+### Reconstructed input → NOT FLASHABLE
+
+`../dumper_flasher/dumps/car_8200483739_reconstructed.bin` is the E2 image with every word read from the car put in.
+Not read over K-line, so still E2 in that file: the boot block, the EEPROM emulation, the program header
+0x11000E-0x1104EF (including the program stamp, its init word and the CRC pointers) and **cal 0x2E00-0x7FFF**
+(real car data: coolant curve, injector dead time, CAN, the CRC descriptor). Its calibration stamp does not verify
+(computed 0xB56E, stored 0xF5FF). The script accepts it only with `--reconstructed`; the output name gets
+`_NOT_FLASHABLE`, a banner is printed and the JSON has `"flashable": false`. Use those images only to review the
+patch, never to program an ECU.
 
 ```bash
-python3 -I projects/two_step/build_two_step.py --in <car read> --out <output image> --rpm 3500 --trigger p25
-python3 -I projects/two_step/build_two_step.py --in <car read> --out <output image> --rpm 3800 --trigger wot --cut spark
+# test build on the stand-in (NOT FLASHABLE)
+python3 -I projects/two_step/build_two_step.py --reconstructed --out <dir>/two_step.bin
+# real build, after a complete read of the car
+python3 -I projects/two_step/build_two_step.py --in <full read> --out <image> --rpm 3500 --trigger p25
+python3 -I projects/two_step/build_two_step.py --in <full read> --out <image> --rpm 3800 --trigger wot --cut spark
 ```
+
+Test run on the stand-in, 2026-12-06 (default options: `--rpm 3500 --trigger p25 --cut fuel`): 8 runs, 227 bytes,
+445 patched/source bytes checked against the car dump, program stamp unchanged 0x2FBA, calibration stamp 0x678C
+(meaningless for the car). With `--rpm 3800 --trigger wot --cut spark --retard 1.5`: 13 runs, 411 bytes, program stamp
+0x7AA1. The patched coil blocks and trigger were disassembled in Ghidra (scratch import of the output): they decode
+exactly as in §4/§5.
 
 ## 4. Trigger: choose one
 
-| | `p25`: switch on input P2.5 | `wot`: full throttle, no wiring |
+| | `p25`: switch on input P2.5 | `wot`: wide-open throttle, no wiring |
 | --- | --- | --- |
-| Activates when | stopped **and** switch active | stopped **and** throttle ≥ 64 % (E29C ≥ cal 0x21A0 + 0x219F = 164, off ≤ 158) |
+| Activates when | stopped **and** switch active | stopped **and** FD6C.6: relative TPS E26E > cal 0x225A + cal 0x2259 = 164 counts, off at ≤ 158 (`sens_tps_relative` 0x13B560) |
 | Changes | calibration only | calibration + 4-byte code change |
 | Wiring | switch to an ECU pin (clutch pedal switch = classic two-step) | none |
 | Free-revving at standstill | normal while the switch is off | **always limited at WOT while stopped** |
-| VSS fault (FD8C.7) | limit whenever the switch is active, at any speed | **limit at WOT in every gear**: limp-like, but safe |
-| Open points | **connector pin of P2.5 is unknown**; input polarity unknown (FDB8.5 = 1 when the pin reads high; P2.5 is not inverted in the debounce mask 0x3A8) | none in the ECU |
+| VSS fault (FD90.7) | limit whenever the switch is active, at any speed | **limit at WOT in every gear**: limp-like, but safe |
+| Open points | **connector pin of P2.5 is unknown** (nothing known to be wired to it on the car); polarity: FDB6.5 = 1 when the pin reads high (P2.5 is not inverted, debounce `io_debounce_p2_inputs` 0x117F58, mask 0x3A8, inverted 0x180) | none in the ECU |
 
 Recommendation: start with **`wot`**, because it needs no wiring and every part of the path is confirmed in the code.
 Move to `p25` with a clutch switch once the pin is found (§7), if a free rev at standstill is wanted.
 
 ## 5. Cut type: fuel (default) or spark
 
-**Stock E3 has no spark-cut limiter, but both coil ISRs contain a factory spark-cut test** (high). At the anchor-tooth
-event of each coil cycle (`isr_cc1_ign_coil_a` 0x114EDA, `isr_cc2_ign_coil_b` 0x115488), if cal 0x2900 ≠ 0, it
-skips the cycle by a counter (cal 0x2901/0x2902) or a bit pattern (cal 0x2903 + counter 0xF75B). Skipping jumps to
-the end-of-cycle state (0x115348 / 0x1158F6): the coil is never charged, so there is no dwell and no spark, and the
-flag FD5E.2 / FD5E.3 is set. cal 0x2900 = 0 in E3, so it never runs. Nothing else reads cal 0x2900-0x2903.
+**Stock E2 has no spark-cut limiter, but both coil ISRs contain a factory spark-cut test** (high). At the anchor-tooth
+event of each coil cycle (`isr_cc1_ign_coil_a` 0x114E86, block 0x114EF0-0x114F47; `isr_cc2_ign_coil_b` 0x115432,
+block 0x11549C-0x1154F3), if cal 0x23E2 ≠ 0, it skips the cycle by a counter (cal 0x23E3/0x23E4, RAM 0xF75A) or a
+bit pattern (cal 0x23E5 + counter 0xF75B). Skipping jumps to the end-of-cycle state (0x11535C / 0x115908): the coil
+is never charged, so there is no dwell and no spark, and FD62.13 / FD62.14 is set (copied to FD62.12 at 0x113960).
+cal 0x23E2-0x23E5 = `00 00 00 FF` in the car and in E2, so it never runs. Nothing else reads cal 0x23E2-0x23E5
+(grep of the E2 disassembly). Same structure as E3 (`fdiff` 0x114E70 / 0x11541E: identical apart from the cal
+address); the E3 write-up is [`re/e3/subsys/crank_isr.md` §5](../../re/e3/subsys/crank_isr.md) (E3 addresses).
 
 `--cut spark` replaces those two 88-byte test blocks with a launch cut (disassembled in Ghidra after patching, high):
 
 ```
-if FD4A.12 (launch active) and RPM E468 > cal word 0x2900, at the anchor-tooth event in state 0:
-    FD5E.2 (coil B: .3) = 1, skip this coil cycle          <- same skip path as the factory test
-else: normal dwell and spark
+0x114EF0  jnb  0xfd50.0, done            launch flag off -> normal spark
+          exts #0x10,#1 ; mov r0, 0xa3e2 r0 = cal word 0x23E2 (spark-cut rpm)
+          cmp  r0, 0xe438 ; jmpr cc_NC, done           RPM <= limit -> normal spark
+          cmp  CC1, 0xf930 ; jmpr cc_NE, done          only at the anchor-tooth event (stock check)
+          cmp  r7, 0x461a  ; jmpr cc_NE, done          ... and in state 0 (stock check)
+          bset 0xfd62.13 ; jmpa 0x11535C               stock skip path: no dwell, no spark this cycle
+          26 x nop (dead)
+0x114F48  done: bclr 0xfd62.13 (stock)
+coil B: CC2 0xFE84 / 0xF93E, r8 / 0x4628, FD62.14, skip state 0x115908, done 0x1154F4
 ```
 
-- E468 is recomputed every 180° (`crank_calc_rpm` 0x132420), so the decision is made spark by spark. There is no
-  hysteresis: the engine dithers around the limit with individual sparks dropped.
+- E438 is recomputed every 180° (`crank_calc_rpm` 0x132042), so the decision is made spark by spark. No hysteresis:
+  the engine dithers around the limit with single sparks dropped.
 - Wasted spark: one skipped coil cycle removes one cylinder's combustion (1+4 or 2+3; the partner is on its exhaust
   stroke).
-- **Fuel keeps flowing**, so the fuel limit becomes a backstop at rpm + `--fuel-margin`.
-- The misfire monitor is paused while FD4A.12 is set (§2), so the skipped sparks do not raise P0300-P0304.
+- **Fuel keeps flowing**, so the fuel limit is a backstop at rpm + `--fuel-margin`.
+- Monitor D is paused while FD50.0 is set (§2), so the skipped sparks should not count as misfires (med).
 
 | | Fuel cut (default) | Spark cut |
 | --- | --- | --- |
 | Code change | none (`--trigger p25`) | 2 × 88 bytes in the coil ISRs |
 | What leaves the cylinder when cut | air only | **unburnt mixture** |
 | Sound / feel | soft stutter | sharp crackle, pops in the exhaust |
-| Catalyst | safe | **heats up fast, can melt or crack with long holds**: the E3 car has a close-coupled catalyst and catalyst monitoring (P0420) |
-| Exhaust | — | backfire risk; O2 sensors see rich, unburnt gas |
+| Catalyst | safe | **heats up fast, can melt or crack with long holds**; the car's calibration uses the downstream O2 sensor (catalyst monitoring, `CAR_VS_E2.md`) |
 | Hold precision | ±9 rpm hysteresis, 8 ms task | spark by spark, every 180° |
 
-Benefit on this naturally aspirated engine: a faster, more consistent hold and the familiar sound. A spark cut does
-not build boost here (no turbo). **Recommendation: fuel cut for regular use.** Spark cut only for short holds (a few
-seconds), and expect catalyst wear.
+**Recommendation: fuel cut for regular use.** Spark cut only for short holds (a few seconds), and expect catalyst
+wear. A spark cut builds no boost on this naturally aspirated engine.
 
-Open point (med): `isr_ign_coil_adc_diag` 0x115ABE checks the coil feedback (ADC ch3) against the spark times.
-Its fault outputs are low-confidence in the RE, so a skipped cycle might be counted as a coil fault. The factory test
-used the same skip path, which suggests it is tolerated. Check on the bench (§7).
+Open point (med): `isr_ign_coil_adc_diag` 0x115B18 checks the coil feedback against the spark times; its fault outputs
+are low-confidence in the RE, so a skipped cycle might be counted as a coil fault. The factory test used the same skip
+path, which suggests it is tolerated. Check on the bench (§7).
 
 ## 6. Behaviour to expect
 
-- Stopped, trigger on (fuel cut): engine holds at the launch RPM ±9 rpm (fuel cut on/off every 8 ms pass, hysteresis cal
-  0x2C68, shared with the main limiter, so not changed).
-- Car starts to roll: the first valid VSS period sets E2B0 below 0xFF, and FD4A.12 clears within a few 4 ms
-  passes. At very low speed the computed ratio can also wrap to a small value (byte cast in 0x13C884), which also
-  releases the limit early. Early release is the safe direction (med: depends on the VSS timeout and on pulses/km,
-  FIRMWARE §18 item 8).
-- Trigger released: FD4A.12 clears on the next pass.
-- RPM choice: K7M peak torque is about 3000 rpm. 3000-4000 rpm is a sensible range for a front-wheel-drive car on
-  street tyres. The script accepts 1000 rpm up to the main limit.
+- Stopped, trigger on (fuel cut): engine holds at the launch RPM ±9 rpm (fuel on/off every 8 ms pass; hysteresis cal
+  0x274A is shared with the main limiter, so it is not changed).
+- Car starts to roll: the first valid VSS period sets E282 below 0xFF, and FD50.0 clears within a few 4 ms passes. At
+  very low speed the computed ratio can wrap to a small value (byte cast in `vss_speed_calc`), which also releases the
+  limit early. Early release is the safe direction (med: depends on the VSS time-out and pulses/km, FIRMWARE §18 item 4).
+- Trigger released: FD50.0 clears on the next pass.
+- RPM choice: K7M peak torque is about 3000 rpm; 3000-4000 rpm suits a front-wheel-drive car on street tyres. The
+  script accepts 1000 rpm up to the main limit (6000).
 
 ## 7. Needs the car / bench
 
-1. **Base image:** read the car's own ECU first (`../dumper_flasher/`, FIRMWARE §18 item 20), and build from that
-   read, not from the repo image (it differs from stock 8201010375 in 27 bytes).
-2. **`p25` only:** find the connector pin of P2.5 (continuity, ECU unplugged, FIRMWARE §18 item 10), and its idle level
-   with the key on (pull-up or pull-down). Use a switch that drives the pin to the level that sets FDB8.5 = 1 while
-   the clutch is pressed.
-3. **Bench test on a spare ECU** with the built image: LID 0xA0 / 0x92 show no fault 0x36/0x37 (CRC stamps correct).
-   With `--cut spark`, use a crank simulator and two coils (or the coil outputs on a scope): sparks drop out above the
-   limit with FD4A.12 set, and no coil fault (FD60 bits, Mode 03, LID 0xAF) appears.
-4. **Car test, stopped:** log LID 0xA3 with `../logger/` (FD68.1 trigger, FD76.1 latched, RPM). FD68.1 follows the
-   trigger only when cal 0x0137 bit 7 = 1.
-5. **Rolling release:** pull away slowly with the trigger held, and check the RPM passes the launch limit at a
-   walking pace.
+1. **Complete read first.** The K-line dump does not contain the boot block, the program header 0x11000E-0x1104EF or
+   cal 0x2E00-0x7FFF. Read the whole ECU with the RET tool or on the bench (`../dumper_flasher/`) and build with
+   `--in <that read>` and without `--reconstructed`. The script then verifies the car's own stamps and still checks every
+   patched byte against the K-line dump.
+2. **`p25` only:** find what, if anything, is wired to P2.5 and its connector pin (continuity, ECU unplugged,
+   [FIRMWARE §18](../../re/e2/FIRMWARE.md) item 6), and its idle level with the key on. Use a switch that drives the pin to
+   the level that sets FDB6.5 = 1 while the clutch is pressed. FDB6.5 is visible in LID 0x93.
+3. **FD26.6 / FD6C.0** (ch12 input) = 0 at standstill (LID 0xA2 or 0xA3, FD6C bit 0), so that 0x039C is the map being
+   copied (§2).
+4. **Bench test on a spare ECU** with the built image: no fault 0x36/0x37 (Mode 03, LID 0xAF). With `--cut spark`, use
+   a crank simulator and two coils (or the coil outputs on a scope): sparks drop out above the limit with FD50.0 set,
+   and no coil fault appears.
+5. **Car test, stopped:** log LID 0xA3 with `../logger/` (FD6C.1 trigger, FD7A.1 latched, RPM). FD6C.1 follows the
+   trigger only when cal 0x033A bit 7 = 1.
+6. **Rolling release:** pull away slowly with the trigger held; check the RPM passes the launch limit at walking pace.
 
-## 8. Relies on
+## 8. Relies on (E2)
 
-`../../re/e3/subsys/fuel.md` §4 (rev limiter, full-load detection and lambda), `../../re/e3/subsys/ignition.md` §2.1
-(base map selection), `../../re/e3/subsys/sensors_idle_ac.md` §2.1 (E2B0), `../../re/e3/subsys/obd_monitors.md` §2.2
-(misfire monitor enable), `../../re/e3/subsys/diag_comm_boot.md` §4.2 (CRC checker, stamps),
-`../../re/e3/subsys/crank_isr.md` §5 (coil ISRs, factory spark-cut test), `../nitrous/PATCH_RETARD.md` §4 (what stale stamps do), `../../re/e3/tables/TABLES.md` (maps 0x0199, 0x05B8, 0x14EC,
-0x1500, 0x0977, 0x098B).
+[`re/e2/FIRMWARE.md`](../../re/e2/FIRMWARE.md) §6.2 (spark chain), §7.2 (cuts and limits), §9 (I/O table, P2.5),
+§14.2 (LIDs), §18 (car measurements); [`fuel.md` §4](../../re/e2/subsys/fuel.md) (rev limiter, full-load detection and
+lambda); [`ignition.md` §1-§2](../../re/e2/subsys/ignition.md) (units, base map selection);
+[`sensors_idle_ac.md` §2.1](../../re/e2/subsys/sensors_idle_ac.md) (E282); [`crank_isr.md` §3, §5](../../re/e2/subsys/crank_isr.md)
+(RPM, coil outputs); [`re/e2/tables/TABLES.md`](../../re/e2/tables/TABLES.md) (maps 0x039C, 0x07BB, 0x066C, 0x0722,
+0x0B7A, 0x0B8E, 0x15AE, 0x15C2); [`re/e2/ERRATA.md`](../../re/e2/ERRATA.md) (CRC checker and stamps);
+[`../dumper_flasher/CAR_VS_E2.md`](../dumper_flasher/CAR_VS_E2.md) (car calibration).
 
-## 9. Next steps
+## 9. E3 → E2 mapping used for this port
 
-1. Decide the trigger and launch RPM.
-2. Read the car's ECU, then build with `--in <read>`.
-3. Bench test, then car test as in §7.
-4. Optional: combine with the nitrous retard patch (`../nitrous/`). Both change the calibration, so build them in
-   sequence and recompute the stamps once at the end. The script already recomputes them on any input that verifies.
+Each E2 address was read in the E2 disassembly, not taken from a name. "fdiff" = `re/tools/fdiff.py` reports the
+E3 function identical to the E2 one after address translation.
+
+| Item | E3 (old design) | E2 / car | How verified | Conf |
+| --- | --- | --- | --- | --- |
+| trigger / stop logic | `vss_pulse_monitor` 0x13C49E | 0x13B95C | fdiff identical; E2 asm 0x13BA12-0x13BA4E | high |
+| second-limit flag | FD4A.12 | FD50.0 | set/cleared only in 0x13B95C; 8 readers listed in §2 | high |
+| option bit | cal 0x0137 bit 7 | cal 0x033A bit 7 | `movbz r4,0x33a; and #0x80` at 0x13BA12 | high |
+| trigger bit / input | FD68.1 ← FDB8.5 | FD6C.1 ← FDB6.5 (P2.5) | bmov at 0x13BA1C; FDB6 = debounced P2 (0x117F58) | high |
+| WOT flag | FD68.6 | FD6C.6 | set/cleared in `sens_tps_relative` 0x13B560 | high |
+| set / keep thresholds | cal 0x2233 / 0x2234 | cal 0x22ED / 0x22EE | cmpb at 0x13BA26 / 0x13BA44 | high |
+| N/V ratio | E2B0 | E282 | 0xFF on VSS time-out in `vss_speed_calc` 0x13BD42 (fdiff 0x13C884 identical) | high |
+| VSS fault | FD8C.7 | FD90.7 | jnb at 0x13BA2C; DTC 8 path in 0x13BD42 | high |
+| "used" latches | FD76.1 / FDD6.1 | FD7A.1 / FDD6.1 | bset at 0x13BA32/34 | high |
+| rev limiter | `fuel_cut_logic` 0x12962C, cal 0x2C60 / 0x2C62 / 0x2C68, RPM E468 | 0x129A26, cal 0x2742 / 0x2744 / 0x274A, RPM E438 | fdiff identical; asm 0x129CAC-0x129CEA | high |
+| spark map | `ign_base_advance_calc` 0x126B92, map 0x05B8 ← 0x0199 | 0x126F76, map 0x07BB ← 0x039C | fdiff identical; asm 0x126FE2 | high |
+| full-load threshold | 0x098B ← 0x0977 | 0x0B8E ← 0x0B7A | asm 0x129EF0 | high |
+| full-load lambda | 0x1500 ← 0x14EC | 0x15C2 ← 0x15AE | pointer table 0x111E44 read from the image | high |
+| misfire-type monitor | 0x136D7E | 0x1363D6 | fdiff identical; asm 0x136484 | high (address) |
+| alt-mode switch | 0x13CB80 | 0x13C03E | fdiff identical; asm 0x13C09A | high |
+| coil ISRs, test block | 0x114EDA / 0x115488, cal 0x2900, FD5E.2/.3, skip 0x115348 / 0x1158F6 | 0x114EF0 / 0x11549C, cal 0x23E2, FD62.13/.14, skip 0x11535C / 0x115908 | fdiff 0x114E70 / 0x11541E (cal address only); patched blocks disassembled | high |
+| CRC | prog init 0x110070 "43", range 2 to 0x12FFFB; cal descriptor cal 0x77F0, range to 0x10F7DF | prog init 0x3046, range 2 to 0x12FFFF; descriptor cal 0x7FE0, range to 0x10FFCF | recomputed on the E2 image: 0x2FBA / 0xF5FF match | high |
+
+## 10. Next steps
+
+1. Read the whole ECU (§7 item 1). Until then every build is NOT FLASHABLE.
+2. Decide the trigger and launch RPM; for `p25`, find the pin.
+3. Build from the full read, bench test, then car test as in §7.
+4. Optional: combine with the nitrous retard patch (`../nitrous/`) once that is ported to E2. Both change the
+   calibration: build them in sequence and recompute the stamps once at the end.

@@ -2,7 +2,8 @@
 
 **Goal.** Take a complete backup of the car's own ECU, and later write a modified image safely.
 
-**Target.** The car's ECU: **E3 software S110140023A** (cal 8201010375). E2 (S110140011A) differences are noted in
+**Target.** The car's ECU: **E2 program code S110140011A with calibration 8200483739** (dumped and compared 2026-12-06,
+[CAR_VS_E2.md](CAR_VS_E2.md)). The sections below were written for the E3 image; E2 differences are noted in
 [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md).
 
 **Status.** Design notes only. Nothing built, nothing read from or written to any ECU.
@@ -13,7 +14,8 @@
 | `../logger/LOGGER_DESIGN.md` §7 | pointer back here from the logger |
 | [ddli_dump.py](ddli_dump.py) + [gui/index.html](gui/index.html) | DDLI/RDLI-0xE1 partial reader over the raw KKL cable: resumable, checksum + echo checked, LID 0x80 cross-check, random re-read, NV-adaptives snapshot, live stats page (`--http 8771`). Read-only |
 
-**Key facts from the E3 RE** (`../../re/e3/questions/q_kwp_app.md` §3, §5; `../../re/e3/subsys/diag_comm_boot.md`
+**Key facts from the E3 RE** (the DDLI windows, service formats and boot loader are the same in E2; addresses, CRC
+layout and the E3-only CCP/CAN2 differ — the E2 values are in the car results below and `re/e2/`) (`../../re/e3/questions/q_kwp_app.md` §3, §5; `../../re/e3/subsys/diag_comm_boot.md`
 §1, §3, §4, §6, §7):
 - **Partial read over K-line without security access is possible:** no ReadMemoryByAddress, but the DDLI memory
   windows are real (E2 notes said "locked": wrong) — RAM windows, calibration 0x10805E–0x10BF7F and program

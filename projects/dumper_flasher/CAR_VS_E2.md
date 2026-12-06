@@ -111,13 +111,14 @@ downstream O2 sensor (seen live at 0.23 V on 2026-12-06).
 ## What the calibration changes mean (decoded, car minus E2)
 
 Overall: the same E2 code recalibrated for stricter emissions with EOBD (the E2 donor is a 2006 Russian-market car), plus
-more spark under load (probably for 95 RON). Interpretation, med.
+more spark under load (probably for 95 RON). Interpretation, med. (Corrected 2026-12-06 by the nitrous port: cal 0x086F is a
+fuel table, not a second spark map, and the full-load lambda change has no effect.)
 
 | Area | Change |
 | --- | --- |
 | Base spark map (cal 0x039C, rpm × load) | unchanged at load ≤ 96; **+0.4..+8.6°, mean +3.1° in 86 cells** at load ≥ 128, peak +8.6° at 2450 rpm / full load, +7° at 5300 rpm |
-| 2nd spark map → 0xE0BE (cal 0x086F, named `fuel_ve_map`: a misnomer, purpose open) | 28 cells, −0.8..−8.6° (mean −4.2°): load-32 column at 1000-2100 rpm and the 224 column below 3300 rpm |
-| Full-load lambda target (cal 0x15AE) | 600-4200 rpm: 150 → **128 (λ 1.0)**, no low-rpm full-load enrichment; unchanged above |
+| Fuel table cal 0x086F → 0xE0BE (`fuel_ve_map`; written in the spark function but read only by `fuel_calc_base` 0x13A586 and `diag_model_load` 0x133E1E) | 28 cells **−2..−18 % (mean −8 %)**: load-32 column at 1000-2100 rpm and the 224 column below 3300 rpm (leaner) |
+| Full-load lambda curve (cal 0x15AE) | 600-3200 rpm: 150 → 128; **no effect**: `lam_calc_ol_target` 0x13062A uses max(curve, cal 0x1555 = 153), so both give 153 (high) |
 | Full-load threshold (cal 0x0B7A) | low rpm: 224 → 255 (full-load mode later) |
 | Cranking fuel vs coolant (cal 0x1D62) | −10..−25 % cold (158 → 140 at the coldest point) |
 | After-start / warm-up enrichment (cal 0x2037 / 0x2076) | −10..−20 % / 80 → 63 at the coldest point: leaner cold start |
@@ -129,3 +130,35 @@ more spark under load (probably for 95 RON). Interpretation, med.
 | Rev limiters (cal 0x2742-0x274C) | identical: 6000 main, 5500 alternate (dormant FD50.0, option cal 0x033A bit 7 = 0 in both), 9 rpm release |
 
 Consequence: any timing-related patch must start from the car's own map, which is 3-8° more advanced than E2's under load.
+
+## The car against the Russian E3 image (S110140023A)
+
+**Code:** the car has E2's code, so none of E3's code changes (re/e3/FIRMWARE.md §0): no Mode 07 pending DTCs, no PIDs
+0x30/0x31, no Mode 06 TIDs 0x81-0x84, no readiness-by-counter, no CAN2/CCP calibration slave, no per-cylinder knock
+(octane) adaptation (calibrated off in E3 anyway), and E2's addresses throughout (LID 0xAA 12 bytes). (high)
+
+**Calibration: the car carries E3's Euro 3 OBD configuration on the E2 code**, an early Euro 3 release (interpretation,
+med; the values are high):
+
+| Item | Car | E2 | E3 |
+| --- | --- | --- | --- |
+| Option bytes cal 0x0335 / 0x033E-0x0343 (fuel, injection, P8.5 = downstream O2 heater, comm, dwell, VSS, A/C, **monitor mask 0xA2** = O2 sensor + catalyst + misfire) | **= E3** | off | `88`, `c6 00 02 10 72 a2` |
+| MIL mask cal 0x295C | **= E3** `ef ff ff df…` | `0d c1 03 1f…` | `ef ff ff df…` |
+| Downstream-O2 filter cal 0x1677 | **= E3** | | |
+| Idle target vs coolant, load lead gains | **= E3** | | |
+| Knock gain / step maps, cat-monitor set-point/threshold, end-of-injection angles, fuel-cut resume steps, full-load lambda delay | = E2 (E3 retuned these) | | |
+| Rear-O2 target map, restart / crank decay, decel wall film, warm-up load map | car-only values (E2 = E3) | | |
+| Base spark map | car-only: **+3.1° vs E2, −1.1° vs E3** (93 cells differ from E3); E3 has the most spark under load | | |
+| Fuel table cal 0x086F (→ 0xE0BE) | car-only: −8 % vs E2, −9 % vs E3 (cells that differ) | | |
+| Full-load threshold cal 0x0B7A | 255 to ~4200 rpm, then E2's values | 224 to ~4200 rpm | 255 to ~3900 rpm, then lower, **0 above ~4450 rpm** |
+| Cold start (crank fuel, after-start, warm-up vs coolant) | **leanest of the three** (crank −11 %, warm-up 63 vs 80 at the coldest point) | richest | between (only the mid-cold cells cut) |
+| Rev limits | 6000 / alt 5500 / 9 | same | same (cal 0x2C60…) |
+
+Of 266 E2-layout tables, 135 could be matched and compared (the rest are unmapped or in the unread cal tail): 104 are
+identical in all three images.
+
+Consequence: E3-specific documents (re/e3/, the E3 versions of the projects) do not apply to the car; its OBD
+behaviour is E2 code running with E3's OBD switches set, so faults confirm and light the MIL like on E3, but Mode 07,
+PIDs 0x30/0x31 and the extra Mode 06 tests are absent. (med: E2 code honouring the switches the same way as E3 is
+consistent with re/e2/subsys and was not run-tested; a car check: clear codes, then `Mode 07` should be refused and
+`Mode 03` work.)

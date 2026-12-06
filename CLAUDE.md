@@ -1,18 +1,23 @@
 # Instructions for agents working in this tree
 
 You are picking up a finished static reverse-engineering of an EMS3132 engine ECU (Dacia Logan K7M) in two software
-versions. **The owner's car is E3** (`firmware/extracted/logan16_S110140023A_E3_full.bin`, analysis in `re/e3/`);
-E2 (`logan16_S110140011A_E2_full.bin`, `re/e2/`) is the earlier analysis it was ported from. Addresses, flag bits
-and calibration offsets differ between the two: never carry an E2 address over without checking it in E3. Do not
-re-derive the analysis: read, query, extend.
+versions. **The owner's car runs the E2 program code byte for byte** (`firmware/extracted/logan16_S110140011A_E2_full.bin`,
+analysis in `re/e2/`) **with its own calibration 8200483739** (K-line dump of the car, 2026-12-06:
+`projects/dumper_flasher/CAR_VS_E2.md`; the dump files are git-ignored in `projects/dumper_flasher/dumps/`). It was first
+assumed to be E3 (`logan16_S110140023A_E3_full.bin`, `re/e3/`): E3 is a recompiled later version with every address
+moved; it is the more complete write-up of the shared algorithms but none of its addresses apply to the car. Work for
+the car uses E2 addresses and the car's calibration values. Do not re-derive the analysis: read, query, extend.
 
 ## Cold start, in order
 1. `README.md` (layout, status) — 2 minutes.
-2. `re/e3/FIRMWARE.md` — the reference. Read the document map and the section you need, not the whole file at once.
+2. `re/e2/FIRMWARE.md` for the car's code and `projects/dumper_flasher/CAR_VS_E2.md` for its calibration;
+   `re/e3/FIRMWARE.md` for the fuller write-up of shared algorithms (E3 addresses). Read the document map and the section
+   you need, not the whole file at once.
 3. For a subproject, its own `README.md` under `projects/<name>/`.
 4. Look things up with the query tool instead of opening the large C/asm files:
    `python3 -I re/tools/q.py [--ver e2] fn <addr> [asm] | xref <addr…> | callers <addr> | callees <addr> | grep <regex> | cal <off> [n] | flash <off> [n] | tree <addr> [depth]`
-   (default version e3). `python3 -I re/tools/fdiff.py <e3_addr>` shows what changed against E2.
+   (default version e3: **pass `--ver e2` for anything about the car**). `python3 -I re/tools/fdiff.py <e3_addr>` shows
+   what changed against E2.
    Run every script from the project root with `python3 -I` (`python -I` on Windows).
 
 ## Rules

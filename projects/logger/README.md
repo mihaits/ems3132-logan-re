@@ -3,11 +3,12 @@
 **Goal.** Log live engine data from the car through the OBD2 socket with a cheap ELM327 (Bluetooth or USB), in real
 units, to CSV. Read-only on the car.
 
-**Target.** The owner's ECU: **E3** (Euro 3) software S110140023A, cal 8201010375 — the default decode table.
-`--ver e2` selects the E2 (S110140011A) table: identical except LID 0xAA (12 instead of 13 bytes).
+**Target.** The owner's car: **E2 program code (S110140011A) with its own calibration 8200483739** (proven by the
+K-line dump, `../dumper_flasher/CAR_VS_E2.md`) — the default decode table (`--ver e2`). `--ver e3` selects the table
+for the Russian E3 image (S110140023A): identical except LID 0xAA (13 instead of 12 bytes).
 
-**Status.** Design complete; `logger.py` runs against its built-in mock adapter (E3 or E2 data). **Never run on the
-car or a real ELM327 yet.** Values are only trustworthy after the first-run checklist (`LOGGER_DESIGN.md` §6).
+**Status.** Working on the car (KW901 Bluetooth ELM and the raw KKL cable, live dashboard); results of the car runs
+below. `--mock` still runs without hardware.
 
 | File | Contents |
 | --- | --- |

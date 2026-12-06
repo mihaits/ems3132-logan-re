@@ -1,6 +1,10 @@
 # EMS3132 (Dacia Logan K7M) — OBD2 / K-line live-data logger: design
 
-**Target.** E3 (Euro 3) software **S110140023A**, calibration 8201010375 (the owner's car). E2 (S110140011A) is kept
+> **Correction (2026-12-06):** the car runs the **E2** program code (S110140011A) with its own calibration 8200483739
+> (`../dumper_flasher/CAR_VS_E2.md`): use the **E2 RAM column** below; the E3 columns describe the Russian E3 image only. The
+> car answers no Mode 07 (E3-only code).
+
+**Target (original design).** E3 (Euro 3) software **S110140023A**, calibration 8201010375. E2 (S110140011A) is kept
 as a secondary column: same services, sessions, LIDs, lengths and byte order; only the RAM addresses behind the bytes
 moved, and LID 0xAA has one byte more in E3 (`logger.py --ver e2` selects the E2 table).
 

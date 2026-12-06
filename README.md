@@ -6,14 +6,17 @@ decompiled, named and documented. Read-only: nothing has been flashed to any car
 
 | Version | Software / calibration | Emissions | Status |
 | --- | --- | --- | --- |
-| **E3** — the owner's car | **S110140023A**, cal **8201010375** | Euro 3 (EOBD) | **primary**: complete analysis in `re/e3/`, ported from E2 and verified function by function, plus everything E3 adds (OBD monitors, CCP over CAN2, knock adaptation) |
-| E2 | S110140011A, cal 8200488276 | Euro 2 | first analysis, kept in `re/e2/`; errors found later are listed in `re/e2/ERRATA.md` |
+| **E2** — the owner's car's code | S110140011A (image cal 8200488276) | Euro 2 image; the car's own cal is Euro 3 | **the car runs this program byte for byte** with its own calibration **8200483739** (K-line dump 2026-12-06, [`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md)); analysis in `re/e2/`, errors found later in `re/e2/ERRATA.md` |
+| E3 | S110140023A, cal 8201010375 | Euro 3 (EOBD) | complete analysis in `re/e3/`, ported from E2 and verified function by function, plus what E3 adds (Mode 07, CCP over CAN2, knock adaptation). **Not the car** (first assumed so); the richest reference for shared algorithms |
 
-**Start here:** [`re/e3/FIRMWARE.md`](re/e3/FIRMWARE.md) — the consolidated E3 reference (document map at the top).
+**Start here:** for the car, [`re/e2/FIRMWARE.md`](re/e2/FIRMWARE.md) (its code) plus
+[`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md) (its calibration);
+[`re/e3/FIRMWARE.md`](re/e3/FIRMWARE.md) is the more complete write-up of the shared algorithms (E3 addresses).
 Agents: read [`CLAUDE.md`](CLAUDE.md) first.
 
-The analysed E3 image is a free third-party image (stock calibration 8201010375 except 27 bytes, see
-`re/e3/port/findings_j.md`), not a read of the car's own ECU. Read the car's ECU before any modification.
+Both analysed images are third-party images, not reads of the car. The car's own ECU was read over K-line
+(`projects/dumper_flasher/`, 79 % of the flash; the dump is git-ignored). A full backup including the EEPROM area
+still needs a bench read or a commercial OBD tool before any modification.
 
 ## Layout
 
@@ -31,7 +34,7 @@ The analysed E3 image is a free third-party image (stock calibration 8201010375 
 | `re/e3/port/` | how E3 was derived from E2: match maps (functions, instructions, addresses, flag bits), per-function status, per-scope findings, agent briefs |
 | `re/e2/` | the E2 analysis, same layout; `ERRATA.md` lists the corrections found during the E3 work |
 | `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `quarantine_split.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
-| `projects/logger/` | **subproject**: OBD2 / K-line live-data logger for E3 (E2 with `--ver e2`) (design + runnable script, untested on the car) |
+| `projects/logger/` | **subproject**: OBD2 / K-line live-data logger + live dashboard for the car (E2 table; E3 with `--ver e3`), run on the car |
 | `projects/dumper_flasher/` | **subproject**: ECU backup read and flashing (design notes only) |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the E3 timing-retard patch design (analysis only) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut (design + image build script, untested) |
@@ -65,7 +68,9 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
   `re/e3/FIRMWARE.md` §18 (board variant / CAN2 wiring, MIL pin, MAP and battery formulas, spark zero ±1°, VSS
   pulses/km, A/C pressure scale, connector-pin continuity, whether generic OBD-II answers).
 - **Immobilizer (E3):** moved into quarantine mechanically; not analysed (see `quarantine/immobilizer/README.md`).
-- **Logger:** E3 decode tables done, script runs against the mock; never run on the car.
-- **Dumper/flasher:** design notes only.
-- **Nitrous retard patch:** E3 design only; nothing assembled or flashed.
-- **Two-step launch limiter:** E3 design and build script; nothing flashed.
+- **Logger:** working on the car (E2 decode table by default; KW901 Bluetooth ELM or raw KKL cable; live dashboard).
+- **Dumper:** K-line DDLI reader working on the raw KKL cable (~100 B/s); the car's ECU read and compared. No flasher.
+- **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build script
+  `projects/nitrous/build_nitrous.py`, tested only on a reconstructed stand-in image (NOT flashable); nothing flashed.
+- **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
+  build script tested only on the reconstructed stand-in; nothing flashed. Both need a full read of the car's ECU first.

@@ -183,6 +183,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | names RAM 0xF79A `fuel_warmup_map_sel` | warm-up map row selector | saved RPM-axis row index (used by the knock tables) | same code in E3 (0xF7B6) | med |
 | names RAM 0xF99C `adc_ch14_avg4` | ch14 average | 4 ms average of **ch13** (key voltage, A/D 0xF97E) | name desc in `names/merged.tsv` — checked | high |
 | names 0x1192B0 / 0x1197E0 / 0x119C28 / 0x137CE8 | `nvm_restore_all` / `nvm_save_all` / `eep_find_newest` / `nvm_powerdown_save` | `nvm_write_snapshot` / `nvm_read_snapshot` / `eep_find_first_blank` / `nvm_startup_load` | callees — checked | high (med for 0x137CE8) |
+| tables/TABLES.md 0x086F (`fuel_ve_map`) | "Second ignition-function output 0xE0BE … Purpose not yet known (dwell or knock-safe limit candidate)" | written by `ign_base_advance_calc` 0x126F76 but read only by `fuel_calc_base` 0x13A586 (0x13A610) and `diag_model_load` 0x133E1E (0x133E98): a fuel/load quantity, not spark | memrefs.tsv 0xE0BE — checked 2026-12-06 | high |
 
-Total: 149 rows (36 FIRMWARE.md, 41 subsys, 29 questions, 26 gaps, 17 fn_docs/names). Rows that repeat one fault in
+Total: 150 rows (36 FIRMWARE.md, 41 subsys, 29 questions, 26 gaps, 17 fn_docs/names). Rows that repeat one fault in
 several documents are listed per document so each document can be corrected on its own; about 110 distinct errors.

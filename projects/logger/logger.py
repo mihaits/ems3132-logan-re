@@ -39,7 +39,7 @@ PORT = "COM5"          # ELM: COM5, /dev/rfcomm0, /dev/ttyUSB0, bt:<MAC>; raw KK
 BAUD = 38400           # ignored by most BT adapters; USB ELM327 clones are 38400 or 9600
 LIDS = ["A2", "A4"]    # LIDs polled round-robin (see DECODE below)
 SESSION = "C0"         # StartDiagnosticSession sub-function: C0, B0, A0 or 80 (80 needed for LIDs 0x90-0x97)
-VER = "e3"             # decode table: e3 (S110140023A, default) or e2 (S110140011A)
+VER = "e2"             # decode table: e2 = the car (E2 code S110140011A + cal 8200483739, default) or e3 (S110140023A)
 ECU_ADDR = 0x7A        # 5-baud init / physical target address of the enhanced KWP dispatcher
 TESTER_ADDR = 0xF1     # the ECU requires source 0xF1
 MIN_GAP_S = 0.055      # P3: minimum gap between ECU reply and next request (ISO default; ECU limit unknown)
@@ -60,7 +60,8 @@ NRC_TEXT = {0x10: "generalReject", 0x11: "serviceNotSupported", 0x12: "subFuncti
 IDENT = {
     "e3": {"vin": b"X7LLSRABH8H137285",
            "lid80": bytes.fromhex("82 00 91 53 12 15 30 30 31 82 00 59 83 93 00 E0 43 00 83 02 22 FF 00 00")},
-    "e2": {"vin": b"X7LLSRAHH6H014386", "lid80": None},
+    "e2": {"vin": b"X7LLSRAHH6H014386",           # E2 image VIN; lid80 = the car's own ident (sw 8200483739)
+           "lid80": bytes.fromhex("82 00 48 37 39 15 30 30 31 82 00 32 63 80 00 E1 F0 00 8F 07 E0 FF 00 00")},
 }
 
 
@@ -531,7 +532,7 @@ class MockSerial:
         elif sid == 0x21 and req[1] == 0x81:
             data = [0x61, 0x81] + list(IDENT[self.ver]["vin"]) + [0xCB, 0x1C]
         elif sid == 0x21 and req[1] == 0x80:
-            data = [0x61, 0x80] + list(IDENT["e3"]["lid80"])
+            data = [0x61, 0x80] + list(IDENT[self.ver]["lid80"] or IDENT["e3"]["lid80"])
         elif sid == 0x21 and req[1] in table:
             n = table[req[1]][0]
             body = [0x80] * n
@@ -821,7 +822,7 @@ def probe(kwp, lids, ver):
         print("LID 80 cal ident: %s" % c.hex(" ").upper())
         if ref is not None:
             diff = sum(1 for a, b in zip(c, ref) if a != b) + abs(len(c) - len(ref))
-            print("        vs %s image: %s" % (ver.upper(), "identical" if not diff else
+            print("        vs %s: %s" % ("the car's known ident" if ver == "e2" else "the E3 image", "identical" if not diff else
                                              "%d byte(s) differ (up to 5 may come from the programming record)" % diff))
     except LinkError as ex:
         print("LID 80:", ex)
@@ -840,7 +841,7 @@ def main():
     ap.add_argument("--port", default=PORT)
     ap.add_argument("--baud", type=int, default=BAUD)
     ap.add_argument("--ver", default=VER, choices=sorted(DECODE_BY_VER),
-                    help="decode table: e3 = S110140023A (default), e2 = S110140011A")
+                    help="decode table: e2 = the car (default), e3 = S110140023A")
     ap.add_argument("--lids", default=None, help="comma list, from: " +
                     ",".join("%02X" % k for k in DECODE_E3) + " (default %s; --probe default: all live LIDs)"
                     % ",".join(LIDS))

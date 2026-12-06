@@ -3,35 +3,53 @@
 **Goal.** Owner's wet-nitrous build on the K7M, with an ECU change that pulls a fixed amount of spark advance while
 the nitrous is armed.
 
-**Target.** The car's ECU runs **E3 software S110140023A** (cal 8201010375). All addresses here are E3; E2
-(S110140011A) values are kept as a reference column in [PATCH_RETARD.md](PATCH_RETARD.md).
+**Target.** The car's ECU: **E2 program code S110140011A byte for byte, with its own calibration 8200483739**
+(K-line dump 2026-12-06, `../dumper_flasher/CAR_VS_E2.md`). All addresses here are E2 (`../../re/e2/`). Calibration
+values are the car's, read from `../dumper_flasher/dumps/car_8200483739.bin` (read window cal 0x005E-0x2DFF,
+program 0x1104F0-0x13FFFF); values outside that window are marked "not read". The earlier E3 (S110140023A) design
+does not apply to the car; its addresses are kept only in the mapping table of [PATCH_RETARD.md](PATCH_RETARD.md) §7.
 
-**Status.** Planning and patch design only. No patch assembled into an image, nothing flashed.
+**Status.** Patch design and a build script. The script builds and checks an image file; it has only been run on
+the reconstructed stand-in image (output marked NOT FLASHABLE). Nothing is assembled into the car's ECU, nothing
+is flashed, nothing is bench-tested.
 
 | File | Contents |
 | --- | --- |
-| [BUILD_PLAN.md](BUILD_PLAN.md) | the owner's build plan (hardware, shot sizing, BOM, phases, risks), updated with the E3 RE results |
-| [PATCH_RETARD.md](PATCH_RETARD.md) | the E3 retard patch: patch point 0x12B55E–0x12B573, two sketches (digital arm bit / pin-18 voltage), arming options, checksum consequences, knock interaction |
-| [FIRMWARE_NOTES.md](FIRMWARE_NOTES.md) | what the E3 firmware means for the plan: patch point, arming input options, fuel levers, knock, checksums |
+| [BUILD_PLAN.md](BUILD_PLAN.md) | the owner's build plan (hardware, shot sizing, BOM, phases, risks), updated for the car's E2 code + calibration |
+| [PATCH_RETARD.md](PATCH_RETARD.md) | the retard patch: patch point 0x12B954-0x12B969, two variants (digital arm bit / pin-18 voltage), arming options, checksums, knock, retard sizing from the car's spark map, E3→E2 mapping |
+| [FIRMWARE_NOTES.md](FIRMWARE_NOTES.md) | what the car's firmware means for the plan, short form |
+| [build_nitrous.py](build_nitrous.py) | applies the patch to a 256 KB image of the car, checks every changed byte against the car dump, recomputes both CRC stamps, writes a JSON patch list |
 
-**Relies on.** `../../re/e3/port/findings_f.md` §1 (E3 patch point); `../../re/e3/subsys/ignition.md` §2.3 (final
-per-cylinder advance 0x12B4BE), §2.5 (knock control, new knock adaptation), §4 (patch analysis);
-`../../re/e3/subsys/diag_comm_boot.md` §1.1, §4 and `../../re/e3/questions/q_os_rest.md` §1 (start gate, background
-CRC checker, faults 0x36/0x37/0x38); `../../re/e3/questions/q_io.md` §2, §4 and `../../re/e3/subsys/sensors_idle_ac.md`
-§2 (pin 18 / ch10, P2.7, spare ADC channels); `../../re/e3/tables/TABLES.md` (maps 0x0199, 0x066C, 0x14EC). E2
-originals: `../../re/e2/subsys/ignition.md`.
+```bash
+# stand-in test (output gets _NOT_FLASHABLE): pin-18 arm at 4.10 V, 6.0 deg
+python3 -I projects/nitrous/build_nitrous.py --reconstructed --out <dir>/nitrous.bin
+# later, from a complete read of the car's ECU (both stamps must verify)
+python3 -I projects/nitrous/build_nitrous.py --in <full read> --out <image> --arm pin18 --retard 6.0
+```
+
+**Relies on.** `../../re/e2/subsys/ignition.md` §1 (spark unit), §2.1 (base map, FD26.6), §2.3 (final per-cylinder
+advance 0x12B8B4), §2.5 (knock control); `../../re/e2/subsys/sensors_idle_ac.md` §1.1, §1.3 (ADC slots: ch n at
+0xF998 − 2n), §2.2-§2.6 (pin 18), §4.3 (P2 debounce); `../../re/e2/questions/q_io.md` §4 (P2 pins);
+`../../re/e2/ERRATA.md` (CRC checker, faults 0x36-0x38, P2.7, MIL driver); `../../re/e3/subsys/diag_comm_boot.md`
+§4.2 (CRC checker, with the E2 column); `../../re/e2/questions/q_kwp_app.md` (LID 0xA0, 0x92);
+`../dumper_flasher/CAR_VS_E2.md` (car calibration vs E2); `../logger/LOGGER_DESIGN.md` (E2 LID columns).
 
 **Open decisions / needs the car.**
-- Arming input: pin 18 (A/C pressure, read by the patch itself) or P2.7 / spare ADC ch14/ch15 (connector pin unknown —
-  continuity check). P2.4 is no longer a candidate in E3.
-- Retard amount N × 0.375° in cal 0x0B1C (E3 has more base advance at high load than E2).
+- A complete read of the car's ECU (boot, cal 0x2E00-0x7FFF incl. the CRC descriptor cal 0x7FE0, program header
+  0x11000E-0x1104EF). The build script refuses to make a flashable image without it.
+- Arming input: pin 18 (A/C pressure, read by the patch itself) or P2.7 / spare ADC ch14/ch15 (connector pin
+  unknown: continuity check). In the car's E2 code P2.4 has no reader either, but its pin mode is unknown (low).
+- Retard N × 0.375° in cal 0x0D1F; starting values re-derived from the car's own map in PATCH_RETARD.md §5
+  (the car's WOT map is 0..7.1° more advanced than E2's in the 3000-5500 rpm window).
+- What drives FD26.6 (ADC ch12, enabled in the car by cal 0x0338 bit 2 = 1): while it is set the base map is
+  cal 0x0504, not 0x039C (PATCH_RETARD.md §5). Check on the car with the logger before sizing N.
 - Spark zero point ±1° (timing light) before relying on logged advance.
-- Board variant A/B of the car's ECU (B suppresses the calibration-CRC fault and offers CCP calibration over CAN2).
-- Whether the quarantined immobilizer code reacts to FD6C.5 (only relevant if the CRC stamps are not recomputed).
 
 **Next steps.**
-1. Car's own ECU backup (`../dumper_flasher/`), confirm its software is S110140023A (logger `--probe` first).
-2. Pick the arming input; assemble the patch, recompute the program and calibration CRC stamps, verify the bytes
-   against the disassembly (`python -I re/tools/q.py fn 12b4be asm`).
-3. Bench-test on a spare ECU; verify the retard with the logger (`adv` = E114 in identifiers 0xA4/0xAA, `../logger/`)
-   and that no self-test fault appears (LID 0xA0 / 0x92).
+1. Full read of the car's ECU (`../dumper_flasher/`), kept in several places.
+2. Pick the arming input; build with `build_nitrous.py` from that read; disassemble the result
+   (`python3 -I re/tools/q.py --ver e2 fn 12b8b4 asm` against an export of the patched image, or a C166
+   disassembler) and compare with the listing the script prints.
+3. Bench-test on a spare ECU with the same software (E2 code); verify the retard with the logger (`adv` = E0FB,
+   LID 0xA4 byte 15, `--ver e2`, `../logger/`) and that no self-test fault appears (LID 0xA0 byte 6 = FD70,
+   LID 0x92 bytes 14/15 = FDE2/FD98).

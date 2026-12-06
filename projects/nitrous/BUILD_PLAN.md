@@ -2,11 +2,12 @@
 
 Dec 3, 2026 · @Mihai Zăvoian
 
-> **Updated 4 Dec 2026 from the finished firmware reverse-engineering**, and **re-targeted to the car's E3 (Euro 3)
-> software S110140023A** (cal 8201010375; analysis under `../../re/e3/`, the earlier E2 analysis under `../../re/e2/`).
+> **Updated 4 Dec 2026 from the finished firmware reverse-engineering, re-targeted 6 Dec 2026 to the car's actual
+> ECU: E2 program code S110140011A with calibration 8200483739** (K-line dump, `../dumper_flasher/CAR_VS_E2.md`;
+> analysis under `../../re/e2/`). The 4 Dec version assumed E3 (S110140023A); none of its addresses apply.
 > Changed: the timing approach (a fixed retard, not a second table), the pin 18 override voltage, checksum handling
-> (E3 checks CRCs in the background), how the ECU is read, Phase 0/1 and the old "Handover" section (now a status
-> summary). Everything else is the original plan.
+> (the ECU checks CRCs in the background), how the ECU is read, the retard amounts (re-derived from the car's own
+> spark map), Phase 0/1 and the old "Handover" section (now a status summary). Everything else is the original plan.
 
 ## Overview
 
@@ -18,13 +19,13 @@ The plan is a branded NX wet single-nozzle kit with purge on the Logan Mk1 1.6 8
 | System | Wet, single nozzle before the throttle body (plastic intake manifold) |
 | Kit | Nitrous Express Mainline EFI (ML2000), 10 lb bottle, plus NX purge kit |
 | Shot plan | 25 hp → 35 hp → 50 hp ceiling on stock internals |
-| Timing | Stock E3 ECU, patched: a fixed retard (N × 0.375°) subtracted from every cylinder's final advance while armed ([PATCH_RETARD.md](PATCH_RETARD.md)) |
+| Timing | Stock ECU (E2 code + cal 8200483739), patched: a fixed retard (N × 0.375°) subtracted from every cylinder's final advance while armed ([PATCH_RETARD.md](PATCH_RETARD.md)) |
 | Arm signal | A/C pressure input (pin 18) overridden by a relay while armed and read directly by the patch, or the unused P2.7 input if it reaches a connector pin (choice open, see [README.md](README.md)) |
 | Safety | Fuel pressure switch + logged sensor, wideband, RPM/TPS window on an ESP32 controller |
 
 ## Engine and ECU facts
 
-The K7M is an understressed iron-block 8V with a low 9.5:1 compression ratio. Its EMS3132 ECU can be read and reflashed with a tool that supports it (for example PCMflash module 38) or on the bench. The running E3 application has no ReadMemoryByAddress, but its dynamic-identifier memory windows cover most of the program and part of the calibration (see [../dumper_flasher/](../dumper_flasher/README.md)).
+The K7M is an understressed iron-block 8V with a low 9.5:1 compression ratio. Its EMS3132 ECU can be read and reflashed with a tool that supports it (for example PCMflash module 38) or on the bench. The running application has no ReadMemoryByAddress, but its dynamic-identifier memory windows cover most of the program and part of the calibration: the car was read that way on 6 Dec 2026 (program 0x1104F0-0x13FFFF, calibration cal 0x005E-0x2DFF; not the boot block, EEPROM emulation, cal 0x2E00-0x7FFF or the program header — see [../dumper_flasher/](../dumper_flasher/README.md)).
 
 | Item | Value | Note |
 | --- | --- | --- |
@@ -33,8 +34,8 @@ The K7M is an understressed iron-block 8V with a low 9.5:1 compression ratio. It
 | Block / head | Cast iron / aluminium 8V, CR 9.5–9.7 | [mymotorlist](https://mymotorlist.com/engines/renault/k7m/) |
 | Rods / head | Shared with the 1.4 K7J | [lkard-lk](https://lkard-lk.ru/avtolyubitelyu/dvigatel-k7ma812-tehnicheskie-harakteristiki) |
 | Intake manifold | Plastic | a turbo Logan owner swapped it for aluminium |
-| ECU | Siemens/Continental EMS3132, C167 at 16 MHz (confirmed by the RE), 29F200 flash (256 KB); software S110140023A (E3), cal 8201010375 | [PCMflash module 38](https://iobd.io/pcmflash-module-38) |
-| Rev limit | 6000 rpm, fuel cut only (E3 cal 0x2C62; E2 cal 0x2744) | from the RE; the 3000–5500 rpm spray window sits below it |
+| ECU | Siemens/Continental EMS3132, C167 at 16 MHz (confirmed by the RE), 29F200 flash (256 KB); program code S110140011A (E2, byte-identical in the read window), calibration 8200483739 | [PCMflash module 38](https://iobd.io/pcmflash-module-38), `../dumper_flasher/CAR_VS_E2.md` |
+| Rev limit | 6000 rpm, fuel cut only (cal 0x2744, read from the car) | from the RE; the 3000–5500 rpm spray window sits below it |
 | Injectors | Bosch 0280158034 (Renault 8200227124), 116 g/min n-heptane at 3 bar | [cars245](https://cars245.com/en/item/bosch-0280158034-injector/) |
 | Fuel system | Returnless, regulator in the tank module, 3–3.5 bar | [aubito](https://aubito.ru/en/renault-logan/removing-and-repairing-the-fuel-module-of-a-renault-logan) |
 | Knock sensor | Yes: pin 19 shield, pin 20 signal | [EMS3132 pinout](https://www.digital-kaos.co.uk/forums/showthread.php/177015-Renault-EMS-3132-ECU-wiring-diagram) |
@@ -91,25 +92,29 @@ The fuel pressure switch sits in series with the relay, so a lean shot is blocke
 - When armed, a relay switches EMS3132 pin 18 from the A/C pressure sensor to a fixed voltage of about **4.3–4.5 V**:
   above the stock high-pressure compressor cut (3.86 V) and below the stock sensor-fault threshold (4.75 V). The
   original 4.7 V left almost no margin to that fault threshold. Stock code ignores pin 18 until the A/C has been
-  switched on once since key-on, so the E3 patch reads the ADC word 0xF9A0 itself, inside the retard code
-  (`re/e3/subsys/sensors_idle_ac.md` §2; [PATCH_RETARD.md](PATCH_RETARD.md) §2 variant B).
+  switched on once since key-on, so the patch reads the ADC word 0xF984 (channel 10) itself, inside the retard code
+  (`re/e2/subsys/sensors_idle_ac.md` §1.1, §2; [PATCH_RETARD.md](PATCH_RETARD.md) §2 variant B).
 - The patched firmware treats pin 18 above about 4.1 V as "nitrous armed" and subtracts N × 0.375° from every
-  cylinder's final advance (E3 patch 0x12B55E; spare cal 0x0B1C holds N; 2° ≈ N 5–6 for 35 hp, 3–4° ≈ N 8–11 for
-  50 hp — E3 runs up to 2–9° more base advance at high load than E2, so lean towards the upper values). It is one
-  global retard, applied in all modes while armed; the WOT/RPM gating stays with the ESP32 arming logic.
+  cylinder's final advance (patch 0x12B954; spare cal 0x0D1F holds N). The car's own base map runs on average 3.7°
+  (0–7.1°) more advance at full load in 3200–5300 rpm than the E2 map the original 2° / 3–4° figures assumed, so the
+  start values are **N 14 (5.25°) for 25 hp, N 16 (6.0°) for 35 hp, N 19–20 (7.1–7.5°) for 50 hp**, stepped down
+  only on clean logs ([PATCH_RETARD.md](PATCH_RETARD.md) §5). It is one global retard, applied in all modes while
+  armed; the WOT/RPM gating stays with the ESP32 arming logic.
 - No fault is logged if the override stays inside 0.15–4.75 V; an out-of-range value sets the A/C-pressure fault
   but no OBD code or MIL. If the A/C path is active, the stock logic also cuts the compressor (wanted at WOT) and may
   switch the fan to high.
-- Alternative arm input: P2.7 (in E3 the input of an alternative A/C PWM request that this calibration does not use;
-  its debounced bit has no reader; connector pin still to be found by continuity). This leaves the A/C untouched.
-  P2.4 is no longer a candidate (E3 has a consumer).
-- Knock control stays active on top of the retard (up to 11.25° extra; a cylinder that knocks hard at high load is
-  locked to a fixed 5.25° retard until reset). The new E3 knock adaptation is calibrated off and stays off.
-- Checksums: E3 runs a background CRC check of program and calibration every key-on. A patch with stale stamps does
-  not light the MIL (no OBD code), but sets internal self-test faults; the plan is to recompute both stamps
-  ([PATCH_RETARD.md](PATCH_RETARD.md) §4).
+- Alternative arm input: P2.7 (input of an alternative A/C PWM request that the car's calibration does not use;
+  its debounced bit FDB6.7 has no reader; connector pin still to be found by continuity). This leaves the A/C
+  untouched. P2.4 has no reader in this code either, but its pin mode is unknown (low).
+- Knock control stays active on top of the retard: up to 11.25° dynamic plus up to 7.1° learned adaptive retard
+  (on in the car, stored in NV RAM); a cylinder that knocks hard at high load is locked to a fixed 5.25° retard until
+  reset. E3's knock (octane) adaptation does not exist in the car's code.
+- Checksums: the ECU runs a background CRC check of program and calibration every key-on. A patch with stale stamps
+  does not light the MIL (no OBD code), but sets internal self-test faults; the plan is to recompute both stamps
+  from a complete read of the car ([PATCH_RETARD.md](PATCH_RETARD.md) §4). `build_nitrous.py` does the patch and the
+  stamps.
 - Fallback if the patch is not ready: a permanent WOT retard of 2–4° above 3000 rpm in the stock base spark map
-  (E3 cal 0x0199; E2 0x039C) — also needs the calibration stamp updated.
+  (cal 0x039C) — also needs the calibration stamp updated.
 
 **Logging**
 
@@ -160,7 +165,8 @@ Each phase ends with a check that must pass before the next one starts.
 
 **Phase 0 — Baseline**
 
-- [ ] Read and back up the EMS3132 flash and EEPROM; note HW/SW/calibration IDs
+- [x] Partial K-line read of program + calibration head; software identified: E2 code + cal 8200483739 (6 Dec 2026)
+- [ ] Complete read and backup of the EMS3132 flash and EEPROM (bench or flashing tool); note HW ID
 - [ ] Compression and leakdown test (the engine seeps oil)
 - [ ] Fit the wideband and fuel pressure sensor; log stock WOT pulls (AFR, rail pressure, RPM)
 - [ ] Measure injector pulse width: logged by the ECU logger (`inj_ms`); a scope on one injector is a cross-check
@@ -169,11 +175,12 @@ Each phase ends with a check that must pass before the next one starts.
 **Phase 1 — ECU patch**
 
 - [x] Map the flash, vectors, timing chain and the pin 18 ADC routine (done in Ghidra: `../../re/`)
-- [ ] Confirm the car's own software is S110140023A (E3, logger `--probe` + full read); if not, re-find the offsets on the car's image
-- [ ] Choose the arm input (pin 18 read in the patch, or P2.7); assemble the patch at 0x12B55E and verify the bytes
-- [ ] Set N in cal 0x0B1C; keep cal 0x0150 = 0 and cal 0x7FF2 in 0xF0..0xFE; recompute the program stamp (0x110010) and the calibration stamp (cal 0x77F0); check what the flashing tool expects
-- [ ] Bench-test on a spare E3 ECU with the arm input: retard appears in logged advance, no new DTCs, FD6C.5 / self-test faults clear (LID 0xA0 / 0x92)
-- [ ] Fallback if needed: permanent 2–4° WOT retard above 3000 rpm in base map cal 0x0199
+- [x] Identify the car's software (K-line dump: E2 code S110140011A + cal 8200483739); offsets ported to E2
+- [x] Patch design and build script (`build_nitrous.py`, tested on the reconstructed stand-in only: NOT FLASHABLE)
+- [ ] Choose the arm input (pin 18 read in the patch, or P2.7); build from the complete read; disassemble and verify the bytes at 0x12B954
+- [ ] Set N in cal 0x0D1F; keep cal 0x0353 = 0, cal 0x0350 = 0 and cal 0x7FF2 in 0xF0..0xFE; recompute the program stamp (0x110010) and the calibration stamp (cal 0x7FE0); check what the flashing tool expects
+- [ ] Bench-test on a spare ECU with the E2 code and the arm input: retard appears in logged advance (LID 0xA4 byte 15), no new DTCs, FD70.5 / self-test faults clear (LID 0xA0 byte 6, LID 0x92 bytes 14/15)
+- [ ] Fallback if needed: permanent 2–4° WOT retard above 3000 rpm in base map cal 0x039C
 
 **Phase 2 — Install**
 
@@ -207,32 +214,34 @@ Detonation on the cast pistons is the main engine risk; the fuel pressure interl
 - [ ] Where to refill locally, and at what price?
 - [ ] Which clutch fits the JH3 gearbox for 230 Nm?
 
-## Firmware analysis status (E2 done 4 Dec 2026, ported to E3)
+## Firmware analysis status (E2 done 4 Dec 2026, E3 4 Dec, car identified 6 Dec)
 
-The analysis was first done on the free stock image `firmware/extracted/logan16_S110140011A_E2_full.bin` (E2) and
-then repeated in full for the car's software, `firmware/extracted/logan16_S110140023A_E3_full.bin` (E3,
-S110140023A). Nothing has been flashed. E3 results, with where to find them:
+The analysis was done on the stock image `firmware/extracted/logan16_S110140011A_E2_full.bin` (E2) and repeated
+for `logan16_S110140023A_E3_full.bin` (E3). The K-line dump of 6 Dec 2026 showed the car runs the **E2 program code
+byte for byte with its own calibration 8200483739**, so the E2 analysis applies, with the car's calibration values.
+Nothing has been flashed. Results for the car:
 
-| Original question | Answer (E3) | Where |
+| Original question | Answer (car) | Where |
 | --- | --- | --- |
-| CPU / flash | Infineon C167 at 16 MHz, AM29F200 256 KB, EEPROM emulated in flash 0x4000–0x7FFF | `re/e3/subsys/os.md`, `re/e3/subsys/nvm.md` |
-| Pin 18 channel | ADC ch10 (0xF9A0), read by `ac_pressure_read` 0x11EE2C only after the A/C has been on once; fault < 0.15 V / > 4.75 V, compressor cut 3.86 V | `re/e3/subsys/sensors_idle_ac.md` §2 |
-| Spark tables and knock | live base map cal 0x0199 (more advance at high load than E2); final per-cylinder advance 0x12B4BE; knock up to 11.25°; new knock adaptation calibrated off | `re/e3/subsys/ignition.md` |
-| Patch point | 0x12B55E–0x12B573 (dead fixed-advance override), retard N in spare cal 0x0B1C | [PATCH_RETARD.md](PATCH_RETARD.md) |
-| Checksum | start gate cal 0x7FF2 only; background CRC check of program (0x110010 = 0xBDFB) and calibration (cal 0x77F0) every key-on → internal faults 0x37/0x36, no MIL; recompute the stamps | `re/e3/subsys/diag_comm_boot.md` §4, PATCH_RETARD.md §4 |
-| Free flash / RAM | patch fits in place; no unused RAM proven, so the patch tests a pin / reads the ADC directly | PATCH_RETARD.md |
-| Live data for validation | KWP2000 identifiers over OBD2 (E3 map), logger written; generic OBD Modes 01–09 also answered on E3 | [../logger/](../logger/README.md), `re/e3/questions/q_kwp_app.md` |
+| CPU / flash | Infineon C167, AM29F200 256 KB, EEPROM emulated in flash 0x4000–0x7FFF | `re/e2/subsys/os.md`, `re/e2/subsys/nvm.md` |
+| Pin 18 channel | ADC ch10 (0xF984), read by `ac_pressure_read` 0x120CCA only after the A/C has been on once; fault < 0.15 V / > 4.75 V (no OBD code), compressor cut 3.86 V | `re/e2/subsys/sensors_idle_ac.md` §2 |
+| Spark tables and knock | live base map cal 0x039C (car: +0–7.1° over E2 at full load in the spray window); final per-cylinder advance 0x12B8B4; knock up to 11.25° + adaptive up to 7.1° (on) | `re/e2/subsys/ignition.md`, PATCH_RETARD.md §5 |
+| Patch point | 0x12B954–0x12B969 (dead fixed-advance override), retard N in spare cal 0x0D1F | [PATCH_RETARD.md](PATCH_RETARD.md) |
+| Checksum | start gate cal 0x7FF2 only; background CRC check of program (stamp 0x110010) and calibration (descriptor cal 0x7FE0) every key-on → internal faults 0x37/0x36, no MIL; recompute the stamps from a complete read | `re/e3/subsys/diag_comm_boot.md` §4.2 (E2 column), PATCH_RETARD.md §4 |
+| Free flash / RAM | patch fits in place; no unused RAM needed (the patch tests a pin / reads the ADC directly) | PATCH_RETARD.md |
+| Live data for validation | KWP2000 identifiers over OBD2, logger with the E2 table (`--ver e2`) run on the car | [../logger/](../logger/README.md), `re/e2/questions/q_kwp_app.md` |
 
 Still to do on the car before any flashing:
 
-- [ ] Read and back up the car's own ECU; confirm its software is S110140023A (E3), or re-find the offsets
-- [ ] Board variant (A = production expected; B = calibration-RAM board with CCP over CAN2), from the backup / board
+- [ ] Complete read and backup of the car's ECU (boot, EEPROM emulation, cal 0x2E00–0x7FFF, program header)
 - [ ] Measure pin 18 with A/C off and on (expected roughly 1–3 V) and the ECU's 5 V sensor supply; size the override
       divider for 4.3–4.5 V from it; confirm pin 18 = AN10 by continuity
 - [ ] Find the connector pin of P2.7 (or ADC ch14/ch15) if pin 18 is not used
 - [ ] Spark zero point ±1° with a timing light against the logged advance
-- [ ] Bench-test the patched image (stamps recomputed) on a spare ECU with the arm input: retard sets and clears, no
-      fault logged, dash lamps unchanged
+- [ ] Whether FD26.6 (ch12 input, base map 0x0504 instead of 0x039C) is ever set on the car (logged advance at a
+      steady full-load point against both maps)
+- [ ] Bench-test the patched image (stamps recomputed) on a spare ECU with the E2 code and the arm input: retard sets
+      and clears, no fault logged, dash lamps unchanged
 - [ ] Check the failure cases: relay stuck armed = A/C off + retarded timing (safe); stuck unarmed = stock timing, no nitrous
 
 ## Sources
