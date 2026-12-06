@@ -621,6 +621,10 @@ class KLineKwp(Kwp):
         import serial
         self.ser = serial.Serial(path, 10400, timeout=0.02)
         self.ser.dtr = self.ser.rts = False
+        try:
+            self.ser.set_low_latency_mode(True)           # FTDI latency timer 16 -> 1 ms (no root needed on Linux)
+        except Exception:
+            pass
         self.session = int(session, 16)
         self.resp_count = False
         self.t_last = 0.0
@@ -644,6 +648,36 @@ class KLineKwp(Kwp):
     def setup_adapter(self):
         return "raw K-line (%s)" % self.ser.port
 
+    def stop_periodic(self, tries=6):
+        """Stop a periodic `21 E1` stream (started by `21 E1 04`, repeats every ~48 ms with a ~17 ms gap): wait for a
+        stream frame to end, then send `21 E1 05` inside the gap. Returns True once the ECU answers `61 E1`."""
+        stop = bytes([0x83, ECU_ADDR, TESTER_ADDR, 0x21, 0xE1, 0x05])
+        stop += bytes([sum(stop) & 0xFF])
+        for _ in range(tries):
+            buf, end, fr = b"", time.monotonic() + 0.3, None
+            while time.monotonic() < end and fr is None:
+                buf += self.ser.read(64)
+                i = buf.find(bytes([TESTER_ADDR, ECU_ADDR]))
+                if i >= 1 and len(buf) >= i + 2 + (buf[i - 1] & 0x3F) + 1:
+                    f = buf[i - 1:i + 3 + (buf[i - 1] & 0x3F)]
+                    if sum(f[:-1]) & 0xFF == f[-1]:
+                        fr = f
+                    else:
+                        buf = buf[i:]
+            if fr is None:
+                return self._quiet(0.15, 0.3)              # nothing streaming
+            self.ser.write(stop)
+            got, end = b"", time.monotonic() + 0.15
+            while time.monotonic() < end:
+                got += self.ser.read(64)
+                if got.startswith(stop) and len(got) >= len(stop) + 6:
+                    break
+            r = got[len(stop):len(stop) + 6]
+            if got.startswith(stop) and r[:5] == bytes([0x82, TESTER_ADDR, ECU_ADDR, 0x61, 0xE1]):
+                self.t_last = time.monotonic()
+                return True
+        return False
+
     def _five_baud(self, addr):
         self.ser.break_condition = False
         self._quiet(0.4)                                   # W0 idle
@@ -661,6 +695,8 @@ class KLineKwp(Kwp):
         for attempt in range(2):
             if attempt:
                 time.sleep(5.5)
+            if not self._quiet(0.3, 0.6):                  # left-over periodic 21 E1 stream from an earlier run
+                self.stop_periodic()
             self._five_baud(ECU_ADDR)
             sync = self._read(3, 0.6)                      # 55 KB1 KB2
             if len(sync) == 3 and sync[0] == 0x55:
@@ -692,16 +728,18 @@ class KLineKwp(Kwp):
             raise LinkError("bad frame %s" % f.hex(" "))
         return hdr[2], bytes(f[len(hdr):-1])
 
-    def send_kwp(self, payload, timeout=1.0):
+    def send_kwp(self, payload, timeout=1.0, p3=None):
+        """p3=0 sends at once: used to hit the gap right after a frame (e.g. to stop a periodic 21 E1 stream)."""
         sid = payload[0]
         if sid not in ALLOWED_SIDS:
             raise ValueError("SID 0x%02X refused: logger is read-only" % sid)
+        p3 = self.P3_S if p3 is None else p3
         n = len(payload)
         f = bytes([0x80 | n, ECU_ADDR, TESTER_ADDR]) if n < 64 else bytes([0x80, ECU_ADDR, TESTER_ADDR, n])
         f += bytes(payload)
         f += bytes([sum(f) & 0xFF])
         for _ in range(4):
-            wait = self.P3_S - (time.monotonic() - self.t_last)
+            wait = p3 - (time.monotonic() - self.t_last)
             if wait > 0:
                 time.sleep(wait)
             self.ser.reset_input_buffer()

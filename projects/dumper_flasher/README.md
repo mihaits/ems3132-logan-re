@@ -11,7 +11,7 @@
 | --- | --- |
 | [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md) | generic OBD-II, reader paths (DDLI windows, boot loader, CCP, bench), flasher paths, E3 checksums, board variant B |
 | `../logger/LOGGER_DESIGN.md` §7 | pointer back here from the logger |
-| [ddli_dump.py](ddli_dump.py) | DDLI/RDLI-0xE1 partial reader (resumable, writes `.bin`/`.map`/`.status.json`); read-only; tested on the car only up to the first word |
+| [ddli_dump.py](ddli_dump.py) + [gui/index.html](gui/index.html) | DDLI/RDLI-0xE1 partial reader over the raw KKL cable: resumable, checksum + echo checked, LID 0x80 cross-check, random re-read, NV-adaptives snapshot, live stats page (`--http 8771`). Read-only |
 
 **Key facts from the E3 RE** (`../../re/e3/questions/q_kwp_app.md` §3, §5; `../../re/e3/subsys/diag_comm_boot.md`
 §1, §3, §4, §6, §7):
@@ -51,6 +51,22 @@ as "Dacia Logan 1.6 8V Siemens EMS3132"). E2-family (LID 0xAA 12 bytes, programm
 | First word | 0x108000 = `46 30` ("F0") = E2 image |
 | Fix | a raw K-line cable (VAG KKL 409.1, FTDI/CH340): 4-item requests → 24 bytes per read, est. 20× faster; `ddli_dump.py --items4` (untested) |
 | Stock file online | automoto-firmware.com "Dacia Logan 1,6L 8V Siemens 8200483739 ORIGINAL" (id 97045, 6.26 KB: probably the calibration only); not downloaded |
+
+## Car results with the raw KKL cable (2026-12-06, VAG KKL 409.1, FTDI FT232R clone)
+
+| Finding | Detail |
+| --- | --- |
+| 4-item defines | accepted: 12 items → 24 bytes per `21 E1 04` |
+| Periodic stream | `21 E1 04` makes the ECU resend the block every ~48 ms (30-byte frame, ~17 ms gap) until `21 E1 05`. The stop is sent in the gap right after the reply (FTDI low-latency mode, 1 ms, no root). `KLineKwp.stop_periodic()` also clears a left-over stream before an init (tested) |
+| P3 | the ECU takes requests with **no gap** (0/40 failures at 0 ms); `21 A2` round trip 96 → 36 ms. Dumper default 2 ms |
+| Speed | **~97-105 B/s** = wire speed for this pattern (~170 bytes on the line per 24 read). Calibration 11.7 KB ≈ 2 min, program 191 KB ≈ 31 min |
+| Test read | headers, program sample (1 word/KB), full calibration: 0 errors; 49 random blocks re-read, 0 mismatches; cal ID field = live LID 0x80 (bytes 0-21 except the 5 boot-overwritten ones); NV snapshot 0xE7E0/E1 = `43 94` = the live `lam_adapt_add`/`mul` |
+| vs E2 | program sample 93.6 % identical to E2 (E3: 4 %); calibration 94.4 % (650 of 11 682 bytes differ) |
+
+**Full dump (2026-12-06):** every readable window complete (207 054 bytes = 79 % of the 256 KB), re-read check 258 blocks
+/ 0 mismatches, cal ID field = live LID 0x80. Two stream-stop misses early on were caused by the stats thread holding the
+GIL (fixed: cached pages, 8 ms per update). **Result: program 100 % identical to E2, calibration 94.4 %** → see
+[CAR_VS_E2.md](CAR_VS_E2.md). Dump files in `dumps/` (git-ignored).
 
 **Next steps.**
 1. Confirm the software non-invasively: logger `--probe` (LID 0x80, LID 0xAA length), then optionally a reviewed
