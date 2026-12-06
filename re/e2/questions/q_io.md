@@ -109,7 +109,7 @@ Debounce reader `io_debounce_p2_inputs` 0x117F58: samples P2 twice 10 T1-ticks a
 | P2.2 | CC2 | out | ignition coil B (cyl 2+3) | CC2 | high |
 | P2.3 | — | in | **A/C request switch** → FDB6.3 → FD12.9 | 0x117F58; `ac_request` 0x120290 @0x12049A | high |
 | P2.4 | CC4 | ? | unresolved (CC4 ISR 0x116C6A present) | — | low |
-| P2.5 | — | in | **digital switch → FDB6.5 → FD6C.1** (gear / alternate-map gate; part of FD50.0 map-switch) | 0x117F58; `vss_pulse_monitor` 0x13B95C @0x13BA1C | med |
+| P2.5 | — | in | **digital switch → FDB6.5 → FD6C.1**, only reader: the FD50.0 "torque-limited low-speed mode" (§11). **Not wired on the car** (§11) | 0x117F58; `vss_pulse_monitor` 0x13B95C @0x13BA1C | high (path), med (not wired) |
 | P2.6 | CC6 | in | **vehicle-speed (VSS) pulse input** | ISR 0x11686A | med |
 | P2.7 | — | in | debounced (inverted) → FDB6.7, **no consumer found** → spare/reserved | 0x117F58; no reader of FDB6.7 in image | med |
 | P2.8 | — | in | **digital switch (inverted) → FDB6.8 → FD6C.3** (inhibits warm idle adaptation) | 0x117F58; 0x13749E @0x13749E `bmov FD6C.3,FDB6.8` | med |
@@ -273,3 +273,32 @@ P7.3/P8.0/P8.5/P8.7; TX/RX direction and external meaning of CAN objects 1,2,3,5
   on the vehicle network.
 - The **physical identity of the ch12 2.25 V input** and of the P2.4/CC4, P2.5, P2.7, P2.8 switch inputs.
 - **Engineering units** (MAP kPa/V, A/C pressure bar/V) and the absolute ignition TDC offset (timing light).
+
+## 11. P2.5 and the FD50.0 mode (2026-12-06; the car runs this E2 code)
+
+**Code (high).** P2.5 is debounced (0x117F58) into FDB6.5 and copied to FD6C.1 at 0x13BA1C; that is its only use.
+`vss_pulse_monitor` 0x13B95C sets FD50.0 when option cal 0x033A bit 7 = 1 and FD6C.1 = 1 and (N/V ratio E282 > cal
+0x22ED = 128, i.e. stopped or a low gear, or VSS fault FD90.7); it clears it when FD6C.1 = 0 or E282 ≤ cal 0x22EE = 112.
+Option bit 7 = 0 in E2, E3 and the car, so the mode is dormant. While FD50.0 is set:
+
+| Reader | Effect |
+| --- | --- |
+| `ign_base_advance_calc` 0x126FE2 / 0x127034 / 0x12707C | base spark from map **0x07BB** (stock raw 1-42 = **−22..−7° BTDC**, i.e. well after TDC); WOT add-on 0x066C and warm-up correction 0x0722 dropped |
+| `fuel_cut_logic` 0x129CAC | rev limit **cal 0x2742 = 5500 rpm** (fuel cut) |
+| 0x129EF0 | full-load threshold curve 0x0B8E (stock all 0) |
+| `lam_calc_ol_target` 0x130632, `lam_fullload_delay` 0x13086E | alternate full-load lambda curve 0x15C2, no open-loop delay |
+| `diag_mon_d_enable_cond` 0x136484 | misfire-type monitor suppressed |
+| alt-mode switch 0x13C09A / 0x13C0CC | blocked |
+
+So the mode is a switch-requested **strong torque reduction at standstill / in low gears** (heavy retard, lower limit,
+no enrichment, misfire monitoring off because of the retard). Purpose (low): an input for an external controller or
+equipment of another vehicle variant; not the DP0 automatic gearbox, which talks to this ECU generation over CAN
+(infoscenic.com DP0 notes, §8 standard).
+
+**Car (med-high).** The Logan EMS 31-32 pin allocation (service manual 17B-24/25, "Nr. Program E1 / Vdiag 15") uses
+pins 1, 3, 4, 8-13, 15, 16, 18-20, 24, 26, 28-30, 32-34, 38, 39, 41-46, 49, 53, 54, 56, 58-60, 63, 65, 66, 68, 70,
+72-80, 82, 83, 85, 89, 90; every other pin is "neutilizat" (unused). The only switch inputs are pin 85 (power-steering
+pressure switch) and the A/C request; nothing is wired for P2.5. Which unused connector pin (if any) the board routes
+P2.5 to needs a continuity check from the C167's P2.5 pin with the ECU open (§10). A Megane/Scénic EMS3132 pin list
+found online is identical to the Logan's.
+
