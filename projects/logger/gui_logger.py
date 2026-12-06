@@ -26,7 +26,7 @@ lg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lg)
 
 PRESETS = {                                    # name: LIDs polled round-robin
-    "fast": ["A2"],                            # ~3.7 Hz on the KW901
+    "fast": ["A2"],                            # ~3.7 Hz on the KW901, ~10 Hz on the raw KKL cable
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],
     "idle": ["A2", "A7", "AB"],
@@ -72,9 +72,13 @@ class Engine(threading.Thread):
         a = self.state
         self.set(link="connecting")
         lg.DECODE = lg.DECODE_BY_VER[a["ver"]]
-        ns = argparse.Namespace(mock=a["mock"], port=a["port"], baud=38400, ver=a["ver"])
-        self.ser = lg.open_port(ns)
-        self.kwp = lg.Kwp(lg.Elm327(self.ser), "C0", True)
+        if a["port"].startswith("kkl:") and not a["mock"]:       # raw K-line cable, no ELM
+            self.kwp = lg.KLineKwp(a["port"][4:], "C0")
+            self.ser = self.kwp.ser
+        else:
+            ns = argparse.Namespace(mock=a["mock"], port=a["port"], baud=38400, ver=a["ver"])
+            self.ser = lg.open_port(ns)
+            self.kwp = lg.Kwp(lg.Elm327(self.ser), "C0", True)
         adapter = self.kwp.setup_adapter()
         self.kwp.connect()
         lg.learn_tps_closed(self.kwp)
@@ -267,7 +271,8 @@ def make_handler(engine):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", default="bt:", help="adapter: bt:<MAC>, /dev/ttyUSB0, COM5 (editable in the page)")
+    ap.add_argument("--port", default="kkl:/dev/ttyUSB0",
+                    help="adapter: kkl:/dev/ttyUSB0 (raw KKL cable), bt:<MAC> or /dev/ttyUSB0 / COM5 (ELM); editable in the page")
     ap.add_argument("--ver", default="e2", choices=sorted(lg.DECODE_BY_VER), help="decode table (car: e2)")
     ap.add_argument("--mock", action="store_true", help="fake adapter and ECU")
     ap.add_argument("--http", type=int, default=8770, help="local web port")

@@ -85,6 +85,11 @@ Track smooth and monotonic in both directions, no flat spots or jumps: sensor he
 
 **A/C flag (2026-12-05, dashboard bit grid):** A2 byte 1 bit 7 follows the A/C = FD6C.15 (E2; E3 FD68.15), the ECU's accepted A/C state (`ac_request` E2 0x120290: P2.3 + delay cal 0x295). Logged as `ac_on`.
 
+**Raw KKL cable (2026-12-06):** `--port kkl:/dev/ttyUSB0` (VAG KKL 409.1, FTDI FT232R clone) uses `KLineKwp`: own 5-baud
+init (ECU: `55 D0 8F`, `85`), KWP framing and checksum, echo removed. ~10 requests/s (`21 A2` round trip 96 ms incl. the
+60 ms P3 gap) vs 3.7 on the KW901. The dashboard defaults to it. If the init fails, an old session or the periodic
+`21 E1` stream may still be running: `KLineKwp` waits for a quiet line and retries after the 5.12 s time-out.
+
 **Next steps.**
 1. First run on the car with `--probe` (checklist in `LOGGER_DESIGN.md` §6); fix the script against real adapter output.
 2. Decode the flag bytes of LIDs 0xA0/0xA1/0xA8 once their bits are named, and add LIDs 0x90/0x91 (session 0x80).

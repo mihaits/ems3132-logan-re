@@ -35,7 +35,7 @@ import sys
 import time
 
 # ---------------------------------------------------------------- configuration
-PORT = "COM5"          # Bluetooth SPP outgoing COM port (Windows) or /dev/rfcomm0, /dev/ttyUSB0
+PORT = "COM5"          # ELM: COM5, /dev/rfcomm0, /dev/ttyUSB0, bt:<MAC>; raw KKL cable: kkl:/dev/ttyUSB0
 BAUD = 38400           # ignored by most BT adapters; USB ELM327 clones are 38400 or 9600
 LIDS = ["A2", "A4"]    # LIDs polled round-robin (see DECODE below)
 SESSION = "C0"         # StartDiagnosticSession sub-function: C0, B0, A0 or 80 (80 needed for LIDs 0x90-0x97)
@@ -610,6 +610,139 @@ class BtSerial:
         self.sock.close()
 
 
+class KLineKwp(Kwp):
+    """Raw K-line through a plain USB-serial KKL cable (FTDI/CH340, no ELM): this code does the 5-baud init,
+    the KWP framing/checksum and drops the cable's echo. Same interface as Kwp. Port: kkl:/dev/ttyUSB0 or kkl:COM3.
+    First car run 2026-12-06: init 55 D0 8F / 85, ~10 requests/s."""
+
+    P3_S = 0.06            # gap before each request (ISO P3min 55 ms)
+
+    def __init__(self, path, session=SESSION):
+        import serial
+        self.ser = serial.Serial(path, 10400, timeout=0.02)
+        self.ser.dtr = self.ser.rts = False
+        self.session = int(session, 16)
+        self.resp_count = False
+        self.t_last = 0.0
+
+    def _read(self, n, timeout):
+        buf, end = b"", time.monotonic() + timeout
+        while len(buf) < n and time.monotonic() < end:
+            buf += self.ser.read(n - len(buf))
+        return buf
+
+    def _quiet(self, need_s=0.3, limit_s=8.0):
+        """Wait until the line has been silent for need_s (an old session or a periodic E1 stream ends)."""
+        end, last = time.monotonic() + limit_s, time.monotonic()
+        while time.monotonic() < end:
+            if self.ser.read(64):
+                last = time.monotonic()
+            elif time.monotonic() - last >= need_s:
+                return True
+        return False
+
+    def setup_adapter(self):
+        return "raw K-line (%s)" % self.ser.port
+
+    def _five_baud(self, addr):
+        self.ser.break_condition = False
+        self._quiet(0.4)                                   # W0 idle
+        bits = [0] + [(addr >> i) & 1 for i in range(8)] + [1]
+        t = time.monotonic()
+        for i, b in enumerate(bits):
+            self.ser.break_condition = (b == 0)
+            while time.monotonic() < t + 0.2 * (i + 1):
+                pass
+        self.ser.break_condition = False
+        self.ser.reset_input_buffer()
+
+    def connect(self):
+        """5-baud init to 0x7A (twice, the second after the ECU's 5.12 s session time-out), then the session."""
+        for attempt in range(2):
+            if attempt:
+                time.sleep(5.5)
+            self._five_baud(ECU_ADDR)
+            sync = self._read(3, 0.6)                      # 55 KB1 KB2
+            if len(sync) == 3 and sync[0] == 0x55:
+                time.sleep(0.03)                           # W4
+                self.ser.write(bytes([sync[2] ^ 0xFF]))
+                self._read(1, 0.1)                         # our echo
+                if self._read(1, 0.1) == bytes([ECU_ADDR ^ 0xFF]):
+                    break
+        else:
+            raise LinkError("no 5-baud init response from 0x%02X (got %s)" % (ECU_ADDR, sync.hex(" ")))
+        self.t_last = time.monotonic()
+        r = self.send_kwp([0x10, self.session], timeout=1.0)
+        if not r or r[0] != 0x50 or (len(r) >= 2 and r[1] != self.session):
+            raise LinkError("unexpected session response %s" % " ".join("%02X" % x for x in r))
+
+    def _frame(self, timeout):
+        hdr = self._read(3, timeout)
+        if len(hdr) < 3:
+            return None
+        n = hdr[0] & 0x3F
+        if not n:
+            ln = self._read(1, 0.05)
+            if not ln:
+                return None
+            hdr, n = hdr + ln, ln[0]
+        rest = self._read(n + 1, 0.05 + n * 0.002)
+        f = hdr + rest
+        if len(rest) != n + 1 or sum(f[:-1]) & 0xFF != f[-1]:
+            raise LinkError("bad frame %s" % f.hex(" "))
+        return hdr[2], bytes(f[len(hdr):-1])
+
+    def send_kwp(self, payload, timeout=1.0):
+        sid = payload[0]
+        if sid not in ALLOWED_SIDS:
+            raise ValueError("SID 0x%02X refused: logger is read-only" % sid)
+        n = len(payload)
+        f = bytes([0x80 | n, ECU_ADDR, TESTER_ADDR]) if n < 64 else bytes([0x80, ECU_ADDR, TESTER_ADDR, n])
+        f += bytes(payload)
+        f += bytes([sum(f) & 0xFF])
+        for _ in range(4):
+            wait = self.P3_S - (time.monotonic() - self.t_last)
+            if wait > 0:
+                time.sleep(wait)
+            self.ser.reset_input_buffer()
+            self.ser.write(f)
+            echo = self._read(len(f), 0.05 + len(f) * 0.0015)
+            if echo != f:
+                self.t_last = time.monotonic()
+                raise LinkError("echo mismatch (bus busy?): sent %s got %s" % (f.hex(" "), echo.hex(" ")))
+            end = time.monotonic() + timeout
+            while time.monotonic() < end:
+                fr = self._frame(end - time.monotonic())
+                self.t_last = time.monotonic()
+                if fr is None:
+                    break
+                src, data = fr
+                if src != ECU_ADDR or not data:
+                    continue
+                if data[0] == sid + 0x40:
+                    return data
+                if data[0] == 0x7F and len(data) >= 3 and data[1] == sid:
+                    if data[2] == 0x78:                    # response pending: keep listening
+                        end = time.monotonic() + timeout
+                        continue
+                    if data[2] == 0x21:                    # busy: repeat the request
+                        time.sleep(0.1)
+                        break
+                    raise LinkError("negative response %02X %s to %s"
+                                    % (data[2], NRC_TEXT.get(data[2], "?"), bytes(payload).hex(" ")))
+            else:
+                continue
+            if fr is None:
+                raise LinkError("no response to %s" % bytes(payload).hex(" "))
+        raise LinkError("ECU stayed busy for %s" % bytes(payload).hex(" "))
+
+    def close(self):
+        try:
+            self.send_kwp([0x82], timeout=0.3)
+        except Exception:
+            pass
+
+
 # ---------------------------------------------------------------- main
 def open_port(args):
     if args.mock:
@@ -697,9 +830,12 @@ def main():
     if args.session != "80" and any(l in SESSION80_LIDS for l in lids):
         print("note: LIDs 94/95/96 need --session 80 (expect NRC 22 otherwise)", file=sys.stderr)
 
-    ser = open_port(args)
-    elm = Elm327(ser, args.verbose)
-    kwp = Kwp(elm, args.session, not args.no_count)
+    if args.port.startswith("kkl:"):                      # raw K-line cable, no ELM
+        kwp = KLineKwp(args.port[4:], args.session)
+        ser = kwp.ser
+    else:
+        ser = open_port(args)
+        kwp = Kwp(Elm327(ser, args.verbose), args.session, not args.no_count)
     try:
         print("adapter:", kwp.setup_adapter())
         kwp.connect()
