@@ -107,3 +107,25 @@ EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x
 Notes: cal 0x235C-0x2371 is the LID 0x80 ident field (the `ign_altmode_cfg_record` name on 0x235F/0x236E is the
 nearest-name artefact). The rear-O2 target map, MIL mask and DTC debounce changes match a calibration that uses the
 downstream O2 sensor (seen live at 0.23 V on 2026-12-06).
+
+## What the calibration changes mean (decoded, car minus E2)
+
+Overall: the same E2 code recalibrated for stricter emissions with EOBD (the E2 donor is a 2006 Russian-market car), plus
+more spark under load (probably for 95 RON). Interpretation, med.
+
+| Area | Change |
+| --- | --- |
+| Base spark map (cal 0x039C, rpm × load) | unchanged at load ≤ 96; **+0.4..+8.6°, mean +3.1° in 86 cells** at load ≥ 128, peak +8.6° at 2450 rpm / full load, +7° at 5300 rpm |
+| 2nd spark map → 0xE0BE (cal 0x086F, named `fuel_ve_map`: a misnomer, purpose open) | 28 cells, −0.8..−8.6° (mean −4.2°): load-32 column at 1000-2100 rpm and the 224 column below 3300 rpm |
+| Full-load lambda target (cal 0x15AE) | 600-4200 rpm: 150 → **128 (λ 1.0)**, no low-rpm full-load enrichment; unchanged above |
+| Full-load threshold (cal 0x0B7A) | low rpm: 224 → 255 (full-load mode later) |
+| Cranking fuel vs coolant (cal 0x1D62) | −10..−25 % cold (158 → 140 at the coldest point) |
+| After-start / warm-up enrichment (cal 0x2037 / 0x2076) | −10..−20 % / 80 → 63 at the coldest point: leaner cold start |
+| Cold idle target (cal 0x127B) | −48 rpm at the three coldest points (78 → 75 ×16) |
+| MIL mask (cal 0x295C) | `0d c1 03 1f 01 9f 7f 08` → `ef ff ff df 35 df ff ac`: nearly every fault lights the MIL (EOBD) |
+| DTC debounce (cal 0x1905), rear-O2 target map (cal 0x160E, lower targets), rear-O2 filter | changed |
+| Wall film / transient fuel, closed-loop start delay vs coolant, IAT spark correction, cranking spark steps | changed (not decoded further) |
+| Option bytes | `fuel_options` cal 0x0335 0x80 → 0x88; cal 0x033E-0x0343 `84 00 02 10 12 00` → `c6 00 02 10 72 a2` (bit meanings to look up) |
+| Rev limiters (cal 0x2742-0x274C) | identical: 6000 main, 5500 alternate (dormant FD50.0, option cal 0x033A bit 7 = 0 in both), 9 rpm release |
+
+Consequence: any timing-related patch must start from the car's own map, which is 3-8° more advanced than E2's under load.
