@@ -886,21 +886,35 @@ Everything else is settled from the code. These items need the car, a bench, or 
       `-14/-903/-12/-11/-9 ms` — 4 of 5 agree to ±15 ms (median −12, MAD 2 ms); under `0x9220` it is
       `-3014/-2751/+3132/-307/+271 ms` (MAD 2444 ms). Ratio 1222:1 → decisive. So the car's `0x3DA2 = 0x9DD8`,
       not the E2 `0x13F6`. (Raw: `scratchpad/vary_run.log`.)
-    - **Key constant `0x3D72` = `0x3F3F` — a family-wide constant, not per-unit. [med-high]** `kwp_key_calc_lvl1`
+    - **Key constant `0x3D72` = `0x3F3F` — a family-wide constant, not per-unit. [high]** `kwp_key_calc_lvl1`
       (0x1476) builds `k_lo` from BOTH `0x3DA2` (seed const) AND `0x3D72` (key const); seeds are independent of
-      `0x3D72`, so the probe can't see it. Resolved instead by corpus: twelve independent full EMS3132 flash images
-      (the E2/E3 reference images + ten community dumps from chiptuner.ru: Logan/Symbol S110140011A/023A/002A/025A
-      and Clio S110130346A/S110138000B/C) show **`0x3D72` = `0x3F3F` in all twelve, across eleven distinct
-      `0x3DA2` values** (`0x13F6, 0x0188, 0x83D0, 0xE82E, 0xE932, 0x871E, 0x583A, 0xEDF8, 0xCEB2, 0x3B1F, 0xEFCB`)
-      — Logan/Symbol/Clio, 1.4/1.6, Euro2/3, RU- and W-Europe-market. So `0x3D72` holds constant where `0x3DA2` varies most →
+      `0x3D72`, so the probe can't see it. Resolved instead by corpus. Re-verified 2026-12-07 (md5-dedup, boot block
+      confirmed intact): **12 independent full EMS3132 dumps show `0x3D72` = `0x3F3F` in all 12, across 12 distinct
+      `0x3DA2` values** (`0x13F6, 0x583A, 0xE932, 0xE82E, 0x0188, 0x871E, 0xEDF8, 0x83D0, 0xCEB2, 0x3B1F, 0xEFCB, 0x9841`)
+      — Logan/Sandero/Symbol/Clio, 1.4/1.6, Euro2/3/4, RU- and W-Europe-market, software S110140011A/023A/025A/002A and
+      Clio S110130346A/S110138000B/C. (The last α `0x9841` is the ecuhard donor, read directly — see the next bullet.
+      Excluded as non-independent: `car_..._reconstructed.bin`, whose boot was back-filled from the E2 image. Cal-only
+      and boot-blank dumps have no `0x3D72` to read.) So `0x3D72` holds constant where `0x3DA2` varies most →
       `0x3DA2` is a **per-unit** personalised seed (program S110140011A alone spans ≥5 values incl. the car's
       `0x9DD8`), while `0x3D72` is a shared family constant `0x3F3F`. The car's non-standard `0x3DA2` therefore
       does **not** imply a non-standard `0x3D72`. High-confidence car key constant = `0x3F3F`.
     - **Both constants now in hand: `SEED_CONST=0x9DD8` (probe), `KEY_CONST=0x3F3F` (corpus).** The one-shot key
       test is accordingly low-risk; residual risk is only that this one ECU is an oddball with a personalised
-      `0x3D72` (unobserved in 9 dumps). A bench read of boot `0x3DA2`+`0x3D72` (`projects/dumper_flasher/`) still
+      `0x3D72` (unobserved in all 12 dumps). A bench read of boot `0x3DA2`+`0x3D72` (`projects/dumper_flasher/`) still
       gives certainty + the full backup. No key sent this session. Corpus method/data: scratchpad dump survey
       2026-12-07 (per-unit `0x3DA2` is why no online dump matches the car; only `0x3D72` was recoverable this way).
+    - **Direct boot read of β on an identical-cal unit, 2026-12-07. [high]** A purchased genuine full 256 KB ORI
+      dump (ecuhard, labelled cal 8200483739) is **E2 program byte-identical to the car** — stamp `0x2FBA`, program
+      code `0x104F0–0x3FFFF` 0/97 672 diffs vs the car's own K-line dump — and the same engine application (cal
+      label `8200483739`, identical VE axes + universal tables), but it is a **tune, not stock**: the 243 cal diffs
+      are concentrated in `fuel_ve_map`/`ign_base_map` cells and `fuel_revlim` (6300 vs stock 6000 rpm), same
+      displacement (1.6/K7M). Its boot block is intact, so `0x3D72`/`0x3DA2` read straight from flash:
+      **`0x3D72 = 0x3F3F`** (first non-corpus β confirmation — same program *and* same cal as the car) and
+      **`0x3DA2 = 0x9841`** (a 13th distinct per-unit α; ≠ car `0x9DD8`, ≠ E2 `0x13F6`). So within one identical
+      program+cal, β is still the family constant and α is still per-unit. The file is a **donor** unit, not the
+      car: it cannot supply the car's α and must not be flashed to the car (donor boot/α, donor adaptives, per-car
+      EEPROM-emulation). It is **not** a captured seed/key pair, so it does not advance level-2 Stage 0(b). Kept
+      git-ignored in `projects/dumper_flasher/dumps/donor_8200483739_ecuhard_ORI.bin`.
     - **Verified the key really uses the per-unit `0x3DA2`, not a code immediate.** `kwp_key_calc_lvl1` (0x1476)
       takes α and β as args (r13, r12); caller `kwp_security_access` (0x0B02) loads r13 from boot `0x3DA2/0x3DA3`
       and r12 from boot `0x3D72`, then calls both `kwp_get_seed` (0x13F2) and 0x1476 with them. E2 alone could not

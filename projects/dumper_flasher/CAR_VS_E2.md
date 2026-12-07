@@ -14,6 +14,29 @@ re-read check (258 random blocks). The dump itself is in `dumps/` (git-ignored: 
 (re/e2/) applies to the car; only calibration values differ. Not readable over K-line (not compared): boot block,
 EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x11000E-0x1104EF.
 
+### Donor reference ORI (purchased 2026-12-07)
+
+A bought full 256 KB ORI dump (ecuhard, labelled cal 8200483739; `dumps/donor_8200483739_ecuhard_ORI.bin`,
+git-ignored) is a **different physical unit**, same software and same engine application: program code identical to the
+car (`0x104F0-0x3FFFF` 0/97 672 diffs), E2 stamp `0x2FBA`, cal dataset label `8200483739` at 0xA37C (same as the car),
+identical VE-map **axes** and identical universal tables (`ign_coolant_corr` 0/153, `crank_phase` 0/31, injector/prime
+untouched). It is the first reference with an **intact boot block**, so it reads the boot constants directly:
+β `0x3D72 = 0x3F3F` (matches the family constant) and α `0x3DA2 = 0x9841` (the donor's per-unit value; the car's is
+`0x9DD8`).
+
+**It is NOT stock despite the "ORI" name — it is a tune.** The 243 cal diffs vs the car are not adaptives: they are
+concentrated in `fuel_ve_map` cells (119/180), `fuel_ve_map_alt` (119), `ign_base_map`/`ign_base_map_fd26` (129/56) and
+`fuel_revlim` (**6300 rpm vs the car/E2 stock 6000**). Three-way: the car's VE map is near the E2 stock baseline (28
+diffs) while the donor's is far (129) — so the donor is the modified one. Same displacement/engine as the car
+(**1.6 / K7M**, not 1.4); the modifications are a performance tune on the same 8200483739 cal (axes preserved, cell
+values reworked, limiter raised). All 119 reworked VE cells are **richer** than the car (0 leaner), **+1.8 % fuel
+overall** (up to +4.4 % per cell), and the air-charge/displacement scalers `load_air_charge_div` (cal 0x16AB) and
+`load_air_mass_max` (cal 0x2AAC) are **unchanged** — i.e. a richer power tune on the same breathing, not a
+smaller-displacement cal (a 1.4 would be leaner with rescaled air-charge). Donor VIN at the documented field 0x10110
+(`re/e2/FIRMWARE.md` §14.6) is a `UU1…` Dacia VIN; the car's dump is 0xFF there (program header not K-line-read). Use it
+as a read-only cross-check and a boot-layout/α-β reference — **not** a flashable image for the car and **not** a clean
+stock backup. Security-access detail: `re/e2/FIRMWARE.md` §18 item 13.
+
 ## Calibration differences (cal offset = file - 0x8000; names from re/e2/names, nearest preceding entry)
 
 | cal | bytes | table |

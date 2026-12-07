@@ -11,16 +11,20 @@ persistent `0x7FF0` marker + arms the ~10 s delay, same as level-1. The RAM load
 and transmits — it cannot brick (no flash write), and a buggy payload only triggers a recoverable watchdog
 reset. So the gating risk is Stage 2, which is why Stage 0 (offline proof) must pass first.
 
-## Stage 0 — offline: prove the level-2 keygen byte-exact (NO car)
-`ems3132_keygen_lvl2.py` reverses 0x1714 end-to-end but is **not yet verified** (normalize/transform-index/
-seed-word-order are MED confidence). Close it by **either**:
-- **(a) finish the byte-exact trace** of `normalize()` (0x176a–0x17a6), the `divu`-by-3 transform select
-  (0x17a6), and the seed word order the caller `0x0B02` passes to 0x1714; re-run `--selftest`; **or**
-- **(b) capture a genuine level-2 `(seed, key)` pair** (a CLIP/clone or dealer session doing `27 81`/`27 FE`
-  on any EMS3132) with the logger and confirm `key_from_seed(seed)` reproduces that key. One pair confirms it
-  outright and is zero-risk.
+## Stage 0 — prove the level-2 keygen
+`ems3132_keygen_lvl2.py` reverses 0x1714 end-to-end.
+- **(a) byte-exact trace vs the E2 disasm — DONE 2026-12-07.** All three previously-MED items resolved and the
+  code fixed: `normalize()` (the parity-gated 32-bit >>1 with the nested top-bit set, 0x1774/0x1794); the
+  transform index = `w1.hi % 3` → xform0/1/2 (the selection compares the remainder to 0/1/2); and the seed word
+  order — caller `0x0B02` (0x0b94–0x0b9a) passes `r12=w0=(s2<<8|s3)`, `r13=w1=(s0<<8|s1)` for wire seed
+  `[s0,s1,s2,s3]` (a real bug: the first draft had the words reversed). A001 anchor + determinism pass.
+- **(b) independent confirmation — STILL OPEN (needs hardware).** Offline tracing can still be wrong, and (a)
+  only proves faithfulness to the image, not correctness on the ECU. Capture a genuine level-2 `(seed, key)`
+  pair (a CLIP/clone or dealer session doing `27 81`/`27 FE` on any EMS3132) with the logger and confirm
+  `key_from_seed(seed)` reproduces that key. One pair confirms it outright and is zero-risk. This is the gate
+  for Stage 2.
 
-Do not proceed to Stage 2 until Stage 0 passes. Stage 1 and the Stage 3 payload work can proceed in parallel.
+Do not proceed to Stage 2 until 0(b) passes. Stage 1 and the Stage 3 payload work can proceed in parallel.
 
 ## Stage 1 — on-car, NO key, zero risk: reach the boot loop and read the seed
 The level-2 seed is the **shared** `get_seed` (0x13F2, α = `0x9DD8` already resolved), so this adds no seed
@@ -67,6 +71,8 @@ Once `FD0A.8` is set, the boot loader accepts `3D` RAM-download and `31 FA` run.
 
 ## Current state (2026-12-07)
 - Docs: FIRMWARE §18 item 14, TOOLING_FEASIBILITY §2 row added.
-- Keygen: `ems3132_keygen_lvl2.py` — structure complete, A001 anchor passes, **not verified** (Stage 0 open).
-- Stages 1/2/3: not started on the car. Next concrete step: Stage 0 (finish the byte-exact trace or capture a
-  pair), in parallel with writing the `--probe2` boot-mode poke and the dumper payload.
+- Keygen: `ems3132_keygen_lvl2.py` — **byte-exact to the E2 disasm** (Stage 0(a) done, a word-order bug fixed),
+  A001 anchor passes. Stage 0(b) — an independent on-car/captured-pair confirmation — is the remaining gate.
+- Stages 1/2/3: not started on the car. Next concrete step: Stage 0(b) (capture a genuine level-2 pair) — the
+  only remaining offline-impossible item — in parallel with writing the `--probe2` boot-mode poke and the
+  dumper payload.

@@ -5,21 +5,22 @@ Reverses the boot-loader key algorithm `kwp_key_algo` (0x1714), which guards the
 FD0A.8 -- the grant that unlocks `3D` RAM-download (to 0xE000-0xE1FF) + `31 FA` run, i.e. the
 full-firmware K-line dump path (see projects/dumper_flasher/LEVEL2_VALIDATION.md).
 
-STATUS: STRUCTURE COMPLETE, NOT YET VERIFIED BYTE-EXACT. The seed side is shared with level-1
-(get_seed 0x13F2, boot const 0x3DA2 = the car's 0x9DD8), so no new seed work is needed. Only the
-key transform differs. All helpers are reversed from the E2 disassembly:
-  0x1714 kwp_key_algo      - this file's key_from_seed()
-  0x1998 lib_popcount32    - popcount32()            [HIGH]
-  0x194c/1900/18b4 xform0/1/2 - xform()  byte perms  [HIGH, traced byte-exact]
-  0x2bd2 crc16_a001        - crc16_a001()            [HIGH, matches §13.4]
-  0xFF1C = ZEROS SFR = 0   - so the final combine is a plain XOR with the CRCs [HIGH]
-UNVERIFIED (need a byte-exact trace or a captured level-2 (seed,key) pair to confirm):
-  - normalize(): the popcount-parity 32-bit >>1 and the top-bit-set step (0x176a-0x17a6) [MED]
-  - transform select index: read as (w1.hi % 3) via the divu at 0x17a6 [MED: confirm quotient
-    vs remainder and which byte]
-  - seed word order into 0x1714 from caller 0x0B02 (assumed r12=w0, r13=w1) [MED]
-Do NOT drive a key onto the car from this until it is verified; a wrong level-2 key writes the
-persistent 0x7FF0 marker, exactly like level-1.
+STATUS: BYTE-EXACT TO THE E2 DISASSEMBLY (offline). Awaiting an independent on-car / captured-pair
+confirmation only. The seed side is shared with level-1 (get_seed 0x13F2, boot const 0x3DA2 = the
+car's 0x9DD8), so no new seed work is needed. Only the key transform differs. All of 0x1714 and its
+helpers are now reversed and transcribed:
+  0x1714 kwp_key_algo      - key_from_seed()                               [HIGH, full trace]
+  0x1998 lib_popcount32    - popcount32()                                  [HIGH]
+  0x194c/1900/18b4 xform0/1/2 - xform() byte perms                         [HIGH, traced byte-exact]
+  0x2bd2 crc16_a001        - crc16_a001()                                  [HIGH, anchor 0x4B37]
+  0xFF1C = ZEROS SFR = 0   - final combine is a plain XOR with the CRCs    [HIGH]
+Resolved 2026-12-07 (were MED, now traced from the disasm):
+  - normalize(): parity-gated 32-bit >>1 + nested top-bit set (0x1774/0x1794)  [HIGH]
+  - transform index = w1.hi % 3 -> xform0/1/2 (selection compares remainder to 0/1/2)  [HIGH]
+  - seed word order: caller 0x0B02 (0x0b94-0x0b9a) passes r12=w0=(s2<<8|s3), r13=w1=(s0<<8|s1)  [HIGH]
+STILL NOT CONFIRMED ON THE ECU: offline tracing can be wrong. Before driving a key onto the car,
+confirm against a captured genuine level-2 (seed,key) pair (zero risk) -- a wrong key writes the
+persistent 0x7FF0 marker, exactly like level-1. See ../dumper_flasher/LEVEL2_VALIDATION.md Stage 0.
 """
 
 # --- buffer constants baked into 0x1714 (immediates in the code) ---
@@ -63,13 +64,14 @@ def xform(b, idx):
 
 
 def normalize(w0, w1):
-    """0x176a-0x17a6 (MED confidence): parity-conditional 32-bit >>1, then a top-bit set.
-    Reversed reading -- VERIFY byte-exact before trusting."""
+    """0x176a-0x17a6: if popcount(32-bit seed) is ODD, logical-shift the 32-bit value (w1<<16|w0)
+    right by 1 AND, iff original w0 bit0 is set, set bit31. (Both steps are nested under the odd
+    branch -- 0x1794 is only reached after 0x1774 falls through. Traced byte-exact from the E2 disasm.)"""
     v = (((w1 & 0xFFFF) << 16) | (w0 & 0xFFFF))
-    if popcount32(w0, w1) & 1:                     # popcount odd -> logical >>1 of the 32-bit seed
-        v >>= 1
-    if w0 & 0x0001:                                # bit0 of ORIGINAL w0.lo -> set top bit of high word
-        v |= 0x80000000
+    if popcount32(w0, w1) & 1:                      # 0x1774: popcount odd
+        v >>= 1                                     # 0x1778-0x178a: 32-bit >>1
+        if w0 & 0x0001:                             # 0x1794: AND orig w0.lo bit0
+            v |= 0x80000000                         # 0x179c: set bit31
     return v & 0xFFFF, (v >> 16) & 0xFFFF
 
 
@@ -77,8 +79,11 @@ def key_from_seed(seed4):
     """4 wire seed bytes [w0.hi,w0.lo,w1.hi,w1.lo] -> 4 wire key bytes. WIP (see module docstring)."""
     if len(seed4) != 4:
         raise ValueError("seed must be 4 bytes")
-    w0 = (seed4[0] << 8) | seed4[1]
-    w1 = (seed4[2] << 8) | seed4[3]
+    # Caller 0x0B02 passes r12=w0, r13=w1 to 0x1714 (0x0b94-0x0b9a). get_seed returns r4,r5; the seed
+    # response bytes (0x0bae+) are r5.hi,r5.lo,r4.hi,r4.lo. So for wire seed [s0,s1,s2,s3]:
+    # r5=(s0<<8|s1), r4=(s2<<8|s3); 0x1714 gets r12=w0=r4=(s2<<8|s3), r13=w1=r5=(s0<<8|s1).
+    w0 = (seed4[2] << 8) | seed4[3]                # r12  (0x1714 buf word 0)
+    w1 = (seed4[0] << 8) | seed4[1]                # r13  (0x1714 buf word 1); idx = w1.hi % 3
 
     # --- 12-byte buffer built by 0x1714 (original, pre-normalisation seed bytes) ---
     s = _bytes_of(w0, w1)                          # buf[0..3] = w0.lo,w0.hi,w1.lo,w1.hi
@@ -113,11 +118,11 @@ def selftest():
     for h in ("a624ab04", "5c1bc6bb", "9dad7f80"):
         k1 = key_from_seed(bytes.fromhex(h))
         k2 = key_from_seed(bytes.fromhex(h))
-        print("    seed %s -> lvl2 key %s (UNVERIFIED)" % (h, k1.hex(" ")))
+        print("    seed %s -> lvl2 key %s (byte-exact to disasm; not ECU-confirmed)" % (h, k1.hex(" ")))
         ok &= k1 == k2
     print("[%s] structural self-test %s" % ("+" if ok else "-", "passed" if ok else "FAILED"))
-    print("NOTE: this proves internal consistency + the A001 anchor only. The algorithm is NOT yet")
-    print("confirmed against the ECU; verify byte-exact (normalize/idx) or against a captured pair.")
+    print("NOTE: proves the A001 anchor + determinism. The algorithm is a byte-exact transcription of the")
+    print("E2 disasm but is NOT yet confirmed on the ECU; check against a captured level-2 (seed,key) pair.")
     return ok
 
 
