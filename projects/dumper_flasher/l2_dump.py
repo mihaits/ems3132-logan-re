@@ -16,8 +16,11 @@ Sequence (KKL cable, ignition on, engine OFF):
 Output <out>.bin + <out>.map, default prefix dumps/car_8200483739_full (map: 1 byte per byte, 1 = read). Git-ignored: it holds the immobilizer
 data of the car's ECU and its VIN. This tool never prints the EEPROM area.
 
-  python3 -I projects/dumper_flasher/l2_dump.py --port kkl:/dev/ttyUSB0
-  python3 -I projects/dumper_flasher/l2_dump.py --selftest          # offline, simulated ECU
+Validate on the car in three key cycles (one accepted seed request per power-on):
+  python3 -I projects/dumper_flasher/l2_dump.py --stage probe       # 27 FD seed + no-grant NRCs, NO key
+  python3 -I projects/dumper_flasher/l2_dump.py --stage sanity      # key once, loader, known reads, reset
+  python3 -I projects/dumper_flasher/l2_dump.py                     # full 256 KB (default --stage full)
+  python3 -I projects/dumper_flasher/l2_dump.py --selftest [--stage ...]   # offline, simulated ECU
 """
 import argparse
 import importlib.util
@@ -124,6 +127,10 @@ class SimLink:
         if p[:1] == [0x21] and p[1] in (0xF0, 0xF1):
             i = 0 if p[1] == 0xF0 else 24
             return bytes([0x61, p[1]]) + kg.CAR_PROGREC0[i:i + 24]
+        if p[:1] == [0x21] and p[1] in (0x9A, 0x9B, 0x9C):
+            e.mem[0xFC1D:0xFC1F] = bytes(p[:2])
+            e.call(0x09B0)
+            return bytes(e.mem[0xFC1D:0xFC1D + e.mem[0xFC5C]])
         if p[:2] == [0x27, 0xFD]:
             e.w16(0xFD06, 1 << 4)
             r = eb.request_seed(e, 0xFD, 0x4321)
@@ -163,8 +170,9 @@ class SimLink:
 
 # ---------------------------------------------------------------- steps
 
-def unlock(link, deadline):
-    """Seed constant check, then 27 FD / 27 FE with the key sent at most once. True = 67 FE."""
+def unlock(link, deadline, send_key=True):
+    """Seed constant check, then 27 FD / 27 FE with the key sent at most once.
+    Returns (granted, seed, record); with send_key=False it stops after the seed (no key)."""
     import verify_keygen as vk
     polls = 0
     while time.monotonic() < deadline:
@@ -184,7 +192,7 @@ def unlock(link, deadline):
         alpha = kg.seed_const_from_progrec(rec)
         if alpha != kg.SEED_CONST:
             log("seed constant 0x%04X != SEED_CONST 0x%04X -- stopping, nothing sent" % (alpha, kg.SEED_CONST))
-            return False
+            return False, None, rec
         log("seed constant 0x%04X confirmed (21 F1) -> 27 FD" % alpha)
         try:
             r = link.send([0x27, 0xFD], timeout=1.5)
@@ -196,17 +204,56 @@ def unlock(link, deadline):
             link.close(); time.sleep(0.8)
             continue
         seed = bytes(r[2:6])
+        if not send_key:
+            log("seed %s (no key sent)" % seed.hex(" "))
+            return False, seed, rec
         key = kg2.key_from_seed(seed)
         log("seed %s -> level-2 key %s (sent once)" % (seed.hex(" "), key.hex(" ")))
         try:
             resp = link.send([0x27, 0xFE] + list(key), timeout=1.5)
         except Exception as e:
             log("27 FE: no clean answer (%s) -- stopping, no retry" % e)
-            return False
+            return False, seed, rec
         log("27 FE -> %s" % resp.hex(" "))
-        return resp[:2] == b"\x67\xfe"
+        return resp[:2] == b"\x67\xfe", seed, rec
     log("deadline after %d polls -- NO key sent" % polls)
-    return False
+    return False, None, None
+
+
+def probe(link, seed):
+    """Stage 1 checks in the boot loop, no key: the seed resolves under SEED_CONST, and the boot-only / level-2
+    services answer with their 'no grant' NRCs (nothing is written)."""
+    ms = kg.resolve_seed(seed, kg.SEED_CONST)
+    checks = [(len(ms) == 1, "seed resolves under 0x%04X to ms %s (the level-2 seed uses the same constant)"
+               % (kg.SEED_CONST, ms))]
+    for req, want, what in (([0x21, 0x9A], b"\x7f\x21\x22", "boot-only ID read 21 9A"),
+                            (list(pl.frames()[0]), b"\x7f\x3d\x11", "RAM download 3D (first payload frame)"),
+                            ([0x31, 0xFA, 0x00], b"\x7f\x31\x11", "run routine 31 FA 00")):
+        try:
+            r = link.send(req, timeout=1.5)
+        except Exception as e:
+            r = str(e).encode()
+        checks.append((r[:3] == want, "%s -> %s (expect %s: boot loop, no level-2 grant)"
+                       % (what, r.hex(" ") if isinstance(r, bytes) else r, want.hex(" "))))
+    for ok, text in checks:
+        log("[%s] %s" % ("+" if ok else "-", text))
+    return all(ok for ok, _ in checks)
+
+
+def boot_ident(link):
+    """21 9A/9B/9C after the grant: the boot block's ID strings (printed, compared with the E2 image)."""
+    sys.path.insert(0, os.path.join(ROOT, "projects", "security_verifier"))
+    import emu_boot as eb
+    e = eb.ecu(); eb.boot_state(e); e.w16(0xFD0A, 0x101)
+    for lid in (0x9A, 0x9B, 0x9C):
+        try:
+            r = link.send([0x21, lid], timeout=1.5)
+        except Exception as e2:
+            r = str(e2).encode()
+        e.mem[0xFC1D:0xFC1F] = bytes([0x21, lid]); e.call(0x09B0)
+        ref = bytes(e.mem[0xFC1D:0xFC1D + e.mem[0xFC5C]])
+        text = bytes(c if 32 <= c < 127 else 0x2E for c in r[2:]).decode() if isinstance(r, bytes) else r
+        log("21 %02X -> %s  [%s]" % (lid, text, "= E2 boot" if r == ref else "differs from the E2 image"))
 
 
 def load_payload(link):
@@ -256,6 +303,9 @@ def main():
     ap.add_argument("--port", default="kkl:/dev/ttyUSB0")
     ap.add_argument("--out", default=OUT, help="path prefix for <out>.bin / <out>.map (resumed when present)")
     ap.add_argument("--watch", type=float, default=300, help="seconds to wait for the 27 FD window")
+    ap.add_argument("--stage", choices=("probe", "sanity", "full"), default="full",
+                    help="probe = 27 FD seed + no-grant checks, NO key; sanity = key once, load the reader, a few "
+                         "known reads, reset; full = sanity + the whole 256 KB (default)")
     ap.add_argument("--selftest", action="store_true", help="offline run against a simulated ECU")
     args = ap.parse_args()
 
@@ -273,21 +323,44 @@ def main():
                 f.write(data)
             os.replace(args.out + ext + ".tmp", args.out + ext)
 
-    log("level-2 full backup, out %s.bin (%d bytes already read)" % (args.out, sum(got)))
+    log("level-2 %s stage, out %s.bin (%d bytes already read)" % (args.stage, args.out, sum(got)))
     log("WATCHING %s for %d s -- ignition ON, engine OFF" % (args.port, args.watch))
-    if not unlock(link, time.monotonic() + args.watch):
+    if args.stage == "probe":
+        _, seed, _ = unlock(link, time.monotonic() + args.watch, send_key=False)
+        ok = seed is not None and probe(link, seed)
+        link.close()
+        log("PROBE %s. No key was sent. The ECU is in the boot loader: ignition OFF ~30 s now."
+            % ("PASS" if ok else "FAILED"))
+        return 0 if ok else 6
+    granted, seed, rec = unlock(link, time.monotonic() + args.watch)
+    if not granted:
         log("NOT UNLOCKED -- nothing read. Ignition OFF ~30 s before driving.")
+        link.close()
         return 2
     try:
+        boot_ident(link)
         load_payload(link)
-        # sanity: seed constant via both segments, and a calibration block we already have
+        # sanity: the seed constant via both address views, the key constant, the factory record (vs 21 F0/F1)
+        # and a calibration block we already have from the level-1 read
         a0 = read_block(link, 0x00, 0x3DA2, 2)
         a1 = read_block(link, SEG0, 0x3DA2, 2)
+        beta = read_block(link, SEG0, 0x3D72, 2)
+        rec0 = read_block(link, SEG0, 0x3D74, 48)
         cal = read_block(link, SEG0, 0x8000, 0)
-        log("check: 0x003DA2 = %s, 0x103DA2 = %s, 0x108000 %s the level-1 dump"
-            % (a0.hex(" "), a1.hex(" "), "matches" if cal == l1[0x8000:0x8100] else "DIFFERS FROM"))
-        if a1 != b"\x9d\xd8" or cal != l1[0x8000:0x8100]:
+        checks = [(a0 == a1 == b"\x9d\xd8", "seed constant 0x003DA2 = %s, 0x103DA2 = %s (expect 9d d8)"
+                   % (a0.hex(" "), a1.hex(" "))),
+                  (beta == b"\x3f\x3f", "key constant 0x103D72 = %s (expect 3f 3f)" % beta.hex(" ")),
+                  (rec0 == rec, "factory record 0x103D74 %s the 21 F0/F1 answer" % ("=" if rec0 == rec else "!=")),
+                  (cal == l1[0x8000:0x8100], "0x108000 block %s the level-1 dump"
+                   % ("=" if cal == l1[0x8000:0x8100] else "!="))]
+        for ok, text in checks:
+            log("[%s] %s" % ("+" if ok else "-", text))
+        if not all(ok for ok, _ in checks):
             raise IOError("sanity check failed -- address mapping is not what the code says; stopping")
+        if args.stage == "sanity":
+            link.raw_cmd(b"X\x00\x00\x00\x00", 0, 0.2)
+            log("SANITY PASS -- loader and key verified on the car; payload told to reset (ECU restarts)")
+            return 0
         t0, done = time.monotonic(), 0
         todo = [o for o in range(0, SIZE, 256) if not all(got[o:o + 256])]
         for i, o in enumerate(todo):
