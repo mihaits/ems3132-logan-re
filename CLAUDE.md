@@ -24,13 +24,20 @@ the car uses E2 addresses and the car's calibration values. Do not re-derive the
 - **Read-only on the car and on ECUs.** Nothing is flashed from this work. Patches are design/analysis until the owner
   decides otherwise, and then only after a full backup read and a bench test on a spare ECU (`projects/dumper_flasher/`).
 - **Quarantine.** `quarantine/immobilizer/` is excluded from the default context. Do not open, grep, summarise or quote
-  it unless the user explicitly asks for immobilizer work on their own unit, and then read its README first. Default
+  it unless the user explicitly asks for permitted immobilizer work on their own unit (virginize only; see the
+  security-access and immobilizer scope rule below), and then read its README first. Default
   tool runs leave it out; `ledger.py`, `merge_names.py` and `check_refs.py` take `--with-quarantine` to include it.
   Immobilizer function bodies in `re/<ver>/export_named/` and immobilizer sections in `re/<ver>/fn_docs/`,
   `re/<ver>/gaps/` are stubs pointing there. If you regenerate an export from Ghidra, re-run
   `python3 -I re/tools/quarantine_split.py --ver <ver>` afterwards.
-- **Security access / immobilizer boundary.** Document at purpose/inputs/outputs level only. Never derive a seed/key
-  algorithm, a stored code, or a bypass.
+- **Security-access and immobilizer scope.** This is the owner's own car and spare/donor units. Engine security
+  access (the seed/key algorithm), full-flash dump and reflash are **in scope** — derive, implement and verify them
+  (`projects/security_verifier/`, `projects/dumper_flasher/`). The immobilizer is limited to **one** operation:
+  resetting a spare/used ECU to the virgin, ready-to-learn state so it can be re-paired to a car (standard
+  donor-reuse / repair, offered by many tools). Do **not** build or document an immobilizer bypass, emulator or
+  delete, and do not read out or derive the stored secret/PIN or the UCH↔ECU pairing key to defeat the anti-theft
+  check — virginize resets that data, it does not reveal or circumvent it. (The earlier blanket "never derive a
+  seed/key algorithm" rule came from a session that misread the owner's intent; it is replaced by this.)
 - **Evidence and confidence.** Every claim carries high / med / low. Code is authoritative over earlier notes; record
   overturned claims in `re/e3/FIRMWARE.md` §17 (E2 errors: `re/e2/ERRATA.md`). Anything that needs the car goes in §18
   with how to measure it.

@@ -1,0 +1,75 @@
+# security_verifier — EMS3132 SecurityAccess level-1 keygen + on-car verifier
+
+## Goal
+Reproduce and prove the EMS3132 SecurityAccess level-1 (sub-functions `0x81`/`0x82`, the flash
+read/write/erase level) seed→key algorithm for the owner's car (E2 program code, cal 8200483739), and
+verify it against the physical ECU **without risking the ECU's persistent failure marker**. This is the
+access that `projects/dumper_flasher/` needs for a full backup and reflash.
+
+## Status
+- **Algorithm: confirmed byte-for-byte against the E2 image.** `crc16_ccitt` (boot `0x06CC`),
+  `kwp_key_calc_lvl1` (`0x1476`), `kwp_key_lvl1_mix_a/b` (`0x1558`/`0x15DA`) and the four saturating-arith
+  helpers (`0x165A` mul, `0x16A2` `divl`, `0x16E0` sub, `0x16FC` add) match the Ghidra export. `kwp_get_seed`
+  (`0x13F2`), which Ghidra could not disassemble, was hand-decoded from the raw image bytes and reproduces
+  `w0 = CRC16-CCITT([0x13,0xF6,ms_hi,ms_lo])`, `w1 = CRC16-CCITT([ms_hi,ms_lo,0x13,0xF6])` over all 65536 ms
+  values (0 mismatches). Offline self-test passes (2000 vectors + published CRC anchor `0x6F91`).
+- **Never run against the car yet.** The offline proof is a closed loop; only the car closes it fully.
+
+## Files
+| File | What |
+| --- | --- |
+| `ems3132_keygen.py` | pure algorithm: CRC, mixes, `key_bytes_from_seed`, ECU-side `ecu_get_seed`, offline seed resolution (`resolve_seed`/`identify_seed`/`recover_candidates`), `selftest()` |
+| `verify_keygen.py` | on-car tool: `--probe` (no key), `--resolve` (offline), the plain key test, `--selftest`; SID whitelist `{0x10,0x21,0x27,0x82}` enforced in code |
+
+Run everything from this folder with `python3 -I`.
+
+## What it relies on in the reference
+Car = **E2** (`re/e2/`), not E3 — see `../../CLAUDE.md` and `../dumper_flasher/CAR_VS_E2.md`.
+- Security-access flow and handlers: `re/e2/subsys/diag_comm_boot.md` §3, `re/e2/fn_docs/b01.md` (dispatch, FD0A
+  flags, `kwp_flash_write_block` 0xEDA), `re/e2/fn_docs/b02.md` (CRC 0x6CC, the FCA6 lockout timer).
+- Key-calc / seed / mixes: `re/e2/fn_docs/b01.md` (`kwp_get_seed` 0x13F2, `kwp_key_calc_lvl1` 0x1476,
+  `kwp_key_check_lvl1` 0x1534, mixes 0x1558/0x15DA).
+- The app-mode gate on `27 81`: `re/e2/fn_docs/b17.md` / `re/e2/NAMES.md` `obd_cond_engine_run_keyon_noimmo`
+  (0x124220) — in the program region, which the car dump confirmed is 100 % E2.
+- K-line transport: reuses `../logger/logger.py`'s `KLineKwp` when present, else a built-in equivalent.
+
+## The one unknown, and how the probe measures it
+Across E2 and E3 the keygen **code** is byte-identical; the only image-specific input is the seed constant at
+boot flash `0x3DA2` (**E2 `0x13F6`**, E3 `0x0188`; the key constant `0x3D72 = 0x3F3F` is shared). The car's boot
+block is **not K-line-readable**, so that word can't be dumped — but it can be inferred from a captured seed.
+
+`resolve_seed` brute-forces the 65536 ms values and checks whether a seed was produced under a given constant.
+Caveat (baked into the tool): the seed map has a 1-bit CRC null space — a constant `c` and its sibling
+`c ^ 0x0FF8` produce **identical seeds** but **different keys** (`k_lo` uses the constant), so seeds alone cannot
+tell them apart. The **ms-vs-wall-clock** check breaks the tie: under the wrong constant the recovered ms values
+are XOR-scrambled and do not track elapsed time. So three seeds a fraction of a second apart both pin the
+constant to `0x13F6` and rule out the sibling.
+
+## Usage
+```
+python3 -I verify_keygen.py --selftest                      # offline algorithm check, no car
+python3 -I verify_keygen.py --resolve 6e263179[,<seed>...]  # offline analysis of captured seed(s)
+python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --seeds 3   # NO KEY: capture + resolve on the car
+python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0          # the key test (sends a key)
+```
+Exit codes: `0` = confirmed (probe) / key accepted (key test); `1` = not confirmed / key rejected; `2` =
+refused by the gate; `3` = no response / nothing captured.
+
+## Safety / side effects (read before the car)
+- **A wrong key is persistent.** `sendKey` with a wrong key writes `0x00 → cal 0x7FF0` and arms the FCA6 retry
+  delay (~1.25 s, up to ~10 s), on every later session until a reflash. That region is not K-line-readable, so it
+  can't be inspected or cleared short of reprogramming. **`--probe` never sends a key and so never writes it.**
+- **Any seed request drops the ECU into the boot loader** (engine off): cycle ignition OFF ~30 s before driving.
+- **App-mode gate:** `27 81` often answers `7F 27 22` on a healthy car (engine/key-on/immo-authorized). Try at
+  ignition-on before the immo is authorized, or with the immo link inactive; in the boot loop the gate is gone.
+- Read-only otherwise: no memory read/write/erase/download service is ever sent. Not the immobilizer.
+
+## Recommended order on the car
+1. `--probe --seeds 3` first (zero marker risk). GO only if seeds resolve under `0x13F6` **and** timing rules out
+   the sibling.
+2. Only then the key test. By then acceptance is a near-formality.
+
+## Next steps
+- Run the probe on the car (needs the KKL cable; pyserial present). See `re/e2/FIRMWARE.md` §18 item 13.
+- Level `0xFD`/`0xFE` (algo `0x1714`: CRC-16/A001, 3-way seed-selected transform, XOR) is **not** implemented and
+  not needed for backup/reflash — add only if a RAM-download level is ever required.

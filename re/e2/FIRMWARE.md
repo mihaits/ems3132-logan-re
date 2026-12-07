@@ -794,7 +794,8 @@ confirmed by provoking faults (§18 item 9).
 ## 16. Modification projects
 
 Work that uses this reference but is not part of it lives under `../projects/`: `logger/` (K-line live-data logger),
-`dumper_flasher/` (backup and flashing design), `nitrous/` (timing-retard patch design and build notes).
+`dumper_flasher/` (backup and flashing design), `security_verifier/` (SecurityAccess level-1 seed/key keygen + on-car
+verifier, incl. a no-key seed probe), `nitrous/` (timing-retard patch design and build notes).
 
 ---
 
@@ -854,6 +855,15 @@ Everything else is settled from the code. These items need the car, a bench, or 
     CAN sniffer on the candidate pins).
 12. **CC22 serial device / pin.** Scope the candidate outputs during key-on (only matters for full output-stage
     documentation).
+13. **SecurityAccess level-1 keygen on the car.** The seed/key algorithm (boot `0x1476`/`0x13F2`, `projects/
+    security_verifier/`) is confirmed byte-for-byte against the E2 image, but the car's boot block is not
+    K-line-readable, so the one image-specific input — the seed constant at boot `0x3DA2` (E2 `0x13F6`) — is
+    unverified on the car. Measure **without risk** first: `verify_keygen.py --port … --probe --seeds 3` requests
+    seeds only (no key, no persistent marker) and resolves them offline; a GO needs the seeds to resolve under
+    `0x13F6` **and** their ms values to track wall-clock (which rules out the CRC-sibling `0x1C0E`). Only then the
+    key test (`--port` with no `--probe`), which sends a key — a wrong one writes `0x00 → cal 0x7FF0` persistently.
+    The `27 81` request is gated in application mode (`0x124220`: engine/key-on/immo) and usually answers `7F 27
+    22`; ask at ignition-on before the immo authorizes, or with the immo link inactive.
 
 ---
 
