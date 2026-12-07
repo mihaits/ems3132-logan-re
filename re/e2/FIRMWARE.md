@@ -101,7 +101,7 @@ the PI controller); ch5 is read only in the catalyst/second-sensor test branch. 
 | 0x0FFCC-0x0FFEB | 0x10FFCC | flash-tool stamps (`9B CA DB 00`; record at 0xFFE0 `{F5FF, 0001, 0x10805E, 0x10FFCF}`) — not checked by firmware | §13.4 |
 | 0x0FFF2 | 0x10FFF2 | **cal 0x7FF2 = 0xF0 → "programmed"** (the only boot→app gate) | §3 |
 | 0x10000-0x1002F | 0x110000 | application header `RE1F0000…`, word 0x2FBA, segment table {0x110210-0x11FFFF, 0x120000-0x12FFFF, 0x130000-0x13FFFF} | g_prog10 §1 |
-| 0x10110-0x10123 | 0x110110 | 17-char VIN + trailer `88 42 5C` (0x5C = VIN-present marker) | §14.6 |
+| 0x10110-0x10123 | 0x110110 | 17-char VIN + trailer `88 42 5C`: `88 42` = ~CRC-16/X.25 of the VIN (low byte first), 0x5C = VIN-present marker | §14.6 |
 | 0x10210-0x103FF | 0x110210 | interrupt redirect table (4-byte `JMPS` per vector; unused vectors jump to themselves → WDT reset) | §4.6 |
 | 0x10400-0x10415 | 0x110400 | trap stubs; RAM-test preserve limits [0x110410] = 0xE77E, [0x110414] = 0xFDF8 | |
 | 0x10416-0x104BB | 0x110416, 0x110472 | boot→application call-back tables (12 + 18 far pointers) | §3.2 |
@@ -754,7 +754,10 @@ per-fault monitor function is known for most ids (q_kwp_app §6.4); the "no code
 confirmed by provoking faults (§18 item 9).
 
 ### 14.6 Identification
-- LID 0x81 / Mode 09 InfoType 02: VIN at 0x110110 (17 ASCII), stored in the image.
+- LID 0x81 / Mode 09 InfoType 02: VIN at 0x110110 (17 ASCII), stored in the image. The next word (0x110121, low byte
+  first) is `~crc16_ccitt` of the 17 characters (poly 0x8408 reflected, init 0xFFFF, inverted = CRC-16/X.25; the boot
+  `crc16_ccitt` 0x6CC). It checks on E2, the car (read 2026-12-07) and the donor ORI. It is followed by 0x5C at
+  0x110123. (high)
 - LID 0x80: cal 0x235C-0x2371; Mode 09 CALID/CVN: cal 0x2372-0x238B.
 - Boot ID strings (boot LIDs 0x9A-0x9C): software `S110140011A0`, `S120151001B0`, `S120161004Z9`, `S120150001A0`,
   `FOIX`, `866050087`; application header `S120147031A0111`; cal header `S120146075E0F0`.
@@ -863,7 +866,9 @@ Everything else is settled from the code. These items need the car, a bench, or 
     default `SEED_CONST=0x13F6`; a no-key `--probe` immediately before confirmed the seed still resolved to `0x9DD8`,
     and the test was fired by a local watcher (`scratchpad/arm_keytest.py`) that polls the K-line and sends exactly
     one key the instant a seed is granted — right after ignition-on, where the `27 81` gate is open. The analysis
-    below records how the constants were pinned before the key was ever sent.
+    below records how the constants were pinned before the key was ever sent. **Second proof, same day:** seed
+    `06 60 2f 08` → key `93 09 a4 7c` → `67 82`, followed by the level-1 `35 80` read of the calibration tail and the
+    program header (`projects/dumper_flasher/l1_read.py`; cal 0x7FF0 still 0xFF afterwards).
 
     The seed/key algorithm (boot `0x1476`/`0x13F2`, `projects/
     security_verifier/`) is confirmed byte-for-byte against the E2 image, but the car's boot block is not

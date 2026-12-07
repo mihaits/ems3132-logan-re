@@ -9,10 +9,14 @@ re-read check (258 random blocks). The dump itself is in `dumps/` (git-ignored: 
 | calibration 0x10805E-0x10ADFF | 11 682 | 94.4 % (650 bytes differ) | 11.8 % |
 | program header 0x110000-0x11000D | 14 | 100 % | 57 % |
 | calibration header 0x108000-0x10800D | 14 | 79 % (`F0008f07` vs `F000F005`) | 36 % |
+| *level-1 `35 80` read, 2026-12-07:* calibration 0x108000-0x10805D + 0x10ADF0-0x10FFF7 | 21 080 | 6 data bytes + ID + CRC words differ (below) | — |
+| *level-1 `35 80` read:* program header 0x11000E-0x1104EF | 1 250 | 100 % except the VIN field + its CRC | — |
 
 **The car runs the E2 program code unchanged with a different calibration.** Every E2 function, RAM and flag address
 (re/e2/) applies to the car; only calibration values differ. Not readable over K-line (not compared): boot block,
-EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x11000E-0x1104EF.
+EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x11000E-0x1104EF. The last two were read
+on 2026-12-07 with the level-1 boot-loader read (`l1_read.py`, below): the car image is now complete except the boot block
+and the EEPROM emulation, and **both CRC stamps verify** (program 0x2FBA, calibration 0x0816).
 
 ### Donor reference ORI (purchased 2026-12-07)
 
@@ -33,7 +37,9 @@ values reworked, limiter raised). All 119 reworked VE cells are **richer** than 
 overall** (up to +4.4 % per cell), and the air-charge/displacement scalers `load_air_charge_div` (cal 0x16AB) and
 `load_air_mass_max` (cal 0x2AAC) are **unchanged** — i.e. a richer power tune on the same breathing, not a
 smaller-displacement cal (a 1.4 would be leaner with rescaled air-charge). Donor VIN at the documented field 0x10110
-(`re/e2/FIRMWARE.md` §14.6) is a `UU1…` Dacia VIN; the car's dump is 0xFF there (program header not K-line-read). Use it
+(`re/e2/FIRMWARE.md` §14.6) is a `UU1…` Dacia VIN, a different car from the owner's (the car's VIN was read 2026-12-07,
+not recorded here). **The donor's calibration CRC is stale** (stored 0xA9BC at cal 0x7FE0, recomputed 0x380F; the car and
+E2 recompute correctly): the tuner did not update the stamp, which a flash tool or `31 82` would flag (high). Use it
 as a read-only cross-check and a boot-layout/α-β reference — **not** a flashable image for the car and **not** a clean
 stock backup. Security-access detail: `re/e2/FIRMWARE.md` §18 item 13.
 
@@ -153,6 +159,35 @@ fuel table, not a second spark map, and the full-load lambda change has no effec
 | Rev limiters (cal 0x2742-0x274C) | identical: 6000 main, 5500 alternate (dormant FD50.0, option cal 0x033A bit 7 = 0 in both), 9 rpm release |
 
 Consequence: any timing-related patch must start from the car's own map, which is 3-8° more advanced than E2's under load.
+
+## Level-1 boot-loader read: rest of the calibration and the program header (2026-12-07)
+
+Read with `l1_read.py --missing` (SecurityAccess level 1 + `35 80`, 468 requests, 22 344 bytes, 64 s). The image was
+seeded with the DDLI dump. The overlap check (program header 0x110000 and cal 0x0060) and the CRC stamps match. Result:
+`dumps/car_8200483739_l1full.bin` (git-ignored). This replaces `car_8200483739_reconstructed.bin` as the car reference.
+Still unread: boot 0x0000-0x3FFF and EEPROM emulation 0x4000-0x7FFF (level 2 or bench).
+
+| Item | Car | E2 | Donor ORI | conf |
+| --- | --- | --- | --- | --- |
+| Program CRC stamp 0x110010 | 0x2FBA, recomputes | 0x2FBA | 0x2FBA | high |
+| Calibration CRC cal 0x7FE0 `{CRC, 1, 0x10805E, 0x10FFCF}` | **0x0816, recomputes** | 0xF5FF, recomputes | 0xA9BC, **stale** (data gives 0x380F) | high |
+| Wrong-key marker cal 0x7FF0 | 0xFF (none recorded) | 0xFF | 0xFF | high |
+| Start gate cal 0x7FF2 | 0xF0 | 0xF0 | 0xF0 | high |
+| Cal ID string tail cal 0x0050 | `S120146076G0F0` | `S120146075E0F0` | = car | high |
+| `fuel_film_deadband_up` cal 0x2EDE (9 × u16, transient-fuel deadband vs coolant), cells 2-5 | 39 30 22 15 | 42 35 25 23 | = car | high |
+| Rest of cal 0x2DF0-0x7FFF | data only at 0x2DF0-0x2FEB and 0x3000-0x3014, tool tail 0x7FCC `9B CA DB 00`, descriptor 0x7FE0; rest erased | same layout | = car except CRC | high |
+| Program header 0x11000E-0x1104EF | = E2 except the VIN field 0x110110-0x110122 | | | high |
+| VIN field 0x110110 | `UU1…` (17 chars, the owner's; not in the repo), CRC, then `5C` | | | high |
+
+- **VIN CRC.** The 2 bytes after the VIN (0x110121-0x110122) are `~CRC-16/X.25` (poly 0x8408 reflected, init 0xFFFF,
+  inverted) over the 17 VIN characters, low byte first. This is the boot `crc16_ccitt`. It checks on the car, E2 and the
+  donor (high). A VIN change in an image must recompute it. 0x110123 = 0x5C is the VIN-present flag (§14.6).
+- **Wall film.** The car's `_up` deadband is lowered to the `_down` curve (only cell 2 differs, 39 vs 40), so the tip-in
+  transient correction starts at a smaller load step over the middle coolant range (interpretation, med). The coolant
+  breakpoints of the 9 cells are not decoded. The donor has the same values, so the change belongs to the stock
+  8200483739 calibration and not to the donor's tune.
+- **The donor's tune is entirely inside the DDLI window.** In cal 0x2DF0-0x7FFF the car and the donor differ only in
+  the CRC word.
 
 ## The car against the Russian E3 image (S110140023A)
 

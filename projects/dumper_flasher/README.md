@@ -6,13 +6,16 @@
 [CAR_VS_E2.md](CAR_VS_E2.md)). The sections below were written for the E3 image; E2 differences are noted in
 [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md).
 
-**Status.** Design notes only. Nothing built, nothing read from or written to any ECU.
+**Status.** Two readers built and run on the car (read-only): `ddli_dump.py` (2026-12-06, no security access, 79 % of
+the image) and `l1_read.py` (2026-12-07, level-1 boot read, fills the calibration tail and the program header). The car
+image is complete except the boot block and the EEPROM emulation. Nothing has been written to any ECU.
 
 | File | Contents |
 | --- | --- |
 | [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md) | generic OBD-II, reader paths (DDLI windows, boot loader, CCP, bench), flasher paths, E3 checksums, board variant B |
 | `../logger/LOGGER_DESIGN.md` §7 | pointer back here from the logger |
 | [ddli_dump.py](ddli_dump.py) + [gui/index.html](gui/index.html) | DDLI/RDLI-0xE1 partial reader over the raw KKL cable: resumable, checksum + echo checked, LID 0x80 cross-check, random re-read, NV-adaptives snapshot, live stats page (`--http 8771`). Read-only |
+| [l1_read.py](l1_read.py) | level-1 boot-loader reader: watches for the ignition-on seed window, sends the car-proven level-1 key **once**, checks a block already in the DDLI dump, then reads with `35 80` (≤ 48 B, ~CRC-16/X.25 per frame). `--missing` = only what the DDLI dump lacks; `--selftest` = simulated ECU. Read-only |
 
 **Key facts from the E3 RE** (the DDLI windows, service formats and boot loader are the same in E2; addresses, CRC
 layout and the E3-only CCP/CAN2 differ — the E2 values are in the car results below and `re/e2/`) (`../../re/e3/questions/q_kwp_app.md` §3, §5; `../../re/e3/subsys/diag_comm_boot.md`
@@ -69,6 +72,18 @@ as "Dacia Logan 1.6 8V Siemens EMS3132"). E2-family (LID 0xAA 12 bytes, programm
 / 0 mismatches, cal ID field = live LID 0x80. Two stream-stop misses early on were caused by the stats thread holding the
 GIL (fixed: cached pages, 8 ms per update). **Result: program 100 % identical to E2, calibration 94.4 %** → see
 [CAR_VS_E2.md](CAR_VS_E2.md). Dump files in `dumps/` (git-ignored).
+
+## Car results with the level-1 boot read (2026-12-07, same KKL cable)
+
+| Finding | Detail |
+| --- | --- |
+| Wire format (E2 boot `kwp_read_memory` 0x115C, confirmed on the car) | request `35 80 AH AM AL N` (address = 256 KB image offset, 1 ≤ N ≤ 48); answer `75 80 AH AM AL N <data> C_lo C_hi`, C = ~CRC-16/X.25 over `75..data`; classes cal 0x8000-0xFFEF, 0xFFF0-0xFFF7 (a block may not cross from one to the other), program 0x10000-0x3FFFF; NRC 33 without the level-1 grant FD0A.1, NRC 12 for a bad range/length |
+| Unlock | `27 81` at ignition-on (engine off), seed `06 60 2f 08` → key `93 09 a4 7c` → `67 82` (second car proof of the level-1 keygen); no wrong-key marker (cal 0x7FF0 = 0xFF) |
+| Check before streaming | program 0x110000: 14 known bytes match, stamp word `ba 2f`; cal 0x0060 block matches |
+| Speed | ~350 B/s (48 B per request): the missing 22 344 bytes in 64 s; the whole readable range (229 KB) would take ~11 min |
+| Result | `dumps/car_8200483739_l1full.bin` + `.map` (1 = `35 80`, 2 = DDLI): program stamp 0x2FBA and calibration stamp 0x0816 both recompute → findings in [CAR_VS_E2.md](CAR_VS_E2.md) |
+
+After the run the ECU stays in the boot loader: ignition OFF ~30 s before starting the engine.
 
 **Next steps.**
 1. Confirm the software non-invasively: logger `--probe` (LID 0x80, LID 0xAA length), then optionally a reviewed
