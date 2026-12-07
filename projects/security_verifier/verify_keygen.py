@@ -339,12 +339,12 @@ def car_test(port, keyfn, yes, repeat, timeout):
                     verdict = 2
                     break
             r = kwp.send([0x27, 0x82] + list(key), timeout=timeout)
-            if r and r[0] == 0x67:
+            if r == b"\x67\x82":
                 print("[+] PASS (attempt %d): ECU answered 67 82 -- KEY ACCEPTED. "
                       "The keygen is verified on this car." % attempt)
                 verdict = 0
                 break
-            if r and r[0] == 0x7F and len(r) >= 3:
+            if r and len(r) == 3 and r[:2] == b"\x7f\x27":
                 nrc = r[2]
                 print("[-] FAIL (attempt %d): sendKey answered NRC %02X (%s)"
                       % (attempt, nrc, NRC_TEXT.get(nrc, "?")))
@@ -354,7 +354,9 @@ def car_test(port, keyfn, yes, repeat, timeout):
     If the seed bytes arrived correctly, this candidate algorithm is wrong for this unit.""")
                 verdict = 1
                 continue
-            raise SystemExit("unexpected sendKey response: %s" % (r.hex(" ") if r else "none"))
+            print("[~] Inconclusive: unexpected sendKey response: %s" % (r.hex(" ") if r else "none"))
+            verdict = 3
+            break
         if verdict == 1 and repeat == 1:
             print("[-] keygen NOT verified on this car.")
     finally:
