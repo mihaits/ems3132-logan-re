@@ -3,6 +3,12 @@
 Read-only static analysis. Addresses are flash *file* offsets unless prefixed `0x1xxxxx` (mapped
 program/cal address) or named as a RAM/SFR `0xExxx/0xFxxx` location. Confidence is tagged per claim.
 
+> **Correction 2026-12-08 (re-traced in code; `re/e2/ERRATA.md` rows "FIRMWARE §11 routines", "names 0x1192B0 …"):**
+> this file was written with three NVM routine names swapped. 0x1192B0 (`nvm_restore_all` below) **writes** a
+> snapshot; 0x1197E0 (`nvm_save_all` below) **reads** one; 0x137CE8 (`FUN_137ce8`, "shutdown task" below) is the
+> **start-up load**, called from `init_engine_sw` before `init_modules_list1`. Read every "restore"/"save"/"shutdown"
+> statement below with that swap. The blank-EEPROM → relearn path is traced in `immo_full.md` §"Blank EEPROM".
+
 ---
 
 ## 1. Flash-emulated EEPROM (file 0x4000–0x7FFF)
@@ -41,8 +47,8 @@ arrays `DAT_00f6e4[8]` (bank A) and `DAT_00f6ec[8]` (bank B): 0xFF = blank/erase
 | `0x119c62` | `eep_page_is_blank(base,len)` — returns 1 if every byte of the region is 0xFF |
 | `0x119cac` | `eep_scan_pages` — fills `f6e4[]`/`f6ec[]` blank-status, finds the newest valid sub-page |
 | `0x119c28` | `eep_find_newest(status_ptr,8)` — index of newest written sub-page in a bank |
-| `0x1192b0` | `nvm_restore_all(desc_ptr)` — read newest snapshot, verify CRC, copy blocks back to RAM |
-| `0x1197e0` | `nvm_save_all(desc_ptr)` — build a new snapshot and program it to the next sub-page |
+| `0x1192b0` | export name `nvm_restore_all`; **actually the snapshot writer** (builds a snapshot and programs it to the next sub-page; with both banks blank it writes at 0x4000) |
+| `0x1197e0` | export name `nvm_save_all`; **actually the snapshot reader** (newest snapshot → RAM; both banks blank → fd58 bits 13 + 14 at 0x119830) |
 | `0x13dde4` | `flash_program_copy(dst,dst_hi,src,len)` — program `len` bytes into flash |
 | `0x13de18` | `flash_erase_page(base,hi)` — erase a sub-page/bank |
 | `0x13e12e` | `flash_crc_accumulate(acc,addr,hi,len)` — running checksum over a block |

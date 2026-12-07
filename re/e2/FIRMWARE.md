@@ -94,7 +94,7 @@ the PI controller); ch5 is read only in the catalyst/second-sensor test branch. 
 
 | File range | CPU address | Contents | Details |
 | --- | --- | --- | --- |
-| 0x00000-0x03FFF | 0x000000 / 0x100000 | **Boot block**: reset 0x19F4, boot/app decision, K-line driver (ASC0), boot KWP2000 + flash loader, CRC routines, page-0 service table 0x200, ID strings 0x3D72-0x3FFF | §3, §13 |
+| 0x00000-0x03FFF | 0x000000 / 0x100000 | **Boot block**: reset 0x19F4, boot/app decision, K-line driver (ASC0), boot KWP2000 + flash loader, CRC routines, page-0 service table 0x200 (all CRC-covered: 0x0000-0x36BD, stamp 0x2716); key constant 0x3D72, programming records 0x3D74 (§14.6), boot CRC record 0x3EF4, ID strings to 0x3FFF | §3, §13 |
 | 0x04000-0x07FFF | 0x104000 | **EEPROM emulation**: 2 banks × 8 sub-pages of 1 KB, each a full snapshot | §11 |
 | 0x08000-0x0805D | 0x108000 | calibration ID strings (`RE1F…`, `S120146075E0F0`), `FF FF` | g_cal §1 |
 | 0x0805E-0x0FFCF | 0x10805E | **calibration data** (range covered by the flash-tool stamp) | §15 |
@@ -545,9 +545,19 @@ Every byte of the image is now attributed (§19). The structures that were found
   **0xE795-0xE79D = the immobilizer bytes** (code count, aux, disabled-mode mirror, stored code + one's-complement);
   0xE79E/0xE79F belong to another adaptation subsystem. The immobilizer also keeps two optional key-counter records
   (word + mirror at +4) in the discrete-record area; both are 0xFF (unwritten) in this image. Detail: §12 (quarantined).
-- Routines: `nvm_restore_all` 0x1192B0, `nvm_save_all` 0x1197E0, page scan 0x119CAC, discrete records
-  `eep_write_word` 0x119BAC / `eep_record_present` 0x12260A (word + mirror at +4).
-- Health bits in 0xFD58 (0x1000 CRC OK, 0x2000/0x4000 error/virgin). (high/med)
+- Routines (export names are swapped, ERRATA rows "FIRMWARE §11 routines" and "names 0x1192B0 …"): 0x1192B0
+  (`nvm_restore_all`) **writes** a snapshot, 0x1197E0 (`nvm_save_all`) **reads** one, 0x137CE8 (`nvm_powerdown_save`)
+  is the **start-up load**; page scan 0x119CAC, discrete records `eep_write_word` 0x119BAC / `eep_record_present`
+  0x12260A (word + mirror at +4).
+- Health bits in 0xFD58: 0x1000 CRC OK, **0x2000 virgin = both banks blank**, **0x4000 no valid snapshot** (blank or
+  footer mismatch). (high, traced 2026-12-08)
+- **Blank EEPROM (after any boot-loader erase `31 81`, which always erases 0x4000-0x7FFF), traced 2026-12-08
+  (high):** `init_main` → `init_engine_sw` runs the start-up load 0x137CE8 before `init_modules_list1`. The reader
+  0x1197E0 finds both banks blank and sets 0xFD58 bits 13 + 14 (0x119830); the start-up load then clears the
+  adaptation block 0xE61E (`nv_clear_e61e`) and bank B. Modules that test these bits start from defaults on that
+  first key-on. The immobilizer treats it as virgin and learns the code the UCH sends (no special payload, no
+  warning lamp on this path; detail in §12, quarantined). The writer 0x1192B0 handles two blank banks by writing the
+  first snapshot at 0x4000. Not traced: whether the engine is authorised on that same key-on.
 
 ---
 
@@ -594,9 +604,21 @@ documented here.
   0x8408, init 0xFFFF, download blocks). Both re-implemented and verified bit-exact (diag_comm_boot.md §4). (high)
 - **Checksum RoutineControl** 0xE06: tester supplies range + expected CRC (signature `'MT'` at 0xE012) → A001 CRC →
   positive 0x71 or NRC 0x22/0x40.
-- **Nothing is checked at run time**: the cal stamp record at file 0xFFE0 and the bank-end words `9B CA DB 00` are
-  written by the flash tool and never recomputed by the firmware. Only cal 0x7FF2 ∈ 0xF0..0xFE matters for the
-  ECU to run; a flashing tool may verify its own stamp. (high)
+- ~~Nothing is checked at run time~~ (wrong, ERRATA rows "FIRMWARE §2.1, §13.4" and "FIRMWARE §13.4"): the
+  background checker `cks_bg_verify_step` 0x2810 (1 byte per call; boot loop and, started by the application, at
+  run time; also `31 82`) checks three CRC-16/A001 stamps. A mismatch posts self-test faults 0x38/0x37/0x36 and fails
+  `31 82`; it does not block start-up (only cal 0x7FF2 ∈ 0xF0..0xFE does). The bank-end words `9B CA DB 00` are
+  tool marks, not checked. E2 values, each recomputed (high):
+
+  | Area | Range | Stamp | Init (CRC start) | Defined by |
+  | --- | --- | --- | --- | --- |
+  | boot | 0x0000-0x36BD | boot 0x3EF4 = **0x2716** (E3 0x3229) | 0x3041 = ASCII `A0` at boot 0x3FE6 (far ptr prog 0x110442) | boot record 0x3EF4 {stamp, start 0x3EF8, end 0x3EFC}; start 0xFFFFFFFF = no boot check (E4 image) |
+  | program | 0x110210-0x11FFFF, 0x120000-0x12FFFF, 0x130000-0x13FFFF | 0x110010 = **0x2FBA** | word at 0x110070 | segment table 0x110012 (ptr 0x11043A) |
+  | calibration | 0x10805E-0x10FFCF | cal 0x7FE0 = 0xF5FF (car **0x0816**) | cal word 0x005A | descriptor cal 0x7FE0 (ptr 0x11045E) |
+
+  The boot range stops at 0x36BD, so the per-unit data above it (key constant 0x3D72, programming records 0x3D74+,
+  ID strings) can differ between units with the same stamp: the donor ORI has 0x2716 too (2026-12-08). The car's
+  boot block has not been read.
 
 ---
 

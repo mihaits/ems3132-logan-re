@@ -8,6 +8,12 @@ container (§1–2 of `nvm_immo.md`) is unchanged and still authoritative. Addre
 *file* offsets unless prefixed `0x1xxxxx` (mapped program address) or named as a RAM/SFR
 `0xExxx/0xFxxx` location. Confidence tagged per claim.
 
+> **Correction 2026-12-08 (re-traced in code; `re/e2/ERRATA.md` rows "FIRMWARE §11 routines", "names 0x1192B0 …"):**
+> this file was written with three NVM routine names swapped. 0x1192B0 (`nvm_restore_all` below) **writes** a
+> snapshot; 0x1197E0 (`nvm_save_all` below) **reads** one; 0x137CE8 (`FUN_137ce8`, "shutdown task" below) is the
+> **start-up load**, called from `init_engine_sw` before `init_modules_list1`. Read every "restore"/"save"/"shutdown"
+> statement below with that swap. The blank-EEPROM → relearn path is traced below, §"Blank EEPROM".
+
 ---
 
 ## 0. Summary
@@ -139,6 +145,25 @@ success it sets `engine_authorize_flags |= 1`, the coded mirror `e7a0=2 / e7a1=3
 - The relearn reference `DAT_00e007` is seeded from `immo_ref_const` (cal `0x3008` word = 0x0375)
   by `immo_state_machine`.
 
+**Blank EEPROM (after a boot-loader erase), traced 2026-12-08 — instruction level, high:**
+1. Every `31 81` erase job (boot 0x1368) erases groups 0 and 1; group 1 = sectors 0x4000 + 0x6000 (boot 0x2D1A).
+2. Next key-on: `init_main` → `init_engine_sw` → start-up load 0x137CE8 → reader 0x1197E0. Both banks blank →
+   `bset fd58.0xe; bset fd58.0xd` (0x119830/0x119832). The start-up load then clears the adaptation block 0xE61E and
+   bank B. Then `init_modules_list1` → `immo_key_on_manager` 0x122066.
+3. 0x122066, only while cal 0x341 bit5 = 0: `jnb fd58.0xd` not taken → `e79a = 0` (ZEROS), `e79c = 0xFFFF` (ONES), then
+   jump past the error branch (0x12208E). The error branch (0x122090: fd58.0xe alone, fd48.3 = 0 → `fd70.4`,
+   `fdf8.0`, `fd0e.0`, same wipe) is therefore **not** taken after an erase: no telltale.
+4. `immo_state_machine`: 0x121F30 `e79a == 0` → `e5d2 = 1` → `immo_compare_dispatch` 0x12226E → `immo_learn_compare`
+   0x122292.
+5. 0x122292 stores the code at 0x1222EC/0x1222F6 (`e79a = code`, `e79c = ~code`, `fd0e.0xa`) once two consecutive
+   receptions match (`e5d4 == e5d6`) and the code is not cal 0x3000, 0x7FF0 or 0 (cal 0x3002 is refused one step
+   earlier, 0x1222B2).
+6. The learned pair is in the 0xE780 block, written by the snapshot writer 0x1192B0 (first snapshot at 0x4000 when
+   both banks are blank). (med-high)
+
+So no "virgin payload" is needed: a blank EEPROM is the virgin state. Not traced: whether `immo_set_authorized`
+0x12247C is reached on the same key-on as the learn (bench test).
+
 **Key / code counter** (`immo_key_on_manager`, and `FUN_121e62`): when record B (§1) is present
 and valid, the stored seed `S` gives `immo_key_count (e795) = 0x11 − leadingzeros(~S)`
 (1 if `S == 0xFFFF`). It is mirrored to `immo_key_count_eep (e642)`, and `immo_key_count_eep` is
@@ -167,8 +192,8 @@ Setters:
 - **`immo_set_locked` (`0x122492`)**: clears those (`immo_flags &= ~0x10 & ~1`, `fdfc &= ~1`,
   `e7a0=1 / e7a1=2`, `immo_status_word &= ~0x400`), `immo_key_count = 0`.
 
-**`immo_authorize_integrity_check` (`0x121ddc`, run from the shutdown task `nvm_powerdown_save
-0x137ce8` and from `0x138210`)**: verifies `a0 = fdfc.0 + 1`, `a1 = a0 + 1`, `a1 − 2 = fdfc.0`,
+**`immo_authorize_integrity_check` (`0x121ddc`, run from the start-up load `0x137ce8` (export name
+`nvm_powerdown_save`; see the correction at the top) and from `0x138210`)**: verifies `a0 = fdfc.0 + 1`, `a1 = a0 + 1`, `a1 − 2 = fdfc.0`,
 and the same for `a2/a3` vs `fdfc.1`. Any inconsistency returns a fault (low byte = 1) via PSW.
 So the authorize flag **cannot be trivially forced by flipping one bit** — the coded mirror and
 the plain flag must agree.

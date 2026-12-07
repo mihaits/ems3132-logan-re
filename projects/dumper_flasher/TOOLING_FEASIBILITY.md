@@ -52,7 +52,8 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
   | program | 0x110210–0x11FFFF, 0x120000–0x12FFFB, 0x130000–0x13FFFF | 0x110010 = **0xBDFB** | 0x3334 | 0x37 |
   | calibration | 0x10805E–**0x10F7DF** | descriptor **cal 0x77F0** = {0x7E7B, 1, 0x10805E, 0x10F7DF} | 0x3334 | 0x36 |
 
-  (E2: program stamp 0x2FBA with range 2 to 0x12FFFF; calibration descriptor cal 0x7FE0 to 0x10FFCF.) A stale stamp
+  (E2: boot stamp 0x3EF4 = 0x2716 over 0x0000–0x36BD, init 0x3041; program stamp 0x2FBA with range 2 to 0x12FFFF;
+  calibration descriptor cal 0x7FE0 to 0x10FFCF. `re/e2/FIRMWARE.md` §13.4.) A stale stamp
   does not block start-up and does not light the MIL (faults 0x36/0x37 go to the Renault-side fault words only; no
   OBD code), but sets FD6C.5, fails the boot routine `31 82` ("program/calibration bad") and is what a flashing tool
   or the CVN would reveal. Analysis: `../nitrous/PATCH_RETARD.md` §4. **Recompute both stamps for every modified
@@ -62,8 +63,12 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
   0x10000–0x3FFFF on request; the boot sector never), `34 81/82` write ≤ 48 B to flash (CRC-16/CCITT-checked frames),
   `34 83` programming record (sets cal 0x7FF2 = 0xF0), `31 82` flash CRC check, `3D` RAM download to
   **0xE000–0xE5CE** (E2 0xE1FF) and `31 FA` run it (header 'MT' + CRC-16/A001). Consequence: a K-line reflash through
-  the boot loader **erases the EEPROM-emulation area** (immobilizer data, adaptives) — a tool must restore it, which is
-  another reason for the bench backup first.
+  the boot loader **erases the EEPROM-emulation area** (immobilizer data, adaptives). Traced 2026-12-08
+  (`re/e2/FIRMWARE.md` §11): on the next key-on the ECU sees both banks blank, sets the virgin flags, clears the
+  adaptations and starts from defaults. The immobilizer learns the code the UCH sends, with no special payload and no
+  warning lamp. So the flash itself needs no EEPROM restore. A backup is still the safe course: it keeps adaptations,
+  fault history and counters, and it is the way back if the relearn does not happen on the car. Whether the engine
+  starts on that first key-on is not traced: test on the bench.
 - **Security access — purpose and I/O only:** `27 81`/`27 FD` (request seed) in the application hands the ECU over
   to the boot loop and returns a 4-byte seed; `27 82`/`27 FE` sends a key; success unlocks erase/write/read (level
   0x82) or ID strings + RAM download (level 0xFE). A wrong key programs cal 0x7FF0 = 0x00 (persistent record) and

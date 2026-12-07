@@ -21,7 +21,7 @@ not transcribed. (high)
 cannot force it: `engine_authorize_flags` 0xFDFC bit0, `immo_flags` 0xFD0E bit 0x10 (= copy in `immo_status_word`
 0xFD6E bit 0x400), and a coded mirror pair 0xE7A0/0xE7A1 ({1,2} locked, {2,3} authorised). `immo_set_authorized`
 0x12247C / `immo_set_locked` 0x122492 set them together; `immo_authorize_integrity_check` 0x121DDC (run from
-power-down save 0x137CE8 and 0x138210) faults if the coded mirror and the plain flag disagree. Master option:
+start-up load 0x137CE8 (export name `nvm_powerdown_save`, ERRATA) and 0x138210) faults if the coded mirror and the plain flag disagree. Master option:
 cal 0x341 bit5 — **0 = immobilizer active**, as in this image. (high)
 
 **What is inhibited (positive-enable design).** The live engine gate is `immo_flags` bit 0x10, read through
