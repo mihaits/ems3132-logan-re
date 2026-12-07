@@ -8,9 +8,11 @@ with its **own calibration 8200483739** ([`../dumper_flasher/CAR_VS_E2.md`](../d
 addresses below are E2. An earlier version of this design targeted E3 (S110140023A); none of the E3 addresses apply to
 the car. The E3 → E2 mapping is in §9.
 
-**Status.** Design and a build script, ported to E2 on 2026-12-06. The script has only been run on the
-**reconstructed stand-in image**, so every image it has produced is **NOT FLASHABLE**. Nothing is flashed. Untested on
-a bench or car. **First step: a complete read of the car's ECU (RET tool or bench), see §7.**
+**Status.** Design and a build script, ported to E2 on 2026-12-06. Since 2026-12-07 the script builds by default from
+the car's **level-1 boot read** (`../dumper_flasher/dumps/car_8200483739_l1full.bin`: calibration and program complete,
+both stamps verify), so its outputs are stamp-consistent car images. They are for the calibration and program regions
+only (boot block and EEPROM emulation are not in that read, see §3). Nothing is flashed. Untested on a bench or car:
+**next step is a bench test on a spare ECU (§7).**
 
 | File | Contents |
 | --- | --- |
@@ -102,7 +104,7 @@ Stale stamps do not stop the engine; they raise faults 0x37 (program) / 0x36 (ca
 
 | Check | Refuses when |
 | --- | --- |
-| identity | no `S110140011A` in the image, or no `8200483739` at cal 0x237C |
+| identity | no `S110140011A` in the image (it sits in the boot block) and a program stamp other than E2's 0x2FBA, or no `8200483739` at cal 0x237C |
 | CRC layout | pointer table, program segment table or calibration descriptor differ from E2's |
 | program stamp | does not verify |
 | calibration stamp | does not verify, unless `--reconstructed` is given |
@@ -113,7 +115,17 @@ Stale stamps do not stop the engine; they raise faults 0x37 (program) / 0x36 (ca
 Output: the image, the JSON patch list `<out>_patches` (address, old, new, meaning of every changed run, plus input/output
 stamps and options) and the same list on the console.
 
-### Reconstructed input → NOT FLASHABLE
+### Default input: the level-1 read → write cal + program only
+
+`car_8200483739_l1full.bin` holds everything `35 80` can read: calibration 0x108000-0x10FFF7 and program
+0x110000-0x13FFFF, both CRC stamps verified (program 0x2FBA, calibration 0x0816). File 0x0000-0x7FFF (boot block and
+EEPROM emulation) is 0xFF in it. The script detects this, prints a `write:` line and sets `write_regions` in the JSON:
+**write only cal + program** (the boot-loader `34 81/82` path; the boot block is never erased there). Never program the
+whole 256 KB file with a chip programmer: the blank 0x0000-0x7FFF would erase the boot loader and the immobilizer /
+adaptive data. Note that the boot-loader erase `31 81` always clears the EEPROM emulation too
+(`../dumper_flasher/TOOLING_FEASIBILITY.md` §3).
+
+### Reconstructed input → NOT FLASHABLE (superseded)
 
 `../dumper_flasher/dumps/car_8200483739_reconstructed.bin` is the E2 image with every word read from the car put in.
 Not read over K-line, so still E2 in that file: the boot block, the EEPROM emulation, the program header
@@ -121,14 +133,14 @@ Not read over K-line, so still E2 in that file: the boot block, the EEPROM emula
 (real car data: coolant curve, injector dead time, CAN, the CRC descriptor). Its calibration stamp does not verify
 (computed 0xB56E, stored 0xF5FF). The script accepts it only with `--reconstructed`; the output name gets
 `_NOT_FLASHABLE`, a banner is printed and the JSON has `"flashable": false`. Use those images only to review the
-patch, never to program an ECU.
+patch, never to program an ECU. The level-1 read replaces it as the default input.
 
 ```bash
-# test build on the stand-in (NOT FLASHABLE)
-python3 -I projects/two_step/build_two_step.py --reconstructed --out <dir>/two_step.bin
-# real build, after a complete read of the car
-python3 -I projects/two_step/build_two_step.py --in <full read> --out <image> --rpm 3500 --trigger p25
-python3 -I projects/two_step/build_two_step.py --in <full read> --out <image> --rpm 3800 --trigger wot --cut spark
+# build from the car's level-1 read (default --in)
+python3 -I projects/two_step/build_two_step.py --out <image> --rpm 3500 --trigger p25
+python3 -I projects/two_step/build_two_step.py --out <image> --rpm 3800 --trigger wot --cut spark
+# old stand-in (NOT FLASHABLE)
+python3 -I projects/two_step/build_two_step.py --in ../dumper_flasher/dumps/car_8200483739_reconstructed.bin --reconstructed --out <dir>/two_step.bin
 ```
 
 Test run on the stand-in, 2026-12-06 (default options: `--rpm 3500 --trigger p25 --cut fuel`): 8 runs, 227 bytes,
@@ -136,6 +148,11 @@ Test run on the stand-in, 2026-12-06 (default options: `--rpm 3500 --trigger p25
 (meaningless for the car). With `--rpm 3800 --trigger wot --cut spark --retard 1.5`: 13 runs, 411 bytes, program stamp
 0x7AA1. The patched coil blocks and trigger were disassembled in Ghidra (scratch import of the output): they decode
 exactly as in §4/§5.
+
+Run on the level-1 read, 2026-12-07: input stamps 0x2FBA / 0x0816 verify. Default options: 8 runs, 227 bytes, program
+stamp unchanged 0x2FBA, calibration stamp 0xDAF4. `--trigger wot --cut spark`: 13 runs, 411 bytes, program 0x7AA1,
+calibration 0xF02A. In both outputs only the listed bytes differ from the input, the boot/EEPROM area is untouched, and
+both stamps recompute.
 
 ## 4. Trigger: choose one
 
@@ -211,10 +228,10 @@ path, which suggests it is tolerated. Check on the bench (§7).
 
 ## 7. Needs the car / bench
 
-1. **Complete read first.** The K-line dump does not contain the boot block, the program header 0x11000E-0x1104EF or
-   cal 0x2E00-0x7FFF. Read the whole ECU with the RET tool or on the bench (`../dumper_flasher/`) and build with
-   `--in <that read>` and without `--reconstructed`. The script then verifies the car's own stamps and still checks every
-   patched byte against the K-line dump.
+1. **Complete read: done for cal + program (2026-12-07).** The level-1 boot read (`../dumper_flasher/l1_read.py`) filled
+   the program header and cal 0x2E00-0x7FFF; it is the default `--in`. The script verifies the car's own stamps and still
+   checks every patched byte against the K-line dump. Still not read: boot block and EEPROM emulation (level 2 or bench),
+   which matters only for a whole-chip backup, not for a cal + program write.
 2. **`p25` only:** find what, if anything, is wired to P2.5 and its connector pin (continuity, ECU unplugged,
    [FIRMWARE §18](../../re/e2/FIRMWARE.md) item 6), and its idle level with the key on. Use a switch that drives the pin to
    the level that sets FDB6.5 = 1 while the clutch is pressed. FDB6.5 is visible in LID 0x93.
@@ -264,7 +281,7 @@ E3 function identical to the E2 one after address translation.
 
 ## 10. Next steps
 
-1. Read the whole ECU (§7 item 1). Until then every build is NOT FLASHABLE.
+1. ~~Read the whole ECU~~: cal + program read 2026-12-07 (§7 item 1); builds from it are stamp-consistent.
 2. Decide the trigger and launch RPM; for `p25`, find the pin.
 3. Build from the full read, bench test, then car test as in §7.
 4. Optional: combine with the nitrous retard patch (`../nitrous/`) once that is ported to E2. Both change the

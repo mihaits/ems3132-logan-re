@@ -9,9 +9,12 @@ values are the car's, read from `../dumper_flasher/dumps/car_8200483739.bin` (re
 program 0x1104F0-0x13FFFF); values outside that window are marked "not read". The earlier E3 (S110140023A) design
 does not apply to the car; its addresses are kept only in the mapping table of [PATCH_RETARD.md](PATCH_RETARD.md) §7.
 
-**Status.** Patch design and a build script. The script builds and checks an image file; it has only been run on
-the reconstructed stand-in image (output marked NOT FLASHABLE). Nothing is assembled into the car's ECU, nothing
-is flashed, nothing is bench-tested.
+**Status.** Patch design and a build script. The script builds and checks an image file. Since 2026-12-07 its default
+input is the car's level-1 boot read (`../dumper_flasher/dumps/car_8200483739_l1full.bin`: calibration and program
+complete, both stamps verify). Its outputs are stamp-consistent, for the calibration and program regions only: the boot
+block and EEPROM emulation are blank in that read, so never write the whole file (the script prints a `write:` line and
+sets `write_regions` in the JSON). Nothing is assembled into the car's ECU, nothing is flashed, nothing is bench-tested.
+Run on the level-1 read with the defaults (pin 18, 4.10 V, 6.0°): 4 runs, 27 bytes, stamps 0xF67C / 0x8F93.
 
 | File | Contents |
 | --- | --- |
@@ -21,10 +24,10 @@ is flashed, nothing is bench-tested.
 | [build_nitrous.py](build_nitrous.py) | applies the patch to a 256 KB image of the car, checks every changed byte against the car dump, recomputes both CRC stamps, writes a JSON patch list |
 
 ```bash
-# stand-in test (output gets _NOT_FLASHABLE): pin-18 arm at 4.10 V, 6.0 deg
-python3 -I projects/nitrous/build_nitrous.py --reconstructed --out <dir>/nitrous.bin
-# later, from a complete read of the car's ECU (both stamps must verify)
-python3 -I projects/nitrous/build_nitrous.py --in <full read> --out <image> --arm pin18 --retard 6.0
+# from the car's level-1 read (default --in; both stamps verify): pin-18 arm at 4.10 V, 6.0 deg
+python3 -I projects/nitrous/build_nitrous.py --out <image> --arm pin18 --retard 6.0
+# old stand-in (output gets _NOT_FLASHABLE)
+python3 -I projects/nitrous/build_nitrous.py --in ../dumper_flasher/dumps/car_8200483739_reconstructed.bin --reconstructed --out <dir>/nitrous.bin
 ```
 
 **Relies on.** `../../re/e2/subsys/ignition.md` §1 (spark unit), §2.1 (base map, FD26.6), §2.3 (final per-cylinder

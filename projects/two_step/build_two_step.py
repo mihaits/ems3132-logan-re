@@ -26,6 +26,9 @@ Safety checks:
   * every byte the script changes (except the two stamp words), and every byte it copies from, must have been read
     in the car's K-line dump (--dump, .map next to it) and be equal there; otherwise it refuses;
   * a complete, stamp-consistent read (both stamps verify) builds normally;
+  * the default input is the car's level-1 read (projects/dumper_flasher/l1_read.py): calibration and program complete,
+    both stamps verify; its boot block and EEPROM emulation (file 0x0000-0x7FFF) are blank, so the output may only
+    be written to cal + program (the JSON's write_regions), never as a whole-chip image;
   * an input whose calibration stamp does not verify (the reconstructed stand-in image) is refused unless
     --reconstructed is given; the output then gets the suffix _NOT_FLASHABLE and a banner, because its calibration
     tail cal 0x2E00-0x7FFF is E2's, not the car's.
@@ -37,10 +40,11 @@ import argparse, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DUMPS = os.path.join(ROOT, 'projects', 'dumper_flasher', 'dumps')
-DEFAULT_IN = os.path.join(DUMPS, 'car_8200483739_reconstructed.bin')
+DEFAULT_IN = os.path.join(DUMPS, 'car_8200483739_l1full.bin')   # level-1 read: cal + program complete, no boot/EEPROM
 DEFAULT_DUMP = os.path.join(DUMPS, 'car_8200483739.bin')
 CAL = 0x8000                     # file offset of cal 0x0000
 SW_ID, CAL_ID, CAL_ID_AT = b'S110140011A', b'8200483739', CAL + 0x237C
+E2_PROG_STAMP = 0x2FBA           # program CRC stamp of the E2 code (identity when the boot block is absent)
 
 # CRC layout, E2 (re/e2/ERRATA.md rows 17, 18, 143; recomputed on the E2 image: program 0x2FBA, calibration 0xF5FF)
 CRC_PTRS = {0x1043A: 0x110010, 0x1043E: 0x110070, 0x1045E: 0x10FFE0, 0x10462: 0x10805A}   # file offset: pointer
@@ -122,7 +126,7 @@ def where(o):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--in', dest='inp', default=DEFAULT_IN,
-                    help='256 KB image of the car (default: the reconstructed stand-in, needs --reconstructed)')
+                    help='256 KB image of the car (default: the level-1 boot read, cal + program complete and stamp-verified)')
     ap.add_argument('--out', required=True, help='output image; the patch list is written next to it (<out>_patches, JSON)')
     ap.add_argument('--reconstructed', action='store_true',
                     help='accept an input whose calibration stamp does not verify (the reconstructed stand-in); '
@@ -143,8 +147,9 @@ def main():
     img = bytearray(open(a.inp, 'rb').read())
     if len(img) != 0x40000:
         sys.exit(f'{a.inp}: {len(img)} bytes, expected 262144')
-    if img.find(SW_ID) < 0:
-        sys.exit('software id S110140011A not found: this script is for the E2 code only')
+    if img.find(SW_ID) < 0 and word(img, PROG_STAMP) != E2_PROG_STAMP:   # the id string sits in the boot block
+        sys.exit('software id S110140011A not found and program stamp is not E2\'s 0x2FBA: E2 code only')
+    boot_blank = bytes(img[:CAL]) == b'\xff' * CAL     # level-1 read: boot block + EEPROM emulation not readable
     if img[CAL_ID_AT:CAL_ID_AT + len(CAL_ID)] != CAL_ID:
         sys.exit(f'calibration id 8200483739 not found at cal 0x237C: this script is for the owner\'s car only')
     for o, ptr in CRC_PTRS.items():
@@ -164,6 +169,8 @@ def main():
                  'This is not a complete, consistent read. For the reconstructed stand-in image, pass --reconstructed '
                  '(the output is then marked NOT FLASHABLE).')
     not_flashable = a.reconstructed
+    regions = ('cal 0x108000-0x10FFFF + program 0x110000-0x13FFFF only (boot-loader write path); file 0x0000-0x7FFF '
+               '(boot block, EEPROM emulation) is blank in the input and must not be written' if boot_blank else None)
     reason = None
     if not_flashable:
         reason = ('built from the reconstructed stand-in image: calibration cal 0x2E00-0x7FFF, the boot block and the '
@@ -252,7 +259,7 @@ def main():
     with open(js, 'w') as f:
         json.dump({'tool': 'projects/two_step/build_two_step.py', 'target': 'E2 code S110140011A + cal 8200483739',
                    'input': os.path.abspath(a.inp), 'output': os.path.abspath(out), 'flashable': not not_flashable,
-                   'not_flashable_reason': reason,
+                   'not_flashable_reason': reason, 'write_regions': regions,
                    'options': {'rpm': a.rpm, 'fuel_limit_rpm': fuel_rpm, 'trigger': a.trigger, 'cut': a.cut,
                                'retard_deg': n * 0.375, 'fuel_margin': a.fuel_margin if a.cut == 'spark' else None},
                    'input_stamps': {'program': f'{p:04X}', 'program_ok': p_ok, 'calibration': f'{c:04X}',
@@ -260,6 +267,8 @@ def main():
                    'output_stamps': {'program': f'{p2:04X}', 'calibration': f'{c2:04X}'},
                    'checked_against_dump': os.path.abspath(a.dump), 'patches': patches}, f, indent=1)
 
+    if regions:
+        print(f'write: {regions}')
     if not_flashable:
         bar = '!' * 100
         print(f'{bar}\n!!  NOT FLASHABLE: {reason}\n{bar}')

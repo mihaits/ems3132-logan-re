@@ -176,7 +176,7 @@ Each phase ends with a check that must pass before the next one starts.
 
 - [x] Map the flash, vectors, timing chain and the pin 18 ADC routine (done in Ghidra: `../../re/`)
 - [x] Identify the car's software (K-line dump: E2 code S110140011A + cal 8200483739); offsets ported to E2
-- [x] Patch design and build script (`build_nitrous.py`, tested on the reconstructed stand-in only: NOT FLASHABLE)
+- [x] Patch design and build script (`build_nitrous.py`; builds from the car's level-1 read since 2026-12-07, both stamps verify; write cal + program only)
 - [ ] Choose the arm input (pin 18 read in the patch, or P2.7); build from the complete read; disassemble and verify the bytes at 0x12B954
 - [ ] Set N in cal 0x0D1F; keep cal 0x0353 = 0, cal 0x0350 = 0 and cal 0x7FF2 in 0xF0..0xFE; recompute the program stamp (0x110010) and the calibration stamp (cal 0x7FE0); check what the flashing tool expects
 - [ ] Bench-test on a spare ECU with the E2 code and the arm input: retard appears in logged advance (LID 0xA4 byte 15), no new DTCs, FD70.5 / self-test faults clear (LID 0xA0 byte 6, LID 0x92 bytes 14/15)
