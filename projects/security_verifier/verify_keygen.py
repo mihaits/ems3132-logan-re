@@ -30,6 +30,7 @@ Known side effects you must understand before running it on the car:
     inactive. Once the ECU is in the boot loop, the gate no longer applies.
 
 Usage:
+  python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --read-alpha  # NO-KEY: the unit's seed constant (21 F1)
   python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe     # NO-KEY: capture + resolve seeds
   python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --seeds 5
   python3 -I verify_keygen.py --resolve 6e263179                  # offline: analyse a captured seed
@@ -40,7 +41,11 @@ Usage:
                                                 # FILE = a python module exposing a function
                                                 # keygen(seed4_bytes) -> 4 key bytes
 
-Recommended order on the car: run --probe FIRST. It never sends a key, so it cannot write the
+Recommended order on the car: run --read-alpha FIRST (2026-12-08: the per-unit seed constant is the CRC word of
+the factory programming record, readable with 21 F0/F1 without a key, even with the engine running). The key test
+reads it again and refuses to send a key if it differs from SEED_CONST. --probe (seed sampling) is the older,
+indirect way to the same constant.
+Older note: run --probe FIRST. It never sends a key, so it cannot write the
 failure marker; if it confirms the E2 model, the subsequent key test is a near-formality. Only a
 wrong key (the plain run, not --probe) writes the persistent marker.
 
@@ -277,6 +282,63 @@ def show_identity(data):
     print("    expected   : hardware 8200326380, software 8200483739 (E2 family)")
 
 
+def read_progrec(kwp, timeout):
+    """Factory programming record via 21 F0 + 21 F1 (no key). Returns (48 bytes or None, note)."""
+    rec = b""
+    for lid in (0xF0, 0xF1):
+        try:
+            r = kwp.send([0x21, lid], timeout=timeout)
+        except BaseException as e:                      # logger raises LinkError, the fallback SystemExit
+            if isinstance(e, KeyboardInterrupt):
+                raise
+            return None, "21 %02X: %s" % (lid, e)
+        if not r or len(r) != 26 or r[:2] != bytes([0x61, lid]):
+            return None, "21 %02X answered %s" % (lid, r.hex(" ") if r else "nothing")
+        rec += r[2:]
+    if not kg.progrec_ok(rec):
+        return None, "record fails its marker/CRC check: %s" % rec.hex(" ")
+    return rec, "ok"
+
+
+def check_seed_const(kwp, timeout):
+    """Pre-key guard: True = the unit's own constant equals SEED_CONST (or the LIDs did not answer: warned).
+    False = a different constant, or a record that answers but fails its CRC: no key may be sent."""
+    rec, note = read_progrec(kwp, timeout)
+    if rec is None and note.startswith("record fails"):
+        print("[-] the programming record answered but %s -- not sending a key." % note)
+        return False
+    if rec is None:
+        print("[~] seed constant not readable via 21 F0/F1 (%s); relying on SEED_CONST = 0x%04X" % (note, kg.SEED_CONST))
+        return True
+    alpha = kg.seed_const_from_progrec(rec)
+    if alpha != kg.SEED_CONST:
+        print("[-] this unit's seed constant is 0x%04X (factory programming record), the keygen has 0x%04X: "
+              "a key would be WRONG. Set SEED_CONST = 0x%04X first. Nothing sent." % (alpha, kg.SEED_CONST, alpha))
+        return False
+    print("[+] seed constant 0x%04X read from the unit (21 F1) = SEED_CONST" % alpha)
+    return True
+
+
+def read_alpha(port, timeout):
+    """No-key read of the unit's seed constant from its factory programming record."""
+    kwp, stack = open_transport(port)
+    print("[.] %s: 5-baud init to 0x%02X + session 10 %02X" % (stack, ECU_ADDR, SESSION))
+    kwp.connect()
+    try:
+        rec, note = read_progrec(kwp, timeout)
+    finally:
+        kwp.close()
+    if rec is None:
+        print("[-] %s" % note)
+        return 3
+    alpha = kg.seed_const_from_progrec(rec)
+    text = bytes(c if 32 <= c < 127 else 0x2E for c in rec).decode()
+    print("[.] factory programming record: %s\n    ascii: %s" % (rec.hex(" "), text))
+    print("[+] seed constant (boot 0x3DA2) = 0x%04X; keygen SEED_CONST = 0x%04X -> %s"
+          % (alpha, kg.SEED_CONST, "MATCH" if alpha == kg.SEED_CONST else "DIFFERENT: set SEED_CONST before any key"))
+    return 0 if alpha == kg.SEED_CONST else 1
+
+
 def car_test(port, keyfn, yes, repeat, timeout):
     print(BANNER)
     print()
@@ -290,6 +352,8 @@ def car_test(port, keyfn, yes, repeat, timeout):
             show_identity(r[2:])
         else:
             print("[.] LID 0x80: %s" % (r.hex(" ") if r else "none"))
+        if keyfn is kg.key_bytes_from_seed and not check_seed_const(kwp, timeout):
+            return 4
         verdict = None
         seed_granted = False
         for attempt in range(1, repeat + 1):
@@ -651,6 +715,8 @@ def main():
                     help="with --probe: varied-gap capture to break the const/sibling tie (still NO key)")
     ap.add_argument("--gaps", default="0.5,9,22,36,48", metavar="S",
                     help="with --probe --vary: inter-session sleeps in s, comma-separated (default 0.5,9,22,36,48)")
+    ap.add_argument("--read-alpha", action="store_true",
+                    help="NO-KEY: read the unit's seed constant from its factory programming record (21 F0/F1)")
     ap.add_argument("--resolve", metavar="HEX",
                     help="offline only: analyse captured seed(s), comma-separated 8-hex-digit words, no car")
     ap.add_argument("--tiebreak", metavar="LIST",
@@ -682,6 +748,11 @@ def main():
 
     if not args.port:
         ap.error("give --port (e.g. kkl:/dev/ttyUSB0), or --selftest / --resolve / --tiebreak for offline use")
+
+    if args.read_alpha:
+        rc = read_alpha(args.port, args.timeout)
+        print("[.] exit code %d" % rc)
+        sys.exit(rc)
 
     if args.probe:
         if args.vary:

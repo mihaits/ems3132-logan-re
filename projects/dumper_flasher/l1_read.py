@@ -8,9 +8,10 @@ Wire format, from the E2 boot code (kwp_read_memory 0x115C, boot_addr_range_vali
             program 0x10000-0x3FFFF. NRC 33 without FD0A.1 (the level-1 grant), NRC 12 for a bad range/length.
 Boot block 0x0000-0x3FFF and EEPROM emulation 0x4000-0x7FFF are NOT readable this way (level-2 / bench).
 
-Safety: the only SIDs on the wire are 10 (session), 27 (security access), 35 80 (read) and 82 (end). The key is the
-car-proven level-1 key (ems3132_keygen, SEED_CONST 0x9DD8 / KEY_CONST 0x3F3F) and is sent AT MOST ONCE per run: a
-wrong key writes a persistent marker (0x00 -> cal 0x7FF0). The `27 81` request is gated in application mode (NRC 22
+Safety: the only SIDs on the wire are 10 (session), 21 F0/F1 (programming record), 27 (security access), 35 80 (read)
+and 82 (end). The key is the car-proven level-1 key (ems3132_keygen, SEED_CONST 0x9DD8 / KEY_CONST 0x3F3F) and is sent
+AT MOST ONCE per run: a wrong key writes a persistent marker (0x00 -> cal 0x7FF0). Before the seed request the unit's
+own seed constant is read from its factory programming record (21 F0/F1, no key); a mismatch stops the run. The `27 81` request is gated in application mode (NRC 22
 once the immobilizer authorizes), so the tool watches the line and asks for the seed right after ignition-on.
 After the run the ECU sits in the boot loader: ignition OFF ~30 s before starting the engine.
 
@@ -34,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "projects", "security_verifier"))
 import ems3132_keygen as kg       # noqa: E402
+import verify_keygen as vk        # noqa: E402
 
 SIZE = 0x40000
 BLOCK = 48
@@ -41,7 +43,7 @@ REGIONS = ((0x8000, 0xFFF0), (0xFFF0, 0xFFF8), (0x10000, 0x40000))     # [start,
 PRIORITY = ((0xAE00, 0xFFF0), (0xFFF0, 0xFFF8), (0x1000E, 0x104F0))     # gaps of the DDLI dump, read first
 REF = os.path.join(HERE, "dumps", "car_8200483739.bin")                 # DDLI dump (+ .map, 1 byte per word)
 CHECK_AT = 0x10000            # program header: 0x10000-0x1000D in the DDLI dump, stamp word 0x2FBA at 0x10010
-ALLOWED_SIDS = {0x10, 0x27, 0x35, 0x82}
+ALLOWED_SIDS = {0x10, 0x21, 0x27, 0x35, 0x82}
 NRC_TEXT = {0x12: "subFunctionNotSupported", 0x22: "conditionsNotCorrect", 0x33: "securityAccessDenied",
             0x35: "invalidKey", 0x36: "exceededNumberOfAttempts"}
 
@@ -94,7 +96,6 @@ def log(msg):
 def open_transport(port):
     """projects/logger/logger.py KLineKwp (5-baud init, KWP framing) behind security_verifier's RepoKwp adapter,
     with this tool's own SID whitelist on the loaded module instance (logger.py itself stays read-only)."""
-    import verify_keygen as vk
     spec = importlib.util.spec_from_file_location("logger", os.path.join(ROOT, "projects", "logger", "logger.py"))
     lg = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(lg)
@@ -139,6 +140,9 @@ class SimKwp:
             raise IOError("no 5-baud init response (ignition off)")
 
     def send(self, p, timeout=1.5):
+        if p[:1] == [0x21] and p[1] in (0xF0, 0xF1):         # factory programming record halves
+            i = 0 if p[1] == 0xF0 else 24
+            return bytes([0x61, p[1]]) + kg.CAR_PROGREC0[i:i + 24]
         if p[:2] == [0x27, 0x81]:
             self.seed = kg.ecu_seed_wire(int(time.monotonic() * 1000) & 0xFFFF)
             return b"\x67\x81" + self.seed
@@ -173,6 +177,9 @@ def unlock(kwp, deadline):
                 raise
             time.sleep(0.2)
             continue
+        if not vk.check_seed_const(kwp, 1.5):         # 21 F0/F1: this unit's own seed constant, no key
+            log("seed constant check failed -- NO key sent")
+            return False
         log("link up -> 27 81")
         try:
             r = kwp.send([0x27, 0x81], timeout=1.5)

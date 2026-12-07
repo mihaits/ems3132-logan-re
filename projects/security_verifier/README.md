@@ -7,6 +7,13 @@ verify it against the physical ECU **without risking the ECU's persistent failur
 access that `projects/dumper_flasher/` needs for a full backup and reflash.
 
 ## Status
+- **2026-12-07: level-1 key VERIFIED on the car** (`27 82` → `67 82`, twice; `SEED_CONST = 0x9DD8`, `KEY_CONST = 0x3F3F`,
+  no `0x7FF0` marker). Details: `re/e2/FIRMWARE.md` §18 item 13.
+- **2026-12-08: the seed constant is readable without a key.** α (boot `0x3DA2`) is the `~CRC-16/X.25` word of the
+  factory programming record (boot `0x3D74`), which LIDs `21 F0`/`21 F1` return with no SecurityAccess, even with the
+  engine running. On the car `21 F1` ends `5c 9d d8` → `0x9DD8`. The rule holds on every record of E2, E3 and the
+  donor (7/7). `--read-alpha` reads it; the key test (and `../dumper_flasher/l1_read.py`) re-reads it and sends no
+  key if it differs from `SEED_CONST`. The probe / tie-break history below is how α was found before this.
 - **Algorithm: confirmed byte-for-byte against the E2 image.** `crc16_ccitt` (boot `0x06CC`),
   `kwp_key_calc_lvl1` (`0x1476`), `kwp_key_lvl1_mix_a/b` (`0x1558`/`0x15DA`) and the four saturating-arith
   helpers (`0x165A` mul, `0x16A2` `divl`, `0x16E0` sub, `0x16FC` add) match the Ghidra export. `kwp_get_seed`
@@ -27,8 +34,8 @@ access that `projects/dumper_flasher/` needs for a full backup and reflash.
 ## Files
 | File | What |
 | --- | --- |
-| `ems3132_keygen.py` | pure algorithm: CRC, mixes, `key_bytes_from_seed`, ECU-side `ecu_get_seed`, offline seed resolution (`resolve_seed`/`identify_seed`/`recover_candidates`), `selftest()` |
-| `verify_keygen.py` | on-car tool: `--probe` (no key), `--resolve` (offline), the plain key test, `--selftest`; SID whitelist `{0x10,0x21,0x27,0x82}` enforced in code |
+| `ems3132_keygen.py` | pure algorithm: CRC, mixes, `key_bytes_from_seed`, ECU-side `ecu_get_seed`, offline seed resolution (`resolve_seed`/`identify_seed`/`recover_candidates`), `progrec_ok` / `seed_const_from_progrec` (α from the 48-byte programming record), `selftest()` |
+| `verify_keygen.py` | on-car tool: `--read-alpha` (no key), `--probe` (no key), `--resolve` (offline), the plain key test (α pre-check first), `--selftest`; SID whitelist `{0x10,0x21,0x27,0x82}` enforced in code |
 
 Run everything from this folder with `python3 -I`.
 
@@ -57,6 +64,7 @@ constant to `0x13F6` and rule out the sibling.
 ## Usage
 ```
 python3 -I verify_keygen.py --selftest                      # offline algorithm check, no car
+python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --read-alpha   # NO KEY: this unit's seed constant via 21 F0/F1
 python3 -I verify_keygen.py --resolve 6e263179[,<seed>...]  # offline analysis of captured seed(s)
 python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --seeds 3   # NO KEY: capture + resolve on the car
 python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --vary      # NO KEY: varied-gap capture to break the const/sibling tie
@@ -70,8 +78,9 @@ measured gap since the previous seed; the real constant's ms tracks those gaps (
 latency, low spread) while its CRC-sibling's does not. It prints a verdict and is **decisive only** when the
 winner's residual std ≤ 250 ms and the loser's is ≥ 5× worse (≥ 3 timed seeds) — otherwise `[~]` inconclusive,
 and you do the bench read instead. Still no key is ever sent. Keep ignition ON / engine OFF for the ~2–3 min run.
-Exit codes: `0` = confirmed (probe) / key accepted (key test); `1` = not confirmed / key rejected; `2` =
-refused by the gate; `3` = no response / nothing captured.
+Exit codes: `0` = confirmed (probe) / key accepted (key test) / α matches (`--read-alpha`); `1` = not confirmed / key
+rejected / α differs; `2` = refused by the gate; `3` = no response / nothing captured; `4` = key test stopped before
+the seed request because the unit's α differs from `SEED_CONST` or its record fails the CRC check.
 
 ## Safety / side effects (read before the car)
 - **A wrong key is persistent.** `sendKey` with a wrong key writes `0x00 → cal 0x7FF0` and arms the FCA6 retry
@@ -83,6 +92,10 @@ refused by the gate; `3` = no response / nothing captured.
 - Read-only otherwise: no memory read/write/erase/download service is ever sent. Not the immobilizer.
 
 ## Recommended order on the car
+Now: `--read-alpha` (no key, any time, engine may run). If it prints MATCH, the key test can follow; it re-checks α
+itself and exits with code 4 without a seed request if α differs (or the record answers with a bad CRC).
+
+Historical order (before the programming-record read was found):
 1. `--probe --seeds 3` first (zero marker risk). GO only if seeds resolve under `0x13F6` **and** timing rules out
    the sibling.
 2. Only then the key test. By then acceptance is a near-formality.

@@ -37,7 +37,8 @@ here -- add it if that level is ever needed.
 import random
 
 # boot-block constants (E2 image, file = address for 0x0000-0x3FFF)
-SEED_CONST = 0x9DD8   # car's per-unit word at boot 0x3DA2 (probe-resolved 2026-12-07; E2 default was 0x13F6)
+SEED_CONST = 0x9DD8   # car's per-unit word at boot 0x3DA2 (probe-resolved 2026-12-07, read keyless via 21 F1
+                      # 2026-12-08: seed_const_from_progrec; E2 default was 0x13F6)
 KEY_CONST  = 0x3F3F   # word at boot 0x3D72 (read by kwp_key_calc_lvl1 0x1476)
 MIXA_NEG_ADD = 0x7673
 MIXB_NEG_ADD = 0x763D
@@ -333,6 +334,33 @@ def tiebreak_by_elapsed(seeds, elapsed_ms, max_true_mad=TIEBREAK_MAX_TRUE_MAD_MS
     return out
 
 
+# ---------------------------------------------------------------- seed constant from the programming record (no key)
+# The boot keeps a programming history of 48-byte records at boot 0x3D74 (record 0 = factory) and 0x3DA4 + 0x30*i
+# (7 slots, written by 34 83). Byte 45 = 0x5C marks a valid record; bytes 46-47 hold ~CRC-16/X.25 (crc16_ccitt
+# below, then inverted) over bytes 0-45, low byte first. SEED_CONST (boot 0x3DA2) is that word of record 0, read in
+# address order: the per-unit constant is the factory record's own CRC. Checked on every record of E2 (0x13F6),
+# E3 (0x0188), the donor ORI (0x9841) and the car (0x9DD8, live 2026-12-08). The record is readable WITHOUT a key:
+# LID 21 F0 = bytes 0-23, 21 F1 = bytes 24-47 (boot kwp_rdlid_prog_history 0x089C; app mode with the engine running).
+PROGREC_BASE = 0x3D74
+PROGREC_VALID = 0x5C
+CAR_PROGREC0 = bytes.fromhex("8200483732 0c 303031 8200 3263 8000 e1f0 000000 ffffffff"      # car record 0, 21 F0
+                             "77 00000000 46464f4958202020202000 0506161956 5c 9dd8")      # 21 F1: ... 5C, alpha
+
+
+def progrec_ok(rec48: bytes) -> bool:
+    """True if a 48-byte programming record has the 0x5C marker and its own CRC word checks."""
+    return (len(rec48) == 48 and rec48[45] == PROGREC_VALID
+            and crc16_ccitt(rec48[:46]) ^ 0xFFFF == int.from_bytes(rec48[46:48], "little"))
+
+
+def seed_const_from_progrec(rec48: bytes) -> int:
+    """SEED_CONST of a unit from its factory programming record (21 F0 + 21 F1 payloads, or boot 0x3D74..0x3DA3)."""
+    if not progrec_ok(rec48):
+        raise ValueError("not a valid programming record (marker %02X, CRC word %s)"
+                         % (rec48[45] if len(rec48) > 45 else -1, rec48[46:48].hex()))
+    return int.from_bytes(rec48[46:48], "big")
+
+
 # ---------------------------------------------------------------- self-test
 
 def selftest(n=2000, verbose=True) -> bool:
@@ -373,6 +401,9 @@ def selftest(n=2000, verbose=True) -> bool:
         if (SEED_CONST, ms) not in recover_candidates(wire):
             print("recover_candidates FAILED at ms=%04X" % ms)
             ok = False
+    if seed_const_from_progrec(CAR_PROGREC0) != 0x9DD8:      # the car's factory record, read live 2026-12-08
+        print("programming-record seed constant FAILED")
+        ok = False
     if verbose:
         ms = 0x1234
         w0, w1 = ecu_get_seed(ms)

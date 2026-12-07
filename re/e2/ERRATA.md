@@ -50,6 +50,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | FIRMWARE §14.5 id 36 | misfire-group companion, no code | the **fuel-system monitor** `lam_adapt_run` (no P-code) | 0x1354F6 | high |
 | FIRMWARE §14.5 ids 31 / 33 | "no code" slots without a monitor | id 31 = monitor E (`diag_mon_e_run` 0x1367DA), id 33 = monitor A (`diag_mon_a_run` 0x135188); both report, neither has a P-code | 0x1367DA, 0x135188 | med |
 | FIRMWARE §15 cal 0x033F | bit5 = P8.5 O2 heater-2 output | bit 5 **set disables** the P8.5 heater-2 driver (`lam_heater2_drive` returns) | 0x12FDBA-0x12FDC2 `movb RL4,0x33f; andb #0x20; jmpr cc_NE` — checked | high |
+| FIRMWARE §18 items 13-14 (2026-12-07) | the seed constant boot 0x3DA2 is not K-line-readable; it can only be inferred from seeds (probe) or bench-read | 0x3DA2 is the ~CRC-16/X.25 word of factory programming record 0 (boot 0x3D74-0x3DA3), returned by LID 21 F1 (boot 0x089C) with no SecurityAccess, also in application mode | car live 2026-12-08 (`21 F1` → `…5c 9d d8`); rule checked on 7/7 records of E2/E3/donor; checked | high |
 
 ## subsys/ documents
 
@@ -185,5 +186,5 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | names 0x1192B0 / 0x1197E0 / 0x119C28 / 0x137CE8 | `nvm_restore_all` / `nvm_save_all` / `eep_find_newest` / `nvm_powerdown_save` | `nvm_write_snapshot` / `nvm_read_snapshot` / `eep_find_first_blank` / `nvm_startup_load` | callees — checked | high (med for 0x137CE8) |
 | tables/TABLES.md 0x086F (`fuel_ve_map`) | "Second ignition-function output 0xE0BE … Purpose not yet known (dwell or knock-safe limit candidate)" | written by `ign_base_advance_calc` 0x126F76 but read only by `fuel_calc_base` 0x13A586 (0x13A610) and `diag_model_load` 0x133E1E (0x133E98): a fuel/load quantity, not spark | memrefs.tsv 0xE0BE — checked 2026-12-06 | high |
 
-Total: 150 rows (36 FIRMWARE.md, 41 subsys, 29 questions, 26 gaps, 17 fn_docs/names). Rows that repeat one fault in
+Total: 151 rows (37 FIRMWARE.md, 41 subsys, 29 questions, 26 gaps, 17 fn_docs/names). Rows that repeat one fault in
 several documents are listed per document so each document can be corrected on its own; about 110 distinct errors.

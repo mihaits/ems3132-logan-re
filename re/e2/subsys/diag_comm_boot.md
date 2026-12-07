@@ -80,7 +80,7 @@ through 0x35C. Handlers (all build their error path through `kwp_send_neg_resp`)
 
 | handler | keys | role |
 |---|---|---|
-| 0x816 / 0x89C | 0xF0–0xFF, 0x19A | parameter / EEPROM-page read-write (`kwp_rw_param`) |
+| 0x816 / 0x89C | 0xF0–0xFF, 0x19A | read-only: `kwp_rdlid80_ecu_ident` (0x816, LID 0x80) / `kwp_rdlid_prog_history` (0x89C, LIDs 0xF0–0xFF: 48-byte programming records at 0x3D74, no SecurityAccess; record 0's CRC word = seed constant α, FIRMWARE §18 item 13). Was "parameter / EEPROM-page read-write" (ERRATA: gaps/g_boot.md and FIRMWARE §18 items 13-14 rows) |
 | 0x9B0 | 0x19B–0x19C | handler_9b0 |
 | **0xB02** | 0x82, 0xFE | **SecurityAccess (0x27)** |
 | 0xBF8 | 0xFD, 0x0A00 | handler_bf8 |
@@ -90,7 +90,7 @@ through 0x35C. Handlers (all build their error path through `kwp_send_neg_resp`)
 | 0xEDA | 0x881, 0x83 | **transferData / download** |
 | 0xFCA | 0x88 | handler_fca |
 | 0x10CA | 0x0A00 | handler_10ca |
-| 0x115C | 0x0A00 | **memory read** `kwp_read_memory` (SID 0x35 sub 0x80, ≤ 48 B, needs FD0A.1; ERRATA row 41; used on the car 2026-12-07) |
+| 0x115C | 0x0A00 | **memory read** `kwp_read_memory` (SID 0x35 sub 0x80, ≤ 48 B, needs FD0A.1; ERRATA: FIRMWARE §13.2 row; used on the car 2026-12-07) |
 | 0x1258 | 0x0600 | handler_1258 |
 
 `kwp_send_neg_resp` (0x46C): `fc1d = 0x7F` (negative-response marker), `fc1f = NRC`, `fc5c = 3`. NRCs observed:

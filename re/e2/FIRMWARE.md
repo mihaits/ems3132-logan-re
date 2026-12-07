@@ -640,6 +640,7 @@ the ECU returns **one byte from each**. A word variable therefore appears as **h
 | --- | --- | --- |
 | 0x80 | 24 | cal 0x235C-0x2371 (ASCII ID field), 2 × 0 |
 | 0x81 | 19 | application ID 0x110110 (VIN + 3 bytes) — only if 0x110123 = 0x5C |
+| 0xF0–0xFF | 24 | boot programming history (boot handler `kwp_rdlid_prog_history` 0x089C, served in application mode too, no SecurityAccess): F0/F1 = bytes 0–23 / 24–47 of record 0 (factory, boot 0x3D74), F2–FF = halves of the newest-n records (NRC 12 past the last one). §18 item 13 |
 | 0x82 | 19 | cal 0x2543, cal 0x2542, status block 0xE089-0xE099 |
 | **0xA0** | 7 | FD91 FDDB FD90 FDDA FD93 FDDD FD70 |
 | 0xA1 | 20 | FD7C FD7D FD7E FD92 FDDC FD81 FD82 FD83 FD95 FDDF FD86 FD87 FD88 FD94 FDDE FD8B FD8C FD8D FD97 FDE1 |
@@ -759,6 +760,10 @@ confirmed by provoking faults (§18 item 9).
   `crc16_ccitt` 0x6CC). It checks on E2, the car (read 2026-12-07) and the donor ORI. It is followed by 0x5C at
   0x110123. (high)
 - LID 0x80: cal 0x235C-0x2371; Mode 09 CALID/CVN: cal 0x2372-0x238B.
+- LIDs 0xF0-0xFF: programming history in the boot block (48-byte records at boot 0x3D74 + 0x30·i; byte 45 = 0x5C
+  valid, bytes 46-47 = ~CRC-16/X.25 over bytes 0-45, low byte first). Record 0 is the factory record (plant `FFOIX`,
+  date); later ones are written by `34 83` (7 slots from 0x3DA4). Record 0's CRC word is the per-unit seed constant
+  α (boot 0x3DA2), §18 item 13. (high)
 - Boot ID strings (boot LIDs 0x9A-0x9C): software `S110140011A0`, `S120151001B0`, `S120161004Z9`, `S120150001A0`,
   `FOIX`, `866050087`; application header `S120147031A0111`; cal header `S120146075E0F0`.
 
@@ -941,9 +946,22 @@ Everything else is settled from the code. These items need the car, a bench, or 
     - Tooling: `verify_keygen.py --probe --vary` (capture) and `--tiebreak seed:elapsed_ms,…` (offline) added
       2026-12-07; the decision uses median/MAD so one noisy session can't veto it. All four E2-check seeds plus
       the six varied-gap seeds were captured **with no key ever sent**.
+    - **α is readable without a key, and is a CRC (2026-12-08, on the car). [high]** α (boot `0x3DA2`) is the last
+      word of the factory programming record (boot `0x3D74–0x3DA3`, §14.6): `~CRC-16/X.25` over the record's bytes
+      0–45 (incl. the `0x5C` valid marker), stored low byte first; the keygen's `SEED_CONST` is those two flash bytes
+      in address order. This holds for every record in every image with a boot block (E2 `0x13F6`, E3 `0x0188`, donor
+      `0x9841`, and their later records: 7/7). It explains why α is per unit (the record holds the factory programming
+      date/time). The record is served by the programming-history LIDs `21 F0`/`21 F1` (boot `0x089C`) with **no
+      SecurityAccess, in application mode, engine running**: on the car `21 F1` ends `5c 9d d8` → α = `0x9DD8`, the
+      probe-resolved value. So the level-1 key of any unit follows from one `21 F1` read; seed sampling is no longer
+      needed. The car has 2 records (factory 2005-06-16 `FFOIX`; a second one by tool `U-DAC(NXR)` dated 2005-07-12 that
+      carries cal header `8f07`), 6 of 7 slots free. β (`0x3D72`) is not in any record and stays family-constant
+      `0x3F3F`. Tooling: `verify_keygen.py --read-alpha`; the key test and `l1_read.py` re-read α first and send no
+      key on a mismatch.
 
 14. **Full-firmware read over K-line via the level-2 RAM loader (corrects "boot is unreadable").** The boot block
-    `0x0000–0x3FFF` (incl. the seed/key constants `0x3DA2`/`0x3D72`) is outside every K-line read service:
+    `0x0000–0x3FFF` (incl. the key constant `0x3D72`) is outside every K-line memory-read service — except the
+    programming-history records `0x3D74`+ (incl. α `0x3DA2`), which LIDs `21 F0–FF` return without a key (item 13):
     `kwp_read_memory` (0x115C, `35 80`) only serves cal `0x8000–0xFFF7` + program `0x10000–0x3FFFF`, gated by the
     **level-1** grant `FD0A.1`. BUT the boot loader also exposes **`3D` RAM-download to `0xE000–0xE1FF` (E2) + `31 FA`
     run-it** (payload guarded by an `'MT'` header + CRC-16/A001), gated by the **level-2** grant `FD0A.8`
