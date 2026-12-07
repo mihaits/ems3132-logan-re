@@ -251,6 +251,88 @@ def recover_const(seeds) -> list:
     return sorted(keep)
 
 
+# -- timing tie-break: pick the real constant out of a CRC-sibling pair --
+# recover_const() returns {c, c ^ SIBLING_MASK}; both reproduce every seed but give different keys, so
+# the seeds alone can never choose. Each 27 81 reboots the ECU, so a seed's ms counts from that session's
+# reboot ~= the wall gap since the previous captured seed. Model: under the TRUE const the recovered ms
+# tracks that gap 1:1 (residual ms-gap ~= a constant reboot+sample latency L -> low spread); under the
+# sibling (ms ^ SIBLING_MASK) the residual swings widely, because the XOR interacts differently with each
+# gap. So deliberately VARIED gaps (seconds..tens of seconds, >> the ~4 s XOR span) separate the two.
+TIEBREAK_MAX_TRUE_MAD_MS = 100.0      # the winner's residual MAD (robust spread) must be at least this tight
+TIEBREAK_MIN_RATIO = 5.0              # and the loser's MAD must be this many times worse
+TIEBREAK_INLIER_TOL_MS = 150.0       # a seed is an "inlier" if its residual is within this of the median
+TIEBREAK_MIN_SEEDS = 4               # need this many timed seeds (allows one outlier among them)
+
+
+def _mean_std(xs):
+    n = len(xs)
+    if n == 0:
+        return 0.0, 0.0
+    m = sum(xs) / n
+    return m, (sum((x - m) ** 2 for x in xs) / n) ** 0.5
+
+
+def _median(xs):
+    s = sorted(xs)
+    n = len(s)
+    if n == 0:
+        return 0.0
+    return s[n // 2] if n % 2 else 0.5 * (s[n // 2 - 1] + s[n // 2])
+
+
+def tiebreak_by_elapsed(seeds, elapsed_ms, max_true_mad=TIEBREAK_MAX_TRUE_MAD_MS,
+                        min_ratio=TIEBREAK_MIN_RATIO, inlier_tol=TIEBREAK_INLIER_TOL_MS):
+    """Decide the real constant from per-seed elapsed-time references. Sends nothing.
+
+    seeds        -- 4-byte seeds, each captured in its OWN diag session (the ECU reboots on every 27 81).
+    elapsed_ms[i]-- measured wall ms from the previous captured seed to seed i (the reboot->sample gap);
+                    elapsed_ms[0] references the ignition epoch and is unknown -> pass None (dropped).
+
+    Under the TRUE const, residual = recovered_ms - gap is ~constant (a small reboot+sample latency); under
+    the sibling it swings widely. The decision uses the median and MAD (median absolute deviation), so one
+    noisy session cannot veto the rest. Returns a dict: pair, fits{const: {ms, residual, mean, std, median,
+    mad, inliers}}, winner, ratio (MAD-based), decisive, reason. Decisive only when the winner's MAD <=
+    max_true_mad, loser/winner MAD ratio >= min_ratio, >= TIEBREAK_MIN_SEEDS timed seeds, and at most one
+    outlier (inliers >= used-1) -- otherwise inconclusive (never a confident wrong pick; else a bench read).
+    """
+    pair = recover_const(seeds)
+    out = {"pair": pair, "fits": {}, "winner": None, "ratio": None, "decisive": False, "reason": ""}
+    if len(pair) != 2:
+        out["reason"] = "expected a sibling pair, got %s" % ["0x%04X" % c for c in pair]
+        return out
+    used = [i for i in range(len(seeds)) if i < len(elapsed_ms) and elapsed_ms[i] is not None]
+    for c in pair:
+        ms = [(resolve_seed(s, c) or [None])[0] for s in seeds]
+        resid = []
+        for i in used:
+            if ms[i] is None:
+                continue
+            d = (ms[i] - int(round(elapsed_ms[i]))) % 0x10000
+            if d > 0x8000:
+                d -= 0x10000                          # centre around the ~constant latency L
+            resid.append(d)
+        m, sd = _mean_std(resid)
+        med = _median(resid)
+        mad = _median([abs(r - med) for r in resid])
+        inliers = sum(1 for r in resid if abs(r - med) <= inlier_tol)
+        out["fits"][c] = {"ms": ms, "residual": resid, "mean": m, "std": sd,
+                          "median": med, "mad": mad, "inliers": inliers}
+    if len(used) < 3:
+        out["reason"] = "need >=%d timed seeds (seed 0 is the epoch and is dropped); got %d" % (
+            TIEBREAK_MIN_SEEDS, len(used))
+        return out
+    c_win = min(pair, key=lambda c: out["fits"][c]["mad"])
+    c_los = pair[1] if c_win == pair[0] else pair[0]
+    mw, ml = out["fits"][c_win]["mad"], out["fits"][c_los]["mad"]
+    ratio = (ml / mw) if mw > 1e-9 else float("inf")
+    out["winner"], out["ratio"] = c_win, ratio
+    out["decisive"] = (len(used) >= TIEBREAK_MIN_SEEDS and mw <= max_true_mad and ratio >= min_ratio
+                       and out["fits"][c_win]["inliers"] >= len(used) - 1)
+    out["reason"] = ("winner 0x%04X MAD=%.0f ms (%d/%d inliers), loser 0x%04X MAD=%.0f ms, ratio=%.1f"
+                     % (c_win, mw, out["fits"][c_win]["inliers"], len(used), c_los, ml, ratio))
+    return out
+
+
 # ---------------------------------------------------------------- self-test
 
 def selftest(n=2000, verbose=True) -> bool:

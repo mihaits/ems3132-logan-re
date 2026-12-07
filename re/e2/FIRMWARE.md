@@ -865,6 +865,38 @@ Everything else is settled from the code. These items need the car, a bench, or 
     The `27 81` request is gated in application mode (`0x124220`: engine/key-on/immo) and usually answers `7F 27
     22`; ask at ignition-on before the immo authorizes, or with the immo link inactive.
 
+    **Result (probe run on the car, 2026-12-07): NOT E2 `0x13F6` — key NOT sent. [high]** Two runs, four seeds,
+    no key ever sent. Run 1 captured one seed at ignition-on (`a6 24 ab 04`); a 2nd request in the same session
+    was refused `7F 27 22`. Run 2 captured three more (`5c1bc6bb`, `dc4738e4`, `e4db35d2`) by doing one fresh
+    init→`27 81`→`82` per session, ~10 s apart in one power cycle. **All four seeds resolve to the same constant
+    pair `{0x9220, 0x9DD8}` (`0x9220 ^ 0x0FF8`)** and to **none** of E2 `0x13F6` / sibling `0x1C0E`. A single seed
+    already rules out `0x13F6` (the seed→const map is deterministic over all 65536 ms); four agree. So the car's
+    boot block differs from the E2 image at the seed constant even though its program region is 100 % E2
+    (`CAR_VS_E2.md`); the `projects/security_verifier/` keygen as-is would be **rejected**. Verdict `[-]`, exit 1.
+    Identity (`21 80`) read back software `8200483739` as expected.
+    - **The `0x9220`/`0x9DD8` tie is still open and the current tool cannot break it.** The null-space siblings
+      give identical seeds but different keys (`k_lo` uses the constant), so only ms-vs-wall-clock timing separates
+      them — but each `27 81` **reboots the ECU into the boot loader** (audible relay/actuator click; confirmed by
+      the owner), so the seed ms counter **resets every session** and cross-session seeds carry no wall-clock
+      timing. `analyse_seeds` also only times the hard-coded E2 constant, not an arbitrary recovered one. Breaking
+      the tie needs ms that tracks known time, via `verify_keygen.py --probe --vary` (one seed per session,
+      varied gaps, no key).
+    - **Tie resolved 2026-12-07: seed constant (boot `0x3DA2`) = `0x9DD8`. [high]** `--probe --vary` captured 6
+      seeds with gaps 3.6/12/25/39/51 s. Under `0x9DD8` the residual (recovered ms − measured gap) is
+      `-14/-903/-12/-11/-9 ms` — 4 of 5 agree to ±15 ms (median −12, MAD 2 ms); under `0x9220` it is
+      `-3014/-2751/+3132/-307/+271 ms` (MAD 2444 ms). Ratio 1222:1 → decisive. So the car's `0x3DA2 = 0x9DD8`,
+      not the E2 `0x13F6`. (Raw: `scratchpad/vary_run.log`.)
+    - **A key is still NOT risk-free, so still not sent.** `kwp_key_calc_lvl1` (0x1476) builds `k_lo` from BOTH
+      the seed constant `0x3DA2` AND the key constant `0x3D72` (E2 `0x3F3F`). The probe pins `0x3DA2` but seeds
+      are independent of `0x3D72`, so it stays **unverified on the car** — and since this boot block is already
+      non-E2 at `0x3DA2`, `0x3D72` cannot be assumed to be `0x3F3F`. Options: (a) one-shot key test with
+      `SEED_CONST=0x9DD8` accepting a one-marker risk if `0x3D72 ≠ 0x3F3F` (a wrong key writes `0x7FF0` + arms the
+      FCA6 retry delay until a reflash — recoverable, not a brick), or (b) a bench read of boot `0x3DA2`+`0x3D72`
+      (`projects/dumper_flasher/`) for certainty before any key. Not chosen this session.
+    - Tooling: `verify_keygen.py --probe --vary` (capture) and `--tiebreak seed:elapsed_ms,…` (offline) added
+      2026-12-07; the decision uses median/MAD so one noisy session can't veto it. All four E2-check seeds plus
+      the six varied-gap seeds were captured **with no key ever sent**.
+
 ---
 
 ## 19. Byte ledger

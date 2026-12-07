@@ -518,6 +518,120 @@ def seed_probe(port, nseeds, timeout):
     return analyse_seeds(captured, stamps, scan_all=True)
 
 
+# ---------------------------------------------------------------- varied-gap tie-break (still NO KEY)
+
+VARY_BANNER = """\
+VARIED-GAP TIE-BREAK -- NO KEY IS EVER SENT.
+  per session: 10 C0 (session)  27 81 (requestSeed)  82 (end)   [21 80 once, for identity]
+Each 27 81 reboots the ECU, so a seed's ms counts from that session's reboot. By capturing one seed
+per session with DELIBERATELY VARIED gaps, the real constant's ms tracks the measured gaps while its
+CRC-sibling's does not -- which picks the real constant (and so the real key) WITHOUT sending a key.
+Keep ignition ON / engine OFF for the whole run (~2-3 min). After it, cycle ignition OFF ~30 s."""
+
+
+def report_tiebreak(seeds, elapsed_ms):
+    """Print the timing tie-break for a captured set. Returns 0 (decisive) or 1 (not). Sends nothing."""
+    v = kg.tiebreak_by_elapsed(seeds, elapsed_ms)
+    print()
+    print("[.] TIMING TIE-BREAK -- no key is sent")
+    if len(v["pair"]) != 2:
+        print("[-] constant recovery did not give a sibling pair: %s -- cannot tie-break."
+              % ["0x%04X" % c for c in v["pair"]])
+        return 1
+    print("[.] sibling pair: 0x%04X / 0x%04X" % tuple(v["pair"]))
+    for c in v["pair"]:
+        f = v["fits"][c]
+        msdisp = " ".join((("0x%04X" % m) if m is not None else "--") for m in f["ms"])
+        print("    const 0x%04X: ms=[%s]" % (c, msdisp))
+        print("        residual=%s ms" % " ".join("%+d" % r for r in f["residual"]))
+        print("        median=%+.0f  MAD=%.0f ms  inliers=%d  (std=%.0f)"
+              % (f["median"], f["mad"], f["inliers"], f["std"]))
+    for i, s in enumerate(seeds):
+        g = elapsed_ms[i] if i < len(elapsed_ms) else None
+        print("    seed %d %s  elapsed=%s" % (i, s.hex(" "),
+              "epoch (dropped)" if g is None else "%.0f ms" % g))
+    print()
+    if v["winner"] is None:
+        print("[~] INCONCLUSIVE: %s." % v["reason"])
+        print("    Do NOT send a key. Recapture with wider/cleaner gaps, or do the bench read (option E).")
+        return 1
+    if v["decisive"]:
+        print("[+] DECISIVE: real constant = 0x%04X  (%s)." % (v["winner"], v["reason"]))
+        print("    Set ems3132_keygen.SEED_CONST = 0x%04X, re-run --selftest, then the one-shot key test."
+              % v["winner"])
+        return 0
+    print("[~] NOT DECISIVE: best guess 0x%04X, margin too small (%s)." % (v["winner"], v["reason"]))
+    print("    Do NOT send a key. Recapture with wider gaps, or do the bench read (option E).")
+    return 1
+
+
+def seed_probe_vary(port, sleeps, timeout):
+    """Capture one seed per session with varied gaps, then break the const/sibling tie. Never a key."""
+    print(VARY_BANNER)
+    print()
+    kwp, stack = open_transport(port)
+    print("[.] %s: waiting for the ECU -- switch ignition ON (engine OFF)..." % stack)
+    deadline = time.monotonic() + 15 * 60
+    while True:
+        try:
+            kwp.connect()
+            break
+        except Exception as e:
+            if time.monotonic() > deadline:
+                print("[-] no ECU response within 15 min (ignition never came up): %r" % e)
+                return 3
+            time.sleep(1.0)
+    print("[.] link up -- hold ignition ON for the whole run (~%d s of captures)"
+          % int(sum(sleeps) + 8 * (len(sleeps) + 1)))
+    seeds, elapsed_ms, prev_resp = [], [], None
+    targets = [None] + list(sleeps)                        # session 0 = ignition epoch (dropped from fit)
+    try:
+        for idx, slp in enumerate(targets):
+            if idx > 0:
+                try:
+                    kwp.close()
+                except Exception:
+                    pass
+                time.sleep(slp)
+                try:
+                    kwp.connect()
+                except Exception as e:
+                    print("[-] session %d: re-init failed (%r); skipping" % (idx, e))
+                    continue
+            if idx == 0:
+                r = kwp.send([0x21, 0x80], timeout=timeout)
+                if r and r[0] == 0x61:
+                    show_identity(r[2:])
+            t_req = time.monotonic()
+            r = kwp.send([0x27, 0x81], timeout=timeout)    # requestSeed -- the ONLY security SID used
+            t_resp = time.monotonic()
+            if not r or r[0] != 0x67 or len(r) < 6 or r[1] != 0x81:
+                nrc = r[2] if (r and r[0] == 0x7F and len(r) >= 3) else None
+                print("[-] session %d: no seed (%s)" % (idx, ("NRC %02X" % nrc) if nrc is not None
+                      else (bytes(r or b"").hex(" ") or "none")))
+                continue
+            seed = bytes(r[2:6])
+            seeds.append(seed)
+            elapsed_ms.append(None if prev_resp is None else (t_req - prev_resp) * 1000.0)
+            prev_resp = t_resp
+            print("[.] session %d: seed %s  (elapsed %s)" % (idx, seed.hex(" "),
+                  "epoch" if elapsed_ms[-1] is None else "%.0f ms" % elapsed_ms[-1]))
+    finally:
+        try:
+            kwp.close()
+        except Exception:
+            pass
+        if seeds:
+            print("[.] done; the ECU is in the boot loader -- cycle ignition OFF ~30 s before driving.")
+    if len(seeds) < 4:
+        print("[-] only %d seed(s) captured; need >=4 (1 epoch + >=3 timed). Nothing conclusive." % len(seeds))
+        if seeds:
+            analyse_seeds(seeds, scan_all=True)
+        return 3
+    analyse_seeds(seeds, scan_all=True)                    # shows the recovered pair (not E2) first
+    return report_tiebreak(seeds, elapsed_ms)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--port", default=None, help="serial device, e.g. kkl:/dev/ttyUSB0 or kkl:COM3")
@@ -531,8 +645,14 @@ def main():
                     help="NO-KEY probe: capture seeds and resolve them offline (validate before any key)")
     ap.add_argument("--seeds", type=int, default=3, metavar="N",
                     help="number of seeds to capture in --probe (default 3)")
+    ap.add_argument("--vary", action="store_true",
+                    help="with --probe: varied-gap capture to break the const/sibling tie (still NO key)")
+    ap.add_argument("--gaps", default="0.5,9,22,36,48", metavar="S",
+                    help="with --probe --vary: inter-session sleeps in s, comma-separated (default 0.5,9,22,36,48)")
     ap.add_argument("--resolve", metavar="HEX",
                     help="offline only: analyse captured seed(s), comma-separated 8-hex-digit words, no car")
+    ap.add_argument("--tiebreak", metavar="LIST",
+                    help="offline only: seedhex:elapsed_ms[,...] (first elapsed '-' = epoch); break the tie, no car")
     args = ap.parse_args()
 
     if args.selftest:
@@ -547,11 +667,26 @@ def main():
             seeds.append(bytes.fromhex(tok))
         sys.exit(analyse_seeds(seeds, scan_all=True))
 
+    if args.tiebreak:                                   # offline tie-break on captured seeds+gaps, no port
+        seeds, elapsed = [], []
+        for tok in args.tiebreak.split(","):
+            h, _, g = tok.strip().partition(":")
+            h = h.replace(" ", "")
+            if len(h) != 8:
+                ap.error("--tiebreak expects seedhex:elapsed_ms, 8 hex digits per seed, got %r" % tok)
+            seeds.append(bytes.fromhex(h))
+            elapsed.append(None if g.strip() in ("", "-") else float(g))
+        sys.exit(report_tiebreak(seeds, elapsed))
+
     if not args.port:
-        ap.error("give --port (e.g. kkl:/dev/ttyUSB0), or --selftest / --resolve for offline use")
+        ap.error("give --port (e.g. kkl:/dev/ttyUSB0), or --selftest / --resolve / --tiebreak for offline use")
 
     if args.probe:
-        rc = seed_probe(args.port, max(1, args.seeds), args.timeout)
+        if args.vary:
+            sleeps = [float(x) for x in args.gaps.split(",") if x.strip() != ""]
+            rc = seed_probe_vary(args.port, sleeps, args.timeout)
+        else:
+            rc = seed_probe(args.port, max(1, args.seeds), args.timeout)
         print("[.] exit code %d" % rc)
         sys.exit(rc)
 

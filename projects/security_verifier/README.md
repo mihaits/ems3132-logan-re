@@ -13,7 +13,16 @@ access that `projects/dumper_flasher/` needs for a full backup and reflash.
   (`0x13F2`), which Ghidra could not disassemble, was hand-decoded from the raw image bytes and reproduces
   `w0 = CRC16-CCITT([0x13,0xF6,ms_hi,ms_lo])`, `w1 = CRC16-CCITT([ms_hi,ms_lo,0x13,0xF6])` over all 65536 ms
   values (0 mismatches). Offline self-test passes (2000 vectors + published CRC anchor `0x6F91`).
-- **Never run against the car yet.** The offline proof is a closed loop; only the car closes it fully.
+- **Run against the car 2026-12-07: get_seed is NOT E2 `0x13F6`.** Four seeds (`--probe`) all resolve to the
+  constant pair **`{0x9220, 0x9DD8}`** and to none of E2 `0x13F6` / sibling `0x1C0E` — so the car's boot seed
+  constant (boot `0x3DA2`) differs from the E2 image even though the program region is 100 % E2, and the keygen
+  as shipped (`SEED_CONST = 0x13F6`) would be **rejected**. No key was sent.
+- **Seed constant resolved 2026-12-07: boot `0x3DA2` = `0x9DD8`.** `--probe --vary` (6 seeds, gaps 3.6–51 s)
+  broke the CRC-sibling tie decisively — residual MAD 2 ms under `0x9DD8` vs 2444 ms under `0x9220`, ratio 1222:1.
+- **A key is still not risk-free.** `k_lo` also uses the key constant boot `0x3D72` (E2 `0x3F3F`), which seeds
+  don't reveal and which can't be assumed on this non-standard boot block. Before a key: either accept a
+  one-marker risk with `SEED_CONST = 0x9DD8`, or bench-read `0x3DA2`+`0x3D72` for certainty. See
+  `re/e2/FIRMWARE.md` §18 item 13.
 
 ## Files
 | File | What |
@@ -50,8 +59,17 @@ constant to `0x13F6` and rule out the sibling.
 python3 -I verify_keygen.py --selftest                      # offline algorithm check, no car
 python3 -I verify_keygen.py --resolve 6e263179[,<seed>...]  # offline analysis of captured seed(s)
 python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --seeds 3   # NO KEY: capture + resolve on the car
+python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0 --probe --vary      # NO KEY: varied-gap capture to break the const/sibling tie
+python3 -I verify_keygen.py --tiebreak 5c1bc6bb:-,dc4738e4:9800,...     # offline: break the tie from captured seeds:elapsed_ms
 python3 -I verify_keygen.py --port kkl:/dev/ttyUSB0          # the key test (sends a key)
 ```
+
+`--probe --vary` captures one seed per diag session with deliberately varied gaps (`--gaps`, default
+`0.5,9,22,36,48` s). Because each `27 81` reboots the ECU, a seed's ms counts from that session's reboot ≈ the
+measured gap since the previous seed; the real constant's ms tracks those gaps (residual = ms − gap ≈ a constant
+latency, low spread) while its CRC-sibling's does not. It prints a verdict and is **decisive only** when the
+winner's residual std ≤ 250 ms and the loser's is ≥ 5× worse (≥ 3 timed seeds) — otherwise `[~]` inconclusive,
+and you do the bench read instead. Still no key is ever sent. Keep ignition ON / engine OFF for the ~2–3 min run.
 Exit codes: `0` = confirmed (probe) / key accepted (key test); `1` = not confirmed / key rejected; `2` =
 refused by the gate; `3` = no response / nothing captured.
 
@@ -70,6 +88,9 @@ refused by the gate; `3` = no response / nothing captured.
 2. Only then the key test. By then acceptance is a near-formality.
 
 ## Next steps
-- Run the probe on the car (needs the KKL cable; pyserial present). See `re/e2/FIRMWARE.md` §18 item 13.
+- **Break the `0x9220`/`0x9DD8` tie:** run `--probe --vary` on the car (ignition ON, engine OFF, ~2–3 min). If
+  it returns `[+]` DECISIVE, set `ems3132_keygen.SEED_CONST` to the winner, re-run `--selftest`, then the one-shot
+  key test. If `[~]` inconclusive, read boot `0x3DA2` off-chip via `projects/dumper_flasher/` (bench). See
+  `re/e2/FIRMWARE.md` §18 item 13.
 - Level `0xFD`/`0xFE` (algo `0x1714`: CRC-16/A001, 3-way seed-selected transform, XOR) is **not** implemented and
   not needed for backup/reflash — add only if a RAM-download level is ever required.
