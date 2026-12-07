@@ -37,7 +37,7 @@ here -- add it if that level is ever needed.
 import random
 
 # boot-block constants (E2 image, file = address for 0x0000-0x3FFF)
-SEED_CONST = 0x13F6   # word at boot 0x3DA2/0x3DA3 (read by kwp_get_seed 0x13F2)
+SEED_CONST = 0x9DD8   # car's per-unit word at boot 0x3DA2 (probe-resolved 2026-12-07; E2 default was 0x13F6)
 KEY_CONST  = 0x3F3F   # word at boot 0x3D72 (read by kwp_key_calc_lvl1 0x1476)
 MIXA_NEG_ADD = 0x7673
 MIXB_NEG_ADD = 0x763D

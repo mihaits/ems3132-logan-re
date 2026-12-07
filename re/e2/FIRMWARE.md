@@ -855,7 +855,17 @@ Everything else is settled from the code. These items need the car, a bench, or 
     CAN sniffer on the candidate pins).
 12. **CC22 serial device / pin.** Scope the candidate outputs during key-on (only matters for full output-stage
     documentation).
-13. **SecurityAccess level-1 keygen on the car.** The seed/key algorithm (boot `0x1476`/`0x13F2`, `projects/
+13. **SecurityAccess level-1 keygen on the car — VERIFIED ON CAR 2026-12-07 (PASS). [proven]** The ECU answered
+    `67 82` (KEY ACCEPTED) to `27 82` on the first attempt: seed `fd 00 03 01` → key `6e b8 40 9b`, computed with
+    `SEED_CONST=0x9DD8`, `KEY_CONST=0x3F3F`. One key sent, accepted, **no `0x7FF0` marker written**. The whole
+    level-1 chain (`kwp_get_seed` 0x13F2 + `kwp_key_calc_lvl1` 0x1476) and both boot constants are now proven
+    end-to-end on the car, not merely high-confidence. Caught and fixed first: the keygen had shipped with the E2
+    default `SEED_CONST=0x13F6`; a no-key `--probe` immediately before confirmed the seed still resolved to `0x9DD8`,
+    and the test was fired by a local watcher (`scratchpad/arm_keytest.py`) that polls the K-line and sends exactly
+    one key the instant a seed is granted — right after ignition-on, where the `27 81` gate is open. The analysis
+    below records how the constants were pinned before the key was ever sent.
+
+    The seed/key algorithm (boot `0x1476`/`0x13F2`, `projects/
     security_verifier/`) is confirmed byte-for-byte against the E2 image, but the car's boot block is not
     K-line-readable, so the one image-specific input — the seed constant at boot `0x3DA2` (E2 `0x13F6`) — is
     unverified on the car. Measure **without risk** first: `verify_keygen.py --port … --probe --seeds 3` requests
