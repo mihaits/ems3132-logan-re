@@ -886,16 +886,46 @@ Everything else is settled from the code. These items need the car, a bench, or 
       `-14/-903/-12/-11/-9 ms` — 4 of 5 agree to ±15 ms (median −12, MAD 2 ms); under `0x9220` it is
       `-3014/-2751/+3132/-307/+271 ms` (MAD 2444 ms). Ratio 1222:1 → decisive. So the car's `0x3DA2 = 0x9DD8`,
       not the E2 `0x13F6`. (Raw: `scratchpad/vary_run.log`.)
-    - **A key is still NOT risk-free, so still not sent.** `kwp_key_calc_lvl1` (0x1476) builds `k_lo` from BOTH
-      the seed constant `0x3DA2` AND the key constant `0x3D72` (E2 `0x3F3F`). The probe pins `0x3DA2` but seeds
-      are independent of `0x3D72`, so it stays **unverified on the car** — and since this boot block is already
-      non-E2 at `0x3DA2`, `0x3D72` cannot be assumed to be `0x3F3F`. Options: (a) one-shot key test with
-      `SEED_CONST=0x9DD8` accepting a one-marker risk if `0x3D72 ≠ 0x3F3F` (a wrong key writes `0x7FF0` + arms the
-      FCA6 retry delay until a reflash — recoverable, not a brick), or (b) a bench read of boot `0x3DA2`+`0x3D72`
-      (`projects/dumper_flasher/`) for certainty before any key. Not chosen this session.
+    - **Key constant `0x3D72` = `0x3F3F` — a family-wide constant, not per-unit. [med-high]** `kwp_key_calc_lvl1`
+      (0x1476) builds `k_lo` from BOTH `0x3DA2` (seed const) AND `0x3D72` (key const); seeds are independent of
+      `0x3D72`, so the probe can't see it. Resolved instead by corpus: twelve independent full EMS3132 flash images
+      (the E2/E3 reference images + ten community dumps from chiptuner.ru: Logan/Symbol S110140011A/023A/002A/025A
+      and Clio S110130346A/S110138000B/C) show **`0x3D72` = `0x3F3F` in all twelve, across eleven distinct
+      `0x3DA2` values** (`0x13F6, 0x0188, 0x83D0, 0xE82E, 0xE932, 0x871E, 0x583A, 0xEDF8, 0xCEB2, 0x3B1F, 0xEFCB`)
+      — Logan/Symbol/Clio, 1.4/1.6, Euro2/3, RU- and W-Europe-market. So `0x3D72` holds constant where `0x3DA2` varies most →
+      `0x3DA2` is a **per-unit** personalised seed (program S110140011A alone spans ≥5 values incl. the car's
+      `0x9DD8`), while `0x3D72` is a shared family constant `0x3F3F`. The car's non-standard `0x3DA2` therefore
+      does **not** imply a non-standard `0x3D72`. High-confidence car key constant = `0x3F3F`.
+    - **Both constants now in hand: `SEED_CONST=0x9DD8` (probe), `KEY_CONST=0x3F3F` (corpus).** The one-shot key
+      test is accordingly low-risk; residual risk is only that this one ECU is an oddball with a personalised
+      `0x3D72` (unobserved in 9 dumps). A bench read of boot `0x3DA2`+`0x3D72` (`projects/dumper_flasher/`) still
+      gives certainty + the full backup. No key sent this session. Corpus method/data: scratchpad dump survey
+      2026-12-07 (per-unit `0x3DA2` is why no online dump matches the car; only `0x3D72` was recoverable this way).
+    - **Verified the key really uses the per-unit `0x3DA2`, not a code immediate.** `kwp_key_calc_lvl1` (0x1476)
+      takes α and β as args (r13, r12); caller `kwp_security_access` (0x0B02) loads r13 from boot `0x3DA2/0x3DA3`
+      and r12 from boot `0x3D72`, then calls both `kwp_get_seed` (0x13F2) and 0x1476 with them. E2 alone could not
+      tell a runtime load of `0x3DA2` from a hard-coded `#0x13F6` (both are `0x13F6` in E2); the 0x0B02 disasm
+      settles it — the key's `k_lo` leading word is the per-unit `0x3DA2` value, so the car's key needs `0x9DD8`.
+      Corollary: the seed is `CRC(α,counter)`, invertible to the `0x0FF8` sibling pair, so α is not a strong
+      per-unit secret (a tool with the algorithm recovers it from the seed); the directly-read α corpus shows no
+      fixed bit/parity rule separating the siblings, so the sibling is resolved behaviourally or by a read ID.
     - Tooling: `verify_keygen.py --probe --vary` (capture) and `--tiebreak seed:elapsed_ms,…` (offline) added
       2026-12-07; the decision uses median/MAD so one noisy session can't veto it. All four E2-check seeds plus
       the six varied-gap seeds were captured **with no key ever sent**.
+
+14. **Full-firmware read over K-line via the level-2 RAM loader (corrects "boot is unreadable").** The boot block
+    `0x0000–0x3FFF` (incl. the seed/key constants `0x3DA2`/`0x3D72`) is outside every K-line read service:
+    `kwp_read_memory` (0x115C, `35 80`) only serves cal `0x8000–0xFFF7` + program `0x10000–0x3FFFF`, gated by the
+    **level-1** grant `FD0A.1`. BUT the boot loader also exposes **`3D` RAM-download to `0xE000–0xE1FF` (E2) + `31 FA`
+    run-it** (payload guarded by an `'MT'` header + CRC-16/A001), gated by the **level-2** grant `FD0A.8`
+    (`27 FE` sendKey). A ≤512-byte C167 routine loaded there can read any address — boot included — and stream it
+    out ASC0, so level-2 + a RAM loader yields a **complete 256 KB dump over K-line without opening the ECU**
+    (α, β, EEPROM-emulation, everything). Prerequisite: the level-2 key algorithm `kwp_key_algo` 0x1714 (seed is
+    the shared `get_seed` 0x13F2, so α=`0x9DD8` already applies; only the key transform differs — see
+    `projects/security_verifier/ems3132_keygen_lvl2.py` WIP and `projects/dumper_flasher/LEVEL2_VALIDATION.md`).
+    A wrong level-2 key writes the same `0x7FF0` marker. The keyless equivalent is the bench BSL loader (C167
+    bootstrap over ASC0), which is the same technique with no SecurityAccess at all — see
+    `projects/dumper_flasher/` TOOLING_FEASIBILITY §2.
 
 ---
 
