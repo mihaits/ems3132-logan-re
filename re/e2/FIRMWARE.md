@@ -557,7 +557,11 @@ Every byte of the image is now attributed (§19). The structures that were found
   adaptation block 0xE61E (`nv_clear_e61e`) and bank B. Modules that test these bits start from defaults on that
   first key-on. The immobilizer treats it as virgin and learns the code the UCH sends (no special payload, no
   warning lamp on this path; detail in §12, quarantined). The writer 0x1192B0 handles two blank banks by writing the
-  first snapshot at 0x4000. Not traced: whether the engine is authorised on that same key-on.
+  first snapshot at 0x4000. **The engine does not run on that first key-on**: the learn path never reaches the
+  immobilizer's authorise routine. The learned code is persisted at shutdown: power state 3 of `pwr_state_machine`
+  0x128BAA runs the writer for the full group once the RAM checksum (0xE780 + sum 0xE7C0..0xE7FF = 0x539C) holds,
+  and the virgin start-up re-initialises that checksum. **Procedure after a boot-loader flash: key on for a few
+  seconds, key off until the main relay drops, then key on and start.** (high; detail in §12, quarantined)
 
 ---
 

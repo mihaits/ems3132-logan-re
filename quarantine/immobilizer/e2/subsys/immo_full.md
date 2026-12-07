@@ -13,6 +13,10 @@ container (§1–2 of `nvm_immo.md`) is unchanged and still authoritative. Addre
 > snapshot; 0x1197E0 (`nvm_save_all` below) **reads** one; 0x137CE8 (`FUN_137ce8`, "shutdown task" below) is the
 > **start-up load**, called from `init_engine_sw` before `init_modules_list1`. Read every "restore"/"save"/"shutdown"
 > statement below with that swap. The blank-EEPROM → relearn path is traced below, §"Blank EEPROM".
+> Also: `immo_comm_state` 0xE34C is the ECU **power state** (1 key on, 2 key off / after-run, 3 shutdown;
+> `pwr_state_machine` 0x128BAA), not an immobilizer sub-state. The "state 2" compare loop in §4 runs during after-run
+> and maintains `fdfc.0` and the mismatch flag fd0e.c; the engine-run flag `immo_flags.0x10` is set only by
+> `immo_set_authorized` 0x12247C.
 
 ---
 
@@ -158,11 +162,27 @@ success it sets `engine_authorize_flags |= 1`, the coded mirror `e7a0=2 / e7a1=3
 5. 0x122292 stores the code at 0x1222EC/0x1222F6 (`e79a = code`, `e79c = ~code`, `fd0e.0xa`) once two consecutive
    receptions match (`e5d4 == e5d6`) and the code is not cal 0x3000, 0x7FF0 or 0 (cal 0x3002 is refused one step
    earlier, 0x1222B2).
-6. The learned pair is in the 0xE780 block, written by the snapshot writer 0x1192B0 (first snapshot at 0x4000 when
-   both banks are blank). (med-high)
+6. **Not authorised on the learn key-on (high).** The engine-run gate is `immo_flags.0x10` (`immo_is_passed`
+   0x121B9C, read by the crank/run code 0x1296FC). Only `immo_set_authorized` 0x12247C sets it, and
+   `immo_init_reset` 0x121E62 clears it at key-on (0x121E70). On the learn path, phase A calls `immo_set_locked`
+   0x122492 (0x1222BA). Phase B stores the code and goes to `immo_finalize` 0x12244E, which sets fd0e.8/.b and, because
+   fd0e.a is set, only restarts frame reception (0x12246A). Its other branch (authorise when cal 0x337 bit2 = 1 and
+   `e79a == 0`) does not apply after a learn. With fd0e.b set, `immo_state_machine` stops dispatching in key-on state
+   (0x1219E0). So that key-on ends locked: the engine cranks but the pump/run latch is never set.
+7. **Persisted at key-off (high).** `immo_comm_state` 0xE34C is the **power state**, written only by
+   `init_engine_sw` and `pwr_state_machine` 0x128BAA: 1 = key on, 2 = key off / after-run, 3 = shutdown. In state 3,
+   if `nv_checksum_check` 0x13DF1C passes (word 0xE780 + byte sum 0xE7C0..0xE7FF = 0x539C), the writer 0x1192B0 writes
+   group 0x5F4E. That group is the full descriptor list and includes the 0xE780 block with e79a/e79c; with both banks
+   blank it writes the first snapshot at 0x4000. Then `os_power_off`. The checksum holds after a virgin start: the
+   virgin branch of the start-up load clears 0xE61E/0xE780/0xE7C0 and calls `nvm_clear_bank_a` 0x13829C →
+   `nv_checksum_update` 0x13DF32. Later adaptive writes keep it valid (`nv_write_u8_cs` / `nv_write_u16_cs`), and the
+   immobilizer bytes are outside the sum. If RAM survived the flash (fast path), that RAM checksum was already valid.
+8. **Next key-on:** the reader loads the snapshot (bit 13 clear, no wipe). From here it is the same state as an
+   ECU with a stored code, i.e. the everyday start path the car uses now.
 
-So no "virgin payload" is needed: a blank EEPROM is the virgin state. Not traced: whether `immo_set_authorized`
-0x12247C is reached on the same key-on as the learn (bench test).
+So no "virgin payload" is needed: a blank EEPROM is the virgin state. After a boot-loader flash: **key on and leave
+it on for a few seconds (learn), key off and wait until the main relay drops (snapshot written), then key on and
+start.** Expect the first key-on not to start.
 
 **Key / code counter** (`immo_key_on_manager`, and `FUN_121e62`): when record B (§1) is present
 and valid, the stored seed `S` gives `immo_key_count (e795) = 0x11 − leadingzeros(~S)`

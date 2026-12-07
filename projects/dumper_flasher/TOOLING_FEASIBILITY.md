@@ -66,9 +66,10 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
   the boot loader **erases the EEPROM-emulation area** (immobilizer data, adaptives). Traced 2026-12-08
   (`re/e2/FIRMWARE.md` §11): on the next key-on the ECU sees both banks blank, sets the virgin flags, clears the
   adaptations and starts from defaults. The immobilizer learns the code the UCH sends, with no special payload and no
-  warning lamp. So the flash itself needs no EEPROM restore. A backup is still the safe course: it keeps adaptations,
-  fault history and counters, and it is the way back if the relearn does not happen on the car. Whether the engine
-  starts on that first key-on is not traced: test on the bench.
+  warning lamp. So the flash itself needs no EEPROM restore. That first key-on only learns: the engine does not run. The code is
+  saved when the ECU shuts down after key-off. **After a flash: key on a few seconds, key off until the main relay
+  drops, key on and start.** A backup is still the safe course: it keeps adaptations, fault history and counters,
+  and it is the way back if the relearn does not happen on the car.
 - **Security access — purpose and I/O only:** `27 81`/`27 FD` (request seed) in the application hands the ECU over
   to the boot loop and returns a 4-byte seed; `27 82`/`27 FE` sends a key; success unlocks erase/write/read (level
   0x82) or ID strings + RAM download (level 0xFE). A wrong key programs cal 0x7FF0 = 0x00 (persistent record) and
