@@ -5,8 +5,11 @@ Reverses the boot-loader key algorithm `kwp_key_algo` (0x1714), which guards the
 FD0A.8 -- the grant that unlocks `3D` RAM-download (to 0xE000-0xE1FF) + `31 FA` run, i.e. the
 full-firmware K-line dump path (see projects/dumper_flasher/LEVEL2_VALIDATION.md).
 
-STATUS: BYTE-EXACT TO THE E2 DISASSEMBLY (offline). Awaiting an independent on-car / captured-pair
-confirmation only. The seed side is shared with level-1 (get_seed 0x13F2, boot const 0x3DA2 = the
+STATUS (2026-12-08): VERIFIED AGAINST THE BOOT CODE ITSELF. emu_boot.py executes the E2 boot loader's seed
+handler 0x0B02 and send-key handler 0x0BF8 instruction by instruction; the same emulator reproduces the car's
+real level-1 seed and grants the car-accepted level-1 key. For random seeds the emulated 0x0BF8 grants level 2
+(67 FE, FD0A.8) for every key from key_from_seed. This found and fixed a key word-order bug (FCCC first). Not
+yet sent to the car. The seed side is shared with level-1 (get_seed 0x13F2, boot const 0x3DA2 = the
 car's 0x9DD8), so no new seed work is needed. Only the key transform differs. All of 0x1714 and its
 helpers are now reversed and transcribed:
   0x1714 kwp_key_algo      - key_from_seed()                               [HIGH, full trace]
@@ -104,9 +107,12 @@ def key_from_seed(seed4):
     xw0, xw1 = xform(nb, idx)
 
     # --- final combine (0xFF1C = ZEROS = 0, so plain XOR): FCCA, FCCC ---
-    k_lo = xw0 ^ crc1                               # 0x188c
-    k_hi = xw1 ^ crc2                               # 0x1890
-    return bytes([k_lo >> 8, k_lo & 0xFF, k_hi >> 8, k_hi & 0xFF])
+    k_lo = xw0 ^ crc1                               # 0x188c -> FCCA
+    k_hi = xw1 ^ crc2                               # 0x1890 -> FCCC
+    # send-key 0x0BF8 builds r13 from key bytes 0-1 and r12 from bytes 2-3; kwp_key_check_lvl2 0x18A0 compares
+    # r13 with FCCC and r12 with FCCA. So FCCC goes first on the wire (the first draft had the words swapped;
+    # found 2026-12-08 by emu_boot.py, which runs the boot code itself).
+    return bytes([k_hi >> 8, k_hi & 0xFF, k_lo >> 8, k_lo & 0xFF])
 
 
 def selftest():

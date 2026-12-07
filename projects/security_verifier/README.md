@@ -32,8 +32,16 @@ access that `projects/dumper_flasher/` needs for a full backup and reflash.
   `re/e2/FIRMWARE.md` §18 item 13.
 
 ## Files
+Level 2 (2026-12-08): `ems3132_keygen_lvl2.py` is verified against the boot code by `emu_boot.py`, which runs the
+E2 boot loader's seed handler 0x0B02 and send-key handler 0x0BF8 instruction by instruction. The emulator first has
+to reproduce the car's real level-1 seed and grant the car-accepted level-1 key; it then grants level 2 for every
+key from the keygen (a key word-order bug was found and fixed this way). Level-2 seed = `27 FD`, key = `27 FE`.
+Run: `python3 -I emu_boot.py [--seeds N]`.
+
 | File | What |
 | --- | --- |
+| `emu_boot.py` | offline C167 interpreter over the Ghidra listing: runs the boot loader's own security-access, RAM-download and run handlers; self-test vs the car's level-1 truth, then levels 1 and 2 with random seeds |
+| `ems3132_keygen_lvl2.py` | level-2 key (`kwp_key_algo` 0x1714), verified by `emu_boot.py` |
 | `ems3132_keygen.py` | pure algorithm: CRC, mixes, `key_bytes_from_seed`, ECU-side `ecu_get_seed`, offline seed resolution (`resolve_seed`/`identify_seed`/`recover_candidates`), `progrec_ok` / `seed_const_from_progrec` (α from the 48-byte programming record), `selftest()` |
 | `verify_keygen.py` | on-car tool: `--read-alpha` (no key), `--probe` (no key), `--resolve` (offline), the plain key test (α pre-check first), `--selftest`; SID whitelist `{0x10,0x21,0x27,0x82}` enforced in code |
 

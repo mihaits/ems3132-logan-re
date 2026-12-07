@@ -69,6 +69,17 @@ Once `FD0A.8` is set, the boot loader accepts `3D` RAM-download and `31 FA` run.
   bootstrap) and remains the guaranteed fallback if the level-2 crack stalls — `TOOLING_FEASIBILITY.md` §2.
 - A verified level-2 keygen + loader also gives reflash-grade access over OBD for future work.
 
+## Update 2026-12-08: Stage 0 done offline, tools built
+
+- **Stage 0(b) replaced by running the boot code.** `../security_verifier/emu_boot.py` executes 0x0B02/0x0BF8
+  from the Ghidra listing; validated against the car's level-1 truth (real seed `fd000301`, accepted key `6eb8409b`,
+  wrong key → marker), then 300/300 level-2 keys granted. It found a key word-order bug in the keygen (fixed).
+- **Stage 1 correction:** the level-2 seed is requested with `27 FD`, not `27 81`. Its application gate (0x12423C)
+  has no immobilizer condition; after any accepted seed request no second one is accepted until power-off.
+- **Stage 3 built:** `l2_payload.py` (RAM payload + 'MT' header) and `l2_dump.py` (the car run). Full chain passes
+  in the emulator (`l2_payload.py --selftest`, `l2_dump.py --selftest`).
+- Remaining: the car run. The one write-risk step is still the single `27 FE`.
+
 ## Current state (2026-12-07)
 - Docs: FIRMWARE §18 item 14, TOOLING_FEASIBILITY §2 row added.
 - Keygen: `ems3132_keygen_lvl2.py` — **byte-exact to the E2 disasm** (Stage 0(a) done, a word-order bug fixed),

@@ -1030,6 +1030,26 @@ Everything else is settled from the code. These items need the car, a bench, or 
     bootstrap over ASC0), which is the same technique with no SecurityAccess at all — see
     `projects/dumper_flasher/` TOOLING_FEASIBILITY §2.
 
+    **Built and verified offline, 2026-12-08 [high, not yet run on the car]:**
+    - Level-2 seed is `27 FD` (not `27 81`), key `27 FE`; both go through the shared `get_seed` 0x13F2.
+    - Application gate for `27 FD`: far pointer 0x1104AE → 0x12423C, decoded by hand and identical in
+      `export_named/disasm/124000.s`. It returns 1 when (FD20.10 key-on/stopped or FD20.11 running) and FD6C.7. It
+      is the `27 81` gate 0x124220 **without** the "immobilizer not authorised" test, so it does not depend on the
+      ignition-on window. After any accepted seed request FD0A.0 blocks further seed requests until power-off, so
+      level 1 and level 2 need separate key cycles.
+    - `projects/security_verifier/emu_boot.py` runs the boot code itself (a C167 interpreter over the Ghidra
+      listing). It reproduces the car's real level-1 seed and grants the car-accepted level-1 key, which validates the
+      emulator. It then grants level 2 for every key from `ems3132_keygen_lvl2` (300/300). This found a **key
+      word-order bug**: send-key 0x0BF8 builds r13 from key bytes 0–1 and r12 from 2–3, and `kwp_key_check_lvl2`
+      0x18A0 compares r13 with FCCC and r12 with FCCA, so FCCC goes first on the wire. Fixed.
+    - Boot dispatcher 0x4B8 (service table 0x36A): `27 FD` length 2, `27 FE` 6, `31 FA` 3 (boot only), `3D` no
+      length check (the handler checks). `3D 00 00 AM AL N <N ≤ 48>` writes RAM 0xE000–0xE1FF → `7D`. `31 FA 00`
+      (0x0E06) checks 'MT' at 0xE012 and CRC-16/A001(init 0x544D, far ptr 0xE004/0xE006 .. word 0xE008) = word
+      0xE000 → `71 FA 01`, then post-response job 2 jumps to 0xE014 (0x13E8 `jmps`).
+    - Payload `projects/dumper_flasher/l2_payload.py` (188 bytes, hand-assembled from encodings used in the boot,
+      checked by Ghidra decoding the bytes back) and the car tool `l2_dump.py`. The whole chain (unlock, 3D, 31 FA,
+      payload serving reads over a simulated K-line) passes in the emulator.
+
 ---
 
 ## 19. Byte ledger
