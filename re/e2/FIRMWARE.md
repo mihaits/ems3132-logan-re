@@ -764,6 +764,36 @@ confirmed by provoking faults (§18 item 9).
   valid, bytes 46-47 = ~CRC-16/X.25 over bytes 0-45, low byte first). Record 0 is the factory record (plant `FFOIX`,
   date); later ones are written by `34 83` (7 slots from 0x3DA4). Record 0's CRC word is the per-unit seed constant
   α (boot 0x3DA2), §18 item 13. (high)
+
+  Record layout, decoded from 9 records (car ×2 read live 2026-12-08, E2 ×2, E3 ×2, donor ORI ×3). The boot only uses
+  the marker (`boot_progrec_last_index`), serves the records (`21 F0–FF`) and reads α from record 0; it interprets no
+  other field (the tool writes all 48 bytes with `34 83`, the boot then writes the marker). Field meanings are from
+  the data (high for part numbers, cal id, site, sequence, date, marker, CRC; low where marked).
+
+  | Bytes | Content | Car record 0 (factory) | Car record 1 |
+  | --- | --- | --- | --- |
+  | 0–4 | Renault part number of the programmed software/calibration, BCD | 8200483732 | 8200483739 |
+  | 5 | type byte: 0x0C in every factory record, 0x15 in every later one (low) | 0C | 15 |
+  | 6–8 | ASCII `001` | `001` | `001` |
+  | 9–13 | hardware part number, BCD (zero in some later records) | 8200326380 | 0 |
+  | 14–17 | `00 e1f0 00` (E3 `00 e043 00`): program family id (low) | | |
+  | 18–19 | calibration header id: the ASCII hex at cal 0x0004–0x0007 (`8f07`) as 2 bytes | 0000 | 8F07 |
+  | 20–23 | `ff ff ff ff` factory, `e0 ff 00 00` later (E3 `22 ff 00 00`) (low) | | |
+  | 24–28 | second reference, BCD: `7700000000` in factory records; later a tool/download reference (low) | 7700000000 | 8200328784 |
+  | 29–38 | ASCII site / station | `FFOIX` | `U-DAC(NXR)` |
+  | 39 | sequence 00, 01, 02 … | 00 | 01 |
+  | 40–44 | date/time, BCD YY MM DD hh mm | 2005-06-16 19:56 | 2005-07-12 14:40 |
+  | 45 | 0x5C = valid (written by the boot) | 5C | 5C |
+  | 46–47 | ~CRC-16/X.25 over bytes 0–45, low byte first; record 0's = α | `9d d8` | `b4 12` |
+
+  - Bytes 0–21 of a later record are the LID 0x80 ident field (cal 0x235C–0x2371) of the image that was flashed: the
+    car's record 1 equals its live LID 0x80. Sites seen: `FFOIX` (factory, Siemens Foix), `U-DAC(NXR)` / `U-MOS(NXR)`
+    (vehicle-plant flashing station; the E2 reference image's record 1 names 8200488276, its file name), `FLINSECOS_`
+    (E3), `     (NXR)` with time 00:00 (donor, 2007: after-sales).
+  - Histories: car = factory 2005-06-16 (base 8200483732) → plant flash of cal 8200483739 / `8F07` 2005-07-12, no later
+    boot-loader programming (6 of 7 slots free). Donor = factory 2005-05-15 → 8200483736 / `7F07` 2005-06-09 → 8200483739
+    / `8F07` 2007-07-05. A bench/BDM write leaves no record.
+  - A new `34 83` record does not change α: the key reads record 0's word at the fixed address 0x3DA2.
 - Boot ID strings (boot LIDs 0x9A-0x9C): software `S110140011A0`, `S120151001B0`, `S120161004Z9`, `S120150001A0`,
   `FOIX`, `866050087`; application header `S120147031A0111`; cal header `S120146075E0F0`.
 
