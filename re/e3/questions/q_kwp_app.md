@@ -99,8 +99,9 @@ Both: look up the SID, check length, far-call the handler (`os_far_call`), negat
 | 0x82 | StopCommunication | 0xC2 | 0x8F | `kwp_svc_stop_comm` 0x1220BE | `82` → `C2` (FD06.6, link closed after the response) |
 
 No SecurityAccess (0x27 exists only in the boot loader and hands the ECU over to it), no ReadMemoryByAddress (0x23),
-no ReadDTC (0x17/0x18). Access byte: low nibble = session mask; bit 6 (0x40) = needs immobilizer authorisation,
-bit 5 = authorisation + engine-running condition (gate `kwp_immo_access_check` 0x11FD8E), bit 7 =
+no ReadDTC (0x17/0x18). Access byte: low nibble = session mask; bit 6 (0x40) = allowed only while the immobilizer
+has **not** authorised the engine, bit 5 = refused only while authorised and running FD68.7 (gate
+`kwp_immo_access_check` 0x11FD8E), bit 7 =
 allowed in the boot loop. NRCs: 0x11 not supported, 0x12 sub-function / length / range, 0x21 busy, 0x22
 conditions not correct.
 

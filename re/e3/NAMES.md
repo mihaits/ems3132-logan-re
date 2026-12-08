@@ -672,10 +672,10 @@ Generated from `re/e3/names/merged.tsv` (merge of `re/e3/names/*.json` by `re/to
 | 0x11FC98 | `diag_runtime_minute_tick` | [med/b15] 1 s tick: e2d6 seconds, rollover at 60 -> run-time minutes e6c4/e6c6 |
 | 0x11FCB4 | `dtc_freeze_frame_capture` | [med/b15] capture DTC freeze-frame snapshot into e643-e649 (once per event, fdd2.2) |
 | 0x11FD06 | `kwp_check_mem_access` | [med/b16] validate [addr,len] against read-window (mode1) and/or write-window (mode0) cal tables; return 1 if allowed |
-| 0x11FD54 | `diag_immo_status_bits` | [med/b16] pack immobilizer gate status (immo_comm_state e34c, immo_status_word fd6e) into bits for diagnostic access checks |
-| 0x11FD8E | `kwp_immo_access_check` | [med/b16] evaluate record access byte (bit6/bit5) against immo authorization (immo_is_authorized, fd6c.7); return 1 if denied-ok/allowed |
-| 0x11FDCC | `kwp_immo_access_check_40` | [med/b16] wrapper: kwp_immo_access_check(0x40) (immo-authorized gate) |
-| 0x11FDD6 | `kwp_immo_access_gate` | [med/b16] return allowed only if immo gate bits (124186)&3==0 and immo-authorized (1241c0(0x40)) |
+| 0x11FD54 | `diag_immo_status_bits` | [high/b16] packs key state 0xE37C and run latch FD6A.15 for the access masks (no immobilizer data despite the name): bit0 latch set, bit1 key state >= 2, bit2 key state < 2, bit3 latch clear (= E2 0x124186) |
+| 0x11FD8E | `kwp_immo_access_check` | [high/b16] access-byte immobilizer gate, returns 1 = allowed: bit6 (0x40) allowed only while immo_is_authorized 0x11FED4 = 0; bit5 (0x20) refused only while FD68.7 (running) and authorised (= E2 0x1241C0; checked asm 2026-12-08) |
+| 0x11FDCC | `kwp_immo_access_check_40` | [high/b16] wrapper: kwp_immo_access_check(0x40) = allowed only while the immobilizer has not authorised the engine |
+| 0x11FDD6 | `kwp_immo_access_gate` | [high/b16] allowed only if diag_immo_status_bits & 3 == 0 (key on, run latch clear) and kwp_immo_access_check(0x40) (not authorised) |
 | 0x11FDEE | `obd_cond_engine_run_keyon_noimmo` | [med/b17] predicate: 1 when (fd20.10/fd20.11) and key-on (fd6c.7) and immo not authorized |
 | 0x11FE0A | `obd_cond_engine_run_keyon` | [med/b17] predicate: 1 when (fd20.10/fd20.11) and key-on (fd6c.7) |
 | 0x11FE1E | `obd_cond_immo_gate_a` | [med/b17] predicate: if immo_comm_state ok (124186&3==0) apply flag-0x40 immo gate (1241c0) |
@@ -740,15 +740,15 @@ Generated from `re/e3/names/merged.tsv` (merge of `re/e3/names/*.json` by `re/to
 | 0x121294 | `immo_plausibility_task` | [med/b15] 1 s immo plausibility/fault-penalty task (e796 penalty, telltale fd70/fdf8) |
 | 0x1213A0 | `immo_is_passed` | [high/b15] getter: returns immo_flags(fd0e) bit4 (immo passed) |
 | 0x1213A8 | `immo_frame_decode` | [high/b15] decode immo bit frame from f89c; detect 0x1ff sync; assemble rx code into e5d4 |
-| 0x121470 | `immo_frame_decode_case0` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x1214BA | `immo_frame_decode_case1` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x1214F4 | `immo_frame_decode_case2` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x121514 | `immo_frame_decode_case3` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x121542 | `immo_frame_decode_case4` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x121584 | `immo_frame_decode_case5` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x12159C | `immo_frame_decode_case6` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x1215BA | `immo_frame_decode_case7` | [med/e3_d] jump-table case body inside immo_frame_decode (quarantined) |
-| 0x1215DA | `immo_frame_decode_tail` | [med/e3_d] tail of immo_frame_decode switch (quarantined) |
+| 0x121470 | `immo_frame_decode_case0` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x1214BA | `immo_frame_decode_case1` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x1214F4 | `immo_frame_decode_case2` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x121514 | `immo_frame_decode_case3` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x121542 | `immo_frame_decode_case4` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x121584 | `immo_frame_decode_case5` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x12159C | `immo_frame_decode_case6` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x1215BA | `immo_frame_decode_case7` | [med/e3_d] jump-table case body inside immo_frame_decode |
+| 0x1215DA | `immo_frame_decode_tail` | [med/e3_d] tail of immo_frame_decode switch |
 | 0x1215E0 | `immo_authorize_integrity_check` | [high/b15] anti-tamper: verify coded authorize flags e7a0-e7a3 vs fdfc |
 | 0x121666 | `immo_init_reset` | [med/b15] immo key-on init/reset; select compare mode e5d2; virgin/relearn handling |
 | 0x1217D0 | `immo_clear_penalty` | [med/b15] clear immo penalty/fault state by reset reason (fdf8, e796, timeout, key counts) |
@@ -811,7 +811,7 @@ Generated from `re/e3/names/merged.tsv` (merge of `re/e3/names/*.json` by `re/to
 | 0x1231A2 | `kwp_routine_a0` | [med/b16] RoutineControl RID 0xA0 start: actuator test, sets fdc6 bits 0-3; subfn 0/1 = activate/results |
 | 0x123254 | `kwp_routine_a0_stop` | [med/b16] StopRoutine RID 0xA0: clear fdc6 bits 0-3 (end actuator test) |
 | 0x1232CC | `kwp_routine_a1` | [med/b16] RoutineControl RID 0xA1 start: set fd1e bit 0x20 actuator, report active via fd1e |
-| 0x12336C | `kwp_routine_a3` | [med/b16] RoutineControl RID 0xA3 start: set fd16 bit 0x80 and call 138100(0) (output/test activation) |
+| 0x12336C | `kwp_routine_a3` | [high/b16] RoutineControl RID 0xA3 = adaptation reset: if not immo-authorised and key on / engine stopped, set flag and nvm_clear_group_a_full 0x138BDE; no flash erase, immobilizer code untouched (= E2 0x123C66) |
 | 0x12340A | `kwp_routine_a4` | [med/b16] RoutineControl RID 0xA4 start: requires crank sync; set fd16 bit 0x4000 unless 0x400 busy |
 | 0x1234C8 | `kwp_routine_a2` | [med/b16] RoutineControl RID 0xA2 start: set fd16 bit 0x8, feedback read from fd74 bit 0x8 |
 | 0x123576 | `kwp_routine_a6` | [med/b16] RoutineControl RID 0xA6 start: set fd16 bit 0x10, clear high nibble of f730 |
@@ -1572,12 +1572,12 @@ Generated from `re/e3/names/merged.tsv` (merge of `re/e3/names/*.json` by `re/to
 | 0x13D36A | `idle_aux_load_reset` | [med/b36] clear FDD6.5 (idle aux-load request flag) |
 | 0x13D36E | `idle_aux_load_input` | [med/b36] P2.9 accessory input -> idle-air feedforward term E588 |
 | 0x13D3A0 | `idle_aux_load_clear` | [high/b36] set idle aux-load air term E588 = 0 |
-| 0x13D3A6 | `immo_seed_init` | [med/e3_i] immobilizer (quarantined body); E3 location of E2 0x13c794 |
-| 0x13D3C4 | `immo_challenge_gen` | [med/e3_i] immobilizer (quarantined body); E3 location of E2 0x13c7b2 |
+| 0x13D3A6 | `immo_seed_init` | [med/e3_i] immobilizer; E3 location of E2 0x13c794 |
+| 0x13D3C4 | `immo_challenge_gen` | [med/e3_i] immobilizer; E3 location of E2 0x13c7b2 |
 | 0x13D3E2 | `immo_response_check` | [low/b36] compare received key words (args) against computed response E5F0/E5F2 |
 | 0x13D3F6 | `immo_response_compute` | [med/b36] compute expected immobilizer response words E5F0/E5F2/E5EE (crypto, documented at purpose level only) |
-| 0x13D748 | `immo_seed_const` | [med/e3_i] immobilizer (quarantined body); E3 location of E2 0x13cb36 |
-| 0x13D792 | `immo_challenge_build` | [med/e3_i] immobilizer (quarantined body); E3 location of E2 0x13cb80 |
+| 0x13D748 | `immo_seed_const` | [med/e3_i] immobilizer; E3 location of E2 0x13cb36 |
+| 0x13D792 | `immo_challenge_build` | [med/e3_i] immobilizer; E3 location of E2 0x13cb80 |
 | 0x13D82C | `immo_byte_add` | [high/b36] non-saturating 8-bit add helper used by immo response computation |
 | 0x13D83C | `immo_mod256` | [high/b36] modular-reduce helper (treats 0 as 256) used by immo response computation |
 | 0x13D870 | `immo_gf_mul` | [high/b36] GF(256) multiply primitive (reduction poly 0x69) used by immo response computation |

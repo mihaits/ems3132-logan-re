@@ -30,16 +30,16 @@
     "0x123a9c": {"name": "kwp_routine_a0", "desc": "RoutineControl RID 0xA0 start: actuator test, sets fdc6 bits 0-3; subfn 0/1 = activate/results", "conf": "med"},
     "0x123b4e": {"name": "kwp_routine_a0_stop", "desc": "StopRoutine RID 0xA0: clear fdc6 bits 0-3 (end actuator test)", "conf": "med"},
     "0x123bc6": {"name": "kwp_routine_a1", "desc": "RoutineControl RID 0xA1 start: set fd1e bit 0x20 actuator, report active via fd1e", "conf": "med"},
-    "0x123c66": {"name": "kwp_routine_a3", "desc": "RoutineControl RID 0xA3 start: set fd16 bit 0x80 and call 138100(0) (output/test activation)", "conf": "med"},
+    "0x123c66": {"name": "kwp_routine_a3", "desc": "RoutineControl RID 0xA3 = adaptation reset: if not immo-authorised and key on / engine stopped (masks), set FD16.7 and nvm_clear_group_a_full(0); RAM blocks to defaults, saved by the next NVM snapshot; no flash erase, immobilizer code untouched (FIRMWARE §14.4)", "conf": "high"},
     "0x123d04": {"name": "kwp_routine_a4", "desc": "RoutineControl RID 0xA4 start: requires crank sync; set fd16 bit 0x4000 unless 0x400 busy", "conf": "med"},
     "0x123dc2": {"name": "kwp_routine_a2", "desc": "RoutineControl RID 0xA2 start: set fd16 bit 0x8, feedback read from fd74 bit 0x8", "conf": "med"},
     "0x123e70": {"name": "kwp_routine_a6", "desc": "RoutineControl RID 0xA6 start: set fd16 bit 0x10, clear high nibble of f730", "conf": "med"},
     "0x123f24": {"name": "kwp_build_status_block", "desc": "assemble 17-byte measurement/fault status block E089..E099 from DTC debounce/fault state for RDLI default LID", "conf": "med"},
     "0x124138": {"name": "kwp_check_mem_access", "desc": "validate [addr,len] against read-window (mode1) and/or write-window (mode0) cal tables; return 1 if allowed", "conf": "med"},
-    "0x124186": {"name": "diag_immo_status_bits", "desc": "pack immobilizer gate status (immo_comm_state e34c, immo_status_word fd6e) into bits for diagnostic access checks", "conf": "med"},
-    "0x1241c0": {"name": "kwp_immo_access_check", "desc": "evaluate record access byte (bit6/bit5) against immo authorization (immo_is_authorized, fd6c.7); return 1 if denied-ok/allowed", "conf": "med"},
-    "0x1241fe": {"name": "kwp_immo_access_check_40", "desc": "wrapper: kwp_immo_access_check(0x40) (immo-authorized gate)", "conf": "med"},
-    "0x124208": {"name": "kwp_immo_access_gate", "desc": "return allowed only if immo gate bits (124186)&3==0 and immo-authorized (1241c0(0x40))", "conf": "med"}
+    "0x124186": {"name": "diag_immo_status_bits", "desc": "packs key state and run latch for the access masks (no immobilizer data despite the name): bit0 FD6E.15 run/pump latch, bit1 pwr_key_state 0xE34C >= 2, bit2 0xE34C < 2, bit3 FD6E.15 clear (FIRMWARE §14.4)", "conf": "high"},
+    "0x1241c0": {"name": "kwp_immo_access_check", "desc": "access-byte immobilizer gate, returns 1 = allowed: bit6 (0x40) allowed only while immo_is_authorized = 0; bit5 (0x20) refused only while FD6C.7 (running) and authorised; neither = allowed. Caller sends NRC 0x22 on 0 (FIRMWARE §14.1; checked asm 2026-12-08)", "conf": "high"},
+    "0x1241fe": {"name": "kwp_immo_access_check_40", "desc": "wrapper: kwp_immo_access_check(0x40) = allowed only while the immobilizer has not authorised the engine", "conf": "high"},
+    "0x124208": {"name": "kwp_immo_access_gate", "desc": "allowed only if diag_immo_status_bits & 3 == 0 (key on, run latch clear) and kwp_immo_access_check(0x40) (not authorised)", "conf": "high"}
   },
   "ram": {
     "0xe089": {"name": "kwp_status_block", "desc": "17-byte measurement/fault status block E089..E099 built by 123f24 for ReadDataByLocalId default LID", "conf": "med"},

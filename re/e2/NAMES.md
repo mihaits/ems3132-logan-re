@@ -666,16 +666,16 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x123A9C | `kwp_routine_a0` | [med/b16] RoutineControl RID 0xA0 start: actuator test, sets fdc6 bits 0-3; subfn 0/1 = activate/results |
 | 0x123B4E | `kwp_routine_a0_stop` | [med/b16] StopRoutine RID 0xA0: clear fdc6 bits 0-3 (end actuator test) |
 | 0x123BC6 | `kwp_routine_a1` | [med/b16] RoutineControl RID 0xA1 start: set fd1e bit 0x20 actuator, report active via fd1e |
-| 0x123C66 | `kwp_routine_a3` | [med/b16] RoutineControl RID 0xA3 start: set fd16 bit 0x80 and call 138100(0) (output/test activation) |
+| 0x123C66 | `kwp_routine_a3` | [high/b16] RoutineControl RID 0xA3 = adaptation reset: if not immo-authorised and key on / engine stopped (masks), set FD16.7 and nvm_clear_group_a_full(0); RAM blocks to defaults, saved by the next NVM snapshot; no flash erase, immobilizer code untouched (FIRMWARE §14.4) |
 | 0x123D04 | `kwp_routine_a4` | [med/b16] RoutineControl RID 0xA4 start: requires crank sync; set fd16 bit 0x4000 unless 0x400 busy |
 | 0x123DC2 | `kwp_routine_a2` | [med/b16] RoutineControl RID 0xA2 start: set fd16 bit 0x8, feedback read from fd74 bit 0x8 |
 | 0x123E70 | `kwp_routine_a6` | [med/b16] RoutineControl RID 0xA6 start: set fd16 bit 0x10, clear high nibble of f730 |
 | 0x123F24 | `kwp_build_status_block` | [med/b16] assemble 17-byte measurement/fault status block E089..E099 from DTC debounce/fault state for RDLI default LID |
 | 0x124138 | `kwp_check_mem_access` | [med/b16] validate [addr,len] against read-window (mode1) and/or write-window (mode0) cal tables; return 1 if allowed |
-| 0x124186 | `diag_immo_status_bits` | [med/b16] pack immobilizer gate status (immo_comm_state e34c, immo_status_word fd6e) into bits for diagnostic access checks |
-| 0x1241C0 | `kwp_immo_access_check` | [med/b16] evaluate record access byte (bit6/bit5) against immo authorization (immo_is_authorized, fd6c.7); return 1 if denied-ok/allowed |
-| 0x1241FE | `kwp_immo_access_check_40` | [med/b16] wrapper: kwp_immo_access_check(0x40) (immo-authorized gate) |
-| 0x124208 | `kwp_immo_access_gate` | [med/b16] return allowed only if immo gate bits (124186)&3==0 and immo-authorized (1241c0(0x40)) |
+| 0x124186 | `diag_immo_status_bits` | [high/b16] packs key state and run latch for the access masks (no immobilizer data despite the name): bit0 FD6E.15 run/pump latch, bit1 pwr_key_state 0xE34C >= 2, bit2 0xE34C < 2, bit3 FD6E.15 clear (FIRMWARE §14.4) |
+| 0x1241C0 | `kwp_immo_access_check` | [high/b16] access-byte immobilizer gate, returns 1 = allowed: bit6 (0x40) allowed only while immo_is_authorized = 0; bit5 (0x20) refused only while FD6C.7 (running) and authorised; neither = allowed. Caller sends NRC 0x22 on 0 (FIRMWARE §14.1; checked asm 2026-12-08) |
+| 0x1241FE | `kwp_immo_access_check_40` | [high/b16] wrapper: kwp_immo_access_check(0x40) = allowed only while the immobilizer has not authorised the engine |
+| 0x124208 | `kwp_immo_access_gate` | [high/b16] allowed only if diag_immo_status_bits & 3 == 0 (key on, run latch clear) and kwp_immo_access_check(0x40) (not authorised) |
 | 0x124220 | `obd_cond_engine_run_keyon_noimmo` | [med/b17] predicate: 1 when (fd20.10/fd20.11) and key-on (fd6c.7) and immo not authorized |
 | 0x12423C | `kwp_lvl2_seed_gate` | [final/zz_resolved] evidence 0x12423C (bytes decoded by hand; Ghidra leaves it undisassembled) and the far pointer 0x1104AE: application permission for SecurityAccess 27 FD (level-2 seed), called by kwp_security_request_seed 0x0B02. Returns 1 when (FD20.10 key-on/stopped or FD20.11 running) and FD6C.7. Unlike the 27 81 gate 0x124220 it has no immobilizer test. Verified on the car 2026-12-08 (27 FD answered at key-on, engine off) |
 | 0x124250 | `obd_cond_immo_gate_a` | [med/b17] predicate: if immo_comm_state ok (124186&3==0) apply flag-0x40 immo gate (1241c0) |

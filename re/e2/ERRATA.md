@@ -14,6 +14,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 
 | E2 document / section | Wrong statement | Correct statement | Evidence (E2) | Conf |
 | --- | --- | --- | --- | --- |
+| FIRMWARE §14.1 access byte | bit6 = requires immobilizer authorisation; bit5 = requires authorisation + engine running | bit6 = allowed only while **not** authorised; bit5 = refused only while authorised and running (FD6C.7). Corrected in §14.1 | asm 0x1241C0-0x1241F8 (allowed when `immo_is_authorized` = 0); car: `27 81` gate 0x124220 (same test) accepted only at ignition-on — checked 2026-12-08 | high |
 | FIRMWARE §2.1, §13.4, §17 (row "0xF7F0") | the record at file 0xFFE0 `{F5FF, 0001, 0x10805E, 0x10FFCF}` is a flash-tool stamp, not checked by the firmware | it is the **calibration CRC descriptor**: CRC-16/A001 over cal 0x10805E-0x10FFCF, init = cal word 0x005A (0x3046); recomputed 0xF5FF = stored word. Checked by the boot background checker (tester routine 0x82, application self-test fault 0x36) | boot 0x2810 (word0 read at 0x2B90); recomputed — checked | high |
 | FIRMWARE §13.4 | "Nothing is checked at run time" | the application starts the background CRC check of boot, program and calibration (fc78 = 0x1000); the report call-back posts faults 0x38 / 0x37 / 0x36. It does not block start-up (only cal 0x7FF2 does) | 0x12A08C `mov 0xfc78,r4` in 0x12A060; 0x12A5C2 posts 0x36/0x37/0x38 — checked | high |
 | FIRMWARE §2.1, gaps/g_prog12 | bank-end words `9B CA DB 00` are tool-written checksum/signature stamps | a fixed block-end marker (decodes as `trap #0x65; rets`), also inside the calibration CRC range (cal 0x7FCC); not a checksum | cal 0x7FCC, 0x11FFFC, 0x13FFFC | high |
@@ -102,6 +103,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 
 | E2 document / section | Wrong statement | Correct statement | Evidence (E2) | Conf |
 | --- | --- | --- | --- | --- |
+| questions/q_kwp_app.md §2, §4.2 | bit6 (0x40) ⇒ require immo authorized; bit5 ⇒ require FD6C.7 + immo | inverted, as FIRMWARE §14.1 row above. Corrected in place | asm 0x1241C0 — checked 2026-12-08 | high |
 | questions/q_io.md §3 | `hw_spi_out_build` 0x116F48 splits the image | 0x116F48 is a CC22 diagnostic send step; the builders are 0x117C98 (`hw_spi_out_build`) and 0x117B32 (refresh) | names at 0x116F48 / 0x117C98 / 0x117B32 — checked | high |
 | questions/q_io.md §3/§4 | FDB6.9 candidate secondary lamp/relay; P8.0 / P8.5 load unconfirmed | P8.0 / P8.5 are the O2-heater pins (0x12FD9A / 0x12FDB6, requests FD72.3 / FD72.4); P8.5 never driven in E2 | 0x12FDB6 — checked | high |
 | questions/q_io.md §2 | ch2 not listed (assumed unused) | ch2 = knock integrator via injected conversion (descriptor 0x2000 → 0xF906) | prog 0x110600 | high |
@@ -184,7 +186,8 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | names RAM 0xF79A `fuel_warmup_map_sel` | warm-up map row selector | saved RPM-axis row index (used by the knock tables) | same code in E3 (0xF7B6) | med |
 | names RAM 0xF99C `adc_ch14_avg4` | ch14 average | 4 ms average of **ch13** (key voltage, A/D 0xF97E) | name desc in `names/merged.tsv` — checked | high |
 | names 0x1192B0 / 0x1197E0 / 0x119C28 / 0x137CE8 | `nvm_restore_all` / `nvm_save_all` / `eep_find_newest` / `nvm_powerdown_save` | `nvm_write_snapshot` / `nvm_read_snapshot` / `eep_find_first_blank` / `nvm_startup_load` | callees — checked | high (med for 0x137CE8) |
+| names 0x123C66 `kwp_routine_a3`, 0x124186 `diag_immo_status_bits`, 0x1241C0 / 0x1241FE / 0x124208 | A3 = "output/test activation"; 0x124186 packs immobilizer status; the gates require authorisation | A3 = adaptation reset (`nvm_clear_group_a_full`); 0x124186 packs key state 0xE34C and run latch FD6E.15; the gates allow only while not authorised. Descriptions corrected in `names/b16.json` (E3 too) | asm — checked 2026-12-08 | high |
 | tables/TABLES.md 0x086F (`fuel_ve_map`) | "Second ignition-function output 0xE0BE … Purpose not yet known (dwell or knock-safe limit candidate)" | written by `ign_base_advance_calc` 0x126F76 but read only by `fuel_calc_base` 0x13A586 (0x13A610) and `diag_model_load` 0x133E1E (0x133E98): a fuel/load quantity, not spark | memrefs.tsv 0xE0BE — checked 2026-12-06 | high |
 
-Total: 151 rows (37 FIRMWARE.md, 41 subsys, 29 questions, 26 gaps, 17 fn_docs/names). Rows that repeat one fault in
+Total: 154 rows (38 FIRMWARE.md, 41 subsys, 30 questions, 26 gaps, 18 fn_docs/names). Rows that repeat one fault in
 several documents are listed per document so each document can be corrected on its own; about 110 distinct errors.

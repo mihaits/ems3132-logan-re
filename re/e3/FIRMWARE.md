@@ -738,7 +738,10 @@ same SIDs, sessions, LIDs, lengths and byte order; only the RAM behind each byte
 | 0x82 | StopCommunication | 0xC2 | 0x1220BE | 0x8F | |
 
 No SecurityAccess, no ReadMemoryByAddress (0x23), no ReadDTC (0x17/0x18) in the application. Access byte: low nibble
-= session mask, bit6 = immobilizer authorisation, bit5 = + engine-running condition, bit7 = allowed in the boot loop.
+= session mask, bit7 = allowed in the boot loop; bits 6/5 go to `kwp_immo_access_check` 0x11FD8E: **bit6 = allowed
+only while the immobilizer has not authorised the engine** (`immo_is_authorized` 0x11FED4 = 0), **bit5 = refused only
+while authorised and running (FD68.7)**; refused → NRC 0x22. Same code as E2; layout, RID table and the `31 A3`
+adaptation reset in `../e2/FIRMWARE.md` §14.1 and §14.4. (high)
 **Memory windows are real** (RAM 0x111D0C: 0xE000+0x5D0, 0xE62E+0x150, 0xE780+0x14, 0xE7AC+0x14, 0xE7C0+0x40,
 0xEF00+0x100, 0xF686+0x4F4, 0xFD10+0xE8, 0xFDFA+4; flash 0x111D54: 0x108000+0x0E, **0x10805E+0x3F22**, 0x110000+0x0E,
 0x1104F0+0x2FB10): DDLI 0xE1 + `21 E1` read any RAM or flash inside them. (high)
@@ -802,7 +805,8 @@ K-line answer does not depend on it (generic scan-tool test: §18 item 12).
 
 ### 14.4 Routines and IO control
 RIDs (table 0x111C14): 0xA0 4-channel actuator self-test (FDC8.0-3, stoppable), 0xA1 (FD18.8), 0xA2 (FD12.12 → ack
-FD70.3), 0xA3 (FD14.0 + adaptation clear 0x138BDE), 0xA4 (needs cal 0x0060 ≠ 0, FD14.7), 0xA6 (FD12.13). `31 <RID>
+FD70.3), 0xA3 (FD14.0 + adaptation clear 0x138BDE; access 0x4C = only while not authorised, key on, engine stopped; no
+flash erase, immobilizer code untouched), 0xA4 (needs cal 0x0060 ≠ 0, FD14.7), 0xA6 (FD12.13). `31 <RID>
 [arg]` → `71 <RID> <result>` (1 running/ok, 2 not complete, 0x21 busy). IO control: 42 channels, map 0x111C58,
 descriptors 0x1121B0, primitives 0x132BC4/0x132C12/0x132C84/0x132CA2. **These drive actuators — not for a logger.**
 
@@ -1004,6 +1008,7 @@ overturned. Errors found in the E2 documents are in [../e2/ERRATA.md](../e2/ERRA
 | CAN2 BTR "unknown rate" | 0x4900 = same 16 tq as CAN1 with half the prescaler ≈ 500 kbit/s at 16 MHz | q_io §6.2 |
 | `ledger.py` byte column axes sized 2 bytes; `gen_docs.py` RPM axes raw ×8 | ledger fixed (fixlist 8); TABLES.md regenerated in rpm (gen_docs.py still needs the `0xe46e` fix) | findings_j §9 |
 | "no misfire monitor added in E3" (read as "no misfire monitor") | the misfire monitor code is the E2 code, enabled in E3 by cal 0x0140 bit 1 | findings_e/g |
+| access byte bit6 = "needs immobilizer authorisation", bit5 = "+ engine-running condition" (§14.1, q_kwp_app) | bit6 = allowed only while **not** authorised; bit5 = refused only while authorised and running | asm 0x11FD8E (= E2 0x1241C0), E2 ERRATA; car: `27 81` accepted only at ignition-on |
 | E3 `sensors_idle_ac` / `ignition`: ch12 input "with hysteresis" | `lib_hysteresis_u16` is called with equal thresholds 0x1CD: a plain 2.25 V comparison | q_io, code 0x12B088 |
 
 ---

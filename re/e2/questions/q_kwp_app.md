@@ -130,7 +130,9 @@ Entry layout `{ SID(1), access(1), handler_off(word LE), seg=0x12(word) }`:
 (`kwp_security_access` 0xB02). The application gates writes/resets on **immobilizer authorization** instead (§4.2).
 
 Access byte: bit7 = allowed while in programming/boot session (`boot_mode_bits` 0xFD06 bit5); bits6/5 feed the immo
-gate `kwp_immo_access_check` (0x1241C0): bit6 (0x40) ⇒ require immo authorized; bit5 (0x20) ⇒ require FD6C.7 + immo.
+gate `kwp_immo_access_check` (0x1241C0): bit6 (0x40) ⇒ allowed only while the immobilizer has **not** authorised the
+engine; bit5 (0x20) ⇒ refused only while authorised and running (FD6C.7). Refused → NRC 0x22. Detail and the RID
+table: FIRMWARE.md §14.1, §14.4. (high)
 
 **NRCs** (`kwp_neg_resp`): 0x11 serviceNotSupported, 0x12 subFunction/requestOutOfRange, 0x21 busyRepeatRequest,
 0x22 conditionsNotCorrect, 0x78 responsePending (OBD finalizer only).
@@ -275,8 +277,9 @@ For a logger that wants **raw, unscaled** sensor counts, use **LID 0x95/0x96** (
 
 ### 4.2 Access / immobilizer gating (function level only)
 `kwp_session_permitted` (0x122A74) enforces the session bit; `kwp_immo_access_check` (0x1241C0) /
-`diag_immo_status_bits` (0x124186) / `immo_is_authorized` (0x124306) gate immo-protected records. Per task
-boundary, these are treated as black-box authorization gates — no key material is derived. Most RDLI records use
+`diag_immo_status_bits` (0x124186) / `immo_is_authorized` (0x124306) gate immo-protected records: bit 6 records only
+before authorisation, and `diag_immo_status_bits` packs key state and run latch, not immobilizer data (FIRMWARE.md
+§14.1, §14.4). Most RDLI records use
 access 0x0F (readable in any session, no immo requirement), so **the whole data-logging map above is readable with
 only a session started (SID 0x10) and TesterPresent (0x3E) kept alive** — no security access needed. (HIGH)
 

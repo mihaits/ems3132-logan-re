@@ -653,6 +653,13 @@ used on the car 2026-12-07/08)
 | `3D 00` | 0x1258 | write ≤ 48 bytes to RAM 0xE000–0xE1FF | level 2 |
 | `82` / `3E` | 0x133C / 0x134E | stop communication / tester present | — |
 
+**Erase groups** (`boot_flash_erase_group` 0x07E0, high): 0 = calibration 0x8000-0xFFFF (clears cal 0x7FF2 first),
+1 = EEPROM area 0x4000-0x7FFF, 2 = program 0x10000-0x3FFFF. A group that is already blank is skipped. The erase job
+`boot_job_erase_flash` 0x1368 always runs groups 0 and 1, and adds group 2 for `31 81 82`. The handler 0x0CD4
+accepts only options 0x81 / 0x82 (0x01 = status poll; others NRC 0x12). **No boot request erases only the EEPROM area,
+and none erases calibration without it.** An EEPROM-only erase would need own code run through the level-2 RAM loader
+(`3D` + `31 FA 00`).
+
 ### 13.3 Security access
 Request seed `kwp_security_request_seed` 0x0B02, send key `kwp_security_send_key` 0x0BF8 (positive SID 0x67).
 
@@ -712,16 +719,31 @@ q_kwp_app.md.
 | 0x21 | ReadDataByLocalIdentifier | 0x61 | 0x122C96 | 0x0F | §14.2 |
 | 0x2C | DynamicallyDefineLocalId | 0x6C | 0x122FA8 | 0x0F | 0xE0: one LID; 0xE1: ≤ 12 address items (window-checked → locked here) |
 | 0x30 | InputOutputControlByLocalId | 0x70 | 0x1238D0 | 0x4F (immo-gated) | LIDs 0x80-0xA8, 0xB5; ctrl 00 force / 01 return / 11 default |
-| 0x31 / 0x32 | Start / StopRoutineByLocalId | 0x71 / 0x72 | 0x123706 / 0x123816 | 0x0F | RIDs 0xA0-0xA6 (actuator tests) |
+| 0x31 / 0x32 | Start / StopRoutineByLocalId | 0x71 / 0x72 | 0x123706 / 0x123816 | 0x0F | RIDs 0xA0-0xA6 (actuator tests, 0xA3 adaptation reset); per-RID access §14.4 |
 | 0x3B | WriteDataByLocalId | 0x7B | 0x123406 | 0x0F | LID 0x81 = ECU-ID staging record (written to flash at power-down) |
 | 0x3D | WriteMemoryByAddress | 0x7D | 0x123324 | 0x4C | windows all 0xFF → effectively locked |
 | 0x3E | TesterPresent | 0x7E | 0x1229DC | 0x8F | no parameter |
 | 0x82 | StopCommunication | 0xC2 | 0x1229B8 | 0x8F | |
 
-No SecurityAccess, no ReadMemoryByAddress (0x23), no ReadDTC (0x17/0x18) in the application. Access byte:
-bit6 = requires immobilizer authorisation, bit5 = requires authorisation + engine running, bit7 = allowed in boot
-session; per-LID session mask is checked by 0x122A74. **All live-data LIDs use access 0x0F: readable after
-`10 xx` with only TesterPresent keep-alive, no security access.** (high)
+No SecurityAccess, no ReadMemoryByAddress (0x23), no ReadDTC (0x17/0x18) in the application. **Access byte** (same
+format in the LID, RID and IO tables):
+
+| Bits | Meaning | Checked by |
+| --- | --- | --- |
+| 0-3 | session mask | `kwp_session_permitted` 0x122A74 (NRC 0x11 or 0x12 by service) |
+| 5 (0x20) | **refused while the engine is authorised and running** (FD6C.7 and `immo_is_authorized`) | `kwp_immo_access_check` 0x1241C0 |
+| 6 (0x40) | **allowed only while the immobilizer has not authorised the engine** (`immo_is_authorized` 0x124306 = 0) | `kwp_immo_access_check` 0x1241C0 |
+| 7 | allowed in the boot session | dispatcher |
+
+Bits 5 and 6 are not "requires authorisation": the gate returns "allowed" when `immo_is_authorized` is 0 (asm
+0x1241CC-0x1241D8). A refused request gets NRC 0x22. The getter reads FDFC.0 (E798.0 when cal 0x341 bit5 disables the
+immobilizer) and writes nothing. After a key-on with an accepted UCH code the engine stays authorised, so bit-6 requests
+work only in the moment after ignition-on, before the code is accepted, or while the immobilizer refuses (wrong or no
+code, virgin ECU). Bit 6 is set on `3D` (0x4C), `30` (0x4F), the 0xE0 record (0x4C) and RIDs 0xA0, 0xA2, 0xA3, 0xA4,
+0xA6 (§14.4). The `27 81` gate 0x124220 uses the same test, and the car answered `27 81` only at ignition-on (§18 item
+13). Purpose: services that change the ECU's state run only while the engine cannot start. (high for the logic; med
+for the purpose) **All live-data LIDs use access 0x0F: readable after `10 xx` with only TesterPresent keep-alive, no
+security access.** (high)
 
 ### 14.2 ReadDataByLocalIdentifier map
 Request `21 <LID>` → `61 <LID> <data>`. Each record `{LID, access, len, ptr}` points at `len` 16-bit source addresses;
@@ -799,8 +821,45 @@ gets OBD answers on this build must be tested (§18 item 8). The KWP path does n
 
 ### 14.4 Routines and IO control
 RIDs (table 0x111930): 0xA0 4-channel actuator self-test (FDC6.0-3; stoppable), 0xA1 (FD1E.5), 0xA2 (FD16.3 →
-ack FD74.3), 0xA3 (FD16.7), 0xA4 (needs engine sync, FD16.14), 0xA6 (FD16.4). Request `31 <RID> [arg]` →
-`71 <RID> <result>` (1 running/ok, 2 not complete, 0x21 busy). IO control: 42 channels, table 0x111974, primitives
+ack FD74.3), 0xA3 (FD16.7 + adaptation reset), 0xA4 (needs engine sync, FD16.14), 0xA6 (FD16.4). Request `31 <RID> [arg]` →
+`71 <RID> <result>` (1 running/ok, 2 not complete, 0x21 busy).
+
+**Routine tables** (high). Start: `kwp_svc_start_routine` 0x123706, table 0x111930, 6 entries of 10 bytes. Stop:
+`kwp_svc_stop_routine` 0x123816, table 0x11196C, one 8-byte entry (RID 0xA0, access 0x4F, mask 0x03, handler 0x123B4E).
+
+| Byte | Field | Checked by |
+| --- | --- | --- |
+| +0 | RID | dispatcher |
+| +1 | bits 0-6 = request length; bit 7 = option byte 0x01 also accepted (else only 0x00) | dispatcher (NRC 0x12) |
+| +2 | access byte (§14.1) | session bits: dispatcher (NRC 0x11); bits 5/6: the handler (NRC 0x22) |
+| +3 | start mask, option 0x00 | handler: `diag_immo_status_bits` 0x124186 AND mask must be 0 (NRC 0x22) |
+| +4 | mask for option 0x01 | same |
+| +6 | far handler | `os_far_call` |
+
+| RID | +1 | Access | +3 | +4 | Handler |
+| --- | --- | --- | --- | --- | --- |
+| 0xA0 | 0x83 | 0x4F | 0x03 | 0x00 | 0x123A9C |
+| 0xA1 | 0x03 | 0x2F | 0x04 | 0x04 | 0x123BC6 |
+| 0xA3 | 0x83 | 0x4C | 0x03 | 0x00 | 0x123C66 |
+| 0xA4 | 0x83 | 0x4F | 0x08 | 0x00 | 0x123D04 |
+| 0xA2 | 0x85 | 0x4E | 0x02 | 0x00 | 0x123DC2 |
+| 0xA6 | 0x83 | 0x4E | 0x03 | 0x00 | 0x123E70 |
+
+`diag_immo_status_bits` 0x124186 holds no immobilizer state despite its name. It packs the key state and the run
+latch (high, asm): bit0 = FD6E.15 (run / fuel-pump latch set), bit1 = `pwr_key_state` 0xE34C ≥ 2 (after-run or
+shutdown), bit2 = 0xE34C < 2 (key on), bit3 = FD6E.15 clear. Mask 0x03 = key on and engine not running; 0x04 = after
+key-off; 0x08 = engine running.
+
+**`31 A3 00` = adaptation reset** (`kwp_routine_a3` 0x123C66, high). Conditions: session per access 0x4C, immobilizer
+**not** authorised (bit 6), key on and run latch clear (mask 0x03). It sets FD16.7 and calls
+`nvm_clear_group_a_full(0)` 0x138100. That function returns the adaptation, DTC and sensor/lambda blocks in RAM to
+their defaults and marks them for saving. It erases no flash: the next NVM snapshot stores the cleared values (§11).
+Answer `71 A3 02`; refused `7F 31 22`. Immobilizer data are not reset: the helpers in that path that write immobilizer
+bytes (`immo_secret_shadow_init` 0x13CFA2, `immo_auth_count_reset` 0x13CE02) act only when FD58.0x2000 (virgin EEPROM)
+is set, and `immo_clear_penalty` 0x121FCC with argument 3 clears only the immobilizer fault flags and penalty byte.
+No function in the call tree (depth 4) writes the stored code 0xE79A/0xE79C. The routine cannot virginize an ECU.
+
+IO control: 42 channels, table 0x111974, primitives
 0x1327E6/0x132834/0x1328A6/0x1328C4; the physical output per channel is med. **These drive actuators — not for a
 logger.**
 
@@ -1134,6 +1193,11 @@ Everything else is settled from the code. These items need the car, a bench, or 
       0x0000–0x36BD = E2 byte for byte**; the boot block differs from E2 only in the programming records
       (0x3D9C–0x3DD3) and the date/serial strings (0x3F8C–0x3FA5). The backup is git-ignored
       (`projects/dumper_flasher/dumps/`, with a read-only dated copy): it holds the car's immobilizer data and VIN.
+15. **How long after ignition-on bit-6 services are accepted** (access byte §14.1: allowed only before the
+    immobilizer authorises). Measure the time from ignition-on to the first `7F xx 22` with a request that changes
+    nothing permanent, repeated every ~50 ms. Do not use `27 81` (an accepted seed request puts the ECU in the boot
+    loader) or `31 A3` (resets the adaptations). Decides whether an adaptation reset or IO control is practical on the
+    car with the key, or only with the immobilizer not answering.
 
 ---
 
