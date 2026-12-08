@@ -888,7 +888,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x12A7B2 | `extmod_activate` | [low/b22] [low/out] activation step for serial external module (one-shot E0F5.1) |
 | 0x12A7EA | `extmod_timer_preset` | [low/b22] [low/out] preset E0EC/F689 to 0x32 on reset |
 | 0x12A7FC | `extmod_reset_variant` | [low/b22] [low/out] mode-dependent reset of serial module state/faults |
-| 0x12A844 | `extmod_frame_decode_a` | [low/b22] [low/out] decode received serial frame (F697-F6AB) into module state and comm faults |
+| 0x12A844 | `can_gbx_frame_decode` | [med/torqred] decode the received CAN frame F697..F699 (automatic-gearbox status, gated by cal 0x033E.3): park/neutral FD6C.11, MIL request FD6C.9, shift torque-reduction request (F697 bits 3:2 = 4 or 8) -> FD24.3/.5, FD6C.10, timer E00E = 24; comm faults 0x0E/0x30 |
 | 0x12AA32 | `extmod_fault_mask_lookup` | [high/b22] [high/out] return mask 0xfd (in 0,1) else 0xfb |
 | 0x12AA50 | `extmod_duty_calc` | [low/b22] [low/out] compute module duty/position E0EB/E0EC from MAP x density map and load |
 | 0x12AB72 | `extmod_fault_debounce` | [low/b22] [low/out] 100ms debounce of serial-module channel faults E63B/E63C |
@@ -906,7 +906,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x12B004 | `tmr_e0f4_dec` | [low/b23] decrement byte timer E0F4 if non-zero (100 ms) |
 | 0x12B014 | `os_shutdown_sequencer` | [med/b23] after key-off (not FD6C.8, E680==0xF0): count E362 down then arm reset markers F6A2/F6A3=0xFF, E0F3/F721=0xF0, call 0x12FF16(3) |
 | 0x12B066 | `net_diag_state_reset` | [med/b23] reset network/diagnostic state: clear many FD24/FD26/FD6C bits and E0xx vars at init |
-| 0x12B0FE | `cond_fd24_4_eval` | [low/b23] set/clear FD24.4 from FD28.5, FD24.3, idle FD6C.5, vss_speed vs cal0x0C2C, E00D; write E00D=cal0x0C2D |
+| 0x12B0FE | `gbx_torqred_active_eval` | [high/torqred] FD24.4 torque reduction active = request FD24.3 latched, not closed throttle (FD6C.5), vss_speed >= cal 0x0C2C or FD90.7, delay E00D (cal 0x0C2D) elapsed, no FD90.1 fault; FD28.5 forces off |
 | 0x12B13A | `adc_convert_desc` | [high/b23] generic sensor conversion via 16-byte descriptor (reused existing name) |
 | 0x12B24A | `out_fuel_consumption_pulse_32ms` | [med/b23] divide 32-bit injector-time accumulator E36A/E36C by out_fuel_pulse_div -> F6FC CC28 fuel pulse count, carry remainder |
 | 0x12B298 | `inst_fuel_rate_calc` | [low/b23] instantaneous fuel-rate E370 from inj_pw_max*E438, lerp filter E36E, distance delta E590 from F8BA; disabled when cal0x0D11==0 |
@@ -1604,6 +1604,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE00B | `ign_firstsync_crank_timer` | [med/b22] [med/ignition] crank-advance/exit timer seeded from cal 0xb31 vs coolant at first sync |
 | 0xE00C | `crank_e00c_flag` | [low/b22] [low/crank_isr] restart/aux flag seeded from cal 0xbab, gates out_p85_disable_logic |
 | 0xE00D | `cond_e00d_state` | [low/b23] state/flag byte for FD24.4 condition; set to cal0x0C2D |
+| 0xE00E | `gbx_torqred_flag_timer` | [med/torqred] set to 24 at a torque-reduction request onset; FD6C.10 is cleared when it reads 0 (decrementer not found) |
 | 0xE00F | `ign_altin_e00f` | [low/b23] alt-map ch12 condition hold byte; init cal0x0D1A |
 | 0xE010 | `idle_ac_ramp_timer` | [med/b25] A/C idle-up ramp interval counter (reload cal 0x1277) |
 | 0xE011 | `idle_decel_ramp_timer` | [med/b25] decel idle-up ramp interval counter (reload cal 0x12C9) |
@@ -1767,10 +1768,11 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE0F9 | `ign_altin_edge_a` | [low/b23] alt-map ch12 transient edge counter |
 | 0xE0FA | `ign_altin_edge_b` | [low/b23] alt-map ch12 transient edge counter |
 | 0xE0FB | `ign_adv_cyl` | [high/crank_isr] per-cylinder final advance [4], 0.375 deg/bit |
+| 0xE0FF | `ign_torqred_adv` | [high/torqred] spark advance from the torque-reduction map 0x0D2F / 0x0DE3 (RPM x MAP); replaces the run-mode sum while FD24.4, blend source afterwards |
 | 0xE100 | `ign_adv_next` | [high/ignition] final advance of next cylinder (OBD PID 0x0E) |
 | 0xE101 | `ign_adv_delta_hist` | [low/ignition] E101..E106 history of (E0BF+E350>>8-E100) for torque model |
 | 0xE107 | `ign_state_e107` | [low/b23] ignition state byte cleared at crank init |
-| 0xE108 | `ign_blend_e108` | [low/b23] ignition transition-blend state (with E0FF) |
+| 0xE108 | `ign_torqred_blend` | [high/torqred] blend-out weight after a type-4 torque reduction: 0xFF at the end of the request, minus cal 0x0D2E per call; 0 = plain run-mode advance |
 | 0xE109 | `ign_evt_timer` | [low/b23] ignition event down-counter (per 180 deg) |
 | 0xE10A | `ign_antijerk_corr` | [med/ignition] anti-jerk spark correction (signed, mode 1) |
 | 0xE10B | `ign_idle_speed_corr` | [med/ignition] idle-speed spark correction (signed, mode 2) |
@@ -2554,6 +2556,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xF68F | `inst_engine_run_state` | [low/b23] engine running/stall state from E438 vs 500 rpm |
 | 0xF690 | `immo_alt_tx_status` | [med/b37] [med/immo] alt-immo TX status byte (3 PSW-derived bits) at head of response buffer |
 | 0xF691 | `immo_alt_tx_buf` | [med/b37] [med/immo] alt-immo response data bytes F691-F696 |
+| 0xF697 | `can_gbx_rx_b0` | [med/torqred] CAN frame byte 0 (can_rx_frame0 0x11B43E; default 0x0F when short): bits 1:0 gear state (2/3 = in gear, else park/neutral FD6C.11), bits 3:2 torque-reduction request (4 = type with blend-out, map 0x0DE3; 8 = abrupt, map 0x0D2F; 0/C = none), bit 4 MIL request FD6C.9 |
 | 0xF69D | `immo_alt_line_buf` | [med/b37] [med/immo] alt-immo raw line-sample bytes F69D-F6A0 (consumed by immo_alt_rx_unpack) |
 | 0xF6A2 | `diag_reset_cmd_byte1` | [med/b23] KWP reset command byte1 ('T' triggers reset service) |
 | 0xF6A3 | `diag_reset_cmd_byte2` | [med/b23] KWP reset command byte2 (must equal cal0x0C2A) |
@@ -3218,8 +3221,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0C29 | `extmod_e046_init` | [low/b22] [low/out] seed of E046 in frame decode |
 | 0x0C2A | `diag_reset_match_byte` | [med/b23] required F6A3 value to trigger ECU reset service (=0xAB) |
 | 0x0C2B | `inst_speedstate_val` | [low/b23] value stored to inst_speedstate E05B (=6) |
-| 0x0C2C | `cond_vss_thr` | [low/b23] vss_speed threshold for FD24.4 condition (=8) |
-| 0x0C2D | `cond_e00d_val` | [low/b23] value stored to E00D (=2) |
+| 0x0C2C | `gbx_torqred_min_vss` | [high/torqred] minimum vss_speed for the torque reduction to act (8) |
+| 0x0C2D | `gbx_torqred_delay` | [med/torqred] delay loaded into E00D before the torque reduction acts (2) |
 | 0x0D0D | `cond_vss_thr2` | [low/b23] vss_speed threshold for FD24.12 window (=128) |
 | 0x0D0E | `cond_rpm32_thr` | [low/b23] E169 (rpm/32) threshold for FD24.12 window (=128) |
 | 0x0D0F | `inst_fuelrate_lerp_w` | [low/b23] lerp weight for fuel-rate filter E36E (=0x10) |
@@ -3239,6 +3242,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0D1F | `ign_spare_cyl_offsets` | [med/ignition] 0x0D1F..0x0D22 per-cyl offsets used only with 0x350.3/.2; spare (unused in this software) |
 | 0x0D23 | `ign_fixed_adv` | [med/ignition] fixed advance 63 (0x350.3 path, dead) |
 | 0x0D24 | `ign_mode_thresholds` | [med/ignition] 0x0D24..0x0D2E ignition-mode state-machine thresholds/ramps |
+| 0x0D2F | `ign_torqred_map_abrupt` | [high/torqred] spark advance map during a type-8 torque-reduction request, RPM x MAP 20x9 like 0x039C; car = 0x0DE3, not a retard (more advanced than 0x039C in 170 of 180 cells) |
+| 0x0DE3 | `ign_torqred_map_blend` | [high/torqred] spark advance map during a type-4 torque-reduction request (blended out over E108), RPM x MAP 20x9; car = 0x0D2F |
 | 0x0E97 | `ign_out_f755` | [low/ignition] copied to F755 at output latch |
 | 0x0E98 | `dwell_rpm_factor` | [high/ignition] dwell factor over RPM (x/128), axis 0x2770 |
 | 0x0E9C | `dwell_ubatt_curve` | [high/ignition] dwell over battery voltage (x16 T1 ticks), axis 0x277A |

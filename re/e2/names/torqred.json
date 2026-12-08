@@ -1,0 +1,18 @@
+{
+ "functions": {
+  "0x12a844": {"name": "can_gbx_frame_decode", "desc": "decode the received CAN frame F697..F699 (automatic-gearbox status, gated by cal 0x033E.3): park/neutral FD6C.11, MIL request FD6C.9, shift torque-reduction request (F697 bits 3:2 = 4 or 8) -> FD24.3/.5, FD6C.10, timer E00E = 24; comm faults 0x0E/0x30", "conf": "med"},
+  "0x12b0fe": {"name": "gbx_torqred_active_eval", "desc": "FD24.4 torque reduction active = request FD24.3 latched, not closed throttle (FD6C.5), vss_speed >= cal 0x0C2C or FD90.7, delay E00D (cal 0x0C2D) elapsed, no FD90.1 fault; FD28.5 forces off", "conf": "high"}
+ },
+ "ram": {
+  "0xf697": {"name": "can_gbx_rx_b0", "desc": "CAN frame byte 0 (can_rx_frame0 0x11B43E; default 0x0F when short): bits 1:0 gear state (2/3 = in gear, else park/neutral FD6C.11), bits 3:2 torque-reduction request (4 = type with blend-out, map 0x0DE3; 8 = abrupt, map 0x0D2F; 0/C = none), bit 4 MIL request FD6C.9", "conf": "med"},
+  "0xe00e": {"name": "gbx_torqred_flag_timer", "desc": "set to 24 at a torque-reduction request onset; FD6C.10 is cleared when it reads 0 (decrementer not found)", "conf": "med"},
+  "0xe0ff": {"name": "ign_torqred_adv", "desc": "spark advance from the torque-reduction map 0x0D2F / 0x0DE3 (RPM x MAP); replaces the run-mode sum while FD24.4, blend source afterwards", "conf": "high"},
+  "0xe108": {"name": "ign_torqred_blend", "desc": "blend-out weight after a type-4 torque reduction: 0xFF at the end of the request, minus cal 0x0D2E per call; 0 = plain run-mode advance", "conf": "high"}
+ },
+ "cal": {
+  "0x0c2c": {"name": "gbx_torqred_min_vss", "desc": "minimum vss_speed for the torque reduction to act (8)", "conf": "high"},
+  "0x0c2d": {"name": "gbx_torqred_delay", "desc": "delay loaded into E00D before the torque reduction acts (2)", "conf": "med"},
+  "0x0d2f": {"name": "ign_torqred_map_abrupt", "desc": "spark advance map during a type-8 torque-reduction request, RPM x MAP 20x9 like 0x039C; car = 0x0DE3, not a retard (more advanced than 0x039C in 170 of 180 cells)", "conf": "high"},
+  "0x0de3": {"name": "ign_torqred_map_blend", "desc": "spark advance map during a type-4 torque-reduction request (blended out over E108), RPM x MAP 20x9; car = 0x0D2F", "conf": "high"}
+ }
+}

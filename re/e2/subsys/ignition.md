@@ -67,7 +67,7 @@ Advance per mode (returned in r4, stored E380):
 ```
 mode 0: E16B
 mode 1: E0BF + E10A + E223 + (E350>>8) + E1E4 - E110 - E10F - E10E - E10D - E165 - E1FC - E111
-        (+ transition blend to table 0x0DE3/0x0D2F via E108/E0FF when FD24.4)
+        (replaced by map 0x0D2F / 0x0DE3 while FD24.4, the CAN gearbox torque-reduction request, blended out via E108; FIRMWARE §9.4)
 mode 2: E127 + E10B + E1E4 - E10E   (or ramp from E380 by +5 (0x0D2C) every 1 (0x0D2D) calls up to E127 when FD22.0)
 ```
 | term | writer | meaning | conf |

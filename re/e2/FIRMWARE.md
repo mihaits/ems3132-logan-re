@@ -460,7 +460,7 @@ unless marked)
 
 | Word | Bits |
 | --- | --- |
-| FD6C | .0 information from the LPG ECU (the ch12 coded input, §1.1); .1 reverse switch (P2.5); .2 heated-windscreen selection (P2.9); .3 power-steering pressure switch (P2.8); .5 throttle closed; .6 full throttle; **.7 ignition on (+APC)**, not "engine running"; .8 brake switch, normally closed; .9 MIL request by the automatic gearbox; .10 timed torque reduction; .11 park / neutral; .13 fast-idle request; .15 A/C compressor request accepted |
+| FD6C | .0 information from the LPG ECU (the ch12 coded input, §1.1); .1 reverse switch (P2.5); .2 heated-windscreen selection (P2.9); .3 power-steering pressure switch (P2.8); .5 throttle closed; .6 full throttle; **.7 ignition on (+APC)**, not "engine running"; .8 brake switch, normally closed; .9 MIL request by the automatic gearbox; .10 timed torque reduction (the CAN gearbox request, §9.4); .11 park / neutral; .13 fast-idle request; .15 A/C compressor request accepted |
 | FD6E | .0 cylinder-1 recognition done; .1 cam phase predicted; .5 double lambda loop (downstream trim) active; .6 idle regulation active; .7 lambda regulation active; .10 / .11 immobilizer status (§18 item 16); .15 tooth signal present (set in `engine_run_gate`) |
 | FD7A | inputs seen connected: .0 LPG link, .1 reverse switch (in the code a latch "low-gear limit was used": set at 0x13BA34, restored from NV FDD6.1 at 0x13B8A2; not a wiring indicator), .2 brake switch, .3 power-steering switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 vehicle-speed sensor. Car: 0x98 = VSS, A/C link, PS switch |
 
@@ -491,6 +491,20 @@ Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8
 from cal 0x2F96.. = **0x1AE, 0x201, 0x0FA, 0x77A, 0x633, 0x386, 0x49A, 0x022, 0x102, 0x60E**; object 4 (0x77A) =
 vehicle speed RX, inactive here (cal 0x341.6 = 0). Configuration/dispatch tables 0x11076E-0x1108A1. Reached from
 task 2, so live in software; physical wiring on this car unknown. (high configured / med IDs)
+
+**Gearbox torque-reduction request** (CAN, receive object 0; dormant on the car). (high code / med "gearbox")
+
+| Step | Code | Detail |
+| --- | --- | --- |
+| receive | `can_rx_frame0` 0x11B43E | 3 bytes → F697..F699 (defaults 0F 0C F0 when the frame is short) |
+| gate | `can_gbx_frame_decode` 0x12A844 | runs only if **cal 0x033E bit 3** = 1: 0 in E2 (0x84) and in the car (0xC6), so nothing below runs on the car; with it on, a missing frame sets comm faults 0x0E / 0x30 |
+| decode | same | F697 bits 1:0 = 2/3 in gear, else park/neutral (FD6C.11, FD24.2 = in gear); bit 4 = MIL request (FD6C.9); **bits 3:2 = 4 or 8 = torque-reduction request**: FD24.3 latched, FD24.5 = type (1 for 4), FD6C.10 set for timer E00E = 24 ("timed torque reduction" is this status flag) |
+| active | `gbx_torqred_active_eval` 0x12B0FE | FD24.4 = FD24.3 and not closed throttle (FD6C.5) and (vss_speed ≥ cal 0x0C2C = 8 or FD90.7), after delay cal 0x0C2D = 2 |
+| effect | `ign_mode_advance_sum` 0x12BAA0 (run mode) | while FD24.4: the summed advance (base + corrections − retards) is **replaced** by map **0x0D2F** (type 8) or **0x0DE3** (type 4), RPM × MAP 20×9 on the base map's axes; knock retard still applies. After type 4 it blends back to the normal sum over E108 (0xFF − cal 0x0D2E = 1 per call). No fuel cut. |
+| calibration | car = E2 | 0x0D2F and 0x0DE3 are identical, and 170 of 180 cells are *more* advanced than base map 0x039C (up to raw 240 = 67° BTDC): placeholder values, not a retard |
+
+So the ECU has a complete spark-based torque-intervention path driven by one CAN byte. Using it (e.g. for an external
+slip controller) needs the CAN lines on the connector, the bit set and real retard values in the two maps.
 
 ### 9.5 Idle, fans, other auxiliaries
 - Idle target 0xE124 (curve 0x127B: 1248 rpm at −40 °C → 752 rpm from 70 °C), A/C floor 848 rpm, power-steering
@@ -1050,7 +1064,7 @@ TID 0x02 before and after.
 | 0x033C | 0x00 | bit0 = OBD ISO transmit queue (off) |
 | 0x0339 | 0xB8 | crank phase-test / overrun options (bit0 immobilizer init, not analysed) |
 | 0x033D | 0x02 | bits0/1 select the diagnostic-monitor scheduler variant and capture list |
-| 0x033E | 0x84 | bit0 alternate maps (off), bit1 O2 heater 2, bit6 FDB4.9 lamp output (MIL, §9.2; off), bit7 fan after-run. **Car: 0xC6** (bit1 O2 heater 2 and bit6 lamp output on) |
+| 0x033E | 0x84 | bit0 alternate maps (off), bit1 O2 heater 2, bit3 CAN gearbox link and its torque-reduction request (§9.4; off), bit6 FDB4.9 lamp output (MIL, §9.2; off), bit7 fan after-run. **Car: 0xC6** (bit1 O2 heater 2 and bit6 lamp output on) |
 | 0x033F | 0x00 | bit4 comm mode, bit5 P8.5 = O2 heater-2 output, bit6 network presence, bit7 thermal model (all off) |
 | 0x0340 | 0x02 | bit0 ch5 as O2 reference (off), bit1 IAT curve select, bit2 dwell path, bit5 network A/C (off), bit7 battery prime corr |
 | 0x0341 | 0x10 | bit5 = 1 would disable the immobilizer (0 here), bit6 = CAN vehicle speed (0 → wired VSS) |
