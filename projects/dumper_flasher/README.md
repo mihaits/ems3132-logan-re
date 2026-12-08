@@ -45,7 +45,8 @@ layout and the E3-only CCP/CAN2 differ — the E2 values are in the car results 
 
 **Rules.** Wired connection only for any write (never Bluetooth). Full backup read first, verified twice, kept in
 several places. Never write the boot block (0x0000–0x3FFF) or the EEPROM-emulation area (0x4000–0x7FFF) except to
-restore the car's own backup. Bench-test every modified image on a spare ECU before the car.
+restore the car's own backup. The car's own stock image may go straight to the car with an emulator-validated tool
+(owner decision 2026-12-08); bench-test every patched image on a spare ECU before the car.
 
 **Needs the car.** Generic OBD (address 0x33) answers; LID 0x80 / DDLI identity against the E3 image; board variant
 (RP0H strap) and whether CAN2 is wired.

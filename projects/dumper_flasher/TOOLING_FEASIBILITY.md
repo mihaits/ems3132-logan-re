@@ -100,7 +100,8 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
      `27 FD` seed request is answered (no key sent). The job is not done until this passes.
   4. First write: the car's own stock image (byte-identical to the backup), then the patched image.
 - **Never** rewrite the boot block (0x0000–0x3FFF) or the EEPROM-emulation area (0x4000–0x7FFF) unless restoring the
-  car's own backup. Bench-test every patched image on a spare ECU (with crank/cam simulator or at least key-on checks:
+  car's own backup. The stock image may be written to the car directly with an emulator-validated tool (owner
+  decision 2026-12-08). Bench-test every patched image on a spare ECU (with crank/cam simulator or at least key-on checks:
   K-line answers, LID 0x80 / 0xA2 sane, no new DTCs, LID 0xA0 byte 7 bit 5 and LID 0x92 self-test bits clear a minute
   after key-on) before it goes near the car. Wired USB cable only for writes; never Bluetooth.
 
