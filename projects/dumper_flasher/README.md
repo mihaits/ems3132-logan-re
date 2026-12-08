@@ -10,6 +10,8 @@
 the image), `l1_read.py` (2026-12-07, level-1 boot read: the calibration tail and the program header) and **`l2_dump.py`
 (2026-12-08, level 2 + RAM loader: the complete 256 KB, boot block and EEPROM area included)**. A full,
 CRC-consistent backup of the car's ECU exists (git-ignored). Nothing has been written to any ECU flash.
+**Flasher:** `flash_write.py` (calibration only, keeps the EEPROM area) is built and passes its self-test in the
+boot-code emulator; not run on the car yet.
 
 | File | Contents |
 | --- | --- |
@@ -19,6 +21,8 @@ CRC-consistent backup of the car's ECU exists (git-ignored). Nothing has been wr
 | [l2_dump.py](l2_dump.py) | **full 256 KB backup** (boot block and EEPROM area included): seed-constant check via `21 F1`, level-2 key `27 FD`/`27 FE` sent **once**, RAM loader (`3D` ×4 + `31 FA 00`), then raw block reads with per-block sums and re-reads; checks all three CRC stamps and cal + program against the level-1 dump. `--selftest` = emulated boot handlers. Read-only |
 | [l2_payload.py](l2_payload.py) + [l2_payload_ghidra.s](l2_payload_ghidra.s) | the 188-byte RAM payload (interactive flash reader at 0xE014) and its 'MT'/CRC header; `--selftest` runs unlock + download + payload in `../security_verifier/emu_boot.py`; the `.s` file is Ghidra's decode of the bytes (`--ghidra-fixture` regenerates it) |
 | [nvm_decode.py](nvm_decode.py) | offline: decodes the non-immobilizer NVM fields of a full read (run time, resets, freeze frame, catalyst-monitor result, knock/lambda adaptives, crank-phase counters); never reads the immobilizer cells or prints raw EEPROM bytes. Car results: `CAR_VS_E2.md` |
+| [flash_write.py](flash_write.py) | **calibration-only flasher that keeps the EEPROM area** (history, adaptations, immobilizer pairing): seed-constant check, level-2 key once, `l2_cal_erase` payload, `34 81` writes of every non-blank 48-byte block, `31 82` boot CRC check, `35 80` read-back, `34 83` record. Image rules: program and boot = the reference read, calibration stamp recomputes. `--dry-run` = image checks only; `--stage check` = reachability after the write; `--selftest [--fast]` = the whole session through the boot's own dispatcher, erase job pieces, CRC checker and record handler in `../security_verifier/emu_boot.py` with an AM29F200 model |
+| [l2_cal_erase.py](l2_cal_erase.py) + [l2_cal_erase_ghidra.s](l2_cal_erase_ghidra.s) | the 384-byte RAM payload: the boot erase job's own steps for the calibration sector only, code at 0xE140 (the flash primitives wipe 0xE000-0xE137), returns to the boot loop; the `.s` file is Ghidra's decode the self-test runs |
 | [l1_read.py](l1_read.py) | level-1 boot-loader reader: watches for the ignition-on seed window, sends the car-proven level-1 key **once**, checks a block already in the DDLI dump, then reads with `35 80` (≤ 48 B, ~CRC-16/X.25 per frame). `--missing` = only what the DDLI dump lacks; `--selftest` = simulated ECU. Read-only |
 
 **Key facts from the E3 RE** (the DDLI windows, service formats and boot loader are the same in E2; addresses, CRC
@@ -104,7 +108,9 @@ After the run the ECU stays in the boot loader: ignition OFF ~30 s before starti
 **Next steps.**
 1. ~~Identify the software~~ (E2, 2026-12-06) and ~~read the whole ECU~~ (`l2_dump.py`, 2026-12-08). Keep the dated
    read-only copy and an off-machine copy of the backup.
-2. Flasher: build the boot-loader write path (`31 81` erase → `34 81/82` 48-byte frames → `31 82` CRC check → `34 83`
-   programming record; level 1 is enough) with a dry-run against `../security_verifier/emu_boot.py` first. Note that the
-   erase always clears the EEPROM area (TOOLING_FEASIBILITY §3).
+2. ~~Flasher, calibration only~~ (`flash_write.py`, emulator self-test passes; wire formats in
+   `../../re/e2/FIRMWARE.md` §13.2). First car run: the stock calibration mirror (`--image dumps/car_8200483739_full.bin`),
+   then `--stage check`. Expected time: ~250 blocks at the measured `35 80` rate (~350 B/s) ≈ 35-40 s writing + the
+   same for the read-back + the boot CRC check; about 2 minutes in all. Program writes (`34 82`, ~170 KB, ~8-10 min)
+   need the standard erase, which clears the EEPROM area, or a program-sector payload: not built.
 3. Get a spare EMS3132 with E2 code for the bench test that every patched image needs before the car.

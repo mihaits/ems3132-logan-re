@@ -12,7 +12,8 @@ C166 flags incl. the chained Z of addc/subc, logic, shifts, mulu/divu/divl, bit 
 GPRs live in RAM at CP, as on the chip. Two routines missing from the export (kwp_get_seed 0x13F2,
 lib_near_to_far 0x33F0) are embedded below, disassembled with re/tools/ghidra/Disasm.java on the E2 program.
 Stubs: far_call_trampoline 0x33DC (app hook, returns 1), boot_flash_write_byte 0x0732 (records the write),
-boot_main_loop 0x323E (not reached in boot mode).
+boot_main_loop 0x323E (not reached in boot mode). Per instance, `Emu.stubs` can drop a stub and `Emu.hooks` maps an
+address to a Python routine run in its place (../dumper_flasher/flash_write.py models the flash chip this way).
 
 Self-test (all offline):
   1. boot CRC routines: crc16_ccitt 0x6CC("123456789") = 0x6F91, crc16_a001 0x2BD2 = 0x4B37
@@ -131,6 +132,8 @@ class Emu:
         self.mem[0x100000:0x140000] = image                    # whole image at 0x100000
         self.prog, self.nxt = prog, nxt
         self.calls = []                                         # (stub address, r12, r13, r14)
+        self.stubs = set(STUB_RETURN)                           # per instance: a flash model may drop 0x0732
+        self.hooks = {}                                         # address -> python routine run instead (then return)
         self.w16(0xFE00, 0); self.w16(0xFE02, 1); self.w16(0xFE04, 2); self.w16(0xFE06, 3)   # DPP0-3 reset
         self.w16(CPREG, 0xF600)
         self.extp = None                                        # (page, remaining) / (seg, remaining, 'exts')
@@ -261,7 +264,13 @@ class Emu:
             self.sgpr(n, v)
         stack, pc = ["RET"], addr
         for _ in range(limit):
-            if pc in STUB_RETURN:
+            if pc in self.hooks:
+                self.hooks[pc]()
+                pc = stack.pop()
+                if pc == "RET":
+                    return
+                continue
+            if pc in self.stubs:
                 self.calls.append((pc, self.gpr(12), self.gpr(13), self.gpr(14)))
                 if pc == 0x33DC:
                     self.sgpr(4, 1)
@@ -402,6 +411,11 @@ class Emu:
             if COND[args[0]](self.flags()):
                 stack.append(npc)
                 return int(args[1], 16)
+        elif mn in ("calli", "jmpi"):                  # indirect, within segment 0 (boot code)
+            if COND[args[0]](self.flags()):
+                if mn == "calli":
+                    stack.append(npc)
+                return self.gpr(int(args[1].strip("[]r")))
         elif mn in ("ret", "rets"):
             return stack.pop()
         elif mn in ("extp", "exts"):

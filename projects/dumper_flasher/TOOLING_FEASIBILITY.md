@@ -76,7 +76,7 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
   Both key algorithms are implemented and proven on the car (`../security_verifier/`, 2026-12-07/08); the per-unit
   seed constant is read without a key from `21 F1`, and the key tools refuse to send a key if it does not match.
 - **Paths:** (0) our own K-line path: level 1 for erase/write/record, level 2 + RAM loader for reading everything
-  (backup done, `l2_dump.py`); the writer is not built yet; (a) bench bootstrap programming of the whole image — simplest, recoverable, works even with a broken
+  (backup done, `l2_dump.py`); calibration writer `flash_write.py` built (level 2 + `l2_cal_erase.py`: erases the calibration sector only, so the EEPROM area survives; emulator self-test passes, not yet run on the car); (a) bench bootstrap programming of the whole image — simplest, recoverable, works even with a broken
   application because the boot block is untouched; (b) a commercial K-line tool with EMS3132 support (it handles
   security access, the EEPROM area and normally the checksums — confirm which stamps it fixes); (c) variant-B boards
   only: calibration changes in the CS2 calibration RAM over CCP (CAL resource), no flash write, calibration-CRC fault
