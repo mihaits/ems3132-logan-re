@@ -104,6 +104,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | subsys/diag_comm_boot.md | boot RAM-download window "0x108000+" | RAM 0xE000-0xE1FF | boot 0x1258 | high |
 | subsys/diag_comm_boot.md | application KWP read/clear DTC services and the RDLI map not located | fully mapped (FIRMWARE §14) | — | high |
 | subsys/nvm.md | function names `nvm_restore_all` / `nvm_save_all` / `eep_find_newest`; trampoline 0x13E12E = `flash_crc_accumulate` | writer / reader / first blank sub-page (see FIRMWARE §11 row); 0x13E12E = `os_far_call` (push/rets trampoline); the CRC is boot 0x2BD2 | 0x13E12E | high |
+| subsys/crank_isr.md, tachometer | no dedicated tacho output; RPM may go to the dash over CAN (L) | the X90 has no CAN wiring; the service manual's pin allocation has a **tachometer signal on pin 70** (MCU source not identified) | service manual 17B-25 (Alocare pini calculator); FIRMWARE §9.4/§9.6 — checked 2026-12-08 | high (pin, no CAN) |
 
 ## questions/ documents
 
@@ -197,5 +198,5 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | names 0xE644, 0xE643, catalyst-monitor cells 0xE17F/0xE184/0xE478/0xE68B/0xE706 | E644 `ff_throttle` = throttle byte; E643 = captured fault id; catalyst cells described as status / level / integrator (low-med) | E644 = **engine speed RPM/32** (copy of E169); E643 = freeze-frame code from table 0x11113C (report id 0x11 → 0xB1); E478 = Σ|E15D − E486 high byte|, P0420 when E478>>8 > E17F = curve cal 0x1801(E184); E706/E68B = stored value/limit, Mode 06 TID 0x02. Renamed `ff_rpm32` | `dtc_freeze_frame_capture` 0x1227C0, `diag_catmon_task` 0x133874 / 0x13398E-0x1339DA, `diag_mode06_test_results` 0x124A4C — checked 2026-12-08 | high |
 | names b22/b23 0x12A844, 0x12B0FE, E108, cal 0x0C2C/0x0C2D | `extmod_frame_decode_a` decodes a received *serial* frame; `cond_fd24_4_eval` / `ign_blend_e108` / `cond_vss_thr` unnamed conditions (low) | the frame is CAN (`can_rx_frame0` 0x11B43E → F697..F699), the automatic gearbox's status: park/neutral, MIL request and a **shift torque-reduction request** (F697 bits 3:2), gated by cal 0x033E.3 (off in E2 and in the car). FD24.4 = reduction active; while it is set the run-mode spark advance is replaced by map 0x0D2F / 0x0DE3, blended out over E108. Renamed `can_gbx_frame_decode`, `gbx_torqred_active_eval`, `ign_torqred_blend`, `gbx_torqred_min_vss`, `gbx_torqred_delay` (FIRMWARE §9.4) | 0x12A844-0x12AA30, 0x12B0FE, 0x12BAA0 (0x12BCFC-0x12BD36), asm `bset 0xfd6c.0xa` 0x12A92C — checked 2026-12-08 | high (code) / med (gearbox) |
 
-Total: 162 rows (44 FIRMWARE.md, 41 subsys, 30 questions, 26 gaps, 21 fn_docs/names). Rows that repeat one fault in
+Total: 163 rows (44 FIRMWARE.md, 42 subsys, 30 questions, 26 gaps, 21 fn_docs/names). Rows that repeat one fault in
 several documents are listed per document so each document can be corrected on its own; about 110 distinct errors.

@@ -60,7 +60,7 @@ outputs, learn and relearn); no bypass is given.
 | Immobilizer line | P2.10, sampled by CC27 every 4.1 ms (§12) | high |
 | Vehicle speed | wired VSS on P2.6/CC6 (CAN speed path present but disabled) | med |
 | Diagnostics | single K-line on ASC0 (P3.10 TxD0 / P3.11 RxD0) | high |
-| CAN | on-chip CAN (0xEF00) initialised, 10 message objects configured, ≈250 kbit/s (§9.4); whether it is wired on this car is unknown | high (configured) |
+| CAN | on-chip CAN (0xEF00) initialised, 10 message objects configured, ≈250 kbit/s, periodic frames transmitted (§9.4); **not wired on the X90**: no CAN pin on the connector, every CAN option off in the car's calibration | high |
 | Main relay | P6.6 hold output, released by `os_power_off` 0x13DD62 | med |
 
 ### 1.1 ADC channel map
@@ -490,7 +490,23 @@ Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8
 `can_init` 0x11A422: BTR 0x2B01 (≈250 kbit/s at 16 MHz), 10 message objects (1,2,3,4,5,8,9,10,14,15) with IDs
 from cal 0x2F96.. = **0x1AE, 0x201, 0x0FA, 0x77A, 0x633, 0x386, 0x49A, 0x022, 0x102, 0x60E**; object 4 (0x77A) =
 vehicle speed RX, inactive here (cal 0x341.6 = 0). Configuration/dispatch tables 0x11076E-0x1108A1. Reached from
-task 2, so live in software; physical wiring on this car unknown. (high configured / med IDs)
+task 2, so live in software; the 10 ms task `can_tx_build_10ms` 0x11B7D4 builds and sends periodic engine frames
+whatever the configuration. (high configured / med IDs)
+
+**CAN on the car: none** (high). The service manual's X90 pin allocation of the 90-pin connector (§9.6) has no CAN pin,
+the ABS pin list has none, and the X90 DDT2000 addressing reaches every module over K-line. The car's calibration
+switches every CAN function off, matching the ECU's DDT2000 configuration readout (`21 AE`, MSB-first bit names):
+
+| Cal | Car | DDT2000 item (LID AE byte) | Car value |
+| --- | --- | --- | --- |
+| 0x033E bit 3 | 0xC6 | "Config bva" (CFGENV1, byte 3): automatic-gearbox CAN link and its torque-reduction request | 0 = none |
+| 0x033F bit 6 | 0x00 | "Configuration liaison MUX abs" (CFGENV2, byte 7); same bit runs the network-presence check 0x12ACB4 | 0 = none |
+| 0x0341 bit 6 | 0x10 | "Type vitesse véhicule" (TYPENV2, byte 8): wired / MUX | 0 = wired (pin 53) |
+| 0x0340 bit 5 | 0x02 | "Type de liaison clim-inj" via E0A3 (TYPENV1, byte 4) | 0 = wired |
+
+The node-lost latches E63B/E63C (`21 BD` bytes 13-14, DDT "état connexion avec UCEMUX…": ABS, cluster, UCH, A/C,
+gearbox, LPG) are 0 in all 8 NVM snapshots of the car's read; with cal 0x033F.6 = 0 nothing supervises them. With no
+transceiver load on a bus, the transmitted frames go unacknowledged and nothing is logged.
 
 **Gearbox torque-reduction request** (CAN, receive object 0; dormant on the car). (high code / med "gearbox")
 
@@ -504,7 +520,8 @@ task 2, so live in software; physical wiring on this car unknown. (high configur
 | calibration | car = E2 | 0x0D2F and 0x0DE3 are identical, and 170 of 180 cells are *more* advanced than base map 0x039C (up to raw 240 = 67° BTDC): placeholder values, not a retard |
 
 So the ECU has a complete spark-based torque-intervention path driven by one CAN byte. Using it (e.g. for an external
-slip controller) needs the CAN lines on the connector, the bit set and real retard values in the two maps.
+slip controller) needs CAN lines that the X90 harness and connector allocation do not have (whether the board's
+CAN pins reach unused connector pins is untested), the bit set and real retard values in the two maps.
 
 ### 9.5 Idle, fans, other auxiliaries
 - Idle target 0xE124 (curve 0x127B: 1248 rpm at −40 °C → 752 rpm from 70 °C), A/C floor 848 rpm, power-steering
@@ -515,24 +532,46 @@ slip controller) needs the CAN lines on the connector, the bit set and real reta
 
 ### 9.6 Connector pins (90-pin ECU connector)
 
-The firmware defines **MCU** pins only; it does not say which connector pin each one reaches. The column below
-labelled "external" comes from forum pinouts for EMS3132 (Logan/Clio/Megane), not from Siemens/Renault
-documentation, and must be confirmed with a continuity test (§18 item 6). Only pins a source actually named are listed.
+Source: the owner's service manual (Dacia, "Manual Service Logan", 17B "EMS 31-32 Injecţie benzină", Vdiag 15,
+"Alocare pini calculator", black 90-pin connector, p. 17B-24/25). Every pin not listed is "neutilizat" (unused):
+2, 5-7, 14, 17, 21-23, 25, 27, 31, 35-37, 40, 47, 48, 50-52, 55, 57, 61, 62, 64, 67, 69, 71, 81, 84, 86-88.
+**No CAN pins.** Firmware-side column: MCU resource where known (pin ↔ MCU continuity still unmeasured, §18 item 6).
 
-| Connector pin (external, unverified) | Function (external source) | Firmware side | Agreement |
+| Pin | Function (manual) | Firmware side | Conf |
 | --- | --- | --- | --- |
-| 18 | A/C refrigerant pressure sensor signal | ADC ch10 / P5.10, 0x120CCA | consistent (the A/C code calls it pin 18) |
-| 56 | K-line (diagnostics) | ASC0 P3.10/P3.11 | consistent |
-| 26 | "L-line" | none — the firmware has no L-line handling (5-baud init is received on the K-line RxD) | n/a |
-| 30 | +12 V supply | ch8 battery / ch13 key are inputs, not identified to pins | — |
-| 3 | ground | — | — |
-| 63 | upstream O2 heater, low side | heater 1 (0x1315AC); driving output not tied to a port pin | plausible |
+| 1 / 32 | ignition coil cyl 2-3 / 1-4 | P2.2 / P2.1 | high |
+| 3, 28, 33 | ground | — | high |
+| 4 | canister purge valve | purge output | med |
+| 8 / 38 / 82 | fan relay / fan-unit relay / fan low-speed resistor | FDB4.13/.14 | med |
+| 9 | coolant-temperature warning lamp | FDB4.8 | med |
+| 10 | A/C cut-off | FDB4.10 | med |
+| 11 | **fuel-flow signal** (to the cluster / trip computer) | P7.4 CC28 pulse train | med |
+| 12, 41, 42, 72 | idle stepper windings 1-4 | stepper driver (SSC) | high |
+| 13 / 73 | coolant sensor signal / − | ADC | high |
+| 15 / 16 / 78 | MAP sensor ground / signal / + | ADC | high |
+| 18 / 83 | A/C refrigerant pressure signal / + | ch10 P5.10 (§9.3) | high |
+| 19 / 20 / 79 | knock sensor shield / + / − | knock chip (SSC) | high |
+| 24 / 54 | TDC (crank) sensor / "engine speed signal" | P2.15 crank input | med |
+| 26 | diagnostic L line | none in firmware | high |
+| 29 / 30 | + after ignition / + battery | ch13 / ch8 | med |
+| 34 | emissions (MIL) lamp | FDB4.9 | med |
+| 39 / 68 | main-relay coil / fuel-pump relay coil | P6.6 or FDB4.11 / FDB4.12 | med |
+| 43 / 74 / 75 | throttle potentiometer signal / + / − | ch4 TPS | high |
+| 44 / 76 | downstream O2 signal / ground | AN5 | high |
+| 45 / 80 | upstream O2 signal / ground | AN7 | high |
+| 46 | A/C cycle (request) | P2.3 | med |
+| 49 / 77 | air-temperature sensor / − | ADC | high |
+| 53 | **vehicle-speed signal** (wired VSS) | P2.6/CC6 | high |
+| 56 | K line | ASC0 P3.10/P3.11 | high |
+| 58 | immobilizer signal (from the UCH) | P2.10 CC27 (§12) | high |
+| 59, 60, 89, 90 | injectors 1, 3, 4, 2 | P2.11-P2.14 | high |
+| 63 / 65 | upstream / downstream O2 heater | heater 1 / P8.5 | med |
+| 66 | + injectors | — | high |
+| 70 | **tachometer signal** (to the cluster) | not identified (PWM0 P7.0 is the candidate) | low |
+| 85 | power-steering pressure switch | P2.8 | high |
 
-Sources: [mhhauto EMS3132 pin-out thread](https://mhhauto.com/Thread-Renault-Ems-3132-pin-out),
-[auto-profi Logan EMS3132 forum](http://auto-profi.com.ua/forum/index.php?showtopic=1425),
-[Scribd: Megane EMS3132 pin-out](https://www.scribd.com/document/892727014/ECU-RENAULT-MEGANE-SIENENS-EMS-3132-PIN-OUT-SAME-AS-SIRIUS-32-SENIC-docx),
-[elektroda.pl Clio EMS3132](https://www.elektroda.pl/rtvforum/topic3613662.html). No complete, reliable public
-pin table was retrievable; the rest of the connector must be traced on the car/harness.
+Not on the connector per this table: reverse switch (P2.5), heated windscreen (P2.9), brake switch, LPG link (ch12),
+CAN. Earlier forum pinouts (mhhauto, auto-profi, elektroda) agree on 18, 26, 56, 63.
 
 ---
 
@@ -1140,8 +1179,8 @@ Everything else is settled from the code. These items need the car, a bench, or 
 9. **"No code" DTC slots and monitor thresholds.** Unplug one sensor at a time, read LID 0xAF and Mode 03.
 10. **Ignition-off threshold.** raw 0x8E on ch13 ≈ 4.0 V if ch13 shares ch8's divider; confirm with a variable supply
     on the bench if it matters.
-11. **CAN wiring.** Whether the CAN pins are connected on this car, and what each configured ID carries (scope /
-    CAN sniffer on the candidate pins).
+11. **CAN wiring.** Resolved: none on the X90 (§9.4, service-manual pin allocation §9.6). Left open: whether the
+    board's CAN pins reach any unused connector pin (bench, ECU out of the car).
 12. **CC22 serial device / pin.** Scope the candidate outputs during key-on (only matters for full output-stage
     documentation).
 13. **SecurityAccess level-1 keygen on the car — VERIFIED ON CAR 2026-12-07 (PASS). [proven]** The ECU answered

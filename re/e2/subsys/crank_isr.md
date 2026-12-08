@@ -200,7 +200,7 @@ If the computed time is already past, the pin is set or cleared by software and 
 | trap 0x64/0x65/0x66 | 0x11BCCA/0x11BCE4/0x11BCFE | fatal: store code in 0xE7AC/0xE7AE, then SRST | H |
 | 0x48 | 0x11692A | not analysed | – |
 
-**Tachometer:** I found no dedicated tacho compare output. The only dashboard-type output is the CC28/P7.4 pulse/PWM channel above. RPM may also go to the dash over CAN (XP0) (L).
+**Tachometer:** the service manual gives connector pin 70 "tachometer signal" (FIRMWARE §9.6); its MCU source is not identified (PWM0 P7.0 is the candidate, L). Not CAN: the X90 has no CAN wiring.
 
 ## 9. Key flag words
 - **0xFDCA** (sync status):
