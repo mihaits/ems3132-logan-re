@@ -15,7 +15,10 @@ it does not defeat the anti-theft system (see Scope below).
 - **E3** (`re/e3/`, S110140023A) is a later, recompiled version: every address differs, but it is the fuller write-up
   of the algorithms both versions share. None of its addresses apply to the car.
 - **The car's complete 256 KB flash** is in `projects/dumper_flasher/dumps/car_8200483739_full.bin` (git-ignored,
-  local only: it holds the car's immobilizer data and VIN). Never commit it or print its EEPROM area.
+  local only: it holds the car's immobilizer data and VIN). Never commit it. From its EEPROM area (file 0x4000-0x7FFF)
+  decode and print only non-immobilizer fields (faults, counters, adaptations, freeze frames); never print the
+  immobilizer bytes (0xE795-0xE79D of the 0xE780 block, 0xE620-0xE62B of the 0xE61E block, the discrete key-counter
+  records), raw EEPROM bytes or the VIN (`re/e2/subsys/nvm.md`, FIRMWARE §11).
 
 Do not re-derive the analysis: read, query, extend.
 
