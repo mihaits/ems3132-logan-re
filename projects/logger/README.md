@@ -13,11 +13,20 @@ rear-O2-trim flag and the run / fuel-pump latch, and the fault words of LIDs AF 
 stored, MIL page; dashboard preset "faults"). Re-decoding the raw frames of run 5 with the new table gives the logged
 values exactly (23 520 values). `--mock` still runs without hardware.
 
+**Body computer (UCH), 2026-12-08.** The logger also reads the UCH (address 0x26, fast init, raw KKL cable only).
+Its blocks have keys `26xx`: `26DC` inputs (rear-screen defrost button, doors, indicators, lights, wipers, belt,
+engine running), `26DD` outputs (defrost relay, indicators, locking, wipers, buzzer), `26DE` speed / indicator-lamp
+current / battery, `2694` faults and counters, `26D0` option bits, `26D1` timers (defrost duration ...). Layouts come
+from the UCH's DDT2000 definition (`../uch_probe/README.md`). The UCH's immobilizer identifiers (21 DB, A2, D8) are
+never read and immobilizer-related fields are left out of the blocks that are read. Mixing nodes in one poll
+(`--lids A2,26DC,26DD`, dashboard preset "ecu+uch") alternates requests between them on the one K-line: tested on a
+simulated line only, **not yet on the car** (whether each node keeps its session while the other is addressed).
+
 | File | Contents |
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
 | [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB, faults A2+AF+AD) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8), fault panel (live / stored / MIL page with meanings). Stdlib only, works offline, `--mock` for no hardware |
-| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4`, `--session`, `--ver e2/e3`, `--raw`, `--mock` |
+| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4` (UCH blocks: `26DC,26DD,...`), `--session`, `--ver e2/e3`, `--raw`, `--mock` (engine ECU only) |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`
 (StartDiagnosticSession), identification with `21 80` / `21 81`, then round-robin `21 <LID>`
@@ -116,6 +125,8 @@ init (ECU: `55 D0 8F`, `85`), KWP framing and checksum, echo removed. ~10 reques
 
 **Next steps.**
 1. One run with the "faults" preset (or `--probe`), compared with a scan tool's Mode 03 if one is at hand.
+1a. UCH on the car: `--probe --lids 26DC,26DD,26DE,2694,26D0,26D1`, then a mixed poll `--lids A2,26DC,26DD` for a minute
+   (does each node keep its session?); press the rear-screen button to confirm the DDT bit order.
 2. Log A2 with `--raw` from ignition-on through the start, for `FIRMWARE.md` §18 item 16.
 3. Decode the flag bytes of LIDs 0xA0/0xA1/0xA8 (second fault engine, `FIRMWARE.md` §14.5) once their bits are
    named, and add LIDs 0x90/0x91 (session 0x80; 0x91 has the reset counters E62E-E631).

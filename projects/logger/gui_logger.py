@@ -31,6 +31,8 @@ PRESETS = {                                    # name: LIDs polled round-robin
     "drive": ["A2", "A3", "A4", "AA"],
     "idle": ["A2", "A7", "AB"],
     "faults": ["A2", "AF", "AD"],              # fault words decoded to P-codes (FIRMWARE §14.5)
+    "uch": ["26DC", "26DD", "26DE"],           # body computer: inputs, outputs, coded values (KKL cable only)
+    "ecu+uch": ["A2", "26DC", "26DD"],         # both nodes on the one K-line, alternating (experimental)
 }
 LOG_DIR = os.path.join(HERE, "logs")
 
@@ -47,7 +49,7 @@ class Engine(threading.Thread):
         self.state = {"link": "idle", "port": args.port, "ver": args.ver, "preset": "engine", "mock": args.mock,
                       "adapter": "", "vin": "", "ident": "", "rate": 0, "cycle_ms": 0, "errors": 0,
                       "rec": None, "rec_rows": 0, "msg": "", "tps_closed": lg.TPS_CLOSED, "tps_wot": lg.TPS_WOT}
-        self.ser = self.kwp = None
+        self.ser = self.kwp = self.links = None
         self.rec = None
 
     # ---- outbound
@@ -80,15 +82,17 @@ class Engine(threading.Thread):
             ns = argparse.Namespace(mock=a["mock"], port=a["port"], baud=38400, ver=a["ver"])
             self.ser = lg.open_port(ns)
             self.kwp = lg.Kwp(lg.Elm327(self.ser), "C0", True)
+        self.links = lg.Links(self.kwp, self.lids())
         adapter = self.kwp.setup_adapter()
-        self.kwp.connect()
-        lg.learn_tps_closed(self.kwp)
+        self.links.connect()
         vin = ident = ""
-        try:
-            vin = bytes(self.kwp.read_lid(0x81))[:17].decode("ascii", "replace")
-            ident = " ".join("%02X" % x for x in self.kwp.read_lid(0x80))
-        except lg.LinkError as ex:
-            self.note("ident read failed: %s" % ex)
+        if self.links.need_ecu:
+            lg.learn_tps_closed(self.kwp)
+            try:
+                vin = bytes(self.kwp.read_lid(0x81))[:17].decode("ascii", "replace")
+                ident = " ".join("%02X" % x for x in self.kwp.read_lid(0x80))
+            except lg.LinkError as ex:
+                self.note("ident read failed: %s" % ex)
         self.set(link="live", adapter=adapter, vin=vin, ident=ident, tps_closed=lg.TPS_CLOSED, errors=0,
                  fault_names={lg.fault_label(i): m or "no code" for i, (_, _, _, m) in lg.FAULT_IDS.items()})
         self.note("connected (%s decoding)" % a["ver"].upper())
@@ -96,13 +100,13 @@ class Engine(threading.Thread):
     def close_link(self):
         self.stop_rec()
         try:
-            if self.kwp:
-                self.kwp.close()
+            if self.links:
+                self.links.close()
             if self.ser:
                 self.ser.close()
         except Exception:
             pass
-        self.ser = self.kwp = None
+        self.ser = self.kwp = self.links = None
         self.set(link="idle", rate=0)
 
     # ---- recording
@@ -148,7 +152,11 @@ class Engine(threading.Thread):
             self.close_link()
             self.note("disconnected")
         elif op == "preset" and c.get("preset") in PRESETS and not self.rec:
+            uch_before = any(int(x, 16) > 0xFF for x in PRESETS[self.state["preset"]])
             self.set(preset=c["preset"])
+            if self.kwp and uch_before != any(k > 0xFF for k in self.lids()):
+                self.note("preset changes the nodes polled: reconnect")
+                self.close_link()
         elif op == "record":
             if self.rec:
                 self.stop_rec()
@@ -170,9 +178,10 @@ class Engine(threading.Thread):
             lids = self.lids()
             tc = time.monotonic()
             vals, raws, cols = {}, {}, {}
+            lid = lids[0]
             try:
                 for lid in lids:
-                    data = self.kwp.read_lid(lid)
+                    data = self.links.read(lid)
                     raws["%02X" % lid] = "".join("%02X" % x for x in data)
                     for k, v in lg.decode(lid, data).items():
                         vals.setdefault(k, v)
@@ -185,8 +194,8 @@ class Engine(threading.Thread):
                 if fails >= lg.MAX_FAILS:
                     try:
                         time.sleep(1.0)
-                        self.kwp.connect()
-                        self.note("re-init OK")
+                        self.links.reconnect(lid)
+                        self.note("re-init of %s OK" % ("the UCH" if lid > 0xFF else "the ECU"))
                         fails = 0
                     except Exception as ex2:
                         self.note("re-init failed: %s" % ex2)

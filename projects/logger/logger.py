@@ -358,6 +358,97 @@ DECODE_E3[0xAA] = (13, DECODE_E2[0xAA][1] + [("knock_oct_hi", "raw", (12,), _raw
 
 DECODE_BY_VER = {"e2": DECODE_E2, "e3": DECODE_E3}
 DECODE = DECODE_E2     # replaced in main() by --ver
+
+# ---------------------------------------------------------------- UCH (body computer) tables
+# The car's UCH: Siemens, Renault 8200296328, address 0x26, KWP2000 fast init only (car run 2026-12-08). Layouts from
+# its DDT2000 definition "UCH transv 7_0" (projects/uch_probe/README.md); bit offsets count from the MSB (DDT).
+# Keys are (0x26 << 8) | LID, so "--lids A2,26DC" polls both nodes. Immobilizer-related identifiers are never read
+# (UCH_NEVER) and immobilizer-related fields of the blocks that are read are left out.
+UCH_ADDR = 0x26
+UCH_LIDS = {0x80, 0x81, 0x94, 0xD0, 0xD1, 0xDC, 0xDD, 0xDE}
+UCH_NEVER = {0xA2, 0xD8, 0xDB}            # APV code, APV info, immobilizer states
+
+
+def _mbit(off):            # DDT bit numbering: BitOffset 0 = MSB
+    return lambda x: (x >> (7 - off)) & 1
+
+
+def _names(table):         # table: [(byte, offset, name)] -> fn(*bytes) listing the set bits
+    return lambda *b: " ".join(n for i, o, n in table if b[i] >> (7 - o) & 1)
+
+
+UCH_FAULTS_LIVE = [
+    (0, 0, "eeprom"), (0, 1, "indicator-lamp"), (0, 3, "airbag-link"), (0, 4, "rear-wiper-park"),
+    (0, 5, "front-wiper-park"), (0, 6, "lock-button-at-key-on"), (0, 7, "unlock-button-at-key-on"),
+    (2, 0, "defrost-out-open-or-gnd"), (2, 1, "defrost-out-short-12V"), (2, 4, "diesel-valve-ack"),
+    (3, 6, "alarm-out-open-or-gnd"), (3, 7, "alarm-out-short-12V")]
+UCH_FAULTS_STORED = [
+    (6, 0, "eeprom"), (6, 1, "indicator-lamp"), (6, 3, "airbag-link"), (6, 4, "rear-wiper-park"),
+    (6, 5, "front-wiper-park"), (8, 0, "defrost-out-open-or-gnd"), (8, 1, "defrost-out-short-12V"),
+    (8, 4, "diesel-valve-ack"), (9, 6, "alarm-out-open-or-gnd"), (9, 7, "alarm-out-short-12V")]
+UCH_CONFIG = [
+    (0, 0, "hazard-after-crash"), (0, 4, "defrost-impulse-input"), (0, 5, "diesel-F8Q"),
+    (0, 6, "perimeter-protection"), (0, 7, "overspeed-alarm"), (1, 0, "light-fade"), (1, 1, "factory-mode"),
+    (1, 3, "crash-unlock-by-customer"), (1, 4, "lock-while-driving"), (1, 6, "auto-relock"),
+    (2, 1, "trailer-indicator-buzzer"), (2, 2, "defrost-only-engine-running"), (2, 3, "rear-wiper"),
+    (2, 4, "fog-light-X06"), (2, 5, "lock-button-one-position"), (2, 6, "single-door-opening"),
+    (3, 0, "belt-buzzer"), (3, 1, "RF-remote"), (3, 3, "aftermarket-alarm"), (3, 4, "RF-remote-two-buttons"),
+    (3, 5, "interior-lighting"), (3, 7, "airbag-link")]
+
+
+def _uch(lid):
+    return UCH_ADDR << 8 | lid
+
+
+DECODE_UCH = {
+    _uch(0xDC): (6, [                                     # inputs and vehicle states
+        ("uch_defrost_req", "flag", (0,), _mbit(1)), ("uch_rear_washer", "flag", (0,), _mbit(2)),
+        ("uch_lock_btn_unlock", "flag", (0,), _mbit(5)), ("uch_lock_btn_lock", "flag", (0,), _mbit(6)),
+        ("uch_ignition", "flag", (0,), _mbit(7)), ("uch_rear_wiper", "flag", (1,), _mbit(5)),
+        ("uch_rear_wiper_park", "flag", (1,), _mbit(7)), ("uch_front_washer", "flag", (2,), _mbit(0)),
+        ("uch_rear_doors_open", "flag", (2,), _mbit(1)), ("uch_front_wiper_park", "flag", (2,), _mbit(2)),
+        ("uch_front_doors_open", "flag", (2,), _mbit(3)), ("uch_ind_left_sw", "flag", (2,), _mbit(4)),
+        ("uch_ind_right_sw", "flag", (2,), _mbit(5)), ("uch_hazard_sw", "flag", (2,), _mbit(6)),
+        ("uch_side_lights", "flag", (2,), _mbit(7)), ("uch_airbag_crash", "flag", (3,), _mbit(0)),
+        ("uch_front_wiper_int", "flag", (3,), _mbit(7)), ("uch_belt_unbuckled", "flag", (4,), _mbit(0)),
+        ("uch_rear_fog_sw", "flag", (4,), _mbit(1)), ("uch_headlights", "flag", (4,), _mbit(4)),
+        ("uch_speed_pulse", "flag", (4,), _mbit(5)), ("uch_engine_running", "flag", (5,), _mbit(6)),
+    ]),
+    _uch(0xDD): (6, [                                     # output states
+        ("uch_courtesy_timed", "flag", (0,), _mbit(0)), ("uch_ind_fast", "flag", (0,), _mbit(1)),
+        ("uch_ind_nominal", "flag", (0,), _mbit(2)), ("uch_ind_left", "flag", (0,), _mbit(3)),
+        ("uch_ind_right", "flag", (0,), _mbit(4)), ("uch_unlock_pass_rear", "flag", (0,), _mbit(5)),
+        ("uch_unlock_driver", "flag", (0,), _mbit(6)), ("uch_lock_doors", "flag", (0,), _mbit(7)),
+        ("uch_courtesy_supply", "flag", (1,), _mbit(0)), ("uch_rear_fog", "flag", (1,), _mbit(2)),
+        ("uch_front_wiper", "flag", (1,), _mbit(7)), ("uch_defrost_relay", "flag", (2,), _mbit(0)),
+        ("uch_alarm_relay", "flag", (2,), _mbit(3)), ("uch_rear_wiper_out", "flag", (2,), _mbit(6)),
+        ("uch_buzzer", "flag", (5,), _mbit(7)),
+    ]),
+    _uch(0xDE): (20, [                                    # coded values
+        ("uch_speed", "km/h", (1, 2), _word),
+        ("uch_ind_lamp_current", "A", (5,), lambda x: round(x / 76, 2)),
+        ("uch_batt", "V", (12,), lambda x: round(x * 20 / 255, 2)),
+    ]),
+    _uch(0x94): (17, [                                    # faults (transponder / engine-link items left out)
+        ("uch_faults_live", "ids", tuple(range(17)), _names(UCH_FAULTS_LIVE)),
+        ("uch_faults_stored", "ids", tuple(range(17)), _names(UCH_FAULTS_STORED)),
+        ("uch_reset_count", "count", (15,), _raw),
+        ("uch_crash_count", "count", (16,), _raw),
+    ]),
+    _uch(0xD0): (4, [                                     # factory configuration, general (option bits)
+        ("uch_config", "ids", (0, 1, 2, 3), _names(UCH_CONFIG)),
+    ]),
+    _uch(0xD1): (56, [                                    # factory configuration, timers (selection)
+        ("uch_defrost_time", "min", (46,), lambda x: round(x * 0.84, 1)),
+        ("uch_defrost_inhibit", "ms", (47,), lambda x: x * 25),
+        ("uch_courtesy_time", "s", (5,), lambda x: round(x * 0.8, 1)),
+        ("uch_ind_period", "ms", (54,), lambda x: x * 100),
+        ("uch_relock_timer", "s", (42,), _raw),
+        ("uch_lock_speed", "km/h", (38,), _raw),
+    ]),
+}
+for _k, _v in DECODE_UCH.items():
+    DECODE_E2[_k] = DECODE_E3[_k] = _v
 SESSION80_LIDS = {0x94, 0x95, 0x96}
 
 
@@ -516,7 +607,7 @@ class Kwp:
 
 def decode(lid, data):
     exp, fields = DECODE[lid]
-    if len(data) != exp:
+    if len(data) != exp and not (lid > 0xFF and len(data) >= exp):
         hint = ""
         for v, tab in DECODE_BY_VER.items():
             if tab is not DECODE and lid in tab and tab[lid][0] == len(data):
@@ -686,14 +777,18 @@ class KLineKwp(Kwp):
 
     P3_S = 0.06            # gap before each request (ISO P3min 55 ms)
 
-    def __init__(self, path, session=SESSION):
-        import serial
-        self.ser = serial.Serial(path, 10400, timeout=0.02)
-        self.ser.dtr = self.ser.rts = False
-        try:
-            self.ser.set_low_latency_mode(True)           # FTDI latency timer 16 -> 1 ms (no root needed on Linux)
-        except Exception:
-            pass
+    def __init__(self, path, session=SESSION, addr=ECU_ADDR, fast=False, ser=None):
+        """addr/fast: another node on the same line (the UCH: 0x26, fast init); ser: share an open port."""
+        if ser is None:
+            import serial
+            ser = serial.Serial(path, 10400, timeout=0.02)
+            ser.dtr = ser.rts = False
+            try:
+                ser.set_low_latency_mode(True)            # FTDI latency timer 16 -> 1 ms (no root needed on Linux)
+            except Exception:
+                pass
+        self.ser = ser
+        self.addr, self.fast = addr, fast
         self.session = int(session, 16)
         self.resp_count = False
         self.t_last = 0.0
@@ -759,23 +854,50 @@ class KLineKwp(Kwp):
         self.ser.break_condition = False
         self.ser.reset_input_buffer()
 
+    def _fast_init(self):
+        """ISO 14230 fast init (25 ms low, 25 ms high, StartCommunication); the UCH accepts only this."""
+        self._quiet(0.3, 0.6)
+        t = time.monotonic()
+        self.ser.break_condition = True
+        while time.monotonic() < t + 0.025:
+            pass
+        self.ser.break_condition = False
+        while time.monotonic() < t + 0.050:
+            pass
+        f = bytes([0x81, self.addr, TESTER_ADDR, 0x81])
+        f += bytes([sum(f) & 0xFF])
+        self.ser.reset_input_buffer()
+        self.ser.write(f)
+        self._read(len(f), 0.05)                           # our echo
+        fr = self._frame(0.3)
+        if not fr or fr[0] != self.addr or fr[1][:1] != b"\xC1":
+            raise LinkError("no fast-init response from 0x%02X (got %s)" % (self.addr, fr))
+        self.t_last = time.monotonic()
+
     def connect(self):
-        """5-baud init to 0x7A (twice, the second after the ECU's 5.12 s session time-out), then the session."""
+        """5-baud init to 0x7A (twice, the second after the ECU's 5.12 s session time-out), then the session.
+        A fast-init node (the UCH) gets one fast init instead."""
+        if self.fast:
+            self._fast_init()
+            r = self.send_kwp([0x10, self.session], timeout=1.0)
+            if not r or r[0] != 0x50:
+                raise LinkError("unexpected session response %s" % " ".join("%02X" % x for x in r))
+            return
         for attempt in range(2):
             if attempt:
                 time.sleep(5.5)
             if not self._quiet(0.3, 0.6):                  # left-over periodic 21 E1 stream from an earlier run
                 self.stop_periodic()
-            self._five_baud(ECU_ADDR)
+            self._five_baud(self.addr)
             sync = self._read(3, 0.6)                      # 55 KB1 KB2
             if len(sync) == 3 and sync[0] == 0x55:
                 time.sleep(0.03)                           # W4
                 self.ser.write(bytes([sync[2] ^ 0xFF]))
                 self._read(1, 0.1)                         # our echo
-                if self._read(1, 0.1) == bytes([ECU_ADDR ^ 0xFF]):
+                if self._read(1, 0.1) == bytes([self.addr ^ 0xFF]):
                     break
         else:
-            raise LinkError("no 5-baud init response from 0x%02X (got %s)" % (ECU_ADDR, sync.hex(" ")))
+            raise LinkError("no 5-baud init response from 0x%02X (got %s)" % (self.addr, sync.hex(" ")))
         self.t_last = time.monotonic()
         r = self.send_kwp([0x10, self.session], timeout=1.0)
         if not r or r[0] != 0x50 or (len(r) >= 2 and r[1] != self.session):
@@ -804,7 +926,7 @@ class KLineKwp(Kwp):
             raise ValueError("SID 0x%02X refused: logger is read-only" % sid)
         p3 = self.P3_S if p3 is None else p3
         n = len(payload)
-        f = bytes([0x80 | n, ECU_ADDR, TESTER_ADDR]) if n < 64 else bytes([0x80, ECU_ADDR, TESTER_ADDR, n])
+        f = bytes([0x80 | n, self.addr, TESTER_ADDR]) if n < 64 else bytes([0x80, self.addr, TESTER_ADDR, n])
         f += bytes(payload)
         f += bytes([sum(f) & 0xFF])
         for _ in range(4):
@@ -824,7 +946,7 @@ class KLineKwp(Kwp):
                 if fr is None:
                     break
                 src, data = fr
-                if src != ECU_ADDR or not data:
+                if src != self.addr or not data:
                     continue
                 if data[0] == sid + 0x40:
                     return data
@@ -848,6 +970,45 @@ class KLineKwp(Kwp):
             self.send_kwp([0x82], timeout=0.3)
         except Exception:
             pass
+
+
+class Links:
+    """The engine ECU link plus, when a key > 0xFF is polled, the UCH on the same KKL cable.
+
+    Both nodes sit on the one K-line; every request carries its target address, so polling alternates between them.
+    Whether each node keeps its session while the other is addressed (and survives the other's init) is what the
+    first car run of a mixed poll shows (EXPERIMENTAL). Each link is re-initialised on its own when it fails."""
+
+    def __init__(self, ecu, keys):
+        self.ecu = ecu
+        self.need_ecu = any(k <= 0xFF for k in keys)
+        self.uch = None
+        if any(k > 0xFF for k in keys):
+            if not isinstance(ecu, KLineKwp):
+                raise LinkError("the UCH needs the raw KKL cable (fast init): --port kkl:/dev/ttyUSB0")
+            self.uch = KLineKwp(None, "C0", addr=UCH_ADDR, fast=True, ser=ecu.ser)
+
+    def connect(self):
+        if self.uch:
+            self.uch.connect()
+        if self.need_ecu:
+            self.ecu.connect()
+
+    def read(self, key):
+        if key <= 0xFF:
+            return self.ecu.read_lid(key)
+        lid = key & 0xFF
+        if key >> 8 != UCH_ADDR or lid not in UCH_LIDS or lid in UCH_NEVER:
+            raise ValueError("21 %02X to 0x%02X refused: not in the UCH whitelist" % (lid, key >> 8))
+        return self.uch.read_lid(lid)
+
+    def reconnect(self, key):
+        (self.uch if key > 0xFF else self.ecu).connect()
+
+    def close(self):
+        for link in (self.uch, self.ecu if self.need_ecu else None):
+            if link:
+                link.close()
 
 
 # ---------------------------------------------------------------- main
@@ -883,7 +1044,21 @@ def _fault_text(label):
     return label
 
 
-def probe(kwp, lids, ver):
+def probe(links, lids, ver):
+    kwp = links.ecu
+    if links.uch:
+        try:
+            print("UCH 0x26 ident (21 80): %s" % bytes(links.read(_uch(0x80))).hex(" ").upper())
+        except LinkError as ex:
+            print("UCH 21 80:", ex)
+    if not links.need_ecu:
+        lids = [l for l in lids if l > 0xFF]
+    else:
+        probe_ecu(kwp, ver)
+    _probe_lids(links, lids)
+
+
+def probe_ecu(kwp, ver):
     print("decode table %s, session %02X OK" % (ver.upper(), kwp.session))
     try:
         vin = bytes(kwp.read_lid(0x81))
@@ -902,22 +1077,26 @@ def probe(kwp, lids, ver):
                                              "%d byte(s) differ (up to 5 may come from the programming record)" % diff))
     except LinkError as ex:
         print("LID 80:", ex)
+
+
+def _probe_lids(links, lids):
     faults = {}
     for lid in lids:
         try:
-            data = kwp.read_lid(lid)
+            data = links.read(lid)
             print("LID %02X raw: %s" % (lid, " ".join("%02X" % x for x in data)))
             v = decode(lid, data)
             print("        ", v)
             for kind in FAULT_KINDS:
                 for k in ("faults_" + kind, "mon_faults_" + kind):
-                    faults.setdefault(kind, []).extend(v.get(k, "").split())
+                    if k in v:
+                        faults.setdefault(kind, []).extend(v[k].split())
         except LinkError as ex:
             print("LID %02X: %s" % (lid, ex))
     if faults:
         print("faults (LIDs AF + AD, FIRMWARE §14.5):")
         for kind, name in zip(FAULT_KINDS, ("live", "stored", "MIL page")):
-            print("  %-9s %s" % (name, ", ".join(_fault_text(x) for x in faults[kind]) or "none"))
+            print("  %-9s %s" % (name, ", ".join(_fault_text(x) for x in faults.get(kind, [])) or "none"))
 
 
 def main():
@@ -928,8 +1107,8 @@ def main():
     ap.add_argument("--ver", default=VER, choices=sorted(DECODE_BY_VER),
                     help="decode table: e2 = the car (default), e3 = S110140023A")
     ap.add_argument("--lids", default=None, help="comma list, from: " +
-                    ",".join("%02X" % k for k in DECODE_E2) + " (default %s; --probe default: all live LIDs)"
-                    % ",".join(LIDS))
+                    ",".join("%02X" % k for k in DECODE_E2) + " (default %s; --probe default: all engine LIDs;"
+                    " 26xx = the UCH body computer, raw KKL cable only)" % ",".join(LIDS))
     ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"],
                     help="80 is needed for LIDs 94/95/96")
     ap.add_argument("--out", default=None, help="CSV path (default logan_<time>.csv)")
@@ -945,7 +1124,7 @@ def main():
     if args.lids:
         lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
     elif args.probe:
-        lids = [l for l in DECODE if l not in SESSION80_LIDS or args.session == "80"]
+        lids = [l for l in DECODE if l <= 0xFF and (l not in SESSION80_LIDS or args.session == "80")]
     else:
         lids = [int(x, 16) for x in LIDS]
     bad = [l for l in lids if l not in DECODE]
@@ -961,17 +1140,19 @@ def main():
         ser = open_port(args)
         kwp = Kwp(Elm327(ser, args.verbose), args.session, not args.no_count)
     try:
+        links = Links(kwp, lids)
         print("adapter:", kwp.setup_adapter())
-        kwp.connect()
-        learn_tps_closed(kwp)
+        links.connect()
+        if links.need_ecu:
+            learn_tps_closed(kwp)
     except LinkError as ex:
         ser.close()
-        sys.exit("init failed: %s\n(the ECU accepts 5-baud init to 0x7A only; try --session A0/B0, --no-count, -v,"
-                 " or another adapter)" % ex)
+        sys.exit("init failed: %s\n(the ECU accepts 5-baud init to 0x7A only, the UCH fast init only; try"
+                 " --session A0/B0, --no-count, -v, or another adapter)" % ex)
 
     if args.probe:
-        probe(kwp, lids, args.ver)
-        kwp.close()
+        probe(links, lids, args.ver)
+        links.close()
         ser.close()
         return
 
@@ -990,9 +1171,10 @@ def main():
                 tc = time.monotonic()
                 row = {}
                 raws = {}
+                lid = lids[0]
                 try:
                     for lid in lids:
-                        data = kwp.read_lid(lid)
+                        data = links.read(lid)
                         raws[lid] = "".join("%02X" % x for x in data)
                         for k, v in decode(lid, data).items():
                             row[keymap[(lid, k)]] = v
@@ -1007,8 +1189,8 @@ def main():
                                 raise SystemExit("link lost, giving up (CSV is saved)")
                             time.sleep(1.0)
                             try:
-                                kwp.connect()
-                                print("re-init OK", file=sys.stderr)
+                                links.reconnect(lid)
+                                print("re-init of %s OK" % ("the UCH" if lid > 0xFF else "the ECU"), file=sys.stderr)
                                 fails = 0
                                 break
                             except LinkError as ex2:
@@ -1029,7 +1211,7 @@ def main():
         except KeyboardInterrupt:
             pass
         finally:
-            kwp.close()
+            links.close()
             ser.close()
     print("saved %d rows to %s" % (rows, path))
 

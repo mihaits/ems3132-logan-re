@@ -143,6 +143,7 @@ const TILES = [
   ["ect", "Coolant", "°C", 1], ["iat", "Intake air", "°C", 1], ["batt", "Battery", "V", 2], ["o2_up", "O2 front", "V", 2],
   ["lam_factor", "Fuel correction", "×", 3], ["adv", "Spark adv.", "° BTDC", 1], ["inj_ms", "Injection", "ms", 2],
   ["idle_target", "Idle target", "rpm", 0], ["lam_adapt_mul", "Adapt mul", "%", 1], ["idle_step_hi", "Idle stepper", "raw", 0],
+  ["uch_batt", "UCH battery", "V", 2], ["uch_speed", "UCH speed", "km/h", 0],
 ];
 // [key, title, unit, decimals, base range (grows with the data)]
 const CHARTS = [
@@ -151,7 +152,10 @@ const CHARTS = [
   ["adv", "Spark advance", "° BTDC", 1, [0, 30]], ["inj_ms", "Injection time", "ms", 2, [0, 6]],
   ["speed", "Speed", "km/h", 0, [0, 60]], ["ect", "Coolant", "°C", 1, [0, 100]], ["batt", "Battery", "V", 2, [11, 15]],
 ];
-const FLAGS = [["running", "Engine running"], ["closed_loop", "Closed loop"], ["rear_trim", "Rear O2 trim"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"], ["ac_on", "A/C on"], ["run_latch", "Run latch"]];
+const FLAGS = [["running", "Engine running"], ["closed_loop", "Closed loop"], ["rear_trim", "Rear O2 trim"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"], ["ac_on", "A/C on"], ["run_latch", "Run latch"],
+               ["uch_defrost_req", "UCH: defrost button"], ["uch_defrost_relay", "UCH: defrost relay"], ["uch_engine_running", "UCH: engine running"],
+               ["uch_front_doors_open", "UCH: front doors"], ["uch_rear_doors_open", "UCH: rear doors"], ["uch_side_lights", "UCH: side lights"],
+               ["uch_headlights", "UCH: headlights"], ["uch_belt_unbuckled", "UCH: belt unbuckled"]];
 const BIT_NAMES = { "A2.0.3": "P2.8?", "A2.0.5": "closed thr", "A2.0.6": "full thr", "A2.0.7": "running", "A2.2.7": "closed loop", "A2.1.7": "A/C on",
                     "A2.2.5": "rear O2 trim", "A2.3.2": "FD6E.10 (authorise copy? 0 in every car log, FIRMWARE §18 item 16)", "A2.3.7": "run / fuel-pump latch (FD6E.15)" };
 // RAM source of each flag byte (E2, re/e2/questions/q_kwp_app.md §4); FD90/91, FDDA/DB, FD93, FDDD = fault status

@@ -51,6 +51,25 @@ The engine ECU's side is in `../../re/e2/FIRMWARE.md` §12 (the UCH → ECU immo
 python3 -I projects/uch_probe/uch_probe.py --port kkl:/dev/ttyUSB0 --fast --addr 26,7A
 ```
 
-**Next steps.** Get the definitions for UCH 8200296328 from the ddt4all / DDT2000 database (X90) and add a
-whitelisted read of the switch-state identifiers only (heated rear screen button and relay first). Make fast init the
-default for 0x26.
+## DDT2000 definition (owner's local copy of the DDT2000 database, not in this repo)
+
+- X90 addressing file: function "UCH" at address 38 = **0x26**, protocol **"KWP2000 FastInit MonoPoint"**: matches
+  the car run (high).
+- Definition **"UCH transv 7_0"** (Renault, 2009-12-15; "BCM transversale", used on X06, L35, X41, X65 ph2 export,
+  X75, **X90**, H79). Its first AutoIdent, DiagVersion 9 / supplier 001 / soft 0522 / version 0500, is exactly the
+  car's `21 80` answer, so this is the car's UCH definition (high). Ident layout per the definition: Renault part
+  (bytes 0-4), diag version (5), supplier "001" (6-8), **Siemens hardware number 0118522007** (9-13), software
+  version 0522 (14-15), software revision 0500 (16-17), hardware revision 0400 (18-19), unit type (20), supplier
+  serial (21-23, not recorded here).
+- Read-only state blocks used by `--states`: `21 DC` "Lecture Entrées et Etats Véhicule" (inputs: **rear-screen
+  defrost request** = data byte 0 BitOffset 1, doors, indicators, lights, wipers, washers, belt, **engine running**
+  byte 5 offset 6) and `21 DD` "Lecture Etats des sorties" (outputs: **rear-screen defrost relay** = byte 2 offset 0,
+  indicators, locking, wipers, rear fog, buzzer). Bit order: DDT BitOffset from the MSB (med; confirm with the button).
+- The heated-rear-screen **timeout is a UCH configuration** ("Durée de dégivrage", "Durée inhibition cde dégivrage",
+  "Avec dégivrage arrière si moteur tournant"), written with `3B D0`/`3B D1`; this probe never writes.
+- Not read on purpose: `21 DB` (immobilizer states), `21 A2` / `21 D8` (APV code / info), `21 DE` (coded values).
+
+The logger reads the same blocks continuously (`../logger/README.md`, keys `26xx`).
+
+**Next steps.** Run `--states 60` on the car and press the rear-screen button: confirm the bit order and whether the
+relay follows only with the engine running. Make fast init the default for 0x26.
