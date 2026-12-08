@@ -47,7 +47,7 @@ slots of ch14/15 (0xF97C/0xF97A) are never read. Results are 10-bit (`& 0x3FF`; 
 | 9 | 0xF986 / inj 0xF910 | **MAP (load)** | 0x117984/0x1179CC (3-sample sum), desc 0x6094 → 0xE560 → 0xE26C / 0xE26F; DTC 2 | high |
 | 10 | 0xF984 | **A/C refrigerant pressure sensor (pin 18)** | 0x120CCA, desc 0x53CE → 0xE2CC; DTC 0x13 | high (function) / med (pin) |
 | 11 | 0xF982 | **Intake air temperature** | 0x138BF4, desc 0x5FE2 (curve 0x5FA0) or 0x6036 (cal 0x340.1) → 0xE227 → 0xE224; DTC 5 | high |
-| 12 | 0xF980 | thresholded analog input (2.25 V, hysteretic), high/low time counters 0xE0F7..0xE0FA | 0x12B43E (gated by cal 0x338.2 = 1) → FD62.3, FD26.9/.B/.D/.E/.F | low (unknown signal) |
+| 12 | 0xF980 | thresholded analog input (2.25 V, hysteretic), high/low time counters 0xE0F7..0xE0FA: information from an LPG ECU (DDT2000) | 0x12B43E (gated by cal 0x338.2 = 1) → FD62.3, FD26.9/.B/.D/.E/.F | high (name) |
 | 13 | 0xF97E | **Ignition-switch (key) voltage** | CC26 ISR: FD62.4 = key on (≥ raw 0x8E = 4.0 V, debounce 8/6 ticks); 4-sample avg 0xF99C → 0x13B730 → 0xE568 | med |
 | 14 | 0xF97C | unused | — | high |
 | 15 | 0xF97A | unused | — | high |
@@ -105,7 +105,7 @@ and ignition. FD50.0 (dormant spark map 0x07BB) = option cal 0x33A.7 && FD6C.1 (
 
 ### 2.2 Input chain (high)
 1. **A/C request** = digital input **P2.3** (debounced into FDB6.3 by 0x117F58, mask 0x3A8, P2.7/P2.8 inverted)
-   → FD12.9 → FD12.10 = request permitted (engine running FD6C.7, not FD2C.6, not FD20.10/.11/.12) (0x120290).
+   → FD12.9 → FD12.10 = request permitted (ignition on FD6C.7, not FD2C.6, not FD20.10/.11/.12) (0x120290).
 2. After delay cal 0x295 (0xE032 = 32 ticks) **FD6C.15 = A/C on** (FD10.5 pulse on the rising edge).
 3. **Pressure, ch10 (0xF984)** read by **`0x120CCA`** only if **cal 0x342.1 = 1** (it is) **and FDD2.0 = 1**.
    FDD2.0 is set in 0x120290 when FD6C.15 is set and is cleared only by the reset/init routine 0x1382C8 → 0x1200A2.
@@ -185,7 +185,7 @@ values (cal 0x366/0x367 instead of 0x368/0x369).
 * **Target idle speed 0xE124 (RPM/16)**, 0xE125 = /32, 0xE3AC = RPM, computed in **0x12E35A** (task 0x1389E6):
   `E126 = curve 0x127B(coolant)` (or 0x128C if FD24.2), minus 0x13738A decay (0xE129),
   max with: A/C idle-up ramp 0xE128 → cal 0x1275 = 53 (848 rpm) when FD6C.13 (ramp step cal 0x1278 every cal 0x1277),
-  min floor cal 0x1271 = 47 (752 rpm) (0x1272 = 54/864 rpm when power-steering FD6C.2 and cold),
+  min floor cal 0x1271 = 47 (752 rpm) (0x1272 = 54/864 rpm when FD6C.2 heated-windscreen selection and cold),
   battery term cal 0x12C7 − 0xE685, 0xE1F1, 0xE27F, 0xE12A (ramp, cal 0x12C9-0x12CB), 0xE22E,
   and cal 0x1279 = 0xA0 when the MAP fault is confirmed (low: would be 2560 rpm).
   Curve 0x127B (rpm vs coolant −40…+120 °C): 1248 1248 1200 1152 1072 1008 976 928 880 848 800 752 752 752 752 784 816.
@@ -202,8 +202,8 @@ values (cal 0x366/0x367 instead of 0x368/0x369).
 
 ### 3.3 Idle-up sources
 A/C: FD10.10 pre-engage, E078 curves, target 0xE128/cal 0x1275. Fans: 0xE314 = (cal 0x366/0x368 low fan,
-0x367/0x369 high fan, + cal 0x36A while timer 0xE05A) << 6. Power steering switch (P2.9 → FD6C.2): floor cal 0x1272,
-adaptation inhibited. Battery: cal 0x12C7 − E685.
+0x367/0x369 high fan, + cal 0x36A while timer 0xE05A) << 6. Heated-windscreen selection (P2.9 → FD6C.2, DDT2000 name): floor cal 0x1272,
+adaptation inhibited. The power-steering switch is P2.8 → FD6C.3 (FIRMWARE §9.1). Battery: cal 0x12C7 − E685.
 
 ---------------------------------------------------------------------------------------------------------------
 
@@ -233,8 +233,9 @@ FD1A.3 overheat (> 0x355 + cal 0x362 ≈ 114 °C, off ≤ +0x363) → A/C cut.
 
 ### 4.3 Digital inputs (0x117F58, med)
 P2 debounced twice 10 T1 ticks apart into **0xFDB6** (mask 0x3A8; P2.7, P2.8 inverted):
-P2.3 = **A/C request** (FD12.9), P2.5 → FD6C.1 (gear/N-V map gate, unknown switch), P2.8 → FD6C.3 (unknown,
-inhibits idle adaptation when warm), P2.9 → FD6C.2 (**power-steering pressure switch**, low) / FD6C.8 (inverted).
+P2.3 = **A/C request** (FD12.9), P2.5 → FD6C.1 (**reverse switch**), P2.8 → FD6C.3 (**power-steering pressure
+switch**, inhibits idle adaptation when warm), P2.9 → FD6C.2 (**heated-windscreen selection**) / FD6C.8 (inverted;
+brake switch). Names from the ECU's DDT2000 definition, FIRMWARE §9.1 (high).
 
 ### 4.4 Vehicle speed (med)
 Wired VSS on **P2.6 / CC6** (ISR 0x11686A): pulse counter 0xF6F9/0xF6F8, period of 8 pulses 0xF8B2 and engine

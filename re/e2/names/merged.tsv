@@ -4037,11 +4037,11 @@ ram	00fd62	ign_coil_a_flags	[high/b07] ignition/coil-A flags: .7 sync done, .8/.
 ram	00fd64	ign_coil_dwell_flags	[med/b07] coil dwell/spark-guard state flags: coil A .0/.1/.2/.9, coil B .4/.5/.6/.14 (CC8/CC9 guard armed, re-anchor state)
 ram	00fd66	inj_mode_flags	[high/b07] injection mode flags: .4 PW word select, .8 actuator test, .10 360 deg swap, .11/.12
 ram	00fd6a	flags_fd6a	[final/zz_resolved] multi-subsystem flags: .0/.2/.6/.8 crank sync (0x1136E8, 0x113138, 0x131FF0 rpm substitute), .3-.7 priming (0x138AB8/0x138B36, .7 inhibits prime), .9 0x12FFE8, .11 CC28 pulse mode, .12-.14 CC28 gauge source (0x1163BC, 0x13DB60)
-ram	00fd6c	eng_throttle_flags	[low/b34] throttle/sync flags: .5 closed throttle, .6 full throttle, .7 running/synced
-ram	00fd6e	immo_status_word	[high/immo_full] bit0x400=authorize copy of fdfc.0; bit0x8000=engine-run/fuel-pump enable latch (set in engine_run_gate)
+ram	00fd6c	eng_throttle_flags	[high/b34] status flags (DDT2000 names): .0 LPG ECU info, .1 reverse switch, .2 heated-windscreen selection, .3 power-steering switch, .5 throttle closed, .6 full throttle, .7 ignition on (+APC), .8 brake switch NC, .9 MIL request by auto gearbox, .10 timed torque reduction, .11 park/neutral, .13 fast-idle request, .15 A/C request accepted
+ram	00fd6e	immo_status_word	[high/immo_full] bit0x400 set with fdfc.0 by the code (DDT2000: 'protected state'; meaning open, FIRMWARE §18 item 16), bit0x800 DDT 'code learned'; bit0x8000 tooth signal present / run latch (engine_run_gate); low bits: .5 rear lambda loop, .6 idle regulation, .7 lambda regulation
 ram	00fd70	diag_lamp_status	[low/b15] diag/telltale status word; bit4 = immo fault indicator
 ram	00fd74	diag_flags_fd74	[low/b16] flag word; bit 0x8 read as RoutineControl RID 0xA2 feedback (123dc2)
-ram	00fd7a	status_fd7a	[low/b15] [low/diag] status word; bit8 mirrors ff_capture_flags(fdd2) bit2
+ram	00fd7a	status_fd7a	[high/b15] inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch, .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2
 ram	00fd9c	dtc_status_array_2	[med/diag_comm_boot] base of fault-status bit words (indexed by table 0x111178); confirmed copies at 0xFDE4/FDE8/FDEC/FDF0
 ram	00fda4	nvm_reset_req_word	[low/b32] scratch: current NV reset-request mask word processed in nvm_reset_request_dispatch
 ram	00fda6	nvm_reset_req_snapshot	[low/b32] 4-word snapshot of app reset-request table 0x10AE14

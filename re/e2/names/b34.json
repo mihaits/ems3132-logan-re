@@ -534,8 +534,8 @@
   },
   "0xfd6c": {
    "name": "eng_throttle_flags",
-   "desc": "throttle/sync flags: .5 closed throttle, .6 full throttle, .7 running/synced",
-   "conf": "low"
+   "desc": "status flags (DDT2000 names): .0 LPG ECU info, .1 reverse switch, .2 heated-windscreen selection, .3 power-steering switch, .5 throttle closed, .6 full throttle, .7 ignition on (+APC), .8 brake switch NC, .9 MIL request by auto gearbox, .10 timed torque reduction, .11 park/neutral, .13 fast-idle request, .15 A/C request accepted",
+   "conf": "high"
   }
  },
  "cal": {

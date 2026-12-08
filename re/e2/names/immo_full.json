@@ -53,7 +53,7 @@
     "0xfd0c": {"name": "immo_line_flags", "desc": "immo bit-engine/line sample flags", "conf": "med"},
     "0xfd14": {"name": "immo_notauth_lamp_flag", "desc": "bit0x8000 set by immo_propagate_runflag when immo not authorized; read only by immo_lamp_driver", "conf": "high"},
     "0xfdfc": {"name": "engine_authorize_flags", "desc": "bit0=authorized, bit1=learn-pending, bit2=disabled-mode; mirrored by e7a0-e7a5", "conf": "high"},
-    "0xfd6e": {"name": "immo_status_word", "desc": "bit0x400=authorize copy of fdfc.0; bit0x8000=engine-run/fuel-pump enable latch (set in engine_run_gate)", "conf": "high"},
+    "0xfd6e": {"name": "immo_status_word", "desc": "bit0x400 set with fdfc.0 by the code (DDT2000: 'protected state'; meaning open, FIRMWARE §18 item 16), bit0x800 DDT 'code learned'; bit0x8000 tooth signal present / run latch (engine_run_gate); low bits: .5 rear lambda loop, .6 idle regulation, .7 lambda regulation", "conf": "high"},
     "0xe79a": {"name": "immo_code_stored", "desc": "learned immobilizer code = 0x298D (file +0x1a of e780 NVM block)", "conf": "high"},
     "0xe79c": {"name": "immo_code_stored_inv", "desc": "one's-complement 0xD672 = ~code, integrity copy", "conf": "high"},
     "0xe795": {"name": "immo_key_count", "desc": "learned-key/code count = 0x11 - leadingzeros(~seed); stored in e780 block", "conf": "med"},

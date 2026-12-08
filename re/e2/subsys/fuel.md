@@ -40,7 +40,7 @@ compare = T1 + F972[i] + F762                     injector open time; F96A[i] (c
 ```
 Min pulse: if E518 < cal 0x2EB8 (=133 counts, 0.53 ms) it is raised to 0x2EB8 (or fuel is cut if option
 0x335.2; not set). Max: E51C = min(E520 + cal 0x2EB6, 4*E440) (E440 = engine period) (med).
-Fuel = 0 (E532/E524 = 0) when: FD20.7 rev limit, FD20.8 flood-clear, FD6C.7 = 0 (engine not running/synced),
+Fuel = 0 (E532/E524 = 0) when: FD20.7 rev limit, FD20.8 flood-clear, FD6C.7 = 0 (ignition off),
 FD20.0 overrun cut (after the cylinder-by-cylinder shut-off sequence, FD4C.3), FD26.6, or 13a586 returns a cut flag.
 
 Nominal scaling for a warm engine at lambda 1 and no purge: E520 ~= E54C*1533/256/8 *2 *1.5*0.75*2 ...

@@ -1009,6 +1009,7 @@ overturned. Errors found in the E2 documents are in [../e2/ERRATA.md](../e2/ERRA
 | `ledger.py` byte column axes sized 2 bytes; `gen_docs.py` RPM axes raw ×8 | ledger fixed (fixlist 8); TABLES.md regenerated in rpm (gen_docs.py still needs the `0xe46e` fix) | findings_j §9 |
 | "no misfire monitor added in E3" (read as "no misfire monitor") | the misfire monitor code is the E2 code, enabled in E3 by cal 0x0140 bit 1 | findings_e/g |
 | access byte bit6 = "needs immobilizer authorisation", bit5 = "+ engine-running condition" (§14.1, q_kwp_app) | bit6 = allowed only while **not** authorised; bit5 = refused only while authorised and running | asm 0x11FD8E (= E2 0x1241C0), E2 ERRATA; car: `27 81` accepted only at ignition-on |
+| P2.8 = probably the cabin blower (§9.1, `subsys/sensors_idle_ac.md` §4.3.1); P2.9 = power-steering switch; ch12 unknown | in the car's E2 code, named by DDT2000 and checked on the car: P2.8 power-steering pressure switch, P2.9 heated-windscreen selection, P2.5 reverse switch, ch12 LPG-ECU information; E3 shares the input logic (med for E3) | `../e2/FIRMWARE.md` §9.1, §18 item 17 |
 | E3 `sensors_idle_ac` / `ignition`: ch12 input "with hysteresis" | `lib_hysteresis_u16` is called with equal thresholds 0x1CD: a plain 2.25 V comparison | q_io, code 0x12B088 |
 
 ---
@@ -1059,8 +1060,9 @@ Everything else is settled from the code. These items need the car, a bench, or 
 16. **Ignition-off threshold.** raw 0x8E on ch13 ≈ 4.0 V if ch13 shares ch8's divider; confirm with a variable supply
     on the bench.
 17. **P2.8 = cabin blower?** Warm idle, logger on LID 0xA3: switch the blower off ↔ speed 1-4; FD68.3 must follow
-    (and give the polarity), and idle should bump briefly at switch-on. A car drive log suggests the power-steering
-    switch instead; combined test in `../e2/FIRMWARE.md` §18 item 17.
+    (and give the polarity), and idle should bump briefly at switch-on. **Resolved for the car (E2 code):** P2.8 is
+    the power-steering pressure switch (DDT2000 name + car logs, `../e2/FIRMWARE.md` §18 item 17); the same input
+    logic in E3 makes the blower reading unlikely here too.
     **CC22 serial device / P7.3 load / ch12, P2.4, P2.5 signals.** Scope the candidate outputs and inputs during
     key-on (only matters for full output-stage documentation).
 18. **Knock chip part number and frequency per code.** Read the chip marking on the board (bench).

@@ -131,7 +131,8 @@ Entry layout `{ SID(1), access(1), handler_off(word LE), seg=0x12(word) }`:
 
 Access byte: bit7 = allowed while in programming/boot session (`boot_mode_bits` 0xFD06 bit5); bits6/5 feed the immo
 gate `kwp_immo_access_check` (0x1241C0): bit6 (0x40) ⇒ allowed only while the immobilizer has **not** authorised the
-engine; bit5 (0x20) ⇒ refused only while authorised and running (FD6C.7). Refused → NRC 0x22. Detail and the RID
+engine; bit5 (0x20) ⇒ refused only while authorised and the ignition is on (FD6C.7). The meaning of the
+"authorised" flag FDFC.0 is open (FIRMWARE §18 item 16). Refused → NRC 0x22. Detail and the RID
 table: FIRMWARE.md §14.1, §14.4. (high)
 
 **NRCs** (`kwp_neg_resp`): 0x11 serviceNotSupported, 0x12 subFunction/requestOutOfRange, 0x21 busyRepeatRequest,

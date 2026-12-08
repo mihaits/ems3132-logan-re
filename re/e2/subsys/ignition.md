@@ -52,8 +52,8 @@ Map selection flags in this calibration:
   whole function gated by cal 0x33E.0 = 0 (0x33E = 0x84) -> FD50.8/9/A/B are cleared every pass: **dormant**.
   See section 5.
 - **FD26.6** (map 0x0504): digital state of A/D channel 0 (0xF980, threshold 0x1CD with hysteresis via 0x117FA0) in
-  0x12B43E, enabled by cal 0x338.2 = 1 plus FD6C.7 and E564 > cal 0x276E with a delay. Meaning unknown (fuel-type or
-  octane switch candidate, L). Map 0x0504 is more advanced at part load than 0x039C.
+  0x12B43E, enabled by cal 0x338.2 = 1 plus FD6C.7 and E564 > cal 0x276E with a delay. It is the information from an LPG ECU
+  (DDT2000 name of FD6C.0; bi-fuel variants), so 0x0504 is the LPG spark map (high name, med map role). Map 0x0504 is more advanced at part load than 0x039C.
 
 ### 2.2 Mode and correction sum 0x12BAA0 (H structure, M/L meaning of individual terms)
 E382 = ignition mode, state machine (cal 0x0D24..0x0D2E; lim = min(E126/2, cal 0x0D24 = 34)):

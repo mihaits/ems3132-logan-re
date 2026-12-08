@@ -264,8 +264,8 @@
   },
   "0xfd7a": {
    "name": "status_fd7a",
-   "desc": "[low/diag] status word; bit8 mirrors ff_capture_flags(fdd2) bit2",
-   "conf": "low"
+   "desc": "inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch, .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2",
+   "conf": "high"
   },
   "0xfd1e": {
    "name": "sys_mode_fd1e",

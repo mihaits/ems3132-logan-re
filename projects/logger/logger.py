@@ -211,20 +211,36 @@ def _ad_faults(x):         # LID AD bytes 5/6/7 = high byte of word 3 (live FDA3
 
 RPM = _word
 
+
+def _mbit(off):            # DDT bit numbering: BitOffset 0 = MSB
+    return lambda x: (x >> (7 - off)) & 1
+
+
+def _names(table):         # table: [(byte, offset, name)] -> fn(*bytes) listing the set bits
+    return lambda *b: " ".join(n for i, o, n in table if b[i] >> (7 - o) & 1)
+
 # ---------------------------------------------------------------- decode tables
 # Each LID: (expected data length after "61 <LID>", [fields]).
 # Field: (name, unit, (offsets...), fn(*bytes) -> value). Offsets are 0-based into the data after "61 <LID>".
 # Byte layouts: re/e2/FIRMWARE.md §14.2. Comments give the car's (E2) RAM source; names re/e2/NAMES.md.
 # E3 (S110140023A) has the same offsets and units with other RAM addresses; only LID 0xAA differs.
 DECODE_E2 = {
+    # Bit names of FD6C / FD6E / FD7A: the DDT2000 definition "SIRIUS32 - EMS3132 - Soft RE1" (LID A2 bytes 0-4),
+    # checked against the car logs (re/e2/FIRMWARE.md §9.1). Immobilizer status bits FD6E.10/.11 are not decoded.
     0xA2: (18, [
-        ("closed_thr", "flag", (0, 1), _bit(5)),          # FD6C eng_throttle_flags .5
-        ("full_thr", "flag", (0, 1), _bit(6)),            # FD6C.6
-        ("running", "flag", (0, 1), _bit(7)),             # FD6C.7 engine running / synced
-        ("ac_on", "flag", (0, 1), _bit(15)),              # FD6C.15 A/C accepted (P2.3 + delay), car-confirmed
-        ("closed_loop", "flag", (2,), _bbit(7)),          # FD6E.7 lambda closed loop (set by lam_cl_start)
-        ("rear_trim", "flag", (2, 3), _bit(5)),           # FD6E.5 downstream O2 trim active (lam_rear_enable)
-        ("run_latch", "flag", (2, 3), _bit(15)),          # FD6E.15 run / fuel-pump enable latch (engine_run_gate)
+        ("closed_thr", "flag", (0, 1), _bit(5)),          # FD6C.5 throttle closed ("pied levé")
+        ("full_thr", "flag", (0, 1), _bit(6)),            # FD6C.6 full throttle
+        ("key_on", "flag", (0, 1), _bit(7)),              # FD6C.7 ignition on (+APC); 1 with the engine off too
+        ("ps_switch", "flag", (0, 1), _bit(3)),           # FD6C.3 power-steering pressure switch level (P2.8)
+        ("reverse_sw", "flag", (0, 1), _bit(1)),          # FD6C.1 reverse-gear switch (P2.5; not connected on the car)
+        ("ac_on", "flag", (0, 1), _bit(15)),              # FD6C.15 A/C compressor request accepted, car-confirmed
+        ("closed_loop", "flag", (2,), _bbit(7)),          # FD6E.7 lambda (richness) regulation active
+        ("idle_reg", "flag", (2,), _bbit(6)),             # FD6E.6 idle-speed regulation active
+        ("rear_trim", "flag", (2, 3), _bit(5)),           # FD6E.5 double lambda loop (downstream O2 trim) active
+        ("run_latch", "flag", (2, 3), _bit(15)),          # FD6E.15 tooth signal present / run latch (engine_run_gate)
+        ("connected", "ids", (4,), _names([             # FD7A: inputs seen connected (car: vss ac ps)
+            (0, 0, "vss"), (0, 1, "heated-windscreen"), (0, 2, "auto-gearbox"), (0, 3, "ac"), (0, 4, "ps"),
+            (0, 5, "brake"), (0, 6, "reverse"), (0, 7, "lpg")])),
         ("rpm", "rpm", (7, 8), RPM),                      # E445:E444
         ("map", "kPa", (9,), _map_kpa),                   # E26F sens_map_raw
         ("tps_v", "V", (10,), _tps_v),                    # E270 sens_tps_raw4
@@ -367,14 +383,6 @@ DECODE = DECODE_E2     # replaced in main() by --ver
 UCH_ADDR = 0x26
 UCH_LIDS = {0x80, 0x81, 0x94, 0xD0, 0xD1, 0xDC, 0xDD, 0xDE}
 UCH_NEVER = {0xA2, 0xD8, 0xDB}            # APV code, APV info, immobilizer states
-
-
-def _mbit(off):            # DDT bit numbering: BitOffset 0 = MSB
-    return lambda x: (x >> (7 - off)) & 1
-
-
-def _names(table):         # table: [(byte, offset, name)] -> fn(*bytes) listing the set bits
-    return lambda *b: " ".join(n for i, o, n in table if b[i] >> (7 - o) & 1)
 
 
 UCH_FAULTS_LIVE = [
@@ -645,7 +653,7 @@ MOCK_RAW = {
 # Mock flag and fault bytes: engine running, closed loop, run latch set; fault id 11 (P0136) live + stored,
 # id 32 (P0420) on the MIL page.
 MOCK_BYTES = {
-    0xA2: {0: 0x80, 1: 0x00, 2: 0x80, 3: 0x80},
+    0xA2: {0: 0x80, 1: 0x00, 2: 0x80, 3: 0x80, 4: 0x98},
     0xAF: {i: 0x40 if i in (6, 7) else 0 for i in range(21)},
     0xAD: {5: 0x00, 6: 0x00, 7: 0x20},
 }

@@ -10,7 +10,9 @@ for the Russian E3 image (S110140023A): identical except LID 0xAA (13 instead of
 **Status.** Working on the car (KW901 Bluetooth ELM and the raw KKL cable, live dashboard); results of the car runs
 below. Since 2026-12-08 the decode table is E2-first (E2 RAM sources and names in the comments), A2 also gives the
 rear-O2-trim flag and the run / fuel-pump latch, and the fault words of LIDs AF and AD are decoded to P-codes (live,
-stored, MIL page; dashboard preset "faults"). Re-decoding the raw frames of run 5 with the new table gives the logged
+stored, MIL page; dashboard preset "faults"). Flag names follow the ECU's DDT2000 definition (FIRMWARE §9.1): the old
+`running` column (FD6C.7) is **`key_on`** (ignition on; it is 1 with the engine off), new columns `ps_switch`,
+`reverse_sw`, `idle_reg`, `connected` (FD7A: car = vss ac ps). Re-decoding the raw frames of run 5 with the new table gives the logged
 values exactly (23 520 values). `--mock` still runs without hardware.
 
 **Body computer (UCH), 2026-12-08.** The logger also reads the UCH (address 0x26, fast init, raw KKL cable only).

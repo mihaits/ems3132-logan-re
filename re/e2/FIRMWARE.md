@@ -81,7 +81,7 @@ PEC0 auto-scan every 1 ms, **channel n lands at RAM 0xF998 − 2n** (high). 10-b
 | 9 | 0xF986 / injected → 0xF910 | **MAP** | desc 0x6094 → 0xE560 = raw·64 → 0xE26C (filtered byte), **0xE26F** (byte) | 0 | high |
 | 10 | 0xF984 | **A/C refrigerant pressure (pin 18)** | 0x120CCA, desc 0x53CE → 0xE2CC (only after A/C was on once, §9.3) | 0x13 (report id) | high (func) / med (pin) |
 | 11 | 0xF982 | **intake air temperature** | desc 0x5FE2 (curve 0x5FA0) → 0xE227 → **0xE224** | 3 | high |
-| 12 | 0xF980 | thresholded (2.25 V, hysteresis) on/off input, option cal 0x338.2 = 1: selects alternate spark map 0x0504 via FD26.6 | 0x12B43E | — | high (behaviour) / low (signal) |
+| 12 | 0xF980 | thresholded (2.25 V, hysteresis) pulse-coded input, option cal 0x338.2 = 1: **information from an LPG ECU** (DDT2000 name of FD6C.0; bi-fuel variants), selects the alternate spark map 0x0504 via FD26.6. LPG link not connected on the car (FD7A.0 = 0) | 0x12B43E | — | high (behaviour) / high (signal name) |
 | 13 | 0xF97E | ignition-key line | debounced in CC26 ISR → FD62.4 = key off (< raw 0x8E ≈ 4.0 V); avg 0xF99C → 0xE568 | — | high |
 | 14, 15 | 0xF97C, 0xF97A | unused | never read | — | high |
 
@@ -370,7 +370,7 @@ pulse      E524[k] = E518 × split[k] + E51A  → F972[k] (ISR)      min pulse 1
   when FD50.0. No spark cut. (high)
 - Overrun cut FD20.0 (0x129A26): closed throttle, warm, RPM > idle target + 960 rpm; resumes ≈ idle + 864 rpm,
   cylinder by cylinder. Flood clear FD20.8 (full throttle while cranking).
-- Fuel = 0 when FD20.7 (rev limit), FD20.8, FD20.0, engine not running/synced, or immobilizer not authorised.
+- Fuel = 0 when FD20.7 (rev limit), FD20.8, FD20.0, ignition off (FD6C.7 = 0), or immobilizer not authorised.
 
 ### 7.3 Lambda
 Upstream O2 0xE15E vs cal 0x34E (46 ≈ 0.45 V) → FD30.14/15; PI controller 0x1302E4 → **0xE3D6**; closed loop below
@@ -433,11 +433,11 @@ formula; whether it matches the fitted sensor is §18 item 1.)
 | P2.2 | CC2 | out | ignition coil B (cyl 2+3) | high |
 | P2.3 | — | in | **A/C request switch** → FDB6.3 → FD12.9 | high |
 | P2.4 | CC4 | in? | frequency-capture ISR present (variant input); no consumer in this cal | low |
-| P2.5 | — | in | switch → FD6C.1 (gear / alternate-map gate, part of dormant FD50.0) | med |
+| P2.5 | — | in | **reverse-gear switch** → FD6C.1 (DDT2000; gate of the dormant FD50.0 low-gear mode); not connected on the car (FD7A.1 = 0) | high |
 | P2.6 | CC6 | in | **vehicle-speed sensor** | med |
 | P2.7 | CC7 | in | debounced (inverted) + duty capture; no consumer → spare | med |
-| P2.8 | — | in | switch (inverted) → FD6C.3, idle load input (air step, floor, spark offset, no idle learning). Identity open: cabin-blower signal (service manual, E3 docs) or power-steering pressure switch (car drive log); §18 item 17 | med (code) / low (identity) |
-| P2.9 | — | in | power-steering pressure switch → FD6C.2 (code treats it so); FD6C.2 never changed in any car log, §18 item 17 | med (code) / low (wiring) |
+| P2.8 | — | in | **power-steering pressure switch** (inverted) → FD6C.3: idle load input (air step, floor, spark offset, no idle learning). DDT2000 + car logs, §18 item 17 | high |
+| P2.9 | — | in | **heated-windscreen selection** → FD6C.2, and inverted → FD6C.8 (DDT: brake switch, normally closed); neither connected on the car | high (names) |
 | P2.10 | CC27 | in | **immobilizer line** | high |
 | P2.11-P2.14 | CC11-CC14 | out | injectors (k2, k3, k0, k1) | high |
 | P2.15 | CC15 | in | **crank 60-2** (also T7IN) | high |
@@ -453,6 +453,16 @@ formula; whether it matches the fitted sensor is §18 item 1.)
 | P8.0, P8.5 | — | out | output-request framework; loads unknown | low |
 | P8.1 | CC17 | in | cam/phase input, unused | med |
 | P8.7 | — | out | toggled in the crank path (sync strobe) | low |
+
+**Status bits named by the ECU's DDT2000 definition** ("SIRIUS32 - EMS3132 - Soft RE1", LID A2 bytes 0-4, DDT bit
+offset from the MSB). Car-log checks: FD6C.5/.6/.15 as before, FD6C.7 = 1 with the engine off, FD7A = 0x98. (high
+unless marked)
+
+| Word | Bits |
+| --- | --- |
+| FD6C | .0 information from the LPG ECU (the ch12 coded input, §1.1); .1 reverse switch (P2.5); .2 heated-windscreen selection (P2.9); .3 power-steering pressure switch (P2.8); .5 throttle closed; .6 full throttle; **.7 ignition on (+APC)**, not "engine running"; .8 brake switch, normally closed; .9 MIL request by the automatic gearbox; .10 timed torque reduction; .11 park / neutral; .13 fast-idle request; .15 A/C compressor request accepted |
+| FD6E | .0 cylinder-1 recognition done; .1 cam phase predicted; .5 double lambda loop (downstream trim) active; .6 idle regulation active; .7 lambda regulation active; .10 / .11 immobilizer status (§18 item 16); .15 tooth signal present (set in `engine_run_gate`) |
+| FD7A | inputs seen connected: .0 LPG link, .1 reverse switch, .2 brake switch, .3 power-steering switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 vehicle-speed sensor. Car: 0x98 = VSS, A/C link, PS switch |
 
 ### 9.2 SPI output-driver image 0xFDB4
 Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8-14 are ever written. (high)
@@ -750,12 +760,12 @@ format in the LID, RID and IO tables):
 | Bits | Meaning | Checked by |
 | --- | --- | --- |
 | 0-3 | session mask | `kwp_session_permitted` 0x122A74 (NRC 0x11 or 0x12 by service) |
-| 5 (0x20) | **refused while the engine is authorised and running** (FD6C.7 and `immo_is_authorized`) | `kwp_immo_access_check` 0x1241C0 |
+| 5 (0x20) | **refused while the ignition is on (FD6C.7) and `immo_is_authorized` = 1** | `kwp_immo_access_check` 0x1241C0 |
 | 6 (0x40) | **allowed only while the immobilizer has not authorised the engine** (`immo_is_authorized` 0x124306 = 0) | `kwp_immo_access_check` 0x1241C0 |
 | 7 | allowed in the boot session | dispatcher |
 
-Bits 5 and 6 are not "requires authorisation": the gate returns "allowed" when `immo_is_authorized` is 0 (asm
-0x1241CC-0x1241D8). A refused request gets NRC 0x22. The getter reads FDFC.0 (E798.0 when cal 0x341 bit5 disables the
+The gate returns "allowed" when `immo_is_authorized` is 0 (asm 0x1241CC-0x1241D8). **Whether that getter's flag
+FDFC.0 means "authorised" or "protected" is open (§18 item 16)**; the readings below assume "authorised". A refused request gets NRC 0x22. The getter reads FDFC.0 (E798.0 when cal 0x341 bit5 disables the
 immobilizer) and writes nothing. So bit-6 requests work before the immobilizer accepts the UCH code after
 ignition-on and whenever FDFC.0 is clear (wrong or no code, virgin ECU). How long FDFC.0 stays set is not visible in any
 LID: FD6E.10, which the code sets and clears together with FDFC.0, reads 0 in every car log, also while the engine
@@ -988,7 +998,7 @@ confirmed by provoking faults (§18 item 9).
 | 0x034E | 46 | O2 switching threshold |
 | 0x034F | 14 | knock lock-out fixed retard (5.25°) |
 | 0x0D1F-0x0D22 | unused here | spare bytes, unused by this software |
-| 0x0338 | 0xC5 | ignition/knock options (bit2 ch12 alt-map input on, bit0 knock adapt +3, bit6 per-cyl trim off, bit7 vacuum fuel corr) |
+| 0x0338 | 0xC5 | ignition/knock options (bit2 ch12 LPG-information input on, bit0 knock adapt +3, bit6 per-cyl trim off, bit7 vacuum fuel corr) |
 | 0x033A | 0x00 | bit7 = FD50.0 gear map (off) |
 | 0x033C | 0x00 | bit0 = OBD ISO transmit queue (off) |
 | 0x0339 | 0xB8 | crank phase-test / overrun options (bit0 immobilizer init, not analysed) |
@@ -1060,7 +1070,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
    voltage at 2-3 pressures. Only needed if pin 18 is reused or for A/C diagnosis.
 6. **Connector-pin continuity.** Multimeter, ECU unplugged: pin 18 ↔ AN10 (P5.10), K-line pin ↔ P3.10/11, crank ↔
    P2.15, O2 signals ↔ AN7 (front) and AN5 (rear), coils ↔ P2.1/P2.2, injectors ↔ P2.11-14, and the connector pins of
-   **P2.4, P2.5, P2.7, P2.8 and ch12** (candidate spare inputs). This also tells which
+   **P2.4, P2.5 (reverse switch, unwired), P2.7 and ch12 (LPG link, unwired)** (candidate spare inputs). This also tells which
    physical O2 sensor is front/rear (code proves control vs monitor).
 7. **Units of the unnamed live cells** (E3AF, E0EC, E3D9, E0C5, E31D, E36E/F, E391, E685/3/4, E22D, E597/6): log
    LIDs 0xA2-0xAB through warm-up, idle, cruise and a full-load pull and correlate.
@@ -1221,24 +1231,23 @@ Everything else is settled from the code. These items need the car, a bench, or 
     accepted seed request puts the ECU in the boot loader) or `31 A3` (resets the adaptations). The logger cannot do
     it (its whitelist is 10/21/3E/82). Decides whether an adaptation reset or IO control is practical on the car with
     the key, or only with the immobilizer not answering.
-16. **FD6E.10 is 0 in every car log.** Every code path that sets or clears the authorisation flag FDFC.0 does the same
-    to FD6E.10 (0x121A3A, 0x122062, 0x12248C / 0x1224AC, 0x121ED0, 0x121F1A; copy at 0x12207E), except
-    `immo_authorize_set_both` 0x122012 (start-up load). Yet LID A2 byte 3 bit 2 (= FD6E.10) is 0 in all five logger
-    runs, including 13 min of driving with the run latch FD6E.15 set (`projects/logger/logs/run5_drive_warmup.csv`).
-    Either the car is authorised through 0x122012 only, or something clears the bit after start. To settle: log A2
-    from ignition-on through the start (logger, raw on) and note whether the bit is ever 1.
-17. **What drives P2.8 (FD6C.3), and is P2.9 (FD6C.2) wired?** Two readings, neither confirmed:
-    - *Cabin blower* (E3 `subsys/sensors_idle_ac.md` §4.3.1): the L90 service manual (62C) routes climate-panel pin
-      A4 "Informație GMV viteză 0" to the injection ECU, and P2.8 is the only live load input left.
-    - *Power-steering pressure switch* (observation, 2026-12-08): in the warm-up drive log
-      (`projects/logger/logs/run5_drive_warmup.csv`, LID A2 byte 0 bit 3) FD6C.3 changed 20 times, only when pulling
-      away from a stop or re-accelerating at 15-25 km/h, the moments a wheel is turned at low speed. At t = 235-241 s
-      it was on with rpm/speed constant (77-80 rpm per km/h), so it is not a clutch switch. It never changed in the
-      idle runs. FD6C.2 (P2.9, the input the code treats as the power-steering switch) never changed in any run.
-    - *Against the blower* (2026-12-07, live dashboard, no log file kept; engine state not recorded): FD6C.3 stayed 0
-      with the blower on and with it off.
-    Test, warm idle, parked, logger on LID A2 (raw on): turn the wheel to full lock and hold, both ways; then switch
-    the blower 0 ↔ 4. Note which of FD6C.3 / FD6C.2 follows each.
+16. **Immobilizer status flags: code naming vs DDT2000 (open).** The ECU's DDT2000 definition ("SIRIUS32 - EMS3132 -
+    Soft RE1", LID A2 byte 3) names FD6E.11 "code appris" (code learned) and **FD6E.10 "antivol état protégé"
+    (anti-theft protected state)**. In all five logger runs FD6E.11 = 1 and FD6E.10 = 0, engine off and running, which
+    fits those names. Our code-derived names say the opposite for FD6E.10: every path that sets the flag we call
+    "authorised" (FDFC.0, `immo_set_authorized` 0x12247C, 0x121A3A, 0x122062) also sets FD6E.10, and `immo_set_locked`
+    0x122492 clears both (copy at 0x12207E; `immo_authorize_set_both` 0x122012 sets FDFC.0 only). If DDT is right,
+    FDFC.0 means "protected", the names in §12 are inverted, and so is the bit-6 / bit-5 reading of the access byte in
+    §14.1 (ERRATA row of 2026-12-08). Status semantics only (no code or key values). To settle: log LID A2 with raw on
+    from ignition-on through the start and a few minutes of idle, and note FD6E.10/.11 and when the engine runs; then
+    re-derive the FDFC.0 meaning from the code path that runs on the car (start-up load 0x137CE8 vs key-on manager
+    0x122066).
+17. **P2.8 = power-steering pressure switch (resolved 2026-12-08, high).** DDT2000 names FD6C.3 "niveau électrique du
+    pressostat de direction assistée", and FD7A ("connected" inputs, LID A2 byte 4) shows the power-steering switch as
+    connected on the car (constant 0x98: VSS, A/C link, PS switch). This matches the drive log (FD6C.3 set only when
+    pulling away or turning at low speed, `projects/logger/logs/run5_drive_warmup.csv`) and overrules the cabin-blower
+    reading (E3 `subsys/sensors_idle_ac.md` §4.3.1; a blower on/off check left FD6C.3 at 0). P2.9 / FD6C.2 is the
+    heated-windscreen selection (not connected on this car). Bit names: §9.1.
 
 ---
 

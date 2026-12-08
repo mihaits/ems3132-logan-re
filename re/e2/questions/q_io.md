@@ -51,7 +51,7 @@ but the heater code does not itself name upstream/downstream, so this is corrobo
 | **0** | 0xF998 | 0xF90A | **O2-heater feedback 1** (heater current/voltage sense). Converted with desc 0x5E88 → 0xE414, ratioed with battery (0xF908, desc 0x5EB4 → 0xE416) → **heater resistance 0xE420/lam_heater_res**; DTC 0x29 | read in CC26 ISR 0x11614C @0x11635E → snap 0xF90A; consumed by `lam_heater_control` 0x1315AC @0x1315C0 | med |
 | **1** | 0xF996 | 0xF90C | **O2-heater feedback 2** (second heater); same ratio path; DTC 0x2B | CC26 @0x11636A → snap 0xF90C; `lam_heater_control` @0x13186A | med |
 | **3** | 0xF992 | — | **Ignition coil primary/flyback feedback**, sampled around the P2.1/P2.2 coil edges → 0xF954/0xF956/0xF958 | only reader is `isr_trap7f_ign_coil_diag` 0x115B18 @0x115B2C | med |
-| **12** | 0xF980 | — | **Option-gated thresholded analog input** (2.25 V hysteresis via `FUN_117FA0`, threshold 0x1CD). Measures an on/off state plus on/off durations (0xE0F7..0xE0FA, FD26.9, FD62.3); when active it selects an alternate spark map (sets FD26.6 → map 0x0504/0x05B8). Active because ign_knk_opts (cal 0x338) bit2 = 1 here (0x338 = 0xC5). Physical signal unknown (candidate: octane/fuel-grade or gearbox/clutch switch) | `ign_altmap_input_eval` 0x12B43E @0x12B476/0x12B60E | low (signal) / high (behaviour) |
+| **12** | 0xF980 | — | **Option-gated thresholded analog input = information from an LPG ECU (DDT2000 name of FD6C.0; not connected on the car)** (2.25 V hysteresis via `FUN_117FA0`, threshold 0x1CD). Measures an on/off state plus on/off durations (0xE0F7..0xE0FA, FD26.9, FD62.3); when active it selects an alternate spark map (sets FD26.6 → map 0x0504/0x05B8). Active because ign_knk_opts (cal 0x338) bit2 = 1 here (0x338 = 0xC5). Physical signal unknown (candidate: octane/fuel-grade or gearbox/clutch switch) | `ign_altmap_input_eval` 0x12B43E @0x12B476/0x12B60E | low (signal) / high (behaviour) |
 
 Note: the decompiler comment in 0x12B43E still says "ch0"; that is stale (pre-dates the 0xF998 − 2n addressing
 fix). The variable it reads is 0xF980 = ch12.
@@ -109,11 +109,11 @@ Debounce reader `io_debounce_p2_inputs` 0x117F58: samples P2 twice 10 T1-ticks a
 | P2.2 | CC2 | out | ignition coil B (cyl 2+3) | CC2 | high |
 | P2.3 | — | in | **A/C request switch** → FDB6.3 → FD12.9 | 0x117F58; `ac_request` 0x120290 @0x12049A | high |
 | P2.4 | CC4 | ? | unresolved (CC4 ISR 0x116C6A present) | — | low |
-| P2.5 | — | in | **digital switch → FDB6.5 → FD6C.1**, only reader: the FD50.0 "torque-limited low-speed mode" (§11). **Not wired on the car** (§11) | 0x117F58; `vss_pulse_monitor` 0x13B95C @0x13BA1C | high (path), med (not wired) |
+| P2.5 | — | in | **reverse-gear switch → FDB6.5 → FD6C.1** (DDT2000), only reader: the FD50.0 "torque-limited low-speed mode" (§11). **Not wired on the car** (§11) | 0x117F58; `vss_pulse_monitor` 0x13B95C @0x13BA1C | high (path), med (not wired) |
 | P2.6 | CC6 | in | **vehicle-speed (VSS) pulse input** | ISR 0x11686A | med |
 | P2.7 | — | in | debounced (inverted) → FDB6.7, **no consumer found** → spare/reserved | 0x117F58; no reader of FDB6.7 in image | med |
-| P2.8 | — | in | **digital switch (inverted) → FDB6.8 → FD6C.3** (idle load input, inhibits warm idle adaptation). Physical source open: cabin blower (service manual) or power-steering pressure switch (drive log); a blower on/off check on the car left it at 0 (FIRMWARE §18 item 17) | 0x117F58; 0x13749E @0x13749E `bmov FD6C.3,FDB6.8` | med (code) / low (source) |
-| P2.9 | — | in | **power-steering pressure switch → FDB6.9 → FD6C.2** (and FD6C.8 inverted), as the code uses it; FD6C.2 never changed in a car log (FIRMWARE §18 item 17) | 0x13C668 @0x13C668 `bmov FD6C.2,FDB6.9`; 0x13D9EC `bmovn FD6C.8,FDB6.9` | med (code) / low (wiring) |
+| P2.8 | — | in | **power-steering pressure switch** (inverted) → FDB6.8 → FD6C.3 (idle load input, inhibits warm idle adaptation). Named by the ECU's DDT2000 definition; connected on the car (FD7A.3); FIRMWARE §18 item 17 | 0x117F58; 0x13749E @0x13749E `bmov FD6C.3,FDB6.8` | high |
+| P2.9 | — | in | **heated-windscreen selection** → FDB6.9 → FD6C.2, and inverted → FD6C.8 (DDT: brake switch, normally closed). The idle code adds a load floor for it. Not connected on the car (FD7A.6/.2 = 0) | 0x13C668 @0x13C668 `bmov FD6C.2,FDB6.9`; 0x13D9EC `bmovn FD6C.8,FDB6.9` | high (names) |
 | P2.10 | CC27 | in | **immobilizer line** (frame sampled by CC27 ISR) | FIRMWARE §1 | high |
 | P2.11 | CC11 | out | injector | FIRMWARE §1 | high |
 | P2.12 | CC12 | out | injector | FIRMWARE §1 | high |
