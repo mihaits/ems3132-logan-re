@@ -1011,6 +1011,7 @@ overturned. Errors found in the E2 documents are in [../e2/ERRATA.md](../e2/ERRA
 | access byte bit6 = "needs immobilizer authorisation", bit5 = "+ engine-running condition" (§14.1, q_kwp_app) | bit6 = allowed only while **not** authorised; bit5 = refused only while authorised and running | asm 0x11FD8E (= E2 0x1241C0), E2 ERRATA; car: `27 81` accepted only at ignition-on |
 | P2.8 = probably the cabin blower (§9.1, `subsys/sensors_idle_ac.md` §4.3.1); P2.9 = power-steering switch; ch12 unknown | in the car's E2 code, named by DDT2000 and checked on the car: P2.8 power-steering pressure switch, P2.9 heated-windscreen selection, P2.5 reverse switch, ch12 LPG-ECU information; E3 shares the input logic (med for E3) | `../e2/FIRMWARE.md` §9.1, §18 item 17 |
 | E3 `sensors_idle_ac` / `ignition`: ch12 input "with hysteresis" | `lib_hysteresis_u16` is called with equal thresholds 0x1CD: a plain 2.25 V comparison | q_io, code 0x12B088 |
+| freeze-frame byte 0xE6B8 `ff_throttle` (throttle) and 0xE194 "throttle/load byte" (ported from E2) | 0xE6B8 = engine speed RPM/32, copied from 0xE194 (`eng_rpm_div32`) at 0x11FCBE; renamed `ff_rpm32` | E3 0x11FCB4; E2 ERRATA row "names 0xE644 …" (2026-12-08) |
 
 ---
 

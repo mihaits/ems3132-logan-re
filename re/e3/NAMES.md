@@ -2708,7 +2708,7 @@ Generated from `re/e3/names/merged.tsv` (merge of `re/e3/names/*.json` by `re/to
 | 0xE6B4 | `diag_m06_misfire_count` | [med/e3_g] (new E3) Mode06 TID 0x83: count of misfire segments (FD3C.13), sat 0xFFFF; cleared by 0x137178 and event handler 0x13652A |
 | 0xE6B6 | `immo_key_count_eep` | [med/immo_full] EEPROM-mirrored key count (saturating increment on learn) |
 | 0xE6B7 | `ff_fault_id` | [med/b15] [med/diag] freeze-frame: captured fault id (start of e643 snapshot block) |
-| 0xE6B8 | `ff_throttle` | [med/b15] [med/diag] freeze-frame: throttle byte (copy of e169) |
+| 0xE6B8 | `ff_rpm32` | [high/b15] freeze-frame: engine speed RPM/32 (copy of e194 eng_rpm_div32; capture 0x11FCB4) |
 | 0xE6B9 | `ff_map` | [med/b15] [med/diag] freeze-frame: MAP (copy of sens_map) |
 | 0xE6BA | `ff_coolant` | [med/b15] [med/diag] freeze-frame: coolant temp (copy of sens_coolant) |
 | 0xE6BB | `ff_batt` | [med/b15] [med/diag] freeze-frame: battery voltage high byte (adc_batt_filt) |

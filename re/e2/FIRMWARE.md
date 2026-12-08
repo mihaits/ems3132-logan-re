@@ -938,6 +938,21 @@ reporting, freeze-frame capture and adaptive clearing; the 37-entry table above 
 per-fault monitor function is known for most ids (q_kwp_app §6.4); the "no code" slots and thresholds are best
 confirmed by provoking faults (§18 item 9).
 
+**Freeze frame of the second id space** (`dtc_freeze_frame_capture` 0x1227C0, high): at the first reported event it
+stores the code from table 0x11113C (indexed by report id) in 0xE643, then E169 (RPM/32), E26C (MAP), E225 (coolant),
+E564 high byte (battery), E281 (km/h), E224 (IAT) in 0xE644-0xE649 and the run-time minutes in 0xE6CC/0xE6CE. FDD2.2
+latches it: later events do not overwrite it until `diag_counters_reset` 0x122736 (which also zeroes the run-time and
+key-cycle counters). It is NVM-saved and served in LID 0x90.
+
+**Catalyst monitor** (`diag_catmon_task` 0x1333D2, state 0xE482; high for the decision, med for the level): with the
+car's option byte cal 0x033B = 0x00 the passive method runs. Over the test window the integrator 0xE478 adds
+|E15D − E486 high byte| (downstream O2 against its own fast filter) each step, so a cat that stores oxygen keeps the
+downstream signal flat and the sum small. At the end the limit 0xE17F = curve cal 0x1801 indexed by the level 0xE184
+(filtered modeled load 0xE484 × cal 0x17E9, offset cal 0x17E8). **P0420 (fault 0x20, FD78.13) when E478 >> 8 > E17F**
+(0x1339CC). On completion (FD3A.12) the result is stored in NVM: 0xE706 = E478, 0xE68B = E17F, 0xE708 = E184, and
+served as OBD **Mode 06 TID 0x02** (value E706 high byte, limit E68B; 0x124A4C). `dtc_catmon_clear_result` 0x1333A6
+clears them on a fault clear.
+
 ### 14.6 Identification
 - LID 0x81 / Mode 09 InfoType 02: VIN at 0x110110 (17 ASCII), stored in the image. The next word (0x110121, low byte
   first) is `~crc16_ccitt` of the 17 characters (poly 0x8408 reflected, init 0xFFFF, inverted = CRC-16/X.25; the boot

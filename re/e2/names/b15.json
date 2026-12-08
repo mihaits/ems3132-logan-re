@@ -344,13 +344,13 @@
   },
   "0xe643": {
    "name": "ff_fault_id",
-   "desc": "[med/diag] freeze-frame: captured fault id (start of e643 snapshot block)",
+   "desc": "freeze-frame code of the first fault-report event (table 0x11113C indexed by report id; latched by FDD2.2 until diag_counters_reset)",
    "conf": "med"
   },
   "0xe644": {
-   "name": "ff_throttle",
-   "desc": "[med/diag] freeze-frame: throttle byte (copy of e169)",
-   "conf": "med"
+   "name": "ff_rpm32",
+   "desc": "freeze-frame: engine speed RPM/32 (copy of e169 eng_speed_rpm32; dtc_freeze_frame_capture 0x1227C0)",
+   "conf": "high"
   },
   "0xe645": {
    "name": "ff_map",

@@ -87,9 +87,9 @@
     "0xe181": {"name": "diag_catmon_cycle", "desc": "catalyst-monitor cycle/step index", "conf": "med"},
     "0xe182": {"name": "diag_catmon_ref_sample", "desc": "catalyst-monitor reference sample (copy of e18d)", "conf": "low"},
     "0xe183": {"name": "diag_catmon_setpoint", "desc": "catalyst-monitor commanded lambda setpoint (interp)", "conf": "low"},
-    "0xe184": {"name": "diag_catmon_level", "desc": "catalyst-monitor computed level (result -> e708)", "conf": "low"},
-    "0xe17f": {"name": "diag_catmon_threshold", "desc": "catalyst-monitor pass/fail threshold (result -> e68b)", "conf": "low"},
-    "0xe478": {"name": "diag_catmon_integrator", "desc": "catalyst-monitor O2 response integrator (result -> e706)", "conf": "med"},
+    "0xe184": {"name": "diag_catmon_level", "desc": "catalyst-monitor level from filtered modeled load E484 x cal 0x17E9 and cal 0x17E8; axis input of the threshold curve cal 0x1801 (result -> e708)", "conf": "med"},
+    "0xe17f": {"name": "diag_catmon_threshold", "desc": "catalyst-monitor limit = curve cal 0x1801 (E184); P0420 when E478>>8 > E17F (0x1339CC) (result -> e68b)", "conf": "high"},
+    "0xe478": {"name": "diag_catmon_integrator", "desc": "catalyst-monitor integrator: saturating sum of |E15D - E486hi| (downstream O2 vs its fast filter) over the test (0x133874) (result -> e706)", "conf": "high"},
     "0xe474": {"name": "diag_catmon_lambda_ref", "desc": "catalyst-monitor lambda reference (midpoint 0x8000)", "conf": "med"},
     "0xe476": {"name": "diag_catmon_lambda_work", "desc": "catalyst-monitor lambda working value (midpoint 0x8000)", "conf": "low"},
     "0xe47c": {"name": "diag_catmon_lambda_tmp", "desc": "catalyst-monitor lambda intermediate (midpoint 0x8000)", "conf": "low"},
@@ -97,9 +97,9 @@
     "0xe484": {"name": "diag_catmon_sample2", "desc": "catalyst-monitor sampled input, set by 0x133e1e", "conf": "low"},
     "0xe486": {"name": "diag_catmon_o2ref", "desc": "catalyst-monitor downstream-O2 reference sample, set by 0x134096", "conf": "low"},
     "0xe18c": {"name": "diag_catmon_entry_count", "desc": "catalyst-monitor entry/attempt counter (saturating)", "conf": "low"},
-    "0xe706": {"name": "diag_catmon_result_integ", "desc": "NVM-stored catalyst-monitor integrator result (=e478)", "conf": "med"},
+    "0xe706": {"name": "diag_catmon_result_integ", "desc": "NVM-stored catalyst-monitor integrator result (=e478); high byte is the Mode 06 TID 0x02 test value (0x124A54)", "conf": "high"},
     "0xe708": {"name": "diag_catmon_result_level", "desc": "NVM-stored catalyst-monitor level result (=e184)", "conf": "med"},
-    "0xe68b": {"name": "diag_catmon_result_status", "desc": "NVM-stored catalyst-monitor status/threshold result (=e17f)", "conf": "med"}
+    "0xe68b": {"name": "diag_catmon_result_status", "desc": "NVM-stored catalyst-monitor limit (=e17f); Mode 06 TID 0x02 limit; 0 = no completed test since clear", "conf": "high"}
   },
   "cal": {
     "0x175d": {"name": "idle_crank_accel_filt_coeff", "desc": "leaky-filter weight for crank accel e44e (=0x3A)", "conf": "med"},

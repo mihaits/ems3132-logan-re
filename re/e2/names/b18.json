@@ -54,7 +54,7 @@
     "0xe710": {"name": "diag_ff_dtc", "desc": "freeze-frame DTC word reported by Mode02 PID02", "conf": "med"},
     "0xe6bb": {"name": "diag_m06_result_lo", "desc": "Mode06 test result low byte (INFOTYPE sub-response)", "conf": "low"},
     "0xe6bc": {"name": "diag_m06_result_hi", "desc": "Mode06 test result high byte", "conf": "low"},
-    "0xe706": {"name": "diag_m06_testid", "desc": "Mode06 on-board test identifier word (high byte reported)", "conf": "low"},
+    "0xe706": {"name": "diag_m06_testid", "desc": "catalyst-monitor result word (b28 diag_catmon_result_integ); its high byte is the Mode 06 TID 0x02 value", "conf": "low"},
     "0xe1c2": {"name": "diag_m06_val_a", "desc": "Mode06 test value (reported with -0x80 bias as signed)", "conf": "low"},
     "0xe1c3": {"name": "diag_m06_val_min", "desc": "Mode06 test min limit (reported with -0x80 bias)", "conf": "low"},
     "0xe1c4": {"name": "diag_m06_val_max", "desc": "Mode06 test max limit (reported with -0x80 bias)", "conf": "low"},

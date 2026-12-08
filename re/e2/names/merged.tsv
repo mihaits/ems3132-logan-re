@@ -2980,12 +2980,12 @@ ram	00e17b	dtc_fault_pending	[med/b28] monitor pending-fault bitfield (4 slots)
 ram	00e17c	dtc_fault_confirmed	[med/b28] monitor confirmed-fault bitfield (4 slots)
 ram	00e17d	dtc_fault_aux	[low/b28] monitor auxiliary-condition bitfield (4 slots)
 ram	00e17e	dtc_obd_bits	[low/b28] monitor OBD-feature bitfield (from cal 0x33b, =0 here)
-ram	00e17f	diag_catmon_threshold	[low/b28] catalyst-monitor pass/fail threshold (result -> e68b)
+ram	00e17f	diag_catmon_threshold	[high/b28] catalyst-monitor limit = curve cal 0x1801 (E184); P0420 when E478>>8 > E17F (0x1339CC) (result -> e68b)
 ram	00e180	diag_catmon_timer	[med/b28] catalyst-monitor measurement/step timer
 ram	00e181	diag_catmon_cycle	[med/b28] catalyst-monitor cycle/step index
 ram	00e182	diag_catmon_ref_sample	[low/b28] catalyst-monitor reference sample (copy of e18d)
 ram	00e183	diag_catmon_setpoint	[low/b28] catalyst-monitor commanded lambda setpoint (interp)
-ram	00e184	diag_catmon_level	[low/b28] catalyst-monitor computed level (result -> e708)
+ram	00e184	diag_catmon_level	[med/b28] catalyst-monitor level from filtered modeled load E484 x cal 0x17E9 and cal 0x17E8; axis input of the threshold curve cal 0x1801 (result -> e708)
 ram	00e18c	diag_catmon_entry_count	[low/b28] catalyst-monitor entry/attempt counter (saturating)
 ram	00e18d	diag_model_load	[med/b29] modeled load/air-charge byte, clamped 0..255 (from 0x133E1E)
 ram	00e18e	diag_model_exh_base	[low/b29] exhaust-model base term from vss curve, byte (0x133FB0)
@@ -3379,7 +3379,7 @@ ram	00e46c	dtc_mon_reset_vec_2	[high/b28] far pointer to monitor slot 2 reset ro
 ram	00e470	dtc_mon_reset_vec_3	[high/b28] far pointer to monitor slot 3 reset routine (=0x1368f2)
 ram	00e474	diag_catmon_lambda_ref	[med/b28] catalyst-monitor lambda reference (midpoint 0x8000)
 ram	00e476	diag_catmon_lam_mean_snap	[final/zz_resolved] 0x1333D2: snapshot of E48A at catmon entry (state 0x20); restored into lam_factor_mean by 0x1304AE when FD30.8
-ram	00e478	diag_catmon_integrator	[med/b28] catalyst-monitor O2 response integrator (result -> e706)
+ram	00e478	diag_catmon_integrator	[high/b28] catalyst-monitor integrator: saturating sum of |E15D - E486hi| (downstream O2 vs its fast filter) over the test (0x133874) (result -> e706)
 ram	00e47a	diag_slew_input	[low/b29] input level driving slew-target direction (0x133D70)
 ram	00e47c	diag_catmon_lambda_tmp	[low/b28] catalyst-monitor lambda intermediate (midpoint 0x8000)
 ram	00e482	diag_catmon_state	[high/b28] catalyst/O2 monitor state (0/0x10/0x20/0x21/0x30/0x40/0x50)
@@ -3533,8 +3533,8 @@ ram	00e63c	can_node_lost_bits_b	[final/zz_resolved] 0x12AB72: second node-lost l
 ram	00e63e	hw_driver_err_cnt_a	[med/b10] coil/driver A error accumulator (aged by hw_ign_outputs_off)
 ram	00e640	hw_driver_err_cnt_b	[med/b10] coil/driver B error accumulator (aged by hw_ign_outputs_off)
 ram	00e642	immo_key_count_eep	[med/immo_full] EEPROM-mirrored key count (saturating increment on learn)
-ram	00e643	ff_fault_id	[med/b15] [med/diag] freeze-frame: captured fault id (start of e643 snapshot block)
-ram	00e644	ff_throttle	[med/b15] [med/diag] freeze-frame: throttle byte (copy of e169)
+ram	00e643	ff_fault_id	[med/b15] freeze-frame code of the first fault-report event (table 0x11113C indexed by report id; latched by FDD2.2 until diag_counters_reset)
+ram	00e644	ff_rpm32	[high/b15] freeze-frame: engine speed RPM/32 (copy of e169 eng_speed_rpm32; dtc_freeze_frame_capture 0x1227C0)
 ram	00e645	ff_map	[med/b15] [med/diag] freeze-frame: MAP (copy of sens_map)
 ram	00e646	ff_coolant	[med/b15] [med/diag] freeze-frame: coolant temp (copy of sens_coolant)
 ram	00e647	ff_batt	[med/b15] [med/diag] freeze-frame: battery voltage high byte (adc_batt_filt)
@@ -3559,7 +3559,7 @@ ram	00e684	idle_step_cnt_b	[med/b24] [med/sensors_idle_ac] stepper step counter,
 ram	00e685	idle_batt_adapt	[low/b25] idle-up adaptation counter clamped to cal 0x12C7..0x12C8, reset on mode 0/5
 ram	00e686	knk_diag_e686	[low/b25] knock sensor-diagnosis counter (shared with 0x12F738), reset on mode 0/5
 ram	00e687	knk_cyl_gain	[med/ignition] per-cylinder normalisation divisor [4] (adaptive)
-ram	00e68b	diag_catmon_result_status	[med/b28] NVM-stored catalyst-monitor status/threshold result (=e17f)
+ram	00e68b	diag_catmon_result_status	[high/b28] NVM-stored catalyst-monitor limit (=e17f); Mode 06 TID 0x02 limit; 0 = no completed test since clear
 ram	00e68c	obd_ff_load	[med/b17] freeze-frame stored calculated load (Mode02 PID 0x04)
 ram	00e68d	diag_ff_stft	[med/b18] freeze-frame short-term fuel trim byte (Mode02 PID06)
 ram	00e68e	diag_ff_ltft	[med/b18] freeze-frame long-term fuel trim byte (Mode02 PID07)
@@ -3605,7 +3605,7 @@ ram	00e6fe	crank_accel_adapt_c_cnt	[low/b20] learn-event counter for E7C8 (thres
 ram	00e700	crank_accel_adapt_de_cnt	[low/b20] learn-event counter for E7CA/E7CC (threshold cal 0x2730)
 ram	00e702	eep_restored_u32_lo	[low/b21] [low/nvm] low word of u32 restored from active EEPROM record at init
 ram	00e704	eep_restored_u32_hi	[low/b21] [low/nvm] high word of u32 restored from active EEPROM record at init
-ram	00e706	diag_catmon_result_integ	[med/b28] NVM-stored catalyst-monitor integrator result (=e478)
+ram	00e706	diag_catmon_result_integ	[high/b28] NVM-stored catalyst-monitor integrator result (=e478); high byte is the Mode 06 TID 0x02 test value (0x124A54)
 ram	00e708	diag_catmon_result_level	[med/b28] NVM-stored catalyst-monitor level result (=e184)
 ram	00e70c	obd_mil_distance_lo	[med/b17] Mode01 PID 0x21 distance-with-MIL low byte
 ram	00e70d	obd_mil_distance_hi	[med/b17] Mode01 PID 0x21 distance-with-MIL high byte

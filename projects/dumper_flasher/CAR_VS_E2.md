@@ -221,3 +221,23 @@ behaviour is E2 code running with E3's OBD switches set, so faults confirm and l
 PIDs 0x30/0x31 and the extra Mode 06 tests are absent. (med: E2 code honouring the switches the same way as E3 is
 consistent with re/e2/subsys and was not run-tested; a car check: clear codes, then `Mode 07` should be refused and
 `Mode 03` work.)
+
+## The car's NVM snapshot (full read 2026-12-08, decoded with `nvm_decode.py`)
+
+Newest of 8 valid snapshots (counter 17376). Non-immobilizer fields only; the field meanings are in
+[`re/e2/FIRMWARE.md`](../../re/e2/FIRMWARE.md) §11 and §14.5 and `re/e2/NAMES.md`.
+
+| Item | Car value | Reading | Conf |
+| --- | --- | --- | --- |
+| Engine run time / key cycles | 199 816 min = 3 330 h / 17 373 | about 11.5 min per key cycle | med (counter units) |
+| Fault memory | OBD active list empty, MIL distance 0; second engine: FDE2 bit 6 (crank sync) | crank-sensor history (sensors changed) | high |
+| Freeze frame (second id space) | code 0xB1 = report id 0x11, **downstream O2 range check** (`lam_read_sensors` 0x13122E), at 167 817 min (533 h ago) | 4 704 rpm, MAP 18 kPa, 155 km/h, coolant 80.6 °C, IAT 23.8 °C: a lift-off at motorway speed in 5th, fuel cut, exhaust fully lean | high (decode) / med (interpretation) |
+| **Catalyst monitor** (last completed test) | integrator 551 → value 2, limit 20, level 62 | **pass, at 11 % of the P0420 limit**: the cat stores oxygen well | high |
+| Learned knock retard, cyl 1-4 | 0 0 0 0 | no cylinder has learned retard | high |
+| Knock gain divisors, cyl 1-4 | 59 61 68 70 | cylinders 3/4 normalised higher | med |
+| Lambda adaptives (default 128) | additive 67, multiplicative 148 | learned away from default; units not decoded | med |
+| Lambda band cells hi / lo | 115 131 136 130 131 / 79 105 131 130 128 | low-load bands moved most | med |
+| Barometric pressure | 255 − 13 → 97 kPa | plausible for the car's altitude | med |
+| Crank phase recognition (part load) | ok 12 029, wrong 145 (1.2 %), inconclusive 94; in-doubt starts 255 (saturated) | | high (counters) |
+| Resets | unexpected/watchdog 47 (46 → 47 in the last key cycle), traps 0, boot-mode power-ons 3 | the last increments probably come from our own boot-loader sessions (seed request → boot loop → ignition off) | low |
+| Coil driver errors, CAN node losses | 0, 0 | | high |

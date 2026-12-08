@@ -1860,12 +1860,12 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE17C | `dtc_fault_confirmed` | [med/b28] monitor confirmed-fault bitfield (4 slots) |
 | 0xE17D | `dtc_fault_aux` | [low/b28] monitor auxiliary-condition bitfield (4 slots) |
 | 0xE17E | `dtc_obd_bits` | [low/b28] monitor OBD-feature bitfield (from cal 0x33b, =0 here) |
-| 0xE17F | `diag_catmon_threshold` | [low/b28] catalyst-monitor pass/fail threshold (result -> e68b) |
+| 0xE17F | `diag_catmon_threshold` | [high/b28] catalyst-monitor limit = curve cal 0x1801 (E184); P0420 when E478>>8 > E17F (0x1339CC) (result -> e68b) |
 | 0xE180 | `diag_catmon_timer` | [med/b28] catalyst-monitor measurement/step timer |
 | 0xE181 | `diag_catmon_cycle` | [med/b28] catalyst-monitor cycle/step index |
 | 0xE182 | `diag_catmon_ref_sample` | [low/b28] catalyst-monitor reference sample (copy of e18d) |
 | 0xE183 | `diag_catmon_setpoint` | [low/b28] catalyst-monitor commanded lambda setpoint (interp) |
-| 0xE184 | `diag_catmon_level` | [low/b28] catalyst-monitor computed level (result -> e708) |
+| 0xE184 | `diag_catmon_level` | [med/b28] catalyst-monitor level from filtered modeled load E484 x cal 0x17E9 and cal 0x17E8; axis input of the threshold curve cal 0x1801 (result -> e708) |
 | 0xE18C | `diag_catmon_entry_count` | [low/b28] catalyst-monitor entry/attempt counter (saturating) |
 | 0xE18D | `diag_model_load` | [med/b29] modeled load/air-charge byte, clamped 0..255 (from 0x133E1E) |
 | 0xE18E | `diag_model_exh_base` | [low/b29] exhaust-model base term from vss curve, byte (0x133FB0) |
@@ -2259,7 +2259,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE470 | `dtc_mon_reset_vec_3` | [high/b28] far pointer to monitor slot 3 reset routine (=0x1368f2) |
 | 0xE474 | `diag_catmon_lambda_ref` | [med/b28] catalyst-monitor lambda reference (midpoint 0x8000) |
 | 0xE476 | `diag_catmon_lam_mean_snap` | [final/zz_resolved] 0x1333D2: snapshot of E48A at catmon entry (state 0x20); restored into lam_factor_mean by 0x1304AE when FD30.8 |
-| 0xE478 | `diag_catmon_integrator` | [med/b28] catalyst-monitor O2 response integrator (result -> e706) |
+| 0xE478 | `diag_catmon_integrator` | [high/b28] catalyst-monitor integrator: saturating sum of /E15D - E486hi/ (downstream O2 vs its fast filter) over the test (0x133874) (result -> e706) |
 | 0xE47A | `diag_slew_input` | [low/b29] input level driving slew-target direction (0x133D70) |
 | 0xE47C | `diag_catmon_lambda_tmp` | [low/b28] catalyst-monitor lambda intermediate (midpoint 0x8000) |
 | 0xE482 | `diag_catmon_state` | [high/b28] catalyst/O2 monitor state (0/0x10/0x20/0x21/0x30/0x40/0x50) |
@@ -2413,8 +2413,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE63E | `hw_driver_err_cnt_a` | [med/b10] coil/driver A error accumulator (aged by hw_ign_outputs_off) |
 | 0xE640 | `hw_driver_err_cnt_b` | [med/b10] coil/driver B error accumulator (aged by hw_ign_outputs_off) |
 | 0xE642 | `immo_key_count_eep` | [med/immo_full] EEPROM-mirrored key count (saturating increment on learn) |
-| 0xE643 | `ff_fault_id` | [med/b15] [med/diag] freeze-frame: captured fault id (start of e643 snapshot block) |
-| 0xE644 | `ff_throttle` | [med/b15] [med/diag] freeze-frame: throttle byte (copy of e169) |
+| 0xE643 | `ff_fault_id` | [med/b15] freeze-frame code of the first fault-report event (table 0x11113C indexed by report id; latched by FDD2.2 until diag_counters_reset) |
+| 0xE644 | `ff_rpm32` | [high/b15] freeze-frame: engine speed RPM/32 (copy of e169 eng_speed_rpm32; dtc_freeze_frame_capture 0x1227C0) |
 | 0xE645 | `ff_map` | [med/b15] [med/diag] freeze-frame: MAP (copy of sens_map) |
 | 0xE646 | `ff_coolant` | [med/b15] [med/diag] freeze-frame: coolant temp (copy of sens_coolant) |
 | 0xE647 | `ff_batt` | [med/b15] [med/diag] freeze-frame: battery voltage high byte (adc_batt_filt) |
@@ -2439,7 +2439,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE685 | `idle_batt_adapt` | [low/b25] idle-up adaptation counter clamped to cal 0x12C7..0x12C8, reset on mode 0/5 |
 | 0xE686 | `knk_diag_e686` | [low/b25] knock sensor-diagnosis counter (shared with 0x12F738), reset on mode 0/5 |
 | 0xE687 | `knk_cyl_gain` | [med/ignition] per-cylinder normalisation divisor [4] (adaptive) |
-| 0xE68B | `diag_catmon_result_status` | [med/b28] NVM-stored catalyst-monitor status/threshold result (=e17f) |
+| 0xE68B | `diag_catmon_result_status` | [high/b28] NVM-stored catalyst-monitor limit (=e17f); Mode 06 TID 0x02 limit; 0 = no completed test since clear |
 | 0xE68C | `obd_ff_load` | [med/b17] freeze-frame stored calculated load (Mode02 PID 0x04) |
 | 0xE68D | `diag_ff_stft` | [med/b18] freeze-frame short-term fuel trim byte (Mode02 PID06) |
 | 0xE68E | `diag_ff_ltft` | [med/b18] freeze-frame long-term fuel trim byte (Mode02 PID07) |
@@ -2485,7 +2485,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE700 | `crank_accel_adapt_de_cnt` | [low/b20] learn-event counter for E7CA/E7CC (threshold cal 0x2730) |
 | 0xE702 | `eep_restored_u32_lo` | [low/b21] [low/nvm] low word of u32 restored from active EEPROM record at init |
 | 0xE704 | `eep_restored_u32_hi` | [low/b21] [low/nvm] high word of u32 restored from active EEPROM record at init |
-| 0xE706 | `diag_catmon_result_integ` | [med/b28] NVM-stored catalyst-monitor integrator result (=e478) |
+| 0xE706 | `diag_catmon_result_integ` | [high/b28] NVM-stored catalyst-monitor integrator result (=e478); high byte is the Mode 06 TID 0x02 test value (0x124A54) |
 | 0xE708 | `diag_catmon_result_level` | [med/b28] NVM-stored catalyst-monitor level result (=e184) |
 | 0xE70C | `obd_mil_distance_lo` | [med/b17] Mode01 PID 0x21 distance-with-MIL low byte |
 | 0xE70D | `obd_mil_distance_hi` | [med/b17] Mode01 PID 0x21 distance-with-MIL high byte |

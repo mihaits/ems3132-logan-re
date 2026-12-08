@@ -486,9 +486,9 @@
    "port": "operand"
   },
   "0xe6b8": {
-   "name": "ff_throttle",
-   "desc": "[med/diag] freeze-frame: throttle byte (copy of e169)",
-   "conf": "med",
+   "name": "ff_rpm32",
+   "desc": "freeze-frame: engine speed RPM/32 (copy of e194 eng_rpm_div32; capture 0x11FCB4)",
+   "conf": "high",
    "e2": "0xe644",
    "port": "operand"
   },
@@ -543,7 +543,7 @@
   },
   "0xe194": {
    "name": "sens_load_byte",
-   "desc": "[low/diag] throttle/load byte captured into freeze frame e644",
+   "desc": "engine speed RPM/32, captured into freeze frame e6b8 (same cell as b25 eng_rpm_div32)",
    "conf": "low",
    "e2": "0xe169",
    "port": "operand"
