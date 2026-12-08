@@ -45,6 +45,7 @@ the EEPROM area, all three CRC stamps verified; its boot and program code are E2
 | `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch with its image builder (not flashed) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut, with its image builder (not flashed) |
+| `projects/abs_probe/` | **subproject**: read-only ABS probe (Bosch ABS 8 at 0x01): identification, status, faults and freeze frames, wheel-speed watch for sensor dropouts (mock-tested, not run on the car) |
 | `docs_car/` | local only (git-ignored): workshop-manual pages for the car |
 
 ## Quick checks (run from this folder)
