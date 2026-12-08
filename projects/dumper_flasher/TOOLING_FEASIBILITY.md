@@ -91,6 +91,11 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
      at 0x13BA1C in `vss_pulse_monitor`, well clear).
   2. **Write order:** erase → write all → `31 82` CRC check → read back with `35 80` and compare → only then `34 83`
      (sets cal 0x7FF2). Any failure before `34 83` leaves the ECU in the boot loop, reflashable over the K-line.
+     This is Renault's own order: the DDT2000 reprogramming manual (EcuReprogrammation 1.0, June 2008, in the
+     DDT2000 3.0 installer) lists the steps unlocking → erase → download → writing check → log-zone writing. Its
+     "log zone" is the programming record: the tool fills in a download site and a 4-digit reserve field (the
+     operator enters e.g. year / month / week), consistent with the record layout in `re/e2/FIRMWARE.md` §14.6
+     (site bytes 29–38). (high for the order; med for the field mapping)
   3. **Reachability check after every write**, on the next key-on: 5-baud init answers, `21 80` matches, and a
      `27 FD` seed request is answered (no key sent). The job is not done until this passes.
   4. First write: the car's own stock image (byte-identical to the backup), then the patched image.
