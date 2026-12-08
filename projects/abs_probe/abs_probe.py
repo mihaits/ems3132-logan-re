@@ -21,7 +21,7 @@ clearing (14). Every request and answer is printed.
 
 Usage (from the project root, no other tool on the line):
     python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0                  # ignition on, engine off
-    python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0 --watch 600 --csv abs.csv   # driving
+    python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0 --watch 600 --csv <file>   # driving
     python3 -I projects/abs_probe/abs_probe.py --mock --watch 10                         # no hardware
 """
 import argparse
@@ -314,7 +314,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", default="kkl:/dev/ttyUSB0", help="raw KKL cable, kkl:<device>")
     ap.add_argument("--watch", type=float, default=0, metavar="S", help="poll the wheel speeds for S seconds")
-    ap.add_argument("--csv", help="with --watch: write every poll to this CSV file")
+    ap.add_argument("--csv", dest="log_path", help="with --watch: write every poll to this CSV file")
     ap.add_argument("--mock", action="store_true", help="canned answers, no hardware")
     args = ap.parse_args()
     if not args.mock and not args.port.startswith("kkl:"):
@@ -322,7 +322,7 @@ def main():
     link = MockAbs() if args.mock else AbsLink(args.port[4:])
     print("adapter:", link.setup_adapter())
     try:
-        probe(link, args.watch, args.csv)
+        probe(link, args.watch, args.log_path)
     finally:
         if not args.mock:
             link.ser.close()

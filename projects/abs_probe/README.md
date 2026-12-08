@@ -51,7 +51,7 @@ python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0
 
 Driving (a passenger runs the laptop): watch for 10 minutes over the roads where it happens, log every poll.
 ```
-python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0 --watch 600 --csv abs.csv
+python3 -I projects/abs_probe/abs_probe.py --port kkl:/dev/ttyUSB0 --watch 600 --csv <file>
 ```
 
 Watch events: one wheel more than max(3 km/h, 8 %) from the median of the other three, above 8 km/h, printed when it
