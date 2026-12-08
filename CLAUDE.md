@@ -3,7 +3,9 @@
 You are picking up a finished static reverse-engineering of an EMS3132 engine ECU (Dacia Logan K7M) in two software
 versions. **The owner's car runs the E2 program code byte for byte** (`firmware/extracted/logan16_S110140011A_E2_full.bin`,
 analysis in `re/e2/`) **with its own calibration 8200483739** (K-line dump of the car, 2026-12-06:
-`projects/dumper_flasher/CAR_VS_E2.md`; the dump files are git-ignored in `projects/dumper_flasher/dumps/`). It was first
+`projects/dumper_flasher/CAR_VS_E2.md`; the dump files are git-ignored in `projects/dumper_flasher/dumps/`). A complete
+256 KB read of the car exists since 2026-12-08 (`projects/dumper_flasher/dumps/car_8200483739_full.bin`, local only: it holds the car's
+immobilizer data and VIN; never commit it or print its EEPROM area): its boot code is E2 as well. It was first
 assumed to be E3 (`logan16_S110140023A_E3_full.bin`, `re/e3/`): E3 is a recompiled later version with every address
 moved; it is the more complete write-up of the shared algorithms but none of its addresses apply to the car. Work for
 the car uses E2 addresses and the car's calibration values. Do not re-derive the analysis: read, query, extend.

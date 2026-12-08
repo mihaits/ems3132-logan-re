@@ -101,7 +101,9 @@ Staged procedure and details: [LEVEL2_VALIDATION.md](LEVEL2_VALIDATION.md).
 After the run the ECU stays in the boot loader: ignition OFF ~30 s before starting the engine.
 
 **Next steps.**
-1. Confirm the software non-invasively: logger `--probe` (LID 0x80, LID 0xAA length), then optionally a reviewed
-   DDLI identity-dump script compared with `firmware/extracted/logan16_S110140023A_E3_full.bin`.
-2. Choose the full-read method (bench bootstrap vs. a supporting commercial tool); get a spare EMS3132 for the bench.
-3. Read the car's ECU; if it is not S110140023A, re-find the offsets on that image (`../../firmware/README.md`).
+1. ~~Identify the software~~ (E2, 2026-12-06) and ~~read the whole ECU~~ (`l2_dump.py`, 2026-12-08). Keep the dated
+   read-only copy and an off-machine copy of the backup.
+2. Flasher: build the boot-loader write path (`31 81` erase → `34 81/82` 48-byte frames → `31 82` CRC check → `34 83`
+   programming record; level 1 is enough) with a dry-run against `../security_verifier/emu_boot.py` first. Note that the
+   erase always clears the EEPROM area (TOOLING_FEASIBILITY §3).
+3. Get a spare EMS3132 with E2 code for the bench test that every patched image needs before the car.

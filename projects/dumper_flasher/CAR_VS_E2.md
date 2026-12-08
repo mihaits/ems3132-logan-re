@@ -13,8 +13,9 @@ re-read check (258 random blocks). The dump itself is in `dumps/` (git-ignored: 
 | *level-1 `35 80` read:* program header 0x11000E-0x1104EF | 1 250 | 100 % except the VIN field + its CRC | — |
 
 **The car runs the E2 program code unchanged with a different calibration.** Every E2 function, RAM and flag address
-(re/e2/) applies to the car; only calibration values differ. Not readable over K-line (not compared): boot block,
-EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x11000E-0x1104EF. The last two were read
+(re/e2/) applies to the car; only calibration values differ. Not readable with DDLI (not compared in this first pass): boot block,
+EEPROM emulation, cal 0x2E00-0x7FFF of the calibration sector, program header 0x11000E-0x1104EF. All of these were read
+later over K-line (level 1 on 2026-12-07, level 2 on 2026-12-08; sections below): the car's boot code is E2 as well. The last two were read
 on 2026-12-07 with the level-1 boot-loader read (`l1_read.py`, below): the car image is now complete except the boot block
 and the EEPROM emulation, and **both CRC stamps verify** (program 0x2FBA, calibration 0x0816).
 

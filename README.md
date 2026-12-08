@@ -14,9 +14,10 @@ decompiled, named and documented. Read-only: nothing has been flashed to any car
 [`re/e3/FIRMWARE.md`](re/e3/FIRMWARE.md) is the more complete write-up of the shared algorithms (E3 addresses).
 Agents: read [`CLAUDE.md`](CLAUDE.md) first.
 
-Both analysed images are third-party images, not reads of the car. The car's own ECU was read over K-line
-(`projects/dumper_flasher/`, 79 % of the flash; the dump is git-ignored). A full backup including the EEPROM area
-still needs a bench read or a commercial OBD tool before any modification.
+Both analysed images are third-party images, not reads of the car. The car's own ECU has been **read completely over
+the OBD K-line** without opening it (2026-12-08: SecurityAccess level 2 + a RAM loader, `projects/dumper_flasher/`):
+all 256 KB including the boot block and the EEPROM area, all three CRC stamps verified. Its boot and program code are
+E2 byte for byte. The dump is git-ignored (it holds the car's immobilizer data and VIN).
 
 ## Layout
 
@@ -35,7 +36,8 @@ still needs a bench read or a commercial OBD tool before any modification.
 | `re/e2/` | the E2 analysis, same layout; `ERRATA.md` lists the corrections found during the E3 work |
 | `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `quarantine_split.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
 | `projects/logger/` | **subproject**: OBD2 / K-line live-data logger + live dashboard for the car (E2 table; E3 with `--ver e3`), run on the car |
-| `projects/dumper_flasher/` | **subproject**: ECU backup read and flashing (design notes only) |
+| `projects/dumper_flasher/` | **subproject**: ECU backup over K-line (DDLI, level-1 `35 80`, **level-2 RAM loader: full 256 KB**), car-vs-E2 comparison; flasher designed, not built |
+| `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the E3 timing-retard patch design (analysis only) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut (design + image build script, untested) |
 | `quarantine/immobilizer/` | immobilizer documentation, kept out of the default context — see its README before opening |
@@ -69,8 +71,14 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
   pulses/km, A/C pressure scale, connector-pin continuity, whether generic OBD-II answers).
 - **Immobilizer (E3):** moved into quarantine mechanically; not analysed (see `quarantine/immobilizer/README.md`).
 - **Logger:** working on the car (E2 decode table by default; KW901 Bluetooth ELM or raw KKL cable; live dashboard).
-- **Dumper:** K-line DDLI reader working on the raw KKL cable (~100 B/s); the car's ECU read and compared. No flasher.
-- **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build script
-  `projects/nitrous/build_nitrous.py`, tested only on a reconstructed stand-in image (NOT flashable); nothing flashed.
+- **Security access:** level 1 (`27 81/82`) and level 2 (`27 FD/FE`) keygens proven on the car; the per-unit seed
+  constant is readable without a key (`21 F1`). `projects/security_verifier/`.
+- **Dumper:** complete 256 KB backup of the car's ECU over K-line (2026-12-08, `l2_dump.py`, ~1 KB/s), verified
+  (boot/program/calibration stamps, cross-check with the level-1 read). No flasher yet: the boot-loader write sequence
+  (`31 81` erase, `34 81/82` write, `31 82` check, `34 83` record) is documented in `re/e2/FIRMWARE.md` and
+  `projects/dumper_flasher/TOOLING_FEASIBILITY.md`; a boot-loader erase also clears the EEPROM area (the immobilizer
+  relearns by itself on the next key cycle; traced, not yet tested).
+- **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
+  script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
-  build script tested only on the reconstructed stand-in; nothing flashed. Both need a full read of the car's ECU first.
+  `projects/two_step/build_two_step.py` builds from the car's own read. Nothing flashed; both need a bench test first.

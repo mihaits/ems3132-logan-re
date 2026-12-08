@@ -677,7 +677,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1241FE | `kwp_immo_access_check_40` | [med/b16] wrapper: kwp_immo_access_check(0x40) (immo-authorized gate) |
 | 0x124208 | `kwp_immo_access_gate` | [med/b16] return allowed only if immo gate bits (124186)&3==0 and immo-authorized (1241c0(0x40)) |
 | 0x124220 | `obd_cond_engine_run_keyon_noimmo` | [med/b17] predicate: 1 when (fd20.10/fd20.11) and key-on (fd6c.7) and immo not authorized |
-| 0x12423C | `obd_cond_engine_run_keyon` | [med/b17] predicate: 1 when (fd20.10/fd20.11) and key-on (fd6c.7) |
+| 0x12423C | `kwp_lvl2_seed_gate` | [final/zz_resolved] evidence 0x12423C (bytes decoded by hand; Ghidra leaves it undisassembled) and the far pointer 0x1104AE: application permission for SecurityAccess 27 FD (level-2 seed), called by kwp_security_request_seed 0x0B02. Returns 1 when (FD20.10 key-on/stopped or FD20.11 running) and FD6C.7. Unlike the 27 81 gate 0x124220 it has no immobilizer test. Verified on the car 2026-12-08 (27 FD answered at key-on, engine off) |
 | 0x124250 | `obd_cond_immo_gate_a` | [med/b17] predicate: if immo_comm_state ok (124186&3==0) apply flag-0x40 immo gate (1241c0) |
 | 0x124268 | `obd_cond_immo_gate_b` | [med/b17] predicate: apply flag-0x40 immo gate (1241c0), discards result |
 | 0x124272 | `diag_mem_range_check` | [high/b17] checks a (addr32,len) request against the Read (cal 0x5a28,9 ent) or Write (cal 0x5a70,4 ent) address whitelist |
@@ -2123,6 +2123,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE346 | `crank_accel_b_term2` | [low/b20] channel-B second accel term (zero in this cal) |
 | 0xE348 | `crank_accel_b_sum` | [low/b20] E33A + E346 channel-B accel sum |
 | 0xE34A | `crank_output_enable_state` | [high/b21] [high/crank_isr] CAPCOM output-enable sequencer state 0..6 |
+| 0xE34C | `pwr_key_state` | [final/zz_resolved] evidence: written only by init_engine_sw 0x128AE4 and pwr_state_machine 0x128BAA (1 key on, 2 key off / after-run, 3 shutdown with the NVM snapshot write); immo_state_machine 0x1219C0 dispatches on it (learn/compare at key on, mismatch tracking in after-run). Was immo_comm_state |
 | 0xE34E | `pwr_state` | [high/b21] [med/os] ECU power/key state (0 init,1 run,2 power-down,3 shutdown) |
 | 0xE350 | `ign_adv_offset_filt` | [low/ignition] filtered advance offset (high byte added) |
 | 0xE352 | `fuel_corr_e352` | [low/fuel] ramped base-fuel correction |

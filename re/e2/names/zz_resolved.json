@@ -1,5 +1,6 @@
 {
  "functions": {
+  "0x12423c": {"name": "kwp_lvl2_seed_gate", "desc": "evidence 0x12423C (bytes decoded by hand; Ghidra leaves it undisassembled) and the far pointer 0x1104AE: application permission for SecurityAccess 27 FD (level-2 seed), called by kwp_security_request_seed 0x0B02. Returns 1 when (FD20.10 key-on/stopped or FD20.11 running) and FD6C.7. Unlike the 27 81 gate 0x124220 it has no immobilizer test. Verified on the car 2026-12-08 (27 FD answered at key-on, engine off)", "conf": "final"},
   "0x117ddc": {"name": "ign_diag_supply_ok_update", "desc": "evidence 0x117DDC: sets FD62.5 when key-voltage bit-history F8F6==0xFFFF (16 ms above ADC 0xD4, built in CC26 0x11614C) and FD5E.11; debounced 32 ticks via F754 when synced; FD62.5 gates coil-feedback capture in trap 0x115B18. Not a fault debounce", "conf": "final"},
   "0x1287a8": {"name": "out_stage_diag_scan", "desc": "evidence 0x1287A8: walks 22 x 0x22-byte output-stage descriptors at PROG FLASH 0x111B42 (near 0x5B42 via DPP1, NOT cal 0x1B42) in phases 7/14/22 (E0C1), reads SPI driver status words F8DA..F8E4, sets fault-type bytes, reports DTC id from record via 0x12A1A4 (id 0x24 debounced by E044)", "conf": "final"},
   "0x12875c": {"name": "out_stage_fault_publish", "desc": "evidence 0x12875C: for each of the 22 output-stage records (flash 0x111B42) sets/clears the record mask in the status word at [+0x0E] from fault byte [+0x12] & mask [+0x14]; clears E0C1", "conf": "final"},
@@ -10,6 +11,7 @@
   "0x1389e6": {"name": "os_job2_128ms", "desc": "confirmed: 128 ms job list B entry (table 0x11070E); generic scheduler slot, not an immo-specific task", "conf": "final"}
  },
  "ram": {
+  "0xe34c": {"name": "pwr_key_state", "desc": "evidence: written only by init_engine_sw 0x128AE4 and pwr_state_machine 0x128BAA (1 key on, 2 key off / after-run, 3 shutdown with the NVM snapshot write); immo_state_machine 0x1219C0 dispatches on it (learn/compare at key on, mismatch tracking in after-run). Was immo_comm_state", "conf": "final"},
   "0xe15d": {"name": "lam_o2_down", "desc": "confirmed 0x13105C: ADC ch5 F98E via desc 0x5E5C -> E408 high byte = DOWNSTREAM/post-cat O2 (cat monitor 0x1333D2, filters 0x134096/0x1340C4, rear-trim); 0 when cal 0x340.0 alternate mode", "conf": "final"},
   "0xe15f": {"name": "lam_o2_up_raw", "desc": "0x13105C: high byte of E40E = upstream O2 (ADC ch7 F98A, desc 0x5E4A) before the cal 0x340.0 correction; used for upstream range diagnostics (DTC 0x10) and the FD32.13 switch flag", "conf": "final"},
   "0xe40e": {"name": "lam_o2_up_raw_w", "desc": "0x13105C: upstream O2 word from ADC ch7 F98A (desc 0x5E4A, copy of E366); E404/lam_o2_up derived from it", "conf": "final"},

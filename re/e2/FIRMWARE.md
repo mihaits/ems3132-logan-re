@@ -925,7 +925,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
     level-1 chain (`kwp_get_seed` 0x13F2 + `kwp_key_calc_lvl1` 0x1476) and both boot constants are now proven
     end-to-end on the car, not merely high-confidence. Caught and fixed first: the keygen had shipped with the E2
     default `SEED_CONST=0x13F6`; a no-key `--probe` immediately before confirmed the seed still resolved to `0x9DD8`,
-    and the test was fired by a local watcher (`scratchpad/arm_keytest.py`) that polls the K-line and sends exactly
+    and the test was fired by a local watcher script (the pattern now in `projects/dumper_flasher/l1_read.py`) that polls the K-line and sends exactly
     one key the instant a seed is granted — right after ignition-on, where the `27 81` gate is open. The analysis
     below records how the constants were pinned before the key was ever sent. **Second proof, same day:** seed
     `06 60 2f 08` → key `93 09 a4 7c` → `67 82`, followed by the level-1 `35 80` read of the calibration tail and the
@@ -969,7 +969,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
       `0x3DA2` values** (`0x13F6, 0x583A, 0xE932, 0xE82E, 0x0188, 0x871E, 0xEDF8, 0x83D0, 0xCEB2, 0x3B1F, 0xEFCB, 0x9841`)
       — Logan/Sandero/Symbol/Clio, 1.4/1.6, Euro2/3/4, RU- and W-Europe-market, software S110140011A/023A/025A/002A and
       Clio S110130346A/S110138000B/C. (The last α `0x9841` is the ecuhard donor, read directly — see the next bullet.
-      Excluded as non-independent: `car_..._reconstructed.bin`, whose boot was back-filled from the E2 image. Cal-only
+      Excluded as non-independent: the reconstructed stand-in image, whose boot was back-filled from the E2 image. Cal-only
       and boot-blank dumps have no `0x3D72` to read.) So `0x3D72` holds constant where `0x3DA2` varies most →
       `0x3DA2` is a **per-unit** personalised seed (program S110140011A alone spans ≥5 values incl. the car's
       `0x9DD8`), while `0x3D72` is a shared family constant `0x3F3F`. The car's non-standard `0x3DA2` therefore
@@ -977,7 +977,8 @@ Everything else is settled from the code. These items need the car, a bench, or 
     - **Both constants now in hand: `SEED_CONST=0x9DD8` (probe), `KEY_CONST=0x3F3F` (corpus).** The one-shot key
       test is accordingly low-risk; residual risk is only that this one ECU is an oddball with a personalised
       `0x3D72` (unobserved in all 12 dumps). A bench read of boot `0x3DA2`+`0x3D72` (`projects/dumper_flasher/`) still
-      gives certainty + the full backup. No key sent this session. Corpus method/data: scratchpad dump survey
+      gives certainty + the full backup. (Done without the bench on 2026-12-08: the level-2 RAM loader read
+      `0x3D72 = 3F 3F` and `0x3DA2 = 9D D8` directly, item 14.) No key sent this session. Corpus method/data: scratchpad dump survey
       2026-12-07 (per-unit `0x3DA2` is why no online dump matches the car; only `0x3D72` was recoverable this way).
     - **Direct boot read of β on an identical-cal unit, 2026-12-07. [high]** A purchased genuine full 256 KB ORI
       dump (ecuhard, labelled cal 8200483739) is **E2 program byte-identical to the car** — stamp `0x2FBA`, program

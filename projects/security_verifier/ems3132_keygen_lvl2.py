@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EMS3132 SecurityAccess LEVEL-2 (sub-functions 0x81 seed / 0xFE sendKey) keygen -- WIP.
+"""EMS3132 SecurityAccess LEVEL-2 (sub-functions 0xFD seed / 0xFE sendKey) keygen -- proven on the car 2026-12-08.
 
 Reverses the boot-loader key algorithm `kwp_key_algo` (0x1714), which guards the level-2 grant
 FD0A.8 -- the grant that unlocks `3D` RAM-download (to 0xE000-0xE1FF) + `31 FA` run, i.e. the
@@ -21,9 +21,8 @@ Resolved 2026-12-07 (were MED, now traced from the disasm):
   - normalize(): parity-gated 32-bit >>1 + nested top-bit set (0x1774/0x1794)  [HIGH]
   - transform index = w1.hi % 3 -> xform0/1/2 (selection compares remainder to 0/1/2)  [HIGH]
   - seed word order: caller 0x0B02 (0x0b94-0x0b9a) passes r12=w0=(s2<<8|s3), r13=w1=(s0<<8|s1)  [HIGH]
-STILL NOT CONFIRMED ON THE ECU: offline tracing can be wrong. Before driving a key onto the car,
-confirm against a captured genuine level-2 (seed,key) pair (zero risk) -- a wrong key writes the
-persistent 0x7FF0 marker, exactly like level-1. See ../dumper_flasher/LEVEL2_VALIDATION.md Stage 0.
+ON THE CAR 2026-12-08: 27 FE -> 67 FE in two runs (sanity and full backup), first time right. A wrong key
+would write the persistent 0x7FF0 marker, exactly like level 1. See ../dumper_flasher/LEVEL2_VALIDATION.md.
 """
 
 # --- buffer constants baked into 0x1714 (immediates in the code) ---
@@ -127,8 +126,8 @@ def selftest():
         print("    seed %s -> lvl2 key %s (byte-exact to disasm; not ECU-confirmed)" % (h, k1.hex(" ")))
         ok &= k1 == k2
     print("[%s] structural self-test %s" % ("+" if ok else "-", "passed" if ok else "FAILED"))
-    print("NOTE: proves the A001 anchor + determinism. The algorithm is a byte-exact transcription of the")
-    print("E2 disasm but is NOT yet confirmed on the ECU; check against a captured level-2 (seed,key) pair.")
+    print("NOTE: proves the A001 anchor + determinism. The algorithm is checked against the boot code by emu_boot.py")
+    print("and proven on the car (27 FE -> 67 FE, 2026-12-08).")
     return ok
 
 

@@ -175,7 +175,7 @@ def main():
     if not_flashable:
         reason = ('built from the reconstructed stand-in image: calibration cal 0x2E00-0x7FFF, the boot block and the '
                   'program header 0x11000E-0x1104EF are E2\'s, not read from the car; the calibration stamp covers '
-                  'E2\'s tail. Read the whole ECU (RET tool or bench) and rebuild from that read.')
+                  'E2\'s tail. Use the car\'s full read instead (the default --in).')
 
     # ---- options
     fuel_rpm = a.rpm + (a.fuel_margin if a.cut == 'spark' else 0)
