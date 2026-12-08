@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """
-EMS3132 (Dacia Logan 1.6 8V K7M) live-data logger over an ELM327 (Bluetooth or USB)
-on the OBD2 K-line, ISO 14230 / KWP2000.
+EMS3132 (Dacia Logan 1.6 8V K7M) live-data logger on the OBD2 K-line, ISO 14230 / KWP2000, through a raw
+KKL cable (--port kkl:/dev/ttyUSB0, ~10 requests/s) or an ELM327 (USB, or Bluetooth with --port bt:<MAC>).
 
-Primary target: E3 (Euro 3) software S110140023A, cal 8201010375 (the owner's car).
-Secondary:      E2 software S110140011A (--ver e2): same LIDs, lengths and byte order,
-                except LID 0xAA (E2 12 bytes, E3 13 bytes).
-
-*** UNTESTED ON THE CAR. ***  Written from the static reverse-engineering only
-(re/e3/questions/q_kwp_app.md §4, re/e3/questions/q_units.md, projects/logger/LOGGER_DESIGN.md).
+Target: the owner's car, E2 program code S110140011A with its own calibration 8200483739 (--ver e2, default).
+--ver e3 selects the S110140023A table: same LIDs and byte order, LID 0xAA 13 bytes instead of 12.
+Working on the car since 2026-12-05 (projects/logger/README.md). Sources: re/e2/FIRMWARE.md §8.2 (units),
+§14.2 (LID map), §14.5 (fault table), re/e2/NAMES.md (cell names).
 
 *** READ-ONLY. ***  The script only ever sends these KWP services:
     0x10 StartDiagnosticSession, 0x21 ReadDataByLocalIdentifier,
@@ -16,16 +14,14 @@ Secondary:      E2 software S110140011A (--ver e2): same LIDs, lengths and byte 
 Anything else is refused by send_kwp() (whitelist). There is no write, no
 security access, no IO control, no routine, no DTC clear, no DDLI, no flashing.
 
-Run --probe first: it prints LID 0x80 (calibration ident, compared with the
-E3 image) and LID 0x81 (the VIN stored in the ECU - your car's own VIN), and
-checks every LID length against the selected decode table.
+--probe prints LID 0x80 (calibration ident, compared with the car's), LID 0x81 (the VIN stored in the ECU),
+the decoded fault words and every LID, checking each length against the decode table.
 
 Requirements: Python 3.8+, pyserial (pip install pyserial) - not needed for --mock.
-Usage:
-    python -I logger.py --port COM5 --probe          # one-shot check
-    python -I logger.py --port COM5 --lids A2,A4     # log to CSV until Ctrl-C
-    python -I logger.py --mock --probe               # dry run, no adapter needed
-    python -I logger.py --ver e2 ...                 # E2 (S110140011A) decoding
+Usage (from the project root):
+    python3 -I projects/logger/logger.py --port kkl:/dev/ttyUSB0 --probe        # one-shot check
+    python3 -I projects/logger/logger.py --port kkl:/dev/ttyUSB0 --lids A2,A4   # log to CSV until Ctrl-C
+    python3 -I projects/logger/logger.py --mock --probe                         # dry run, no adapter
 """
 
 import argparse
@@ -155,43 +151,103 @@ def _rpm_t180(a, b, c, d):  # 180 deg period u32 in 4 us -> rpm = 7.5e6 / T180
     return round(7.5e6 / t) if t else 0
 
 
+# ---------------------------------------------------------------- fault words (re/e2/FIRMWARE.md §14.5)
+# The tester-visible fault table: 37 ids, each one bit in one of four status words. Every word comes in three
+# copies: live (FD9C/9E/A0/A2), stored = confirmed, Mode 03 (FDE4/E8/EC/F0) and the MIL page (FDE6/EA/EE/F2,
+# re/e2/ERRATA.md). LID AF carries words 0-2 and the low byte of word 3; LID AD bytes 5-7 carry the high byte of
+# word 3 (ids 30-36). The ids and codes are E2's; --ver e3 decodes the same bits without checking E3's table.
+# id: (word, bit, code, meaning); code None = the ECU reports no P-code for this id
+FAULT_IDS = {
+    0: (0, 13, "P0105", "MAP sensor"), 1: (0, 12, "P0120", "throttle position"),
+    2: (0, 11, "P0115", "coolant temperature"), 3: (0, 10, "P0110", "intake air temperature"),
+    4: (0, 9, "P0325", "knock sensor"), 5: (0, 7, "P0500", "vehicle speed"),
+    6: (0, 6, "P0335", "crank sensor"), 7: (0, 5, "P0335", "crank sensor (second condition)"),
+    8: (0, 4, None, ""), 9: (0, 1, "P0600", "serial link (immobilizer)"),
+    10: (1, 15, "P0130", "upstream O2 circuit"), 11: (1, 14, "P0136", "downstream O2 circuit"),
+    12: (1, 13, None, ""),
+    13: (1, 7, "P0201", "injector 1"), 14: (1, 6, "P0202", "injector 2"),
+    15: (1, 5, "P0203", "injector 3"), 16: (1, 4, "P0204", "injector 4"),
+    17: (1, 3, "P0351", "coil A primary"), 18: (1, 2, "P0352", "coil B primary"),
+    19: (2, 14, "P0230", "fuel-pump relay"), 20: (2, 13, None, ""), 21: (2, 7, None, ""), 22: (2, 6, None, ""),
+    23: (2, 5, "P0443", "canister-purge valve"), 24: (2, 4, "P0135", "upstream O2 heater"),
+    25: (2, 3, None, ""), 26: (2, 2, "P0141", "downstream O2 heater"), 27: (2, 1, None, ""), 28: (2, 0, None, ""),
+    29: (3, 7, "P0505", "idle air control"),
+    30: (3, 15, "P0130", "upstream O2 rationality"), 31: (3, 14, None, ""),
+    32: (3, 13, "P0420", "catalyst efficiency"), 33: (3, 12, None, ""),
+    34: (3, 10, "P030x", "misfire"), 35: (3, 9, "P030x", "misfire"), 36: (3, 8, None, "misfire companion"),
+}
+FAULT_BITS = {(w, b): i for i, (w, b, _, _) in FAULT_IDS.items()}
+FAULT_KINDS = ("live", "stored", "mil")
+_SHARED = {c for c in (v[2] for v in FAULT_IDS.values()) if c and sum(v[2] == c for v in FAULT_IDS.values()) > 1}
+
+
+def fault_label(fid):
+    """P-code; 'P0335-7' where several ids share a code; 'id8' where the ECU reports no code."""
+    code = FAULT_IDS[fid][2]
+    return ("%s-%d" % (code, fid) if code in _SHARED else code) if code else "id%d" % fid
+
+
+def _faults(words):
+    """words: {word index: 16-bit value} -> 'P0136 id12 w2.b9' (sorted by id; unknown bits as w<word>.b<bit>)."""
+    out = []
+    for w, v in sorted(words.items()):
+        for b in range(16):
+            if v >> b & 1:
+                fid = FAULT_BITS.get((w, b))
+                out.append((fid if fid is not None else 100 + 16 * w + b,
+                            fault_label(fid) if fid is not None else "w%d.b%d" % (w, b)))
+    return " ".join(lbl for _, lbl in sorted(out))
+
+
+def _af_faults(kind):      # LID AF: per word {hi live, hi stored, hi MIL, lo live, lo stored, lo MIL}; word 3 low byte only
+    k = FAULT_KINDS.index(kind)
+    return lambda *b: _faults({0: b[k] << 8 | b[3 + k], 1: b[6 + k] << 8 | b[9 + k],
+                               2: b[12 + k] << 8 | b[15 + k], 3: b[18 + k]})
+
+
+def _ad_faults(x):         # LID AD bytes 5/6/7 = high byte of word 3 (live FDA3, stored FDF1, MIL FDF3)
+    return _faults({3: x << 8})
+
+
 RPM = _word
 
 # ---------------------------------------------------------------- decode tables
 # Each LID: (expected data length after "61 <LID>", [fields]).
 # Field: (name, unit, (offsets...), fn(*bytes) -> value). Offsets are 0-based into the data after "61 <LID>".
-# Byte layouts and E3 RAM sources: q_kwp_app.md §4.2 (listed per field in LOGGER_DESIGN.md §3).
-# E2 uses the same offsets (only the RAM addresses differ) except LID 0xAA.
-DECODE_E3 = {
+# Byte layouts: re/e2/FIRMWARE.md §14.2. Comments give the car's (E2) RAM source; names re/e2/NAMES.md.
+# E3 (S110140023A) has the same offsets and units with other RAM addresses; only LID 0xAA differs.
+DECODE_E2 = {
     0xA2: (18, [
-        ("closed_thr", "flag", (0, 1), _bit(5)),          # FD68 eng_throttle_flags
-        ("full_thr", "flag", (0, 1), _bit(6)),
-        ("running", "flag", (0, 1), _bit(7)),
-        ("ac_on", "flag", (0, 1), _bit(15)),               # A/C accepted (P2.3 request + delay); E2 FD6C.15, car-confirmed
-        ("closed_loop", "flag", (2,), _bbit(7)),           # FD6A.7 (PID 03 source)
-        ("rpm", "rpm", (7, 8), RPM),                       # E475:E474
-        ("map", "kPa", (9,), _map_kpa),                    # E29D
-        ("tps_v", "V", (10,), _tps_v),                     # E29E
-        ("tps", "%", (10,), _tps),                         # opening above the learned closed position
-        ("o2_up", "V", (11,), _o2),                        # E189
-        ("o2_down", "V", (12,), _o2),                      # E188
-        ("ect", "C", (13,), _temp),                        # E254
-        ("iat", "C", (14,), _temp),                        # E255
-        ("batt", "V", (15,), _batt),                       # E2AE
-        ("knock_avg_hi", "raw", (16,), _raw),              # E3DF
-        ("extmod_duty2", "raw", (17,), _raw),              # E105
+        ("closed_thr", "flag", (0, 1), _bit(5)),          # FD6C eng_throttle_flags .5
+        ("full_thr", "flag", (0, 1), _bit(6)),            # FD6C.6
+        ("running", "flag", (0, 1), _bit(7)),             # FD6C.7 engine running / synced
+        ("ac_on", "flag", (0, 1), _bit(15)),              # FD6C.15 A/C accepted (P2.3 + delay), car-confirmed
+        ("closed_loop", "flag", (2,), _bbit(7)),          # FD6E.7 lambda closed loop (set by lam_cl_start)
+        ("rear_trim", "flag", (2, 3), _bit(5)),           # FD6E.5 downstream O2 trim active (lam_rear_enable)
+        ("run_latch", "flag", (2, 3), _bit(15)),          # FD6E.15 run / fuel-pump enable latch (engine_run_gate)
+        ("rpm", "rpm", (7, 8), RPM),                      # E445:E444
+        ("map", "kPa", (9,), _map_kpa),                   # E26F sens_map_raw
+        ("tps_v", "V", (10,), _tps_v),                    # E270 sens_tps_raw4
+        ("tps", "%", (10,), _tps),                        # opening above the learned closed position
+        ("o2_up", "V", (11,), _o2),                       # E15E lam_o2_up
+        ("o2_down", "V", (12,), _o2),                     # E15D
+        ("ect", "C", (13,), _temp),                       # E226
+        ("iat", "C", (14,), _temp),                       # E227
+        ("batt", "V", (15,), _batt),                      # E280 batt_volt_norm
+        ("knock_avg_hi", "raw", (16,), _raw),             # E3AF knk_signal_avg high byte
+        ("extmod_duty2", "raw", (17,), _raw),             # E0EC
     ]),
     0xA3: (14, [
         ("rpm", "rpm", (9, 10), RPM),
-        ("speed", "km/h", (11,), _raw),                    # E2AF
-        ("ac_torque", "raw", (12,), _raw),                 # E076
-        ("pin18_v", "V", (13,), lambda x: round(0.180 + 0.02628 * x, 3)),   # E2FE = E2FC/2
+        ("speed", "km/h", (11,), _raw),                   # E281
+        ("ac_torque", "raw", (12,), _raw),                # E078 compressor torque estimate
+        ("pin18_v", "V", (13,), lambda x: round(0.180 + 0.02628 * x, 3)),   # E2CE = E2CC/2
     ]),
     0xA4: (16, [
         ("rpm", "rpm", (10, 11), RPM),
-        ("lam_factor", "ratio", (12,), _ratio128),         # E409
-        ("inj_ms", "ms", (13, 14), _injms),                # E565:E564
-        ("adv", "degBTDC", (15,), _adv),                   # E114 (cyl index 0, after knock retard)
+        ("lam_factor", "ratio", (12,), _ratio128),        # E3D9 lam_factor_mean high byte
+        ("inj_ms", "ms", (13, 14), _injms),               # E533:E532
+        ("adv", "degBTDC", (15,), _adv),                  # E0FB ign_adv_cyl[0], after knock retard
     ]),
     0xA5: (13, [
         ("rpm", "rpm", (10, 11), RPM),
@@ -200,17 +256,17 @@ DECODE_E3 = {
     0xA6: (17, [
         ("rpm", "rpm", (10, 11), RPM),
         ("lam_factor", "ratio", (12,), _ratio128),
-        ("adv_transient", "raw_s8", (13,), _s8),           # E0DE, signed
-        ("purge_flow_hi", "raw", (14,), _raw),             # E34D
+        ("adv_transient", "raw_s8", (13,), _s8),          # E0C5 ign_transient_offset_out, signed
+        ("purge_flow_hi", "raw", (14,), _raw),            # E31D lam_purge_flow high byte
         ("o2_up", "V", (15,), _o2),
         ("o2_down", "V", (16,), _o2),
     ]),
     0xA7: (17, [
         ("rpm", "rpm", (10, 11), RPM),
         ("lam_factor", "ratio", (12,), _ratio128),
-        ("idle_step_hi", "raw", (13,), _raw),              # E3BD
-        ("idle_target", "rpm", (14, 15), RPM),             # E3DD:E3DC
-        ("thermal_warn", "level", (16,), _raw),            # E25B, 0..3
+        ("idle_step_hi", "raw", (13,), _raw),             # E38D idle_step_cmd high byte
+        ("idle_target", "rpm", (14, 15), RPM),            # E3AD:E3AC idle_target_rpm
+        ("thermal_warn", "level", (16,), _raw),           # E22D gauge_warn_level, 0..3
     ]),
     0xA9: (24, [
         ("rpm", "rpm", (0, 1), RPM),
@@ -223,62 +279,63 @@ DECODE_E3 = {
         ("o2_up", "V", (7,), _o2),
         ("o2_down", "V", (8,), _o2),
         ("speed", "km/h", (9,), _raw),
-        ("tps_closed_learn", "raw", (10,), _raw),          # E76B
-        ("baro", "kPa", (11,), lambda x: _map_kpa(255 - x)),   # E7F8 = 255 - baro
-        ("knock_avg_hi", "raw", (12,), _raw),              # E3DF
-        ("knock_adapt_max", "raw", (13,), _raw),           # E144
-        ("crank_adapt_a", "raw", (14, 15), _word),         # E7C5:E7C4 .. E7CD:E7CC
+        ("tps_closed_learn", "raw", (10,), _raw),         # E6C1 sens_tps_closed_learn
+        ("baro", "kPa", (11,), lambda x: _map_kpa(255 - x)),   # E7F8 load_baro_inv = 255 - baro
+        ("knock_avg_hi", "raw", (12,), _raw),             # E3AF
+        ("knock_adapt_max", "raw", (13,), _raw),          # E12B knk_retard_adapt_max
+        ("crank_adapt_a", "raw", (14, 15), _word),        # E7C5:E7C4 .. E7CD:E7CC tone-wheel adaptation
         ("crank_adapt_b", "raw", (16, 17), _word),
         ("crank_adapt_c", "raw", (18, 19), _word),
         ("crank_adapt_d", "raw", (20, 21), _word),
         ("crank_adapt_e", "raw", (22, 23), _word),
     ]),
-    0xAA: (13, [
+    0xAA: (12, [
         ("rpm", "rpm", (0, 1), RPM),
-        ("lam_factor", "ratio", (2,), _ratio128),          # E409
+        ("lam_factor", "ratio", (2,), _ratio128),         # E3D9
         ("lam_adapt_add", "counts", (3,), lambda x: x - 128),   # E7E0
-        ("lam_adapt_mul", "%", (4,), _pct128),             # E7E1
+        ("lam_adapt_mul", "%", (4,), _pct128),            # E7E1
         ("inj_ms", "ms", (5, 6), _injms),
         ("adv", "degBTDC", (7,), _adv),
-        ("adv_transient", "raw_s8", (8,), _s8),            # E0DE
-        ("purge_flow_hi", "raw", (9,), _raw),              # E34D
-        ("fuel_rate_filt", "raw", (10, 11), _word),        # E39F:E39E
-        ("knock_oct_hi", "raw", (12,), _raw),              # F78E (E3 only; 0 = feature off, 0xFF = knock-sensor fault)
+        ("adv_transient", "raw_s8", (8,), _s8),           # E0C5
+        ("purge_flow_hi", "raw", (9,), _raw),             # E31D
+        ("fuel_rate_filt", "raw", (10, 11), _word),       # E36F:E36E inst_fuel_rate_filt
     ]),
     0xAB: (10, [
         ("rpm", "rpm", (0, 1), RPM),
         ("idle_target", "rpm", (2, 3), RPM),
-        ("idle_air_int_hi", "raw", (4,), _raw),            # E3C1
-        ("idle_adapt_hi", "raw", (5,), _raw),              # E7CF
-        ("idle_step_hi", "raw", (6,), _raw),               # E3BD
-        ("idle_up_adapt", "raw", (7,), _raw),              # E6F9
-        ("step_cnt_a", "raw", (8,), _raw),                 # E6F7
-        ("step_cnt_b", "raw", (9,), _raw),                 # E6F8
+        ("idle_air_int_hi", "raw", (4,), _raw),           # E391 idle_air_integrator high byte
+        ("idle_adapt_hi", "raw", (5,), _raw),             # E7CF
+        ("idle_step_hi", "raw", (6,), _raw),              # E38D
+        ("idle_up_adapt", "raw", (7,), _raw),             # E685 idle_batt_adapt
+        ("step_cnt_a", "raw", (8,), _raw),                # E683
+        ("step_cnt_b", "raw", (9,), _raw),                # E684
     ]),
     0xAD: (22, [
-        ("mon_enable", "hex", (0,), _hex),                 # FD70: .0 fuel sys .1 misfire .5 catalyst .7 O2
-        ("dtc_w3_live_hi", "hex", (5,), _hex),             # FD9F: faults 30-36
-        ("misfire_mon", "raw", (8, 9), _word),             # E4EF:E4EE
-        ("misfire_cyl4_hi", "raw", (10,), _raw),           # E209
-        ("cat_integr_hi", "raw", (15,), _raw),             # E4A9
-        ("o2_heat_up_r_hi", "raw", (18,), _raw),           # E451
-        ("o2_heat_dn_r_hi", "raw", (19,), _raw),           # E453
-        ("km_mil_on", "km", (20, 21), _word),              # E68F:E68E
+        ("mon_enable", "hex", (0,), _hex),                # FD74: .0 fuel sys .1 misfire .5 catalyst .7 O2
+        ("mon_faults_live", "ids", (5,), _ad_faults),     # FDA3: fault ids 30-36 (FAULT_IDS)
+        ("mon_faults_stored", "ids", (6,), _ad_faults),   # FDF1
+        ("mon_faults_mil", "ids", (7,), _ad_faults),      # FDF3
+        ("misfire_mon", "raw", (8, 9), _word),            # E4BD:E4BC
+        ("misfire_cyl4_hi", "raw", (10,), _raw),          # E1DB
+        ("cat_integr_hi", "raw", (15,), _raw),            # E479
+        ("o2_heat_up_r_hi", "raw", (18,), _raw),          # E421
+        ("o2_heat_dn_r_hi", "raw", (19,), _raw),          # E423
+        ("km_mil_on", "km", (20, 21), _word),             # E70D:E70C obd_mil_distance
     ]),
-    0xAF: (21, [                                           # DTC status words {live, stored, MIL-request}, hex
-        ("dtc_w0", "hex", tuple(range(0, 6)), _hex),
-        ("dtc_w1", "hex", tuple(range(6, 12)), _hex),
-        ("dtc_w2", "hex", tuple(range(12, 18)), _hex),
-        ("dtc_w3_lo", "hex", tuple(range(18, 21)), _hex),
+    0xAF: (21, [                                          # fault status words, ids 0-29 (FAULT_IDS)
+        ("faults_live", "ids", tuple(range(21)), _af_faults("live")),
+        ("faults_stored", "ids", tuple(range(21)), _af_faults("stored")),
+        ("faults_mil", "ids", tuple(range(21)), _af_faults("mil")),
+        ("dtc_raw", "hex", tuple(range(21)), _hex),
     ]),
     # ---- session 0x80 only (access 0x08): run with --session 80
     0x94: (24, [
-        ("vss_kmh_period", "km/h", (0, 1), _vss_kmh),      # F8CF:F8CE
-        ("freq_in_period", "4us", (2, 3), _word),          # F8CB:F8CA
-        ("cc7_high", "4us", (4, 5), _word),                # F8B5:F8B4 (P2.7 input)
-        ("rpm_t180", "rpm", (6, 7, 8, 9), _rpm_t180),      # F9F5..F9F2
-        ("sync_status", "hex", (10, 11), _hex),            # FDCD:FDCC
-        ("cam_edge_deg", "deg", (12, 13), _word),          # F9FF:F9FE
+        ("vss_kmh_period", "km/h", (0, 1), _vss_kmh),     # F8B3:F8B2 VSS period
+        ("freq_in_period", "4us", (2, 3), _word),         # F8AF:F8AE crank_freq_in_period
+        ("cc7_high", "4us", (4, 5), _word),               # F899:F898 cc7_high_time (P2.7 input)
+        ("rpm_t180", "rpm", (6, 7, 8, 9), _rpm_t180),     # F9D9..F9D6 180 deg period
+        ("sync_status", "hex", (10, 11), _hex),           # FDCB:FDCA
+        ("cam_edge_deg", "deg", (12, 13), _word),         # F9E3:F9E2 crank_phase_input_angle (P8.1)
     ]),
     0x95: (24, [(name, unit, (2 * i, 2 * i + 1), fn) for i, (name, unit, fn) in enumerate([
         ("adc15_v", "V", _adc_v), ("adc14_v", "V", _adc_v), ("adc13_key_v", "V", _adc_v),
@@ -290,17 +347,17 @@ DECODE_E3 = {
         ("adc2_knock_v", "V", (2, 3), _adc_v),
         ("adc1_o2heat2_v", "V", (4, 5), _adc_v),
         ("adc0_o2heat1_v", "V", (6, 7), _adc_v),
-        ("ect_proc_word", "raw", (8, 9), _word),           # E5C9:E5C8
+        ("ect_proc_word", "raw", (8, 9), _word),          # E597:E596
     ]),
 }
 
-# E2: identical offsets; LID 0xAA is 12 bytes (no knock-adaptation byte). The battery byte is the same
-# batt_volt_norm cell (E2 E280), so V = 8 + x/32 applies to E2 too (q_kwp_app.md, corrections).
-DECODE_E2 = dict(DECODE_E3)
-DECODE_E2[0xAA] = (12, [f for f in DECODE_E3[0xAA][1] if f[0] != "knock_oct_hi"])
+# E3: same offsets; LID 0xAA has a 13th byte, the knock-adaptation octane cell (E3 F78E: 0 = feature off,
+# 0xFF = knock-sensor fault). The battery byte is the same batt_volt_norm cell (E3 E2AE).
+DECODE_E3 = dict(DECODE_E2)
+DECODE_E3[0xAA] = (13, DECODE_E2[0xAA][1] + [("knock_oct_hi", "raw", (12,), _raw)])
 
-DECODE_BY_VER = {"e3": DECODE_E3, "e2": DECODE_E2}
-DECODE = DECODE_E3     # replaced in main() by --ver
+DECODE_BY_VER = {"e2": DECODE_E2, "e3": DECODE_E3}
+DECODE = DECODE_E2     # replaced in main() by --ver
 SESSION80_LIDS = {0x94, 0x95, 0x96}
 
 
@@ -484,7 +541,7 @@ def columns(lids):
 
 
 # ---------------------------------------------------------------- mock adapter (dry run, no hardware)
-# Raw bytes the mock ECU puts into named fields (warm idle-ish engine, E3 scaling).
+# Raw bytes the mock ECU puts into named fields (warm idle-ish engine).
 MOCK_RAW = {
     "map": [83], "tps": [10], "o2_up": [46], "o2_down": [70], "ect": [208], "iat": [112], "batt": [192],
     "speed": [50], "adv": [115], "lam_factor": [128], "lam_adapt_add": [126], "lam_adapt_mul": [131],
@@ -494,10 +551,19 @@ MOCK_RAW = {
 }
 
 
-class MockSerial:
-    """Fake ELM327 + ECU answering with plausible E3 (or E2) frames, for testing the script without a car."""
+# Mock flag and fault bytes: engine running, closed loop, run latch set; fault id 11 (P0136) live + stored,
+# id 32 (P0420) on the MIL page.
+MOCK_BYTES = {
+    0xA2: {0: 0x80, 1: 0x00, 2: 0x80, 3: 0x80},
+    0xAF: {i: 0x40 if i in (6, 7) else 0 for i in range(21)},
+    0xAD: {5: 0x00, 6: 0x00, 7: 0x20},
+}
 
-    def __init__(self, ver="e3"):
+
+class MockSerial:
+    """Fake ELM327 + ECU answering with plausible E2 (or E3) frames, for testing the script without a car."""
+
+    def __init__(self, ver="e2"):
         self.out = b""
         self.t0 = time.monotonic()
         self.ver = ver
@@ -547,6 +613,8 @@ class MockSerial:
                 elif name in MOCK_RAW and len(MOCK_RAW[name]) == len(offs):
                     for o, v in zip(offs, MOCK_RAW[name]):
                         body[o] = v
+            for o, v in MOCK_BYTES.get(req[1], {}).items():
+                body[o] = v
             data = [0x61, req[1]] + body
         elif sid == 0x21:
             data = [0x7F, 0x21, 0x12]
@@ -808,6 +876,13 @@ def learn_tps_closed(kwp):
     print("TPS closed position (learned, LID A9): %d = %.2f V" % (TPS_CLOSED, _tps_v(TPS_CLOSED)))
 
 
+def _fault_text(label):
+    for fid in FAULT_IDS:
+        if fault_label(fid) == label:
+            return "%s (%s)" % (label, FAULT_IDS[fid][3] or "no code")
+    return label
+
+
 def probe(kwp, lids, ver):
     print("decode table %s, session %02X OK" % (ver.upper(), kwp.session))
     try:
@@ -827,24 +902,33 @@ def probe(kwp, lids, ver):
                                              "%d byte(s) differ (up to 5 may come from the programming record)" % diff))
     except LinkError as ex:
         print("LID 80:", ex)
+    faults = {}
     for lid in lids:
         try:
             data = kwp.read_lid(lid)
             print("LID %02X raw: %s" % (lid, " ".join("%02X" % x for x in data)))
-            print("        ", decode(lid, data))
+            v = decode(lid, data)
+            print("        ", v)
+            for kind in FAULT_KINDS:
+                for k in ("faults_" + kind, "mon_faults_" + kind):
+                    faults.setdefault(kind, []).extend(v.get(k, "").split())
         except LinkError as ex:
             print("LID %02X: %s" % (lid, ex))
+    if faults:
+        print("faults (LIDs AF + AD, FIRMWARE §14.5):")
+        for kind, name in zip(FAULT_KINDS, ("live", "stored", "MIL page")):
+            print("  %-9s %s" % (name, ", ".join(_fault_text(x) for x in faults[kind]) or "none"))
 
 
 def main():
     global DECODE
-    ap = argparse.ArgumentParser(description="EMS3132 K-line live-data logger (read-only, untested on car)")
+    ap = argparse.ArgumentParser(description="EMS3132 K-line live-data logger (read-only)")
     ap.add_argument("--port", default=PORT)
     ap.add_argument("--baud", type=int, default=BAUD)
     ap.add_argument("--ver", default=VER, choices=sorted(DECODE_BY_VER),
                     help="decode table: e2 = the car (default), e3 = S110140023A")
     ap.add_argument("--lids", default=None, help="comma list, from: " +
-                    ",".join("%02X" % k for k in DECODE_E3) + " (default %s; --probe default: all live LIDs)"
+                    ",".join("%02X" % k for k in DECODE_E2) + " (default %s; --probe default: all live LIDs)"
                     % ",".join(LIDS))
     ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"],
                     help="80 is needed for LIDs 94/95/96")

@@ -1,35 +1,39 @@
 # Subproject: OBD2 / K-line live-data logger
 
-**Goal.** Log live engine data from the car through the OBD2 socket with a cheap ELM327 (Bluetooth or USB), in real
-units, to CSV. Read-only on the car.
+**Goal.** Log live engine data from the car through the OBD2 socket (raw KKL cable or a cheap ELM327), in real
+units, to CSV, with a live dashboard. Read-only on the car.
 
 **Target.** The owner's car: **E2 program code (S110140011A) with its own calibration 8200483739** (proven by the
 K-line dump, `../dumper_flasher/CAR_VS_E2.md`) — the default decode table (`--ver e2`). `--ver e3` selects the table
 for the Russian E3 image (S110140023A): identical except LID 0xAA (13 instead of 12 bytes).
 
 **Status.** Working on the car (KW901 Bluetooth ELM and the raw KKL cable, live dashboard); results of the car runs
-below. `--mock` still runs without hardware.
+below. Since 2026-12-08 the decode table is E2-first (E2 RAM sources and names in the comments), A2 also gives the
+rear-O2-trim flag and the run / fuel-pump latch, and the fault words of LIDs AF and AD are decoded to P-codes (live,
+stored, MIL page; dashboard preset "faults"). Re-decoding the raw frames of run 5 with the new table gives the logged
+values exactly (23 520 values). `--mock` still runs without hardware.
 
 | File | Contents |
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
-| [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8). Stdlib only, works offline, `--mock` for no hardware |
-| [logger.py](logger.py) | the logger (pyserial, or `--port bt:<MAC>` for a Bluetooth adapter over RFCOMM on Linux). `--probe`, `--lids A2,A4`, `--session`, `--ver e3/e2`, `--raw`, `--mock` |
+| [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB, faults A2+AF+AD) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8), fault panel (live / stored / MIL page with meanings). Stdlib only, works offline, `--mock` for no hardware |
+| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4`, `--session`, `--ver e2/e3`, `--raw`, `--mock` |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`
 (StartDiagnosticSession), identification with `21 80` / `21 81`, then round-robin `21 <LID>`
-(ReadDataByLocalIdentifier) on the ECU's own data blocks (0xA2 main sensors, 0xA4 fuel/ignition, 0xAA trims, …),
-decoded with the unit formulas of `../../re/e3/questions/q_units.md`. The script refuses any service except
+(ReadDataByLocalIdentifier) on the ECU's own data blocks (0xA2 main sensors, 0xA4 fuel/ignition, 0xAA trims, 0xAF
+faults, …), decoded with the unit formulas of `../../re/e2/FIRMWARE.md` §8.2. The script refuses any service except
 10 / 21 / 3E / 82. No security access is involved.
 
-**Relies on.** `../../re/e3/questions/q_kwp_app.md` §1 (K-line link), §3 (services, sessions), §4 (the full LID map
-with E3 RAM sources and units), §9 (OBD modes); `../../re/e3/questions/q_units.md` §0, §8 (conversions);
-`../../re/e3/subsys/diag_comm_boot.md` §2 (link-layer state machine), §5 (OBD). E2 originals:
-`../../re/e2/questions/q_kwp_app.md`.
+**Relies on** (the car's code, E2): `../../re/e2/FIRMWARE.md` §8.2 (units), §13.1 (K-line link), §14.1 (services,
+access bytes), §14.2 (LID map), §14.5 (fault table: ids, status bits, P-codes); `../../re/e2/NAMES.md` (cell names);
+`../../re/e2/questions/q_kwp_app.md` (detail). The E3 write-up (`../../re/e3/questions/q_kwp_app.md`,
+`q_units.md`) has the same algorithms with E3 addresses.
 
-**Needs the car.** ELM327 clone support for `ATIIA` / `ATAL`; LID 0x80 identity and LID 0xAA length (13 = E3);
-whether a generic OBD app answers on address 0x33 (expected yes on E3); MAP kPa vs barometer; battery `8 + x/32` vs
-a meter; spark zero ±1°; session 0x80 for the raw-ADC identifiers 0x94–0x96; scaling of the raw-logged cells.
+**Needs the car.** MAP kPa vs a barometer; battery `8 + x/32` vs a meter (the code gives it, §8.2; runs agree);
+spark zero ±1° (timing light); session 0x80 for the raw-ADC identifiers 0x94–0x96; scaling of the raw-logged cells;
+whether FD6E.10 (A2 byte 3 bit 2) is ever 1, logged from ignition-on through the start (`FIRMWARE.md` §18 item 16);
+a real fault, to check the AF/AD decoding against Mode 03 or a scan tool.
 
 ## First run on the car (2026-12-05, KONNWEI KW901 over Bluetooth, ignition on, engine off)
 
@@ -84,6 +88,25 @@ because the logger takes ~10 s to start (6 s reset wait + 5-baud init + LID A9);
 Track smooth and monotonic in both directions, no flat spots or jumps: sensor healthy. Logger: `tps` % =
 `(raw - closed) / (230 - closed)`, capped at 100.
 
+### Fifth run: warm-up drive (2026-12-05, KW901, `--ver e2 --lids A2,A3,A4,AA --raw`, 13 min, log `logs/run5_drive_warmup.csv`)
+
+735 rows, ~1.06 s per 4-LID cycle. Re-read on 2026-12-08 with the new flag bits from the raw columns.
+
+| Signal | Seen | Verdict |
+| --- | --- | --- |
+| coolant | 68 → 91 °C | warm-up complete |
+| rpm / speed / MAP | 695-2553 rpm, 0-47 km/h, 20-93 kPa | town driving, then idle |
+| closed loop (FD6E.7) | 96 % of rows; open on some transients | good |
+| O2 upstream | switching 0.0-0.92 V | healthy control sensor |
+| O2 downstream | slow drift 0.26-0.47 V while driving, back to 0.40 V at idle, never switches | rear trim (FD6E.5) never active; sensor state open |
+| `lam_factor` | 0.87-1.31 | closed-loop correction working |
+| `lam_adapt_add` / `lam_adapt_mul` | -54 / 15.6 % constant | no adaptation update in 13 min |
+| spark advance | -5 to 40° BTDC | plausible (overrun / light load) |
+| battery | 13.2-14.4 V | charging |
+| run latch (FD6E.15) | 1 in every row | engine running |
+| FD6E.10 | 0 in every row (also in runs 1-4) | not a live authorisation indicator on this car (`FIRMWARE.md` §18 item 16) |
+| purge flow, transient advance, A/C torque | 0, 0, constant 15 | inactive in this run |
+
 **A/C flag (2026-12-05, dashboard bit grid):** A2 byte 1 bit 7 follows the A/C = FD6C.15 (E2; E3 FD68.15), the ECU's accepted A/C state (`ac_request` E2 0x120290: P2.3 + delay cal 0x295). Logged as `ac_on`.
 
 **Raw KKL cable (2026-12-06):** `--port kkl:/dev/ttyUSB0` (VAG KKL 409.1, FTDI FT232R clone) uses `KLineKwp`: own 5-baud
@@ -92,13 +115,15 @@ init (ECU: `55 D0 8F`, `85`), KWP framing and checksum, echo removed. ~10 reques
 `21 E1` stream may still be running: `KLineKwp` waits for a quiet line and retries after the 5.12 s time-out.
 
 **Next steps.**
-1. First run on the car with `--probe` (checklist in `LOGGER_DESIGN.md` §6); fix the script against real adapter output.
-2. Decode the flag bytes of LIDs 0xA0/0xA1/0xA8 once their bits are named, and add LIDs 0x90/0x91 (session 0x80).
-3. Optional: a simple plot script for the CSV.
+1. One run with the "faults" preset (or `--probe`), compared with a scan tool's Mode 03 if one is at hand.
+2. Log A2 with `--raw` from ignition-on through the start, for `FIRMWARE.md` §18 item 16.
+3. Decode the flag bytes of LIDs 0xA0/0xA1/0xA8 (second fault engine, `FIRMWARE.md` §14.5) once their bits are
+   named, and add LIDs 0x90/0x91 (session 0x80; 0x91 has the reset counters E62E-E631).
+4. Optional: `--replay <csv>` as a mock fed from a recorded run.
 
 Quick test without hardware (from the project root):
 ```
-python -I projects/logger/logger.py --mock --probe
-python -I projects/logger/logger.py --mock --probe --session 80 --lids 94,95,96
-python -I projects/logger/logger.py --mock --probe --ver e2 --lids AA
+python3 -I projects/logger/logger.py --mock --probe
+python3 -I projects/logger/logger.py --mock --probe --session 80 --lids 94,95,96
+python3 -I projects/logger/logger.py --mock --probe --ver e3 --lids AA
 ```

@@ -1,8 +1,9 @@
 # EMS3132 (Dacia Logan K7M) — OBD2 / K-line live-data logger: design
 
-> **Correction (2026-12-06):** the car runs the **E2** program code (S110140011A) with its own calibration 8200483739
+> **Current state:** the car runs the **E2** program code (S110140011A) with its own calibration 8200483739
 > (`../dumper_flasher/CAR_VS_E2.md`): use the **E2 RAM column** below; the E3 columns describe the Russian E3 image only. The
-> car answers no Mode 07 (E3-only code).
+> car answers no Mode 07 (E3-only code). This file is the original design; the decode table in `logger.py` (`DECODE_E2`,
+> with E2 RAM sources and names) and the README's car runs are authoritative where they differ.
 
 **Target (original design).** E3 (Euro 3) software **S110140023A**, calibration 8201010375. E2 (S110140011A) is kept
 as a secondary column: same services, sessions, LIDs, lengths and byte order; only the RAM addresses behind the bytes
@@ -116,8 +117,9 @@ Unit formulas: `q_units.md` §0/§8 and `q_kwp_app.md` §4.1 — unchanged from 
 | off | E3 RAM | E2 RAM | field | formula | unit | conf |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0,1 | FD68, FD69 | FD6C, FD6D | `eng_throttle_flags` lo/hi: `closed_thr` .5, `full_thr` .6, `running` .7 | bits | flag | M |
-| 2 | FD6A | FD6E | `closed_loop` = .7 (PID 03 source) | bit | flag | M |
-| 3..6 | FD6B FD76 FD8D FDDB | FD6F FD7A FD91 FDDB | flag / fault-status bytes | not decoded | — | — |
+| 2 | FD6A | FD6E | `closed_loop` = .7 (set by `lam_cl_start`), `rear_trim` = .5 (`lam_rear_enable`) | bits | flag | H |
+| 3 | FD6B | FD6F | `run_latch` = FD6E.15 (run / fuel-pump enable latch, `engine_run_gate`); bit 2 = FD6E.10, 0 in every car log (`re/e2/FIRMWARE.md` §18 item 16) | bit | flag | H |
+| 4..6 | FD76 FD8D FDDB | FD7A FD91 FDDB | flag / fault-status bytes | not decoded | — | — |
 | 7,8 | E475:E474 | E445:E444 | `rpm` (filtered) | `d7·256 + d8` | rpm | H |
 | 9 | E29D | E26F | `map` | `round(x·92/256) + 10` (PID 0x0B formula) | kPa | H formula / **[CAR]** sensor |
 | 10 | E29E | E270 | `tps` | `x·100/255` | % | H |
@@ -201,15 +203,18 @@ E3BD (6), `idle_up_adapt` E6F9 (7), `step_cnt_a` / `step_cnt_b` E6F7 / E6F8 (8, 
 
 ### LID 0xAD — emissions monitors (22 bytes, E3 meaning)
 
-`mon_enable` FD70 (0: .0 fuel system, .1 misfire, .5 catalyst, .7 O2 sensor), `dtc_w3_live_hi` FD9F (5: faults
-30-36), `misfire_mon` E4EF:E4EE (8,9), `misfire_cyl4_hi` E209 (10), `cat_integr_hi` E4A9 (15), `o2_heat_up_r_hi` /
+`mon_enable` FD70 (E2 FD74; 0: .0 fuel system, .1 misfire, .5 catalyst, .7 O2 sensor), `mon_faults_live` /
+`mon_faults_stored` / `mon_faults_mil` (5, 6, 7: high byte of fault word 3 = ids 30-36, E2 FDA3 / FDF1 / FDF3, decoded
+to P-codes as for 0xAF), `misfire_mon` E4EF:E4EE (8,9), `misfire_cyl4_hi` E209 (10), `cat_integr_hi` E4A9 (15), `o2_heat_up_r_hi` /
 `o2_heat_dn_r_hi` E451 / E453 (18, 19), `km_mil_on` E68F:E68E (20, 21, = OBD PID 0x21). In E2 the monitors are
 calibrated off, so most of these stay static.
 
 ### LID 0xAF — DTC status words (21 bytes)
 
-Logged as hex strings `dtc_w0..w2` (6 bytes each: live hi, stored hi, MIL hi, live lo, stored lo, MIL lo) and
-`dtc_w3_lo` (3 bytes). Bit positions per fault: `q_kwp_app.md` §6.4 (E3 words 0xFD98.., E2 0xFD9C..).
+Words 0-2: 6 bytes each (live hi, stored hi, MIL hi, live lo, stored lo, MIL lo); word 3: low byte only (3 bytes).
+Decoded with the E2 fault table (`re/e2/FIRMWARE.md` §14.5, `FAULT_IDS` in `logger.py`) to `faults_live`,
+`faults_stored`, `faults_mil`: space-separated P-codes, `id<n>` for ids without a code, `P0335-7` where ids share a
+code. `dtc_raw` keeps the 21 bytes as hex.
 
 ### Session 0x80 LIDs (`--session 80`)
 

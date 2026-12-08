@@ -408,6 +408,7 @@ offset, gain, optional curve, min/max limits → status 1/2 for the DTC logic. (
 | Throttle | 0xE270 (raw/4) | % = raw·100/255 (OBD PID 0x11) | high |
 | O2 voltage | 0xE15E up / 0xE15D down | V = raw × 0.00977 (OBD: raw·125/64 → A·0.005 V) | high |
 | Battery | 0xE56C | V = raw / 2048; ADC ch8 1 count = 28.2 mV | high |
+| Battery (LID byte) | 0xE280 | V = 8 + raw/32: high byte of q12(max(E56C − 0x4000, 0) · 0x4000) (`adc_battery_filter` 0x13B730); car: 12.0 V engine off, 14.2-14.6 V charging | high |
 | Vehicle speed | 0xE281 | km/h = raw; from km/h = 169984 / F8B2 (F8B2 = pulse period, 4 µs) ≈ 5295 pulses/km | med |
 | A/C pressure | 0xE2CC | V_pin = 0.180 + 0.01314·raw; bar scale not in code (~0.1 bar/count suggested) | med / low |
 | Lambda factor | 0xE3D6 | λ-correction = raw / 0x8000 | high |
@@ -737,9 +738,10 @@ format in the LID, RID and IO tables):
 
 Bits 5 and 6 are not "requires authorisation": the gate returns "allowed" when `immo_is_authorized` is 0 (asm
 0x1241CC-0x1241D8). A refused request gets NRC 0x22. The getter reads FDFC.0 (E798.0 when cal 0x341 bit5 disables the
-immobilizer) and writes nothing. After a key-on with an accepted UCH code the engine stays authorised, so bit-6 requests
-work only in the moment after ignition-on, before the code is accepted, or while the immobilizer refuses (wrong or no
-code, virgin ECU). Bit 6 is set on `3D` (0x4C), `30` (0x4F), the 0xE0 record (0x4C) and RIDs 0xA0, 0xA2, 0xA3, 0xA4,
+immobilizer) and writes nothing. So bit-6 requests work before the immobilizer accepts the UCH code after
+ignition-on and whenever FDFC.0 is clear (wrong or no code, virgin ECU). How long FDFC.0 stays set is not visible in any
+LID: FD6E.10, which the code sets and clears together with FDFC.0, reads 0 in every car log, also while the engine
+runs (§18 item 16). Bit 6 is set on `3D` (0x4C), `30` (0x4F), the 0xE0 record (0x4C) and RIDs 0xA0, 0xA2, 0xA3, 0xA4,
 0xA6 (§14.4). The `27 81` gate 0x124220 uses the same test, and the car answered `27 81` only at ignition-on (§18 item
 13). Purpose: services that change the ECU's state run only while the engine cannot start. (high for the logic; med
 for the purpose) **All live-data LIDs use access 0x0F: readable after `10 xx` with only TesterPresent keep-alive, no
@@ -795,7 +797,7 @@ mapping from the code; confirm on the car: `10 80`, then `21 95`. A refused LID 
 `../projects/logger/LOGGER_DESIGN.md` §2.
 
 Unit-confirmed cells: rpm word E445:E444 (rpm), E26F MAP (§8.2 kPa formula), E270 TPS (/2.55 %), E15E/E15D
-(× 9.77 mV), E226/E227 (0.625·x − 40 °C), E280 battery (≈ high byte of V·2048 → V ≈ x/8, med), E281 km/h,
+(× 9.77 mV), E226/E227 (0.625·x − 40 °C), E280 battery (V = 8 + x/32, §8.2), E281 km/h,
 E532:E533 pulse (word, 4 µs — note order E533 then E532 = big-endian), E0FB advance (0.375·x − 23), E7E0/E7E1 trims
 (128 neutral), E6C1 TPS raw/4. Cells left without units (E3AF, E0EC, E3D9, E0C5, E31D, E36E/F, E391, E685/3/4, E22D,
 E597/6): log them against known conditions to scale (§18 item 7).
@@ -864,8 +866,10 @@ IO control: 42 channels, table 0x111974, primitives
 logger.**
 
 ### 14.5 DTC list
-Fault status: four live words **0xFD9C/9E/A0/A2** (index table 0x111178, bit-mask table 0x1121E6), confirmed copies
-0xFDE4/E8/EC/F0, pending 0xFDE6/EA/EE/F2. Monitor type 0x1111C2: 0x80 latched, 0x40 memory/debounced, 0x21 sample-now.
+Fault status: four live words **0xFD9C/9E/A0/A2** (index table 0x111178, bit-mask table 0x1121E6), stored (confirmed,
+Mode 03) copies 0xFDE4/E8/EC/F0, **MIL page** 0xFDE6/EA/EE/F2 (masked with cal 0x295C, cleared after 3 fault-free
+evaluations; E2 has no pending page, ERRATA). LID 0xAF carries words 0-2 and the low byte of word 3 in all three
+copies; LID 0xAD bytes 5-7 carry the high byte of word 3. Monitor type 0x1111C2: 0x80 latched, 0x40 memory/debounced, 0x21 sample-now.
 Codes from cal **0x2912** (`dtc_get_code` 0x1350CE), sent high byte first. (high, re-read from the image)
 
 | id | Code | Status bit | Type | Meaning |
@@ -1193,11 +1197,18 @@ Everything else is settled from the code. These items need the car, a bench, or 
       0x0000–0x36BD = E2 byte for byte**; the boot block differs from E2 only in the programming records
       (0x3D9C–0x3DD3) and the date/serial strings (0x3F8C–0x3FA5). The backup is git-ignored
       (`projects/dumper_flasher/dumps/`, with a read-only dated copy): it holds the car's immobilizer data and VIN.
-15. **How long after ignition-on bit-6 services are accepted** (access byte §14.1: allowed only before the
-    immobilizer authorises). Measure the time from ignition-on to the first `7F xx 22` with a request that changes
-    nothing permanent, repeated every ~50 ms. Do not use `27 81` (an accepted seed request puts the ECU in the boot
-    loader) or `31 A3` (resets the adaptations). Decides whether an adaptation reset or IO control is practical on the
-    car with the key, or only with the immobilizer not answering.
+15. **How long after ignition-on bit-6 services are accepted** (access byte §14.1: allowed only while FDFC.0 is
+    clear). No LID carries FDFC.0 (item 16), so this needs a request: measure the time from ignition-on to the first
+    `7F xx 22` with a bit-6 request that changes nothing permanent, repeated every ~50 ms. Do not use `27 81` (an
+    accepted seed request puts the ECU in the boot loader) or `31 A3` (resets the adaptations). The logger cannot do
+    it (its whitelist is 10/21/3E/82). Decides whether an adaptation reset or IO control is practical on the car with
+    the key, or only with the immobilizer not answering.
+16. **FD6E.10 is 0 in every car log.** Every code path that sets or clears the authorisation flag FDFC.0 does the same
+    to FD6E.10 (0x121A3A, 0x122062, 0x12248C / 0x1224AC, 0x121ED0, 0x121F1A; copy at 0x12207E), except
+    `immo_authorize_set_both` 0x122012 (start-up load). Yet LID A2 byte 3 bit 2 (= FD6E.10) is 0 in all five logger
+    runs, including 13 min of driving with the run latch FD6E.15 set (`projects/logger/logs/run5_drive_warmup.csv`).
+    Either the car is authorised through 0x122012 only, or something clears the bit after start. To settle: log A2
+    from ignition-on through the start (logger, raw on) and note whether the bit is ever 1.
 
 ---
 

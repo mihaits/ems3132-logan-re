@@ -30,6 +30,7 @@ PRESETS = {                                    # name: LIDs polled round-robin
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],
     "idle": ["A2", "A7", "AB"],
+    "faults": ["A2", "AF", "AD"],              # fault words decoded to P-codes (FIRMWARE §14.5)
 }
 LOG_DIR = os.path.join(HERE, "logs")
 
@@ -88,7 +89,8 @@ class Engine(threading.Thread):
             ident = " ".join("%02X" % x for x in self.kwp.read_lid(0x80))
         except lg.LinkError as ex:
             self.note("ident read failed: %s" % ex)
-        self.set(link="live", adapter=adapter, vin=vin, ident=ident, tps_closed=lg.TPS_CLOSED, errors=0)
+        self.set(link="live", adapter=adapter, vin=vin, ident=ident, tps_closed=lg.TPS_CLOSED, errors=0,
+                 fault_names={lg.fault_label(i): m or "no code" for i, (_, _, _, m) in lg.FAULT_IDS.items()})
         self.note("connected (%s decoding)" % a["ver"].upper())
 
     def close_link(self):
