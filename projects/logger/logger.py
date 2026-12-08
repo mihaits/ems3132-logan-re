@@ -812,8 +812,9 @@ def probe(kwp, lids, ver):
     print("decode table %s, session %02X OK" % (ver.upper(), kwp.session))
     try:
         vin = bytes(kwp.read_lid(0x81))
-        print("LID 81 VIN in ECU: %r  (analysed %s image: %r - your car shows its own VIN)"
-              % (vin[:17], ver.upper(), IDENT[ver]["vin"]))
+        same = vin[:17] == bytes(IDENT[ver]["vin"])
+        print("LID 81 VIN in ECU: %r  (%s)" % (vin[:17], "= the VIN of the analysed %s image: a simulated or reference ECU"
+              % ver.upper() if same else "this ECU's own VIN; the analysed %s image stores %r" % (ver.upper(), IDENT[ver]["vin"])))
     except LinkError as ex:
         print("LID 81:", ex)
     try:

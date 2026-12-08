@@ -6,24 +6,24 @@ decompiled, named and documented. Read-only: nothing has been flashed to any car
 
 | Version | Software / calibration | Emissions | Status |
 | --- | --- | --- | --- |
-| **E2** — the owner's car's code | S110140011A (image cal 8200488276) | Euro 2 image; the car's own cal is Euro 3 | **the car runs this program byte for byte** with its own calibration **8200483739** (K-line dump 2026-12-06, [`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md)); analysis in `re/e2/`, errors found later in `re/e2/ERRATA.md` |
-| E3 | S110140023A, cal 8201010375 | Euro 3 (EOBD) | complete analysis in `re/e3/`, ported from E2 and verified function by function, plus what E3 adds (Mode 07, CCP over CAN2, knock adaptation). **Not the car** (first assumed so); the richest reference for shared algorithms |
+| **E2** — the owner's car's code | S110140011A (image cal 8200488276) | Euro 2 image; the car's own cal is Euro 3 | **the car runs this program byte for byte** with its own calibration **8200483739** ([`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md)); analysis in `re/e2/`, corrections in `re/e2/ERRATA.md` |
+| E3 | S110140023A, cal 8201010375 | Euro 3 (EOBD) | complete analysis in `re/e3/`, verified function by function against E2, plus what E3 adds (Mode 07, CCP over CAN2, knock adaptation). **Not the car**; the richest reference for shared algorithms |
 
 **Start here:** for the car, [`re/e2/FIRMWARE.md`](re/e2/FIRMWARE.md) (its code) plus
 [`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md) (its calibration);
 [`re/e3/FIRMWARE.md`](re/e3/FIRMWARE.md) is the more complete write-up of the shared algorithms (E3 addresses).
 Agents: read [`CLAUDE.md`](CLAUDE.md) first.
 
-Both analysed images are third-party images, not reads of the car. The car's own ECU has been **read completely over
-the OBD K-line** without opening it (2026-12-08: SecurityAccess level 2 + a RAM loader, `projects/dumper_flasher/`):
-all 256 KB including the boot block and the EEPROM area, all three CRC stamps verified. Its boot and program code are
-E2 byte for byte. The dump is git-ignored (it holds the car's immobilizer data and VIN).
+Both analysed images are third-party images. The car's own ECU is **read completely over the OBD K-line** without
+opening it (SecurityAccess level 2 + a RAM loader, `projects/dumper_flasher/`): all 256 KB including the boot block and
+the EEPROM area, all three CRC stamps verified; its boot and program code are E2 byte for byte. The dump is git-ignored
+(it holds the car's immobilizer data and VIN).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| [`firmware/`](firmware/README.md) | input images: 3 full 256 KB images (E2, E3, E4), their archives, 3 stock calibration files; provenance |
+| [`firmware/`](firmware/README.md) | input images: 3 full 256 KB images (E2, E3, and E4, a third version kept for reference, not analysed), their archives, 3 stock calibration files; provenance |
 | `re/e3/` | **the E3 reverse-engineering** (same layout as `re/e2/`) |
 | `re/e3/FIRMWARE.md` | consolidated reference: hardware, memory map, OS, crank/sync, ignition, fuel, sensors and units, I/O pins, NVM, boot/K-line, diagnostics (KWP2000/OBD map, DTC list), Euro 3 OBD monitors, CCP/CAN2, calibration options, corrections, open car-side measurements |
 | `re/e3/subsys/`, `re/e3/questions/` | subsystem docs (incl. `obd_monitors.md`) and deep-dives (KWP/diagnostics, I/O, units, OS remainder) |
@@ -33,13 +33,14 @@ E2 byte for byte. The dump is git-ignored (it holds the car's immobilizer data a
 | `re/e3/export_named/` | Ghidra export with names applied: C and disassembly per 16 KB block, functions/callgraph/memrefs TSVs |
 | `re/e3/tables/` | all lookup tables (`TABLES.md`, one CSV each), calibration scalars |
 | `re/e3/port/` | how E3 was derived from E2: match maps (functions, instructions, addresses, flag bits), per-function status, per-scope findings, agent briefs |
-| `re/e2/` | the E2 analysis, same layout; `ERRATA.md` lists the corrections found during the E3 work |
+| `re/e2/` | the E2 analysis (the car's code), same layout; `ERRATA.md` lists corrections to the E2 documents |
 | `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
 | `projects/logger/` | **subproject**: OBD2 / K-line live-data logger + live dashboard for the car (E2 table; E3 with `--ver e3`), run on the car |
 | `projects/dumper_flasher/` | **subproject**: ECU backup over K-line (DDLI, level-1 `35 80`, **level-2 RAM loader: full 256 KB**), car-vs-E2 comparison; flasher designed, not built |
 | `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
-| `projects/nitrous/` | **subproject**: wet-nitrous build plan and the E3 timing-retard patch design (analysis only) |
-| `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut (design + image build script, untested) |
+| `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch with its image builder (not flashed) |
+| `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut, with its image builder (not flashed) |
+| `docs_car/` | local only (git-ignored): workshop-manual pages for the car |
 
 ## Quick checks (run from this folder)
 
@@ -65,16 +66,16 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 
 ## Status
 
-- **Reverse-engineering: complete** for E2 and E3. What still needs the car or a bench is listed in
-  `re/e3/FIRMWARE.md` §18 (board variant / CAN2 wiring, MIL pin, MAP and battery formulas, spark zero ±1°, VSS
-  pulses/km, A/C pressure scale, connector-pin continuity, whether generic OBD-II answers).
+- **Reverse-engineering: complete** for E2 and E3. What still needs a measurement on the car or a bench is listed in
+  `re/e2/FIRMWARE.md` §18 (for E3: `re/e3/FIRMWARE.md` §18): MAP and battery formulas, spark zero ±1°, VSS pulses/km,
+  A/C pressure scale, MIL pin, connector-pin continuity.
 - **Immobilizer:** fully decoded for E2 (`re/e2/subsys/immo_full.md`, `re/e2/FIRMWARE.md` §12, including the
   blank-EEPROM relearn after a boot-loader erase); E3 has a purpose-level write-up (`re/e3/subsys/immo_full.md`).
 - **Logger:** working on the car (E2 decode table by default; KW901 Bluetooth ELM or raw KKL cable; live dashboard).
 - **Security access:** level 1 (`27 81/82`) and level 2 (`27 FD/FE`) keygens proven on the car; the per-unit seed
   constant is readable without a key (`21 F1`). `projects/security_verifier/`.
-- **Dumper:** complete 256 KB backup of the car's ECU over K-line (2026-12-08, `l2_dump.py`, ~1 KB/s), verified
-  (boot/program/calibration stamps, cross-check with the level-1 read). No flasher yet: the boot-loader write sequence
+- **Dumper:** complete 256 KB backup of the car's ECU over K-line (`l2_dump.py`, ~1 KB/s), verified (boot, program
+  and calibration stamps; cross-check with the level-1 read). No flasher yet: the boot-loader write sequence
   (`31 81` erase, `34 81/82` write, `31 82` check, `34 83` record) is documented in `re/e2/FIRMWARE.md` and
   `projects/dumper_flasher/TOOLING_FEASIBILITY.md`; a boot-loader erase also clears the EEPROM area (the immobilizer
   relearns by itself on the next key cycle; traced, not yet tested).

@@ -1,8 +1,9 @@
 # Siemens EMS3132 — Dacia Logan 1.6 8V (K7M), software S110140011A ("E2"), cal 8200488276
 
 Complete reverse-engineering reference for the 256 KB flash image
-`firmware/extracted/logan16_S110140011A_E2_full.bin`. **Static analysis only.** Nothing in this document has been
-measured on the car, and no image has been flashed. Final consolidation of the first pass,
+`firmware/extracted/logan16_S110140011A_E2_full.bin`, the program code of the owner's car (byte for byte, with its own
+calibration 8200483739: `../../projects/dumper_flasher/CAR_VS_E2.md`). Static analysis of this image, checked on the car
+where §18 says so; nothing has been flashed. Consolidates the first pass,
 the per-function docs (`re/e2/fn_docs/b00..b40.md`), the byte-gap decodes (`re/e2/gaps/g_*.md`), the subsystem docs (`re/e2/subsys/*.md`)
 and the four deep-dives (`re/e2/questions/q_*.md`).
 
@@ -15,8 +16,9 @@ boot code is `0x00xxxx` (file = addr). "cal 0xNNNN" = calibration offset (file 0
 16-bit operand 0x0000-0x3FFF via DPP0). RAM/SFRs are 16-bit (`0xE26C`, `0xFD6C.5` = bit 5 of word 0xFD6C).
 Names are from `re/e2/names/merged.tsv`; addresses are authoritative.
 
-**Boundary.** Immobilizer and diagnostic security-access (seed/key) code is documented at function level only
-(purpose, inputs, outputs). No key algorithm, stored code value or bypass is given here or anywhere in this doc set.
+**Scope.** Engine security access (seed/key, levels 1 and 2) is documented in §13.3 and implemented in
+`../../projects/security_verifier/`. The immobilizer is documented in §12 and `subsys/immo_full.md` (purpose, inputs,
+outputs, learn and relearn); no bypass is given.
 
 ### Document map
 
@@ -619,8 +621,8 @@ calibration checksum). The key-counter records and the coded mirrors are not ind
 - **5-baud init** (`kline_init_sm` 0x1E0C, sampling P3.7): accepted address bytes **0x7A** (sets `kline_proto_flags`
   0xFDFE.0), **0xFA** (.1) and **0x33** (.2, ISO/OBD, only when FD06.4 is clear). The ECU answers **0x55**, then key
   bytes **KB1 = 0xD0** (0xE9 for address 0x33) and **KB2 = 0x8F**, then expects the inverted KB2 and replies with the
-  inverted address. A separate branch (state 9) handles fast-init/odd-parity address bytes ≥ 0x80. (high for the
-  constants; med for the exact byte order of the handshake — verify with a capture.)
+  inverted address. Only 5-baud init is accepted; `kline_init_sm` is the whole link-layer state machine. (high; the
+  handshake works on the car with `projects/logger/` and the dumper tools)
 - **Header** (`asc0_rx_hdr` 0x3474): format byte with the length in its low 6 bits (1..63; no separate length byte),
   source address **0xF1** required; physical mode needs `fmt & 0xC0 = 0x80`; functional/OBD mode (flags.2) needs
   `fmt & 0xC0 = 0xC0` and target **0x33**. Then data and a trailing checksum. Request bytes are stored in the shared
@@ -629,17 +631,44 @@ calibration checksum). The key-counter records and the coded mirrors are not ind
   `kwp_service_dispatch` through call-back 0x110472[1]. (high)
 
 ### 13.2 Boot-mode KWP2000
-Service → sub-table map 0x36A: 0x21 ReadDataByLocalId (ECU-ID LIDs 0x9A-0x9C), 0x27 SecurityAccess, 0x31 routine
-(checksum), 0x34 RequestDownload, 0x35 RequestUpload, 0x3D WriteMemoryByAddress, 0x82, 0x3E. Handlers: 0x816/0x89C
-parameter pages, 0x9B0 ECU-ID strings, 0xB02 security access, 0xE06 checksum routine, 0xEDA transfer data,
-0x115C flash program/erase (AM29F200). (high)
+Dispatcher `kwp_boot_service_dispatch` 0x4B8: service table 0x36A (8 × {SID, count, far pointer}) → 6-byte entries
+{sub-function, flags, length, pad, handler}; flags bit 0 boot-only, bit 1 wildcard, bit 2 hand to the application,
+bit 3 no length check. Grants: level 1 = FD0A.1, level 2 = FD0A.8 (§13.3). (high; every row except `34`/`31 81`/`31 82`
+used on the car 2026-12-07/08)
 
-### 13.3 Security access (function level only)
-`kwp_security_access` 0x0B02 (SID 0x27, positive 0x67): request-seed (sub-function 0x81) returns a 4-byte seed from
-`kwp_get_seed` 0x13F2 in 0xFC1F-0xFC22; send-key (0xFD) compares against the value computed by `kwp_key_algo`
-0x1714 (which uses `crc16_a001` and helper 0x33F0); success sets `boot_mode_flag` 0xFC19 = 0x20 (programming
-granted). **Exists only in the boot loader; the application service table has no SID 0x27.** The algorithm is not
-documented here.
+| Request | Handler | Function | Needs |
+| --- | --- | --- | --- |
+| `21 80` | 0x0816 | LID 0x80 identification | — |
+| `21 F0`–`FF` | 0x089C | programming history (48-byte records at 0x3D74, §14.6) | — |
+| `21 9A`–`9C` | 0x09B0 | boot ID strings (0x3F00–0x3FE5) | level 2 |
+| `27 81` / `27 FD` | 0x0B02 | request seed, level 1 / 2 | — |
+| `27 82` / `27 FE` | 0x0BF8 | send key, level 1 / 2 | the seed request |
+| `31 81 81` / `31 81 82` | 0x0CD4 | erase calibration (+ EEPROM area, always) / + program; job 0x1368 | level 1 |
+| `31 82 00` / `01` | 0x0D6A | start / poll the flash CRC check (0x2810) | — |
+| `31 FA 00` | 0x0E06 | check the RAM image ('MT' + CRC-16/A001) and run it at 0xE014 | level 2 |
+| `34 81` / `34 82` | 0x0EDA | write ≤ 48 bytes to calibration / + program (erased area only) | level 1 |
+| `34 83` | 0x0FCA | programming record + cal 0x7FF2 = 0xF0 (after a passed CRC check) | level 1 |
+| `34 88` | 0x10CA | security parameter word | level 1 |
+| `35 80` | 0x115C | read ≤ 48 bytes of calibration / program | level 1 |
+| `3D 00` | 0x1258 | write ≤ 48 bytes to RAM 0xE000–0xE1FF | level 2 |
+| `82` / `3E` | 0x133C / 0x134E | stop communication / tester present | — |
+
+### 13.3 Security access
+Request seed `kwp_security_request_seed` 0x0B02, send key `kwp_security_send_key` 0x0BF8 (positive SID 0x67).
+
+| Level | Seed / key | Expected key computed by | Grant | Unlocks |
+| --- | --- | --- | --- | --- |
+| 1 | `27 81` / `27 82` | `kwp_key_calc_lvl1` 0x1476 (uses the key constant at boot 0x3D72) | FD0A.1 | read, erase, write, programming record |
+| 2 | `27 FD` / `27 FE` | `kwp_key_algo` 0x1714 (`crc16_a001`, xforms 0x18B4/0x1900/0x194C) | FD0A.8 | RAM download + run, boot ID strings |
+
+- The seed comes from `kwp_get_seed` 0x13F2: the 1 ms counter and the per-unit seed constant at boot 0x3DA2 (the
+  CRC word of programming record 0, readable with `21 F1`, §14.6). The expected key is computed at seed time.
+- Both algorithms are implemented in `../../projects/security_verifier/` and accepted by the car (§18 items 13–14).
+- A wrong key writes 0x00 to cal 0x7FF0 and starts a retry delay (~1.25 s, up to ~10 s). After an accepted seed
+  request FD0A.0 blocks further seed requests until power-off.
+- In the application, SID 0x27 is passed to these boot handlers through permission gates: `27 81` via 0x124220
+  (only before the immobilizer authorises), `27 FD` via `kwp_lvl2_seed_gate` 0x12423C (no immobilizer condition).
+  An accepted seed request moves the ECU into the boot loop. (high)
 
 ### 13.4 Checksums
 - `crc16_a001` 0x2BD2 (CRC-16/ARC poly 0xA001 reflected), `crc16_a001_byte` 0x2C22, `crc16_ccitt` 0x6CC (poly
@@ -895,9 +924,15 @@ confirmed by provoking faults (§18 item 9).
 
 ## 16. Modification projects
 
-Work that uses this reference but is not part of it lives under `../projects/`: `logger/` (K-line live-data logger),
-`dumper_flasher/` (backup and flashing design), `security_verifier/` (SecurityAccess level-1 seed/key keygen + on-car
-verifier, incl. a no-key seed probe), `nitrous/` (timing-retard patch design and build notes).
+Work that uses this reference but is not part of it lives under `../../projects/`:
+
+| Project | What |
+| --- | --- |
+| `logger/` | K-line live-data logger and dashboard (works on the car) |
+| `dumper_flasher/` | K-line readers (DDLI, level-1 `35 80`, level-2 RAM loader: the car's full 256 KB backup); flasher design |
+| `security_verifier/` | level-1 and level-2 keygens (proven on the car), the keyless seed-constant read, `emu_boot.py` (runs the boot code offline) |
+| `nitrous/` | timing-retard patch and image builder |
+| `two_step/` | two-step launch limiter and image builder |
 
 ---
 
@@ -1104,7 +1139,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
 
 ## 19. Byte ledger
 
-`python -I re/tools/ledger.py` → **0 unexplained bytes in 0 runs** over the whole 256 KB (re-run for this write-up,
+`python3 -I re/tools/ledger.py --ver e2` → **0 unexplained bytes in 0 runs** over the whole 256 KB (re-run for this write-up,
 after the names merge and after fixing the `explained_g_prog11a.tsv` range typo). Per-region breakdown
 (`ledger/summary.md`): boot 82 % code; NVM 56 % snapshot records, 44 % erased; calibration 26 % tables, 5 % scalars,
 63 % erased, the rest descriptors/data bodies/IDs/stamps; program 82 % code, 15 % erased, the rest
@@ -1114,22 +1149,14 @@ pointer/descriptor/data tables, headers and stamps.
 
 ## 20. Tooling and how to continue
 
-- **Ghidra 12.2** project `logan_ems3132` (C166, keyhana module; machine-specific install, see
-  `firmware/README.md`). Scripts in `re/tools/ghidra/`: `run.ps1 <program> <script> [args]` (read-only headless; edit
-  its three path variables on a new machine), ApplyNames, ExportAll, TableRefs, Decomp, …
-- **Exports are already done**: nothing below needs Ghidra unless names change.
-- **Exports**: `re/e2/export_named/` (C per 16 KB block, disassembly, functions.tsv, callgraph.tsv, memrefs.tsv).
-- **Query**: `python -I re/tools/q.py fn|xref|callers|callees|grep|cal|flash|tree …`.
-- **Renaming**: edit `re/e2/names/<area>.json` → `python -I re/tools/merge_names.py` + `gen_names_md.py` (adjudicated overrides in
-  `names/zz_resolved.json`, conf `final`; reasoning in `names/conflicts_resolution.md`) → `ApplyNames.java merged.tsv` (without `-readOnly`) → `ExportAll.java
-  re/export_named` → `cd re/tables && python -I gen_docs.py ../../firmware/extracted/<image>`. ApplyNames applies 1581 functions and 2484 labels
-  with **0 failures**. (The two entries that first failed, `kline_init_state_jmptbl` at boot 0x39A and
-  `boot_download_region_desc` at boot 0x3EF4, are data, not code; they were moved from the `functions` to the `ram`
-  section of `names/g_boot.json` so they apply as labels.)
-
----
-
-## 21. Tooling
-
-Lives in `../projects/`: the live-data logger (`projects/logger/`, design + script) and the reader/flasher design
-(`projects/dumper_flasher/`). Nothing has been flashed from this work.
+- **Ghidra 12.2** project `logan_ems3132` (C166 module; machine-specific install, see `firmware/README.md`), one program per
+  image (E2, E3). Scripts in `re/tools/ghidra/`; runners `run.sh <program> <script> [args]` (Linux) and
+  `run.ps1` (Windows), read-only unless `--rw`.
+- **Exports are already done**: nothing below needs Ghidra unless names change. `re/e2/export_named/` holds C per 16 KB
+  block, disassembly, functions.tsv, callgraph.tsv, memrefs.tsv.
+- **Query**: `python3 -I re/tools/q.py --ver e2 fn|xref|callers|callees|grep|cal|flash|tree …`; offline boot-code runs:
+  `projects/security_verifier/emu_boot.py`.
+- **Renaming**: edit `re/e2/names/<area>.json` (adjudicated overrides in `names/zz_resolved.json`, conf `final`;
+  reasoning in `names/conflicts_resolution.md`) → `python3 -I re/tools/merge_names.py --ver e2` and
+  `gen_names_md.py --ver e2` → `run.sh --rw <E2 program> ApplyNames.java re/e2/names/merged.tsv` → `run.sh <E2 program>
+  ExportAll.java re/e2/export_named` → tables (`re/tools/tables/`). The full procedure is in `../e3/FIRMWARE.md` §20.

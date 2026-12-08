@@ -1,8 +1,9 @@
 # Siemens EMS3132 — Dacia Logan 1.6 8V (K7M), software S110140023A ("E3", Euro 3), cal 8201010375 family
 
 Complete reverse-engineering reference for the 256 KB flash image
-`firmware/extracted/logan16_S110140023A_E3_full.bin`, the software of the owner's car. **Static analysis only.**
-Nothing in this document has been measured on the car, and no image has been flashed. It consolidates the verified
+`firmware/extracted/logan16_S110140023A_E3_full.bin`. **Not the owner's car**: the car runs E2
+([../e2/FIRMWARE.md](../e2/FIRMWARE.md)); this file is the fuller write-up of the algorithms both versions share, and
+its addresses apply to S110140023A only. Static analysis; nothing has been flashed. It consolidates the verified
 per-function docs (`fn_docs/b00..b40.md`), the subsystem docs (`subsys/*.md`, including the new
 `subsys/obd_monitors.md`), the deep-dives (`questions/q_*.md`), the byte-gap decodes (`gaps/g_*.md`), the table
 extraction (`tables/TABLES.md`) and the port findings (`port/findings_*.md`, `port/fixlist.md`). The E2 reference it
@@ -13,9 +14,7 @@ in [../e2/ERRATA.md](../e2/ERRATA.md).
 (`firmware/reference/s110140023a_8201010375.bin`) except for **27 bytes**: calibration ID, part number, CRC word,
 the "programmed" marker, a 2-byte field in the LID 0x80 block, and **8 data bytes** in the after-start idle-air curve
 cal 0x1A9C and the after-start idle-spark curve cal 0x1BA7 (`port/findings_j.md` §3, high, byte compare). Whether the 8
-data bytes are a Renault revision (part 8200915312) or a tune is unknown (low). **The owner must read the car's own
-ECU (full 256 KB) and compare it with this image and with the stock file before any modification**; every address in
-this document is valid only for S110140023A.
+data bytes are a Renault revision (part 8200915312) or a tune is unknown (low).
 
 **Confidence tags:** **high** = the code shows it directly; **med** = consistent evidence from more than one place;
 **low** = a reasoned guess. Where the E3 work overturned an earlier statement, this file gives the corrected value and
