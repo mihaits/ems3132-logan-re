@@ -460,7 +460,7 @@ Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8
 | Bit | Request | Load | Conf |
 | --- | --- | --- | --- |
 | 8 | FD70.9 | coolant over-temperature lamp | med |
-| 9 | FD70.10 | optional aux output (0x12FE4A), **disabled** (cal 0x33E.6 = 0) | low (purpose) |
+| 9 | FD70.10 | lamp driver with steady / blink / bulb-check states (0x12FE4A), most likely the **MIL** (ERRATA). Gated by cal 0x33E bit 6: **off in the E2 image (0x84), on in the car's calibration (0xC6)** | med (MIL) / high (car enables it) |
 | 10 | FD72.10 | **A/C compressor clutch relay** | high |
 | 11 | FD70.15 | **main relay / power latch** (on at init) | med |
 | 12 | FD70.14 | **fuel pump relay** | high |
@@ -975,7 +975,7 @@ confirmed by provoking faults (§18 item 9).
 | 0x033C | 0x00 | bit0 = OBD ISO transmit queue (off) |
 | 0x0339 | 0xB8 | crank phase-test / overrun options (bit0 immobilizer init, not analysed) |
 | 0x033D | 0x02 | bits0/1 select the diagnostic-monitor scheduler variant and capture list |
-| 0x033E | 0x84 | bit0 alternate maps (off), bit1 O2 heater 2, bit6 FDB4.9 aux output (off), bit7 fan after-run |
+| 0x033E | 0x84 | bit0 alternate maps (off), bit1 O2 heater 2, bit6 FDB4.9 lamp output (MIL, §9.2; off), bit7 fan after-run. **Car: 0xC6** (bit1 O2 heater 2 and bit6 lamp output on) |
 | 0x033F | 0x00 | bit4 comm mode, bit5 P8.5 = O2 heater-2 output, bit6 network presence, bit7 thermal model (all off) |
 | 0x0340 | 0x02 | bit0 ch5 as O2 reference (off), bit1 IAT curve select, bit2 dwell path, bit5 network A/C (off), bit7 battery prime corr |
 | 0x0341 | 0x10 | bit5 = 1 would disable the immobilizer (0 here), bit6 = CAN vehicle speed (0 → wired VSS) |

@@ -78,7 +78,7 @@ of `out_driver_image`).**
 | Bit | mask | Logical req | Function | Meaning | Conf |
 | --- | --- | --- | --- | --- | --- |
 | 8 | 0x100 | FD70.9 | 0x126372 | coolant over-temperature warning lamp | med |
-| **9** | **0x200** | **FD70.10** | **`aux_output_fdb4_9` 0x12FE4A** | **optional on/off aux output; gated by cal 0x33E bit6. Here 0x33E = 0x84, so bit6 = 0 → the output is forced OFF/unused in this calibration.** When enabled it is active engine-running (FD6C.7) and RPM < cal 0x28EA, with a steady or 3-cycle-toggled mode (FD3E.8/.9, counter 0xE168). **Not the O2 heater** (heaters are driven on the FD72 path, §1). Purpose uncertain — candidate secondary lamp/relay | low |
+| **9** | **0x200** | **FD70.10** | **`aux_output_fdb4_9` 0x12FE4A** | **optional on/off aux output; gated by cal 0x33E bit6. Here 0x33E = 0x84, so bit6 = 0 → the output is forced OFF/unused in this calibration.** When enabled it is active engine-running (FD6C.7) and RPM < cal 0x28EA, with a steady or 3-cycle-toggled mode (FD3E.8/.9, counter 0xE168). **Not the O2 heater** (heaters are driven on the FD72 path, §1). Purpose uncertain — candidate secondary lamp/relay. **Car calibration: cal 0x33E = 0xC6, bit6 = 1, so the output is driven on the car**; ERRATA identifies it as most likely the MIL | low (purpose) / high (car enables it) |
 | 10 | 0x400 | FD72.10 | 0x120D6A | A/C compressor clutch relay | high |
 | 11 | 0x800 | FD70.15 | 0x128E2E | main relay / power latch (on at init, off at shutdown) | med |
 | 12 | 0x1000 | FD70.14 | 0x128E12 | fuel pump relay | high |
@@ -225,7 +225,7 @@ diagnostic link here; see §8) and needs a car-side check.
 1. **sensors_idle_ac.md §1.3**: ch5 (0xF98E) and ch7 (0xF98A) O2 labels are swapped. Correct: **ch7 = upstream /
    control, ch5 = downstream / cat-monitor**. (fuel.md §5 was right.)
 2. **sensors_idle_ac.md §4.1 / FIRMWARE §1**: FDB4.9 is **not** an O2 heater; it is an optional aux output
-   (0x12FE4A), **disabled** here (cal 0x33E.6 = 0).
+   (0x12FE4A), **disabled** here (cal 0x33E.6 = 0); enabled in the car's calibration (0xC6).
 3. The remaining open-question items in FIRMWARE §10 / sensors §5 for ch0/ch1/ch3/ch12, FDB4.9, P2.5/P2.8, P7.4 and
    CAN are addressed above.
 
