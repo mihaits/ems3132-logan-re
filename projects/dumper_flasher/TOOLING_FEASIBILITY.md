@@ -81,6 +81,19 @@ only writes the ECU's own DDLI definition RAM (0xE308.., count 0xE0B1).
   security access, the EEPROM area and normally the checksums — confirm which stamps it fixes); (c) variant-B boards
   only: calibration changes in the CS2 calibration RAM over CCP (CAL resource), no flash write, calibration-CRC fault
   suppressed (`diag_comm_boot.md` §7) — not expected on a production ECU.
+- **Reachability (E2, `re/e2/FIRMWARE.md` §13.3, high):** a running ECU reaches the boot loader only through the
+  application: its init sets up ASC0 via the boot routine, scheduler task 11 polls the boot's K-line state machine,
+  and an accepted `27` seed request calls `boot_main_loop()`. No listening window at power-on, no fallback after
+  failed starts. Hence the flasher's guard rules:
+  1. **Never patch** start-up up to the scheduler loop (`init_main` 0x118576 and what it calls), task 11 and the
+     K-line call path (0x11BC96, 0x13DC1E, the 0x110472 call-backs), or the seed gates 0x124220 / 0x12423C. The
+     builders refuse images whose changed bytes fall in these functions (planned patches: calibration plus 4 bytes
+     at 0x13BA1C in `vss_pulse_monitor`, well clear).
+  2. **Write order:** erase → write all → `31 82` CRC check → read back with `35 80` and compare → only then `34 83`
+     (sets cal 0x7FF2). Any failure before `34 83` leaves the ECU in the boot loop, reflashable over the K-line.
+  3. **Reachability check after every write**, on the next key-on: 5-baud init answers, `21 80` matches, and a
+     `27 FD` seed request is answered (no key sent). The job is not done until this passes.
+  4. First write: the car's own stock image (byte-identical to the backup), then the patched image.
 - **Never** rewrite the boot block (0x0000–0x3FFF) or the EEPROM-emulation area (0x4000–0x7FFF) unless restoring the
   car's own backup. Bench-test every patched image on a spare ECU (with crank/cam simulator or at least key-on checks:
   K-line answers, LID 0x80 / 0xA2 sane, no new DTCs, LID 0xA0 byte 7 bit 5 and LID 0x92 self-test bits clear a minute

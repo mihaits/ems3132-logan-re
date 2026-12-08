@@ -678,6 +678,24 @@ Request seed `kwp_security_request_seed` 0x0B02, send key `kwp_security_send_key
   (only before the immobilizer authorises), `27 FD` via `kwp_lvl2_seed_gate` 0x12423C (no immobilizer condition).
   An accepted seed request moves the ECU into the boot loop. (high)
 
+**How the boot loader is reached from a running ECU** (high, traced 2026-12-08). There is no K-line listener of the
+boot's own while the application runs, and no listening window at power-on: `boot_decide` 0x19C2 jumps to the
+application as soon as cal 0x7FF2 ∈ F0..FE (§3). The K-line code is boot code, but only the application runs it:
+
+| Step | Who | Where |
+| --- | --- | --- |
+| ASC0 set up | application init calls the boot routine | `init_main` → slot 0x21A → 0x1D78 |
+| RX/TX interrupts | boot ISRs | traps 0x2A/0x2B → `asc0_rx_isr` / `asc0_tx_isr` |
+| link layer polled | application scheduler, **task 11** | 0x11BC96 → slot 0x212 → `kline_init_sm` 0x1E0C |
+| request dispatch | boot dispatcher | `kwp_dispatch_request` 0x416: application services → 0x110472[1] `kwp_service_dispatch`; SID 0x27 stays in boot code |
+| seed permission | application gate | 0x110472 call-backs: 0x124220 (`27 81`), 0x12423C (`27 FD`) |
+| handover | boot | `kwp_security_request_seed` 0xB02: seed sent, outputs to safe state (0x110472[5] 0x118624), then `boot_main_loop()`, which never returns |
+
+So the boot loader is reachable only while the application gets as far as the scheduler with task 11 running and
+the permission gate answering. Fatal traps only count (0xE62E-0xE631) and `srst`; there is no "failed starts → stay
+in boot" fallback. An application that is marked valid but crashes or hangs before that point can only be recovered
+on the bench (C167 bootstrap loader, BSL strap, or a programmer).
+
 ### 13.4 Checksums
 - `crc16_a001` 0x2BD2 (CRC-16/ARC poly 0xA001 reflected), `crc16_a001_byte` 0x2C22, `crc16_ccitt` 0x6CC (poly
   0x8408, init 0xFFFF, download blocks). Both re-implemented and verified bit-exact (diag_comm_boot.md §4). (high)
