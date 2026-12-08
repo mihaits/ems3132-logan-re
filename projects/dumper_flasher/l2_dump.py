@@ -253,7 +253,7 @@ def boot_ident(link):
         e.mem[0xFC1D:0xFC1F] = bytes([0x21, lid]); e.call(0x09B0)
         ref = bytes(e.mem[0xFC1D:0xFC1D + e.mem[0xFC5C]])
         text = bytes(c if 32 <= c < 127 else 0x2E for c in r[2:]).decode() if isinstance(r, bytes) else r
-        log("21 %02X -> %s  [%s]" % (lid, text, "= E2 boot" if r == ref else "differs from the E2 image"))
+        log("21 %02X -> %s  [%s]" % (lid, text, "= E2 boot" if r == ref else "differs from the E2 image: expected in the per-unit date/serial and the application/calibration IDs"))
 
 
 def load_payload(link):

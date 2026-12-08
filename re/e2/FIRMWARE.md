@@ -1030,7 +1030,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
     bootstrap over ASC0), which is the same technique with no SecurityAccess at all — see
     `projects/dumper_flasher/` TOOLING_FEASIBILITY §2.
 
-    **Built and verified offline, 2026-12-08 [high, not yet run on the car]:**
+    **Built, verified offline and run on the car, 2026-12-08 [proven]:**
     - Level-2 seed is `27 FD` (not `27 81`), key `27 FE`; both go through the shared `get_seed` 0x13F2.
     - Application gate for `27 FD`: far pointer 0x1104AE → 0x12423C, decoded by hand and identical in
       `export_named/disasm/124000.s`. It returns 1 when (FD20.10 key-on/stopped or FD20.11 running) and FD6C.7. It
@@ -1049,6 +1049,17 @@ Everything else is settled from the code. These items need the car, a bench, or 
     - Payload `projects/dumper_flasher/l2_payload.py` (188 bytes, hand-assembled from encodings used in the boot,
       checked by Ghidra decoding the bytes back) and the car tool `l2_dump.py`. The whole chain (unlock, 3D, 31 FA,
       payload serving reads over a simulated K-line) passes in the emulator.
+    - **Run on the car 2026-12-08: PASS in three stages (`l2_dump.py --stage probe | sanity | full`).**
+      Probe, no key: `27 FD` was answered at key-on with the engine off; its seed resolves under 0x9DD8, and the
+      emulator reproduces that exact seed. Without the grant `21 9A` → 7F 21 22, `3D` → 7F 3D 11, `31 FA 00` →
+      7F 31 11. Sanity: one `27 FE` → **`67 FE` (level-2 keygen proven)**; boot ID strings `21 9A-9C` equal E2's
+      except the per-unit date, serial and application/calibration IDs. The RAM loader ran: seed constant `9d d8`
+      at both 0x003DA2 and 0x103DA2, **key constant 0x3D72 = `3f 3f` read directly**, record 0x3D74 = the `21 F1`
+      answer. Full: 256 KB at 991 B/s in 4 min 25 s, no re-reads. Boot stamp 0x2716, program 0x2FBA and
+      calibration 0x0816 all recompute, and calibration + program equal the level-1 dump. **Boot code
+      0x0000–0x36BD = E2 byte for byte**; the boot block differs from E2 only in the programming records
+      (0x3D9C–0x3DD3) and the date/serial strings (0x3F8C–0x3FA5). The backup is git-ignored
+      (`projects/dumper_flasher/dumps/`, with a read-only dated copy): it holds the car's immobilizer data and VIN.
 
 ---
 

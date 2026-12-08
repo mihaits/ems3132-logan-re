@@ -69,6 +69,17 @@ Once `FD0A.8` is set, the boot loader accepts `3D` RAM-download and `31 FA` run.
   bootstrap) and remains the guaranteed fallback if the level-2 crack stalls — `TOOLING_FEASIBILITY.md` §2.
 - A verified level-2 keygen + loader also gives reflash-grade access over OBD for future work.
 
+## Car run 2026-12-08: all stages PASS — full 256 KB backup taken
+
+| Stage | Result on the car |
+| --- | --- |
+| 1 probe (no key) | `27 FD` answered at key-on, engine off; the seed resolves under 0x9DD8 and the emulator reproduces it exactly; `21 9A` / `3D` / `31 FA 00` → 7F 21 22 / 7F 3D 11 / 7F 31 11 |
+| 2 sanity (one key) | `27 FE` → **67 FE**; loader started; 0x003DA2 = 0x103DA2 = `9d d8`, 0x3D72 = `3f 3f`, record 0x3D74 = `21 F1`, 0x108000 = level-1 dump |
+| 3 full | 1024 × 256 B, 991 B/s, 4 min 25 s, 0 re-reads; boot 0x2716 / program 0x2FBA / calibration 0x0816 recompute; cal + program = level-1 dump; boot code = E2 |
+
+Three key cycles were used (one accepted seed request per power-on). Each run sent its key once; no
+wrong key was ever sent.
+
 ## Update 2026-12-08: Stage 0 done offline, tools built
 
 - **Stage 0(b) replaced by running the boot code.** `../security_verifier/emu_boot.py` executes 0x0B02/0x0BF8

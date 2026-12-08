@@ -6,9 +6,10 @@
 [CAR_VS_E2.md](CAR_VS_E2.md)). The sections below were written for the E3 image; E2 differences are noted in
 [TOOLING_FEASIBILITY.md](TOOLING_FEASIBILITY.md).
 
-**Status.** Two readers built and run on the car (read-only): `ddli_dump.py` (2026-12-06, no security access, 79 % of
-the image) and `l1_read.py` (2026-12-07, level-1 boot read, fills the calibration tail and the program header). The car
-image is complete except the boot block and the EEPROM emulation. Nothing has been written to any ECU.
+**Status.** Three readers built and run on the car (read-only): `ddli_dump.py` (2026-12-06, no security access, 79 % of
+the image), `l1_read.py` (2026-12-07, level-1 boot read: the calibration tail and the program header) and **`l2_dump.py`
+(2026-12-08, level 2 + RAM loader: the complete 256 KB, boot block and EEPROM area included)**. A full,
+CRC-consistent backup of the car's ECU exists (git-ignored). Nothing has been written to any ECU flash.
 
 | File | Contents |
 | --- | --- |
@@ -74,6 +75,18 @@ as "Dacia Logan 1.6 8V Siemens EMS3132"). E2-family (LID 0xAA 12 bytes, programm
 / 0 mismatches, cal ID field = live LID 0x80. Two stream-stop misses early on were caused by the stats thread holding the
 GIL (fixed: cached pages, 8 ms per update). **Result: program 100 % identical to E2, calibration 94.4 %** → see
 [CAR_VS_E2.md](CAR_VS_E2.md). Dump files in `dumps/` (git-ignored).
+
+## Car results with the level-2 RAM loader (2026-12-08, same KKL cable)
+
+| Finding | Detail |
+| --- | --- |
+| Unlock | `21 F1` seed constant check, then `27 FD` at key-on (engine off, no ignition-window race needed) and one `27 FE` → `67 FE`, in each of the sanity and full runs |
+| Loader | 4 × `3D` (188-byte RAM image) → `7D`; `31 FA 00` → `71 FA 01`; the payload answers "OK" |
+| Speed | 991 B/s (256-byte blocks): 256 KB in 4 min 25 s, 0 re-reads |
+| Checks | boot stamp 0x2716, program 0x2FBA, calibration 0x0816 recompute; cal + program = level-1 dump; seed constant `9d d8` and key constant `3f 3f` read directly; boot code = E2 |
+| Output | `dumps/car_8200483739_full.bin` + a read-only dated copy (git-ignored: immobilizer data, VIN). Keep an off-machine copy |
+
+Staged procedure and details: [LEVEL2_VALIDATION.md](LEVEL2_VALIDATION.md).
 
 ## Car results with the level-1 boot read (2026-12-07, same KKL cable)
 

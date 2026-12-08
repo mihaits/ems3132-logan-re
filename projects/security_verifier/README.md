@@ -32,7 +32,8 @@ access that `projects/dumper_flasher/` needs for a full backup and reflash.
   `re/e2/FIRMWARE.md` §18 item 13.
 
 ## Files
-Level 2 (2026-12-08): `ems3132_keygen_lvl2.py` is verified against the boot code by `emu_boot.py`, which runs the
+Level 2 (2026-12-08): **proven on the car** (`27 FE` → `67 FE` in two runs, first time right). Before that,
+`ems3132_keygen_lvl2.py` was verified against the boot code by `emu_boot.py`, which runs the
 E2 boot loader's seed handler 0x0B02 and send-key handler 0x0BF8 instruction by instruction. The emulator first has
 to reproduce the car's real level-1 seed and grant the car-accepted level-1 key; it then grants level 2 for every
 key from the keygen (a key word-order bug was found and fixed this way). Level-2 seed = `27 FD`, key = `27 FE`.
