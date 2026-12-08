@@ -21,10 +21,16 @@ the car uses E2 addresses and the car's calibration values. Do not re-derive the
    (default version e3: **pass `--ver e2` for anything about the car**). `python3 -I re/tools/fdiff.py <e3_addr>` shows
    what changed against E2.
    Run every script from the project root with `python3 -I` (`python -I` on Windows).
+5. On the car (raw KKL cable, `--port kkl:/dev/ttyUSB0`): `projects/logger/` live data; `projects/security_verifier/`
+   keys (levels 1 and 2 proven); `projects/dumper_flasher/` reads (`l2_dump.py` = full 256 KB). Every key-sending tool
+   reads the seed constant from `21 F1` first and sends a key at most once; the ECU accepts one seed request per
+   power-on, and any accepted seed request leaves it in the boot loader (ignition off ~30 s afterwards). Check boot
+   behaviour offline first with `projects/security_verifier/emu_boot.py`, which runs the boot loader's own code.
 
 ## Rules
 - **Read-only on the car and on ECUs.** Nothing is flashed from this work. Patches are design/analysis until the owner
-  decides otherwise, and then only after a full backup read and a bench test on a spare ECU (`projects/dumper_flasher/`).
+  decides otherwise, and then only after a bench test on a spare ECU (`projects/dumper_flasher/`). The full backup
+  read exists (2026-12-08; a read-only dated copy locally and one on the owner's Google Drive).
 - **Immobilizer documentation** lives with the rest of the analysis: `re/e2/subsys/immo_full.md` (full decode,
   including the blank-EEPROM relearn after a boot-loader erase), `re/e2/subsys/nvm_immo.md`, `re/e2/FIRMWARE.md` §12,
   and the E3 write-up `re/e3/subsys/immo_full.md`. (It was kept in a separate quarantine folder until 2026-12-08; the
@@ -61,5 +67,6 @@ the car uses E2 addresses and the car's calibration values. Do not re-derive the
 - Writing: plain technical English, tables over prose, no padding.
 
 ## Starting a new subproject
-Create `projects/<name>/README.md` with: goal, status, files, what it relies on in `re/e3/` (section links), what
-needs the car, and next steps. Keep scripts dependency-light and runnable with `python3 -I`.
+Create `projects/<name>/README.md` with: goal, status, files, what it relies on in `re/e2/` (the car's code; section
+links), what needs the car, and next steps. Build images from the car's full read (as `projects/two_step/` and
+`projects/nitrous/` do) and recompute the CRC stamps (`re/e2/FIRMWARE.md` §13.4). Keep scripts dependency-light and runnable with `python3 -I`.
