@@ -953,6 +953,25 @@ downstream signal flat and the sum small. At the end the limit 0xE17F = curve ca
 served as OBD **Mode 06 TID 0x02** (value E706 high byte, limit E68B; 0x124A4C). `dtc_catmon_clear_result` 0x1333A6
 clears them on a fault clear.
 
+Test entry (states 0x10 → 0x20 → 0x21 → 0x30 → 0x40 → 0x50, `diag_steadystate_window_a/b` 0x133AE6/0x133BC0,
+`diag_monitor_master_gate` 0x133CD6). Two window sets: normal driving, and the tester test mode FD74.3 (set from FD16.3
+by RID 0xA2 `31 A2`, cleared at init). Values are the car's calibration (= E2).
+
+| Gate | Normal (FD74.3 = 0) | Conf |
+| --- | --- | --- |
+| once per key cycle | blocked after a completed test (FD3A.12) | high |
+| coolant E225 | > cal 0x17DF = 184 (75 °C) | high |
+| road speed E281 | cal 0x17CE..0x17CF = 63..130 km/h | high |
+| engine speed E169 | > cal 0x17D3, < cal 0x17D4 = 58..119 × 32 ≈ 1 860..3 810 rpm | high |
+| modeled load E18D | > cal 0x17D8 = 24, < cal 0x17D9 = 113 (units open), and steady: abs(E18D − E484 high byte) < cal 0x17DD = 8 | high (gate) / low (units) |
+| other | FD74.5 / FD38.14 monitor enables, closed loop (FD2E.15) and not FD2E.14, rear-loop delay E3F8 = 0, E45C = 0, no FD3C.9, exhaust-model window FD3C.7, FD30.1 clear, attempt count E18C ≤ cal 0x17EF (255) | high (code) / med (meanings) |
+| hold time | countdown E03B = cal 0x17E3 = 160 (test mode cal 0x17E4 = 31), restarted when a gate drops; tick period not measured | high / open |
+| start | front rich/lean state in step with the slow-filtered downstream O2 E488 crossing cal 0x17E1 = 64; then about cal 0x17E7 = 12 cycles are measured | med |
+
+Test mode uses cal 0x17D0/0x17D1 (speed), 0x17D5/0x17D6 (rpm), 0x17DA/0x17DB (load), 0x17E0 (coolant), 0x17DE (load
+step); not decoded further. Car check (§18): cruise warm at 70-110 km/h in 4th/5th for a few minutes and read Mode 06
+TID 0x02 before and after.
+
 ### 14.6 Identification
 - LID 0x81 / Mode 09 InfoType 02: VIN at 0x110110 (17 ASCII), stored in the image. The next word (0x110121, low byte
   first) is `~crc16_ccitt` of the 17 characters (poly 0x8408 reflected, init 0xFFFF, inverted = CRC-16/X.25; the boot
