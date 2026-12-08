@@ -51,7 +51,7 @@ decoded in the export).
 | 0x117D96 | `init_supply_debounce` | 0xF754 = 32, clears FD5C.10 | low |
 | 0x117E60 | `init_adc_minmax` | 0xF974 = 0xF976 = 0x3FF | low |
 | 0x117946 | `os_stub` | empty | high |
-| 0x13E93C | `hw_init_cc27_sampler` | CC27IC = 0x55, CCM6.CC27 = 0xD, CC27 = T1 + 0x401 (4.1 ms), P2.10 input (immobilizer line sampler; quarantine stub) | high |
+| 0x13E93C | `hw_init_cc27_sampler` | CC27IC = 0x55, CCM6.CC27 = 0xD, CC27 = T1 + 0x401 (4.1 ms), P2.10 input (immobilizer line sampler) | high |
 | 0x117F1E | `io_debounce_p2_inputs` | samples P2 bits 3, 5, 7, 8, 9 (mask 0x3A8, bits 7/8 inverted) twice 40 µs apart → `io_p2_debounced` 0xFDB8. Also every 4 ms | med |
 | 0x118CBC | `init_probe_cc15_input` | CC15 (P2.15) capture; times two edges (6 ms time-outs); result in FD06.10 (counted in `reset_count_boot400` 0xE6C1 by 0x128700) | low |
 | — | | far call of boot export [0x21A] = 0x1D78 `kline_io_setup` | high |
@@ -170,7 +170,7 @@ Top-level callees from the E3 call graph; names from `re/e3/names/merged.tsv`.
 | 2 / FD00.13 | 0x1391F8 `os_task13_tdc` | **every 180° crank**: `crank_seg30_irq_enable` 0x113ADA at teeth 20/50/80/110 (activation at 0x113B44) | `diag_fast_latch_update` 0x134734, `crank_accel_b_calc_e348` 0x127ECA, `crank_accel_a_calc_e32c` 0x126D4E, `crank_accel_a_calc_e334` 0x127492, `crank_accel_adapt_e7c8` 0x12786C, `diag_mon_d_run` 0x13656A; **E3:** `ccp_daq_event_e0e6` 0x120F8E if FD56.2 and cal 0x135.1 set |
 | 3 / FD00.12 | 0x13A648 `os_task12_cyl` | **every 180° crank**: 0x113A62 (teeth 26/86) and 0x113DEC (teeth 56/116). Enabled/disabled through FD02.12 by 0x13A41C | `inj_calc_extra_pulse` 0x13A0DE, `inj_fire_async_pulse` 0x12E4AE (per-cylinder extra injection pulse) |
 | 4 / FD00.11 | 0x11BD72 `os_task11_kline` | boot-block ASC0 (K-line) RX/TX ISRs 0x3406/0x35AA (activations 0x3434..0x3666) | boot export [0x212] = 0x1E0C `kline_init_sm` |
-| 5 / FD00.10 | 0x139228 `os_task10_33ms` | CC27 P2.10 sampler ISR 0x116CDE (immobilizer, quarantined), every 8 samples ≈ 32.8 ms | `immo_frame_decode` 0x1213A8 (stub) |
+| 5 / FD00.10 | 0x139228 `os_task10_33ms` | CC27 P2.10 sampler ISR 0x116CDE (immobilizer), every 8 samples ≈ 32.8 ms | `immo_frame_decode` 0x1213A8 (stub) |
 | 6 / FD00.9 | 0x139276 `os_task9_4ms` (3 phases, 0xE534) | **tick, 4 ms** | `os_hook_task9_ph0` 0x13E8B8 (boot [0x216], P2 debounce, `out_spi_refresh_4ms`, vbat), `pwr_state_machine` 0x1287DE, `pump_relay_logic` 0x128AF0, `vss_pulse_monitor` 0x13C49E, `engine_run_gate` 0x129302, `inj_calc_deadtime` 0x13C18C, `adc_ch12_threshold_input` 0x12B048, `crank_stall_timeout_set` 0x1396AA, `restart_fuel_update_4ms` 0x138380, `immo_lamp_blink` 0x128274, `lam_heater_control` 0x13198A, `diag_sensor_fault_debounce` 0x134574, `in_debounce_p29` 0x13E60E, `extmod_timer_decrement` 0x12A8AE; **E3:** `ccp_daq_event_list4` 0x120FAA / `ccp_daq_list_send` 0x120EE8 (FD56.2 only) |
 | 7 / FD00.8 | 0x1393EA `os_task8_10ms` | **10 ms** (CC26 ISR, RH2 divider; activation 0x116348) | `can_tx_build_10ms` 0x11B8B0, `immo_alt_state_machine` 0x13DD06 (dormant, stub) |
 | 8 / FD00.7 | 0x13932A `os_task7_8ms` (4 phases, 0xE536) | **8 ms** (prescaler 0xF706) | `os_hook_task7` 0x13E8CE (boot [0x222], `can_timeout_8ms`), `sens_tps_process` 0x13BCA6, `fuel_cut_logic` 0x12962C, `lam_read_sensors` 0x13143A, `lam_controller` 0x1302E4, `lam_adapt` 0x11F50C, `inj_state_machine` 0x13A2D6, `inj_seq_phase_task7` 0x137494, `diag_catmon_task` 0x1337B4, `dtc_sensor_monitor_task` 0x1330E6, `diag_mon_c_run` 0x136006, `diag_mon_e_run` 0x13719C, `diag_act_runner` 0x13299C, `out_dash_gauge_pwm_update` 0x12B2BC, … |
@@ -245,7 +245,7 @@ the application slot is unused.
 | 0x2D / 0x2E / 0x2F | SSC TX / RX / error | 0x115F4A / 0x115F88 / 0x115FA4 | 0x115FA4 / 0x115FE2 / 0x115FFE | relocated |
 | 0x31 / 0x33 / 0x34 | CC17 / CC19 / CC20 | 0x113EB0 / 0x116952 / 0x116CA4 | 0x113EC6 / 0x11698C / 0x116CDE | relocated |
 | 0x36 / 0x38 / 0x39 | CC22 / CC24 / CC25 | 0x116E48 / 0x113000 / 0x114538 | 0x116E82 / 0x113000 / 0x11453E | relocated |
-| 0x3A / 0x3B / 0x3C | CC26 / CC27 / CC28 | 0x116112 / 0x116CDE (immobilizer sampler, quarantined) / 0x116382 | 0x11614C / 0x116D18 / 0x1163BC | relocated |
+| 0x3A / 0x3B / 0x3C | CC26 / CC27 / CC28 | 0x116112 / 0x116CDE (immobilizer sampler) / 0x116382 | 0x11614C / 0x116D18 / 0x1163BC | relocated |
 | 0x3F | PWM | 0x117896 `isr_pwm_dispatch` | 0x1178D0 | relocated |
 | 0x40 | XP0 (CAN1 0xEF00) | 0x1177C2 `isr_xp0_can` | 0x1177FC | relocated |
 | **0x41** | **XP1 (CAN2 0xEE00)** | **0x11D262 `isr_xp1_can2`** | 0x114CEA (injection prime) | **retargeted** |

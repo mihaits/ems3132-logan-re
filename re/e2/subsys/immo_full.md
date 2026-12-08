@@ -15,7 +15,7 @@ container (§1–2 of `nvm_immo.md`) is unchanged and still authoritative. Addre
 > statement below with that swap. The blank-EEPROM → relearn path is traced below, §"Blank EEPROM".
 > Also: `immo_comm_state` 0xE34C is the ECU **power state** (1 key on, 2 key off / after-run, 3 shutdown;
 > `pwr_state_machine` 0x128BAA), not an immobilizer sub-state. The "state 2" compare loop in §4 runs during after-run
-> and maintains `fdfc.0` and the mismatch flag fd0e.c; the engine-run flag `immo_flags.0x10` is set only by
+> and maintains `fdfc.0` and the mismatch flag fd0e.0xc; the engine-run flag `immo_flags.0x10` is set only by
 > `immo_set_authorized` 0x12247C.
 
 ---
@@ -351,3 +351,67 @@ segment — see `nvm_immo.md` §1.3.)
 - The exact symbol timing of the 3-sample encoding (`immo_get_bit`) is majority-of-3; the
   per-symbol pulse widths (bit-timer reloads 0x65, 0xE, step −3) are observed but not tied to a
   microsecond figure.
+
+---
+
+## Appendix: how this decode was made (historical)
+
+The brief the immobilizer pass ran under and its hand-over note, kept as written (paths updated after the quarantine folder was dissolved, 2026-12-08).
+
+### Immobilizer completeness pass — EMS3132 E2 (own ECU, functional documentation)
+
+Run this as its own session, isolated from the synthesis session. Goal: the immobilizer subsystem of this specific
+ECU image has **no unexplained bytes and no assumed-and-skipped branches**. This is functional documentation of the
+owner's own 20-year-old ECU, for understanding and for a possible donor-ECU repair. Static analysis; read-only.
+
+#### Context
+- Image: `firmware/extracted/logan16_S110140011A_E2_full.bin`. Tools: `re/tools/q.py`. Memory map: `re/e2/FIRMWARE.md`.
+- Prior partial work: `re/e2/subsys/nvm_immo.md` (record layout, compare/learn functions, enable bit, stored values).
+- The main byte-ledger workflow deliberately left the immobilizer bytes in the EEPROM area (file 0x4000-0x7FFF)
+  marked only as "immobilizer data block" — finish decoding them here.
+
+#### Do
+1. Decode every immobilizer-related byte in the EEPROM-emulation records field by field (which bytes are the stored
+   code, its complement/check, the key counter, state/flags, any checksum), referencing the actual values in the image.
+2. Document the full mechanism with code evidence and confidence: the input line and its ISR, the frame/bit decode,
+   how the received code is validated against the stored one, the learn / virgin / relearn procedure, the key counter,
+   the authorization flag(s) and *every* function that reads them, and exactly what is inhibited on failure (which
+   injection/fuel/start path, which flag, which instruction) and the warning-lamp output.
+3. Note, factually, whether the engine-run inhibit can be cleanly identified (which bytes/flag a donor-ECU repair
+   would need to satisfy) — this is the repair-feasibility question for the owner's own unit.
+
+#### Scope limit (the only one)
+Document this ECU. Do **not** build or describe a generic tool that reads an arbitrary locked ECU's secret, a packaged
+multi-ECU immobilizer-defeat kit, or anything whose purpose is other people's vehicles. Decoding the owner's own stored
+code and documenting the check is in scope; a reusable theft/defeat tool is not.
+
+#### Output
+`re/e2/subsys/immo_full.md` (supersedes the immobilizer section of `nvm_immo.md`) and `re/e2/names/immo_full.json`
+(same format as the other name files). Also write `re/e2/ledger/explained_immo.tsv` (start/end/category/note, file offsets)
+so the ledger can account for those bytes. Keep the writing plain and technical.
+
+### Immobilizer completeness pass — DONE
+
+Outputs: `re/e2/subsys/immo_full.md`, `re/e2/names/immo_full.json`, `re/e2/ledger/explained_immo.tsv`.
+`immo_full.md` supersedes §3 of `nvm_immo.md`.
+
+Key results (all evidence in immo_full.md):
+- Stored code = **0x298D**, complement **0xD672** (= ~code), in RAM e79a/e79c, file +0x1a8 of
+  every written EEPROM snapshot; identical and ~-consistent across all 9 written sub-pages.
+- Full chain: UCH -> P2.10 / CC27 ISR (0x116d18) -> frame decode (0x121ba4, 9-bit sync, 3-sample
+  majority vote 0x122570) -> compare vs e79a in immo_state_machine (0x1219c0) -> authorize.
+- Authorize held 3× redundant (fdfc.0, immo_flags.0x10, coded mirrors e7a0/e7a1) + anti-tamper
+  (0x121ddc).
+- **Engine inhibit (clean):** live gate is immo_flags.0x10 -> FUN_121b9c -> engine_run_gate
+  (FUN_1296fc). Not-authorized => crank state e35c never reaches run(0x20) AND the fuel-pump
+  enable latch immo_status_word.0x8000 is never set => pump_relay_logic (0x128ee8) never runs the
+  pump. Positive-enable design; no single "immo-cut" instruction. KWP getter immo_is_authorized
+  (0x124306) is diagnostics-only.
+- Warning lamp: fd70.0x100 blinked by immo_lamp_driver (0x128658) when not authorized + rpm in
+  window; chain fd70.0x100 -> fd62.2 -> fdb0.2 (physical pin not isolated).
+
+**Correction for the NVM ledger (explained_g_nvm.tsv):** the 32B RAM block 0xE780 is a SHARED
+NVM block, NOT an immobilizer-only block. Immo owns only e795-e79d (file 0x41a3-0x41ad per
+snapshot). e786-e791 = idle-stepper learned positions (CC19), e780/e781 = block checksum,
+e79e/e79f = a 0x13c7xx subsystem value. The nvm ledger lines calling 0x418e-0x41ad
+"shared NVM block" (formerly named nvm_immo_block) cover the whole 32-byte block; the immo-owned subset is in explained_immo.tsv.

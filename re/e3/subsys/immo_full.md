@@ -2,7 +2,7 @@
 
 Read-only static analysis of the owner's own ECU image
 (`firmware/extracted/logan16_S110140023A_E3_full.bin`). Functional documentation at the
-purpose / inputs / outputs level only (quarantine boundary): **no frame bit-algorithm listing,
+purpose / inputs / outputs level only: **no frame bit-algorithm listing,
 no stored-code value, no bypass.** For the mechanism in full detail see the E2 document
 `../../e2/subsys/immo_full.md`; the E3 code is the E2 code relocated, so this file records the
 **E3 addresses, flag words and calibration offsets** and the points directly re-verified in the
@@ -10,7 +10,7 @@ E3 image, and points at the E2 document for the rest.
 
 Addresses are mapped program addresses (`0x1xxxxx`) or RAM/SFR (`0xExxx` / `0xFxxx`); "cal
 0xNNNN" is a calibration offset. Confidence tagged per claim. E3 flag words are shifted relative
-to E2 (`../../../../re/e3/port/bit_map.tsv`); the RAM NVM block (0xE780 region) and the EEPROM
+to E2 (`../port/bit_map.tsv`); the RAM NVM block (0xE780 region) and the EEPROM
 record offsets are unchanged.
 
 ---
@@ -131,7 +131,7 @@ crank→run transition are only reached on authorization. There is no single "im
 (This is a security property of the firmware, recorded here for completeness; it is not a repair
 or defeat procedure.)
 
-The E3 fuel path records the same thing from the other side: `../../../../re/e3/subsys/fuel.md` §4 lists
+The E3 fuel path records the same thing from the other side: `fuel.md` §4 lists
 "immobilizer not authorised" among the conditions that force fuel to zero.
 
 ---
@@ -157,9 +157,9 @@ field-by-field decode (RAM layout is unchanged in E3).
 
 The discrete EEPROM record area (key-counter seed and its mirror) is at file **0x41F4–0x41FB**,
 the same offsets as E2; in the E3 image these records read **0xFFFF (virgin)**
-(`../ledger/explained_port_immo.tsv`). The stored-code bytes themselves are **not reproduced
-here** (quarantine boundary). The byte ledger accounts for the immobilizer bytes via
-`../ledger/` (run `ledger.py --ver e3 --with-quarantine`).
+(`../ledger/explained_e2port_immo.tsv`). The stored-code bytes themselves are **not reproduced
+here**. The byte ledger accounts for the immobilizer bytes via
+`../ledger/` (`ledger.py --ver e3`).
 
 ---
 

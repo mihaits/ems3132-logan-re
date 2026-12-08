@@ -125,5 +125,5 @@ read the bit addresses from the asm instead.
 
 ---
 
-> **Quarantine note.** Immobilizer details (record meaning, the immobilizer bytes in the 0xE780 block) are not in
-> this document. They are excluded from the default context; see `quarantine/immobilizer/README.md`.
+> **Immobilizer note.** Immobilizer details (record meaning, the immobilizer bytes in the 0xE780 block) are not in
+> this document: see `immo_full.md` in this folder and the E2 decode `re/e2/subsys/immo_full.md`.

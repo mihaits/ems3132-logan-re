@@ -66,7 +66,7 @@ Users `nvm_write_snapshot` 0x119368 / `nvm_read_snapshot` 0x119898. Run 0x12238-
 
 | Run | Table | Base | Type | Content | User (E3) |
 | --- | --- | --- | --- | --- | --- |
-| 0x123C0-0x123DF | immobilizer tables | 0x1123C0 | — | quarantined (`quarantine/immobilizer/`), not described here | — |
+| 0x123C0-0x123DF | immobilizer tables | 0x1123C0 | — | documented in `re/e2/subsys/immo_full.md` | — |
 | 0x123E2-0x1240F | `dtc_clear_adapt_target_tbl` | 0x1123E0 | byte[60] | per report id: index into the adaptive counter block `dtc2_fault_counter` 0xE6C5 (0xFF = none); values 00..0B, FF FF, 0C..2D, FF × 12 | `dtc_clear_adapt_on_fault` 0x129BCE, `dtc2_cycle_maturation` 0x129C66 |
 | 0x12421-0x12457 | `dtc_fault_statusword_idx_tbl` | 0x11241C | byte[60] | word index 0..4 (16 × 0, 13 × 1, 16 × 2, 3 × 3, 9 × 4, 3 × 3) | 0x129BCE (`diag_fault_flags` 0xFDDA..), 0x129C66, `dtc_scan_and_latch` 0x138E38 (live words 0xFD8C..) |
 | 0x1245A-0x1245B, 0x12460-0x124CF | `dtc_fault_bitmask_tbl` | 0x112458 | word[60] | one-bit masks | same users; also 0x129DAA / 0x129EE4 |
@@ -116,7 +116,7 @@ stated). Grouped by analysis scope:
 | 0x1E2AA-0x1E2ED | `ac_request` 0x11E2AA head (A/C module recompiled in E3) | c |
 | 0x1FF94-0x1FFD5 | `rets` hook 0x11FF94, `lam_heater1_drive` 0x11FF96, head of `lam_heater2_drive` 0x11FFB2 (moved from E2 0x12FD9A/0x12FDB6) | d |
 | 0x20000-0x20043 | `ccp_cold_start_event` 0x120000 (new) | d |
-| 0x215E0-0x21621 | quarantined immobilizer code 0x1215E0 (not analysed) | d |
+| 0x215E0-0x21621 | immobilizer code 0x1215E0 (E2 decode: `re/e2/subsys/immo_full.md`) | d |
 | 0x22104-0x22147 | `diag_flash_prog_id` 0x122104 | d |
 | 0x23F08-0x23F49 | `diag_mode03_read_dtc` 0x123F08 | d |
 | 0x23F7E-0x23FBF | `diag_mode06_test_results` 0x123F7E head (TID compare chain) | d |

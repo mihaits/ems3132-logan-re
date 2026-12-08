@@ -119,12 +119,12 @@ are E3 values:
 | [5] | 0x110486 | 0x118650 `hw_outputs_safe_state` | outputs safe before hand-over to the boot loop |
 | [6] | 0x11048A | 0x121FF8 | K-line hook, application has more to send |
 | [7..9] | 0x11048E.. | 0x12FFF6 (`rets`) | unused |
-| [10] / [11] | 0x11049A / 0x11049E | 0x11FDCC / 0x11FDD6 | permission gates: LID 0xF0-0xFF, upload 0x35 (quarantined bodies) |
+| [10] / [11] | 0x11049A / 0x11049E | 0x11FDCC / 0x11FDD6 | permission gates: LID 0xF0-0xFF, upload 0x35 (immobilizer checks) |
 | [12] / [15] | 0x1104A2 / 0x1104AE | 0x11FDEE / 0x11FE0A | permission gates: requestSeed 0x81 / 0xFD |
 | [13] / [14] | 0x1104A6 / 0x1104AA | 0x11FE1E / 0x11FE36 | permission gates: routine 0x82 start / result |
 | [16..17] | 0x1104B2.. | 0x12FFF8 (`movb RL4,#0; rets`) | unused |
 
-The gates 0x11FDCC, 0x11FDD6, 0x11FDEE, 0x11FE1E, 0x11FE36 have quarantined (immobilizer) bodies: only their role
+The gates 0x11FDCC, 0x11FDD6, 0x11FDEE, 0x11FE1E, 0x11FE36 are immobilizer checks: only their role
 as permission gates is stated. 0x11FE0A returns 1 when (FD1A.13 or FD1A.14) and FD68.7 (engine running / key on,
 med).
 

@@ -45,7 +45,7 @@ here or anywhere in this doc set.
 | [subsys/diag_comm_boot.md](subsys/diag_comm_boot.md) | boot loader, K-line driver, boot KWP, CRC checker, DTC engine, CCP 2.1 slave, board variant B |
 | [questions/q_kwp_app.md](questions/q_kwp_app.md) | application KWP2000 + OBD-II service map, every LID byte (logger basis) |
 | [questions/q_io.md](questions/q_io.md), [questions/q_units.md](questions/q_units.md) | port pins / O2 / output driver / CAN1 + CAN2; physical units |
-| [subsys/nvm.md](subsys/nvm.md) | EEPROM emulation (immobilizer part quarantined, §12) |
+| [subsys/nvm.md](subsys/nvm.md) | EEPROM emulation (immobilizer part: §12) |
 | [gaps/](gaps/) + [ledger/](ledger/) | decode of every byte the Ghidra export does not cover; byte ledger |
 | [fn_docs/](fn_docs/) | every E3 function: purpose, trigger, inputs, outputs; `- E3 vs E2:` line on changed functions |
 | [names/merged.tsv](names/merged.tsv) | symbols (1,743 functions, 1,140 calibration, 1,442 RAM) |
@@ -652,15 +652,13 @@ Detail: `subsys/nvm.md`, `port/findings_k.md`. Format identical to E2.
 
 ---
 
-## 12. Immobilizer (quarantined)
+## 12. Immobilizer
 
 The ECU has a Renault/Dacia UCH-linked immobilizer (input P2.10 sampled by CC27, task FD00.10; master option cal 0x013E
-bit 5, 0 = active in this image). Its documentation is **quarantined** under `../../quarantine/immobilizer/` and is not
-part of the default context; the E3 immobilizer functions (0x1211C4.., 0x13D3A6-0x13E5A2) appear as stubs in
-`fn_docs/`. The E3 functional write-up (purpose/inputs/outputs) is
-`../../quarantine/immobilizer/e3/subsys/immo_full.md`. Open it only for work on the owner's own unit that needs it;
-read [../../quarantine/immobilizer/README.md](../../quarantine/immobilizer/README.md) first.
-
+bit 5, 0 = active in this image). The E3 functional write-up (purpose/inputs/outputs; E3 addresses, flags and cal) is
+[subsys/immo_full.md](subsys/immo_full.md); the complete E2 decode (the same logic, the car's code) is
+`re/e2/subsys/immo_full.md` with the summary in `re/e2/FIRMWARE.md` §12. The E3 per-function entries in `fn_docs/`
+point to the E2 ones.
 ---
 
 ## 13. Boot loader, K-line driver, security access, checksums
@@ -1098,13 +1096,12 @@ tables, headers and stamps. Explanations: `ledger/explained_e3_*.tsv` (verified 
 - **Every Python tool takes `--ver e2|e3` (default e3)** through `re/tools/ver.py`; run from the project root with
   `python3 -I`:
   - `q.py fn|xref|callers|callees|grep|cal|flash|tree …` — query helper.
-  - `ledger.py` — byte ledger (`--with-quarantine` to include the quarantined explanations).
+  - `ledger.py` — byte ledger.
   - `merge_names.py` → `names/merged.tsv` (priority: conf `final` in `zz_resolved.json`, then verified `e3_*.json`, then
-    ported names); `gen_names_md.py` → `NAMES.md`; `check_refs.py` (no output = clean); `quarantine_split.py` after a
-    re-export.
+    ported names); `gen_names_md.py` → `NAMES.md`; `check_refs.py` (no output = clean).
 - **Renaming**: edit `re/e3/names/e3_<area>.json` (or `zz_resolved.json`) → `merge_names.py --ver e3` →
   `gen_names_md.py --ver e3` → `run.sh --rw <program> ApplyNames.java re/e3/names/merged.tsv` → `run.sh <program>
-  ExportAll.java re/e3/export_named` (program = the E3 image) → `quarantine_split.py` → regenerate tables (`re/tools/tables/`; `gen_docs.py`
+  ExportAll.java re/e3/export_named` (program = the E3 image) → regenerate tables (`re/tools/tables/`; `gen_docs.py`
   needs the E3 RPM input `0xe46e` added, `port/findings_j.md` §9).
 
 ---

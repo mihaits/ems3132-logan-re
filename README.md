@@ -34,13 +34,12 @@ E2 byte for byte. The dump is git-ignored (it holds the car's immobilizer data a
 | `re/e3/tables/` | all lookup tables (`TABLES.md`, one CSV each), calibration scalars |
 | `re/e3/port/` | how E3 was derived from E2: match maps (functions, instructions, addresses, flag bits), per-function status, per-scope findings, agent briefs |
 | `re/e2/` | the E2 analysis, same layout; `ERRATA.md` lists the corrections found during the E3 work |
-| `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `quarantine_split.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
+| `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
 | `projects/logger/` | **subproject**: OBD2 / K-line live-data logger + live dashboard for the car (E2 table; E3 with `--ver e3`), run on the car |
 | `projects/dumper_flasher/` | **subproject**: ECU backup over K-line (DDLI, level-1 `35 80`, **level-2 RAM loader: full 256 KB**), car-vs-E2 comparison; flasher designed, not built |
 | `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the E3 timing-retard patch design (analysis only) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut (design + image build script, untested) |
-| `quarantine/immobilizer/` | immobilizer documentation, kept out of the default context — see its README before opening |
 
 ## Quick checks (run from this folder)
 
@@ -69,7 +68,8 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 - **Reverse-engineering: complete** for E2 and E3. What still needs the car or a bench is listed in
   `re/e3/FIRMWARE.md` §18 (board variant / CAN2 wiring, MIL pin, MAP and battery formulas, spark zero ±1°, VSS
   pulses/km, A/C pressure scale, connector-pin continuity, whether generic OBD-II answers).
-- **Immobilizer (E3):** moved into quarantine mechanically; not analysed (see `quarantine/immobilizer/README.md`).
+- **Immobilizer:** fully decoded for E2 (`re/e2/subsys/immo_full.md`, `re/e2/FIRMWARE.md` §12, including the
+  blank-EEPROM relearn after a boot-loader erase); E3 has a purpose-level write-up (`re/e3/subsys/immo_full.md`).
 - **Logger:** working on the car (E2 decode table by default; KW901 Bluetooth ELM or raw KKL cable; live dashboard).
 - **Security access:** level 1 (`27 81/82`) and level 2 (`27 FD/FE`) keygens proven on the car; the per-unit seed
   constant is readable without a key (`21 F1`). `projects/security_verifier/`.

@@ -7,22 +7,22 @@
   },
   "0x13d3a6": {
    "name": "immo_seed_init",
-   "desc": "immobilizer (quarantined body); E3 location of E2 0x13c794",
+   "desc": "immobilizer; E3 location of E2 0x13c794",
    "conf": "med"
   },
   "0x13d3c4": {
    "name": "immo_challenge_gen",
-   "desc": "immobilizer (quarantined body); E3 location of E2 0x13c7b2",
+   "desc": "immobilizer; E3 location of E2 0x13c7b2",
    "conf": "med"
   },
   "0x13d748": {
    "name": "immo_seed_const",
-   "desc": "immobilizer (quarantined body); E3 location of E2 0x13cb36",
+   "desc": "immobilizer; E3 location of E2 0x13cb36",
    "conf": "med"
   },
   "0x13d792": {
    "name": "immo_challenge_build",
-   "desc": "immobilizer (quarantined body); E3 location of E2 0x13cb80",
+   "desc": "immobilizer; E3 location of E2 0x13cb80",
    "conf": "med"
   },
   "0x13e608": {

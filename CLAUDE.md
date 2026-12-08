@@ -25,13 +25,11 @@ the car uses E2 addresses and the car's calibration values. Do not re-derive the
 ## Rules
 - **Read-only on the car and on ECUs.** Nothing is flashed from this work. Patches are design/analysis until the owner
   decides otherwise, and then only after a full backup read and a bench test on a spare ECU (`projects/dumper_flasher/`).
-- **Quarantine.** `quarantine/immobilizer/` is excluded from the default context. Do not open, grep, summarise or quote
-  it unless the user explicitly asks for permitted immobilizer work on their own unit (virginize only; see the
-  security-access and immobilizer scope rule below), and then read its README first. Default
-  tool runs leave it out; `ledger.py`, `merge_names.py` and `check_refs.py` take `--with-quarantine` to include it.
-  Immobilizer function bodies in `re/<ver>/export_named/` and immobilizer sections in `re/<ver>/fn_docs/`,
-  `re/<ver>/gaps/` are stubs pointing there. If you regenerate an export from Ghidra, re-run
-  `python3 -I re/tools/quarantine_split.py --ver <ver>` afterwards.
+- **Immobilizer documentation** lives with the rest of the analysis: `re/e2/subsys/immo_full.md` (full decode,
+  including the blank-EEPROM relearn after a boot-loader erase), `re/e2/subsys/nvm_immo.md`, `re/e2/FIRMWARE.md` §12,
+  and the E3 write-up `re/e3/subsys/immo_full.md`. (It was kept in a separate quarantine folder until 2026-12-08; the
+  owner dissolved it once the scope rule below was settled.) The scope rule applies to it unchanged. Never print or
+  commit the car's own stored immobilizer data from its dump.
 - **Security-access and immobilizer scope.** This is the owner's own car and spare/donor units. Engine security
   access (the seed/key algorithm), full-flash dump and reflash are **in scope** — derive, implement and verify them
   (`projects/security_verifier/`, `projects/dumper_flasher/`). The immobilizer is limited to **one** operation:

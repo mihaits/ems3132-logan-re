@@ -141,7 +141,7 @@ Directions from `hw_init_ports` 0x117FAC (identical to E2 except P3.15 data), th
 | P2.7 | CC7 | in | **alternative A/C request PWM input**: CC7 captures high/low times 0xF8B4/0xF8B6 (`isr_cc7_pwm_capture` 0x117752, init `hw_init_cc7_capture` 0x13E97A from `init_main` and `ac_request`); `ac_request` classifies them with windows cal 0x2A0E..0x2A22 into A/C states 0xE089/0xE08A/0xE08E/0xE090 — only when cal 0x13D bit 5 = 1 (not in this calibration). The debounced bit FDB8.7 has no reader | 0x11E2AA (0x11E2FE..0x11E46E) | med |
 | P2.8 | — | in | digital switch (inverted, active low) → FDB8.8 → FD68.3: idle load input, **probably the cabin blower signal from climate panel pin A4** (`../subsys/sensors_idle_ac.md` §4.3.1) | `cool_output_ramp_sm` 0x137EFE (`bmov FD68.3,FDB8.8`) | high (path), med (signal) |
 | P2.9 | — | in | **power-steering pressure switch** → FDB8.9 → FD68.2 (`idle_aux_load_input` 0x13D36E) and, inverted, FD68.8 (`in_debounce_p29` 0x13E60E, only when cal 0x13C bit 4 = 1, not here) | 0x13D36E | med |
-| P2.10 | CC27 | in | **immobilizer line** (sampled by the CC27 ISR; quarantined) | `hw_init_cc27_sampler` 0x13E93C | high |
+| P2.10 | CC27 | in | **immobilizer line** (sampled by the CC27 ISR; `subsys/immo_full.md`) | `hw_init_cc27_sampler` 0x13E93C | high |
 | P2.11 / .12 / .13 / .14 | CC11 / 12 / 13 / 14 | out | injectors k2 / k3 / k0 / k1 (active low) | ISRs 0x11432C / 0x114432 / 0x114120 / 0x114226 | high |
 | P2.15 | CC15 | in | **crank 60-2 sensor** (also clocks T0/T7) | `crank_init` 0x1179E4 | high |
 

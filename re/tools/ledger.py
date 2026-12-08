@@ -10,13 +10,12 @@ Layers (first match wins, in this order):
 Everything else is "unexplained".
 
 Outputs re/<ver>/ledger/summary.md (per region + per category) and re/<ver>/ledger/unexplained.tsv (runs, with hex preview).
-Run: python -I re/tools/ledger.py [--ver e2|e3] [--with-quarantine]
-(--with-quarantine also reads quarantine/immobilizer/<ver>/ledger/explained*.tsv)
+Run: python -I re/tools/ledger.py [--ver e2|e3]
 """
 import json, os, sys, collections
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
+from ver import ROOT, VER, VDIR, IMG  # noqa: E402  (--ver e2|e3, default e3)
 
 IMG = open(IMG, 'rb').read()
 N = len(IMG)
@@ -50,8 +49,6 @@ def addr16_to_file(a):
 # explicit explanations
 import glob
 _exp = glob.glob(os.path.join(OUT, 'explained*.tsv'))
-if '--with-quarantine' in sys.argv:
-    _exp += glob.glob(os.path.join(QDIR, 'ledger', 'explained*.tsv'))
 for exp in sorted(_exp):
     for l in open(exp, encoding='utf-8'):
         if l.startswith('#') or not l.strip():

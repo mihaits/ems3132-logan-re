@@ -26,4 +26,3 @@ if VER not in IMAGES:
     sys.exit(f'unknown --ver {VER!r}; use one of {", ".join(IMAGES)}')
 VDIR = os.path.join(ROOT, 're', VER)
 IMG = os.path.join(ROOT, 'firmware', 'extracted', IMAGES[VER])
-QDIR = os.path.join(ROOT, 'quarantine', 'immobilizer', VER)

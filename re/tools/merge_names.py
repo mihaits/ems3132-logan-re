@@ -4,13 +4,12 @@ Priority on conflict: conf 'final' (adjudicated override, e.g. zz_resolved.json)
 without a "port" field, e.g. re/e3/names/e3_*.json) beats a mechanically ported one; then higher confidence; on a
 tie the first file alphabetically wins. Every clash is reported.
 Names are made unique (a numeric suffix is added) and restricted to [A-Za-z0-9_].
-Run: python -I re/tools/merge_names.py [--ver e2|e3] [--with-quarantine]
-(--with-quarantine also merges quarantine/immobilizer/<ver>/names/*.json; default leaves them out)
+Run: python -I re/tools/merge_names.py [--ver e2|e3]
 """
 import glob, json, os, re, sys
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
+from ver import ROOT, VER, VDIR, IMG  # noqa: E402  (--ver e2|e3, default e3)
 
 ND = os.path.join(VDIR, 'names')
 RANK = {'final': 9, 'high': 3, 'med': 2, 'medium': 2, 'low': 1}
@@ -36,8 +35,6 @@ def prio(e):
 def main():
     best, clashes = {}, []
     paths = glob.glob(os.path.join(ND, '*.json'))
-    if '--with-quarantine' in sys.argv:
-        paths += glob.glob(os.path.join(QDIR, 'names', '*.json'))
     for path in sorted(paths, key=os.path.basename):
         src = os.path.basename(path)[:-5]
         try:

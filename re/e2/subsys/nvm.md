@@ -77,13 +77,13 @@ The descriptor pointers come from the caller asm (`mov r12,#0x5f4e` in `FUN_12ae
 `FUN_128baa`; `mov r12,#0x5f72` / `#0x5f4e` in `FUN_137ce8`). A second, record-style region is
 also addressed relative to the active-snapshot pointer `DAT_00f892` via
 `eep_write_word`/`eep_record_present` (word + mirror at +4) — discrete records (used by the immobilizer;
-see the quarantine note below).
+see the immobilizer note below).
 
 ### 1.4 Decoded snapshot (newest sub-page @ file 0x4004)  *(confidence: med–high)*
 
 `0xE780` block: shared 32-byte block (checksum word e780/e781, idle-stepper learned positions e786-e791,
 immobilizer-owned bytes e795-e79d, a 0x13c7xx-subsystem value e79e/e79f). The immobilizer bytes are decoded only in
-`quarantine/immobilizer/e2/` (not loaded by default).
+`immo_full.md` and `nvm_immo.md` in this folder.
 `0xE7C0` block holds sensor adaptations (e.g. `e7c0: a4 01 … 8e 08`, plus a byte run at
 `e7e0`). The `0xE61E` 352-byte block holds many learned values written by adaptation modules
 across the firmware; individual fields are only partially identified (open question).
@@ -112,7 +112,6 @@ to decide whether to wipe the learned code and relearn.
 
 ---
 
-> **Quarantine note.** The immobilizer part of the original document (input line, frame decode, compare/learn,
+> **Immobilizer note.** The immobilizer part of the original document (input line, frame decode, compare/learn,
 > authorisation, inhibit, lamp) and the decoded immobilizer record values live in
-> `quarantine/immobilizer/e2/subsys/nvm_immo.md` and `immo_full.md`. They are excluded from the default context on
-> purpose; see `quarantine/immobilizer/README.md`.
+> `nvm_immo.md` and `immo_full.md` in this folder (they were kept in a separate quarantine folder until 2026-12-08).

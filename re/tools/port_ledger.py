@@ -1,6 +1,6 @@
 """Port the E2 byte-ledger explanations (re/e2/ledger/explained_*.tsv) to E3 file offsets.
 
-  python -I re/tools/port_ledger.py [--with-quarantine]
+  python -I re/tools/port_ledger.py
 
 Each E2 range is located in E3 by its own bytes (unique occurrence, whole range or a 16/12/8-byte head), else by the
 translated start address (port_addr.py, file kind) when the range length fits. Notes are passed through port_doc.py.
@@ -40,9 +40,6 @@ def locate(s, e):
 def main():
     srcs = sorted(glob.glob(os.path.join(ROOT, 're', 'e2', 'ledger', 'explained_*.tsv')))
     dst = os.path.join(ROOT, 're', 'e3', 'ledger')
-    if '--with-quarantine' in sys.argv:
-        srcs = sorted(glob.glob(os.path.join(ROOT, 'quarantine', 'immobilizer', 'e2', 'ledger', 'explained*.tsv')))
-        dst = os.path.join(ROOT, 'quarantine', 'immobilizer', 'e3', 'ledger')
     os.makedirs(dst, exist_ok=True)
     miss = []
     tot = ok = 0
@@ -64,8 +61,7 @@ def main():
             rows.append(f'{b:05x}\t{b + e - s:05x}\t{c[2]}\t[E2 {c[0]}-{c[1]}, {how}] {note}')
         if rows:
             open(os.path.join(dst, f'explained_port_{area}.tsv'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
-    mp = os.path.join(dst if '--with-quarantine' in sys.argv else os.path.join(ROOT, 're', 'e3', 'port'),
-                      'ledger_not_ported.tsv')
+    mp = os.path.join(ROOT, 're', 'e3', 'port', 'ledger_not_ported.tsv')
     with open(mp, 'w', encoding='utf-8') as f:
         f.write('area\te2_start\te2_end\tcategory\treason\tnote\n')
         for r in miss:

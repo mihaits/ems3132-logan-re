@@ -62,8 +62,8 @@ to the application KWP dispatcher **0x121F6E** (call-back 0x110476). Note: `21 8
 | 5 | 0x110486 | 0x118650 | `hw_outputs_safe_state` before hand-over to the boot loader |
 | 6 | 0x11048A | 0x121FF8 | K-line hook: application has more to send |
 | 7-9 | 0x11048E.. | 0x12FFF6 | `rets` |
-| 10, 11 | 0x11049A / 0x11049E | 0x11FDCC / 0x11FDD6 | permission gates (immobilizer, quarantined bodies) |
-| 12-15 | 0x1104A2-0x1104AE | 0x11FDEE / 0x11FE1E / 0x11FE36 / 0x11FE0A | permission gates for seed / routine 0x82 (three quarantined; 0x11FE0A = (FD1A.13 or FD1A.14) and FD68.7) |
+| 10, 11 | 0x11049A / 0x11049E | 0x11FDCC / 0x11FDD6 | permission gates (immobilizer checks) |
+| 12-15 | 0x1104A2-0x1104AE | 0x11FDEE / 0x11FE1E / 0x11FE36 / 0x11FE0A | permission gates for seed / routine 0x82 (three immobilizer checks; 0x11FE0A = (FD1A.13 or FD1A.14) and FD68.7) |
 | 16, 17 | 0x1104B2.. | 0x12FFF8 | return-0 stub |
 
 ---
@@ -100,7 +100,7 @@ Both: look up the SID, check length, far-call the handler (`os_far_call`), negat
 
 No SecurityAccess (0x27 exists only in the boot loader and hands the ECU over to it), no ReadMemoryByAddress (0x23),
 no ReadDTC (0x17/0x18). Access byte: low nibble = session mask; bit 6 (0x40) = needs immobilizer authorisation,
-bit 5 = authorisation + engine-running condition (gate `kwp_immo_access_check` 0x11FD8E, quarantined), bit 7 =
+bit 5 = authorisation + engine-running condition (gate `kwp_immo_access_check` 0x11FD8E), bit 7 =
 allowed in the boot loop. NRCs: 0x11 not supported, 0x12 sub-function / length / range, 0x21 busy, 0x22
 conditions not correct.
 
@@ -264,7 +264,7 @@ part-load OK, `E669:E668` part-load wrong, `E66D:E66C` part-load inconclusive, `
 power-on count (u32), `E685 E684 E683 E682` NV-restored u32, `E7C3 E7C2` boot-mode power-on count, `E631` trap-0x64
 resets, `E6F6` stepper total steps (low byte), `E630` unexpected/watchdog resets, `E62E` trap-0x65 resets, `E62F`
 trap-0x66 resets, `E6FA` knock-sensor diagnostic counter, `E6C2` reset-cause counter, `E6B6` immobilizer NV byte
-(written by the quarantined immobilizer code; not analysed), `E6C0` reset counter C, pad.
+(written by the immobilizer code, `re/e2/subsys/immo_full.md`), `E6C0` reset counter C, pad.
 
 **LID 0x92** (0x08, 24 B) — flag/status words: `FDDB FDDA FDDD FDDC FDDF FDDE FDE1 FD8D FD8C FD8F FD8E FD91 FD90 FD93
 FDE2 FD94 FDE0 FD92`, 6 × pad.
@@ -295,7 +295,7 @@ idle-stepper ISR word (0x116952), `F943:F942` `F941:F940` coil-B ADC diagnostic 
 ### 4.3 Access / immobilizer gating (function level)
 
 `kwp_session_permitted` 0x12217A checks the session bit; `kwp_immo_access_check` 0x11FD8E / `diag_immo_status_bits`
-0x11FD54 / `immo_is_authorized` 0x11FED4 gate access-0x40/0x20 records (quarantined stubs). Every live-data LID
+0x11FD54 / `immo_is_authorized` 0x11FED4 gate access-0x40/0x20 records. Every live-data LID
 has access 0x0F or 0x08: **no security access is needed for logging**. (high)
 
 ---
@@ -604,7 +604,7 @@ OBD-II (5-baud address 0x33):
 | comm call-back entry 0 = `dtc_ff_init`, entry 6 = dynamic RDLI builder, entries 12-15 = OBD condition predicates | entry 0 = session start (0xE6BE = 1), entry 6 = "application has more to send" K-line hook; entries 10-15 = boot permission gates for LIDs 0xF0-0xFF, upload, seed and routine 0x82 | b00 header |
 | WriteMemoryByAddress / DDLI 0xE1 locked out: both window tables all 0xFF | the windows hold real values (9 RAM, 4 flash); the services work inside them | b16 header |
 | LID 0xA2 cell "E280 (battery) V ≈ x/8" (FIRMWARE §14.2) | the cell is `batt_volt_norm` = high byte of 4·(V·2048 − 0x4000): V = 8 + x/32 | 0x13C272 |
-| LID 0x91 byte "E642 immo_key_count_eep" | immobilizer NV byte written by the quarantined code: not analysed, no name | quarantine rule |
+| LID 0x91 byte "E642 immo_key_count_eep" | immobilizer NV byte (`immo_key_count_eep`, see `re/e2/subsys/immo_full.md`) | was skipped under the former quarantine rule |
 | LID 0xAF lists FD9C as word 0 low, … and covers all faults | word 3 is dumped low byte only; faults 30-36 (word 3 high byte) are in LID 0xAD byte 6 | §4.2 |
 | ids 36 "misfire-group companion", 31/33 "no code" without monitor | 36 = fuel-system monitor, 31 = monitor E, 33 = monitor A (all without P-code) | findings_g b30 |
 | Mode 06 mask C0000000 = TIDs 01/02; Mode 09 mask 0x30000000 = INFOTYPE 02 + 04 + 06 | E2 0x30 = INFOTYPE 03 and 04 only | b18 |

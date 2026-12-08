@@ -1586,100 +1586,1125 @@
 1211c2:  rets
 
 ;;;; immo_state_machine @ 1211c4  callers: 13951c
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1211c4:  movb RL4,0x13e
+1211c8:  andb RL4,#0x20
+1211cc:  jmpa cc_NE,0x121292
+1211d0:  movb RL4,0xe794
+1211d4:  jmpr cc_EQ,0x1211dc
+1211d6:  subb RL4,#0x1
+1211d8:  movb 0xe794,RL4
+1211dc:  mov r4,0xe37c
+1211e0:  cmp r4,#0x1
+1211e2:  jmpr cc_NE,0x1211ee
+1211e4:  jb 0xfd0e.0xb,0x12128e
+1211e8:  calls 0x121a72
+1211ec:  jmpr cc_UC,0x12128e
+1211ee:  mov r4,0xe37c
+1211f2:  cmp r4,#0x2
+1211f4:  jmpr cc_NE,0x12128e
+1211f6:  jnb 0xfd0e.0x8,0x12128a
+1211fa:  jnb 0xfd0e.0xd,0x121210
+1211fe:  bclr 0xfd0e.0xd
+121200:  movb RL4,0x3f88
+121204:  movb 0xe007,RL4
+121208:  bclr 0xfd0e.0xc
+12120a:  bclr 0xfd0e.0xa
+12120c:  calls 0x121d44
+121210:  jb 0xfdfc.0x0,0x121268
+121214:  jb 0xfd0e.0x9,0x12126a
+121218:  jnb 0xfd0e.0x2,0x12122a
+12121c:  jb 0xfd0e.0x1,0x12122a
+121220:  mov r4,0xe5d4
+121224:  cmp r4,0x3f80
+121228:  jmpr cc_EQ,0x121230
+12122a:  movb RL4,0xe007
+12122e:  jmpr cc_NE,0x121244
+121230:  bset 0xfdfc.0x0
+121232:  movb RL4,#0x2
+121234:  movb 0xe7a0,RL4
+121238:  movb RL5,#0x3
+12123a:  movb 0xe7a1,RL5
+12123e:  bset 0xfd6a.0xa
+121240:  bset 0xfd0e.0xc
+121242:  jmpr cc_UC,0x12126a
+121244:  jnb 0xfd0e.0x2,0x121260
+121248:  mov r4,0xe5d4
+12124c:  cmp r4,0x3f82
+121250:  jmpr cc_EQ,0x12125c
+121252:  jb 0xfd0e.0x1,0x121260
+121256:  cmp r4,0xe79a
+12125a:  jmpr cc_NE,0x121260
+12125c:  bclr 0xfd0e.0xc
+12125e:  jmpr cc_UC,0x121262
+121260:  bset 0xfd0e.0xc
+121262:  calls 0x121d44
+121266:  jmpr cc_UC,0x12126a
+121268:  bset 0xfd0e.0xc
+12126a:  jnb 0xfd0e.0xc,0x12127c
+12126e:  jnb 0xfd12.0xa,0x12128e
+121272:  bclr 0xfd12.0xa
+121274:  mov r12,#0x3
+121276:  calls 0x13820e
+12127a:  jmpr cc_UC,0x12128e
+12127c:  jb 0xfd12.0xa,0x12128e
+121280:  bset 0xfd12.0xa
+121282:  mov r12,#0x2
+121284:  calls 0x13820e
+121288:  jmpr cc_UC,0x12128e
+12128a:  calls 0x121a72
+12128e:  calls 0x121c74
+121292:  rets
 
 ;;;; immo_plausibility_task @ 121294  callers: 13959a
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121294:  movb RL4,0x13e
+121298:  andb RL4,#0x20
+12129c:  jmpa cc_NE,0x12139e
+1212a0:  jb 0xfd0e.0xa,0x1212a8
+1212a4:  jmpa cc_UC,0x12138e
+1212a8:  mov r4,0xe79a
+1212ac:  add r4,0xe79c
+1212b0:  cmp r4,#0xffff
+1212b4:  jmpr cc_EQ,0x1212ba
+1212b6:  bset 0xfd6c.0x4
+1212b8:  bset 0xfdf8.0x0
+1212ba:  jnb 0xfd0e.0x9,0x1212c2
+1212be:  jmpa cc_UC,0x12137c
+1212c2:  jb 0xfd0c.0x6,0x1212ca
+1212c6:  bset 0xfd0c.0x6
+1212c8:  jmpr cc_UC,0x12137c
+1212ca:  jb 0xfd0c.0x7,0x1212d2
+1212ce:  bset 0xfd0c.0x7
+1212d0:  jmpr cc_UC,0x121378
+1212d2:  mov r4,0xe79a
+1212d6:  jmpr cc_NE,0x1212f6
+1212d8:  jb 0xfdf8.0x1,0x1212f6
+1212dc:  jb 0xfd0e.0x5,0x121352
+1212e0:  jb 0xfd0e.0x2,0x121352
+1212e4:  movbz r12,0xe796
+1212e8:  movbz r13,0x3f85
+1212ec:  calls 0x13f25e
+1212f0:  movb 0xe796,RL4
+1212f4:  jmpr cc_UC,0x121352
+1212f6:  jb 0xfd0e.0x5,0x1212fe
+1212fa:  jb 0xfd0e.0x2,0x121310
+1212fe:  movbz r12,0xe796
+121302:  movbz r13,0x3f85
+121306:  calls 0x13f25e
+12130a:  movb 0xe796,RL4
+12130e:  jmpr cc_UC,0x121352
+121310:  jb 0xfd6c.0x4,0x121352
+121314:  jb 0xfd0e.0x1,0x121334
+121318:  mov r4,0xe5d4
+12131c:  cmp r4,0xe79a
+121320:  jmpr cc_NE,0x121334
+121322:  movbz r12,0xe796
+121326:  movbz r13,0x3f86
+12132a:  calls 0x13f36c
+12132e:  movb 0xe796,RL4
+121332:  jmpr cc_UC,0x121352
+121334:  jb 0xfd0e.0x1,0x121342
+121338:  mov r4,0xe5d4
+12133c:  cmp r4,0x3f82
+121340:  jmpr cc_EQ,0x121352
+121342:  movbz r12,0xe796
+121346:  movbz r13,0x3f87
+12134a:  calls 0x13f25e
+12134e:  movb 0xe796,RL4
+121352:  movbz r4,0xe796
+121356:  cmp r4,#0xff
+12135a:  jmpr cc_NE,0x121366
+12135c:  mov r12,#0x1
+12135e:  calls 0x129e74
+121362:  bset 0xfdf8.0x1
+121364:  jmpr cc_UC,0x121378
+121366:  movbz r4,0xe796
+12136a:  cmp r4,#0x80
+12136e:  jmpr cc_SGE,0x121378
+121370:  mov r12,#0x0
+121372:  calls 0x129e74
+121376:  bclr 0xfdf8.0x1
+121378:  calls 0x121d44
+12137c:  jb 0xfd6c.0x4,0x121384
+121380:  jnb 0xfdf8.0x1,0x121388
+121384:  bset 0xfd0e.0x0
+121386:  jmpr cc_UC,0x12138a
+121388:  bclr 0xfd0e.0x0
+12138a:  calls 0x121c74
+12138e:  mov r4,0xe79a
+121392:  jmpr cc_EQ,0x121398
+121394:  jnb 0xfd6c.0x4,0x12139c
+121398:  bclr 0xfd6a.0xb
+12139a:  rets
+12139c:  bset 0xfd6a.0xb
+12139e:  rets
 
 ;;;; immo_is_passed @ 1213a0  callers: 13bad2 12c93c 129302 129b84 128274
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1213a0:  movb RL4,#0x0
+1213a2:  bmov r4.0x0,0xfd0e.0x4
+1213a6:  rets
 
 ;;;; immo_frame_decode @ 1213a8  callers: 139228
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1213a8:  movb RL4,0x13e
+1213ac:  andb RL4,#0x20
+1213b0:  jmpa cc_NE,0x1215de
+1213b4:  mov r4,0xf8b8
+1213b8:  mov 0xe5d8,r4
+1213bc:  jb 0xfd0e.0x9,0x1213c4
+1213c0:  jmpa cc_UC,0x1215de
+1213c4:  jnb 0xfd04.0xa,0x1213cc
+1213c8:  jmpa cc_UC,0x1215da
+1213cc:  movbz r5,0xe5de
+1213d0:  mov r2,#0x2
+1213d2:  sub r2,r5
+1213d4:  mov r5,#0xc001
+1213d8:  rol r5,r2
+1213da:  and 0xe5da,r5
+1213de:  movbz r5,0xe5de
+1213e2:  mov r2,#0x8
+1213e4:  sub r2,r5
+1213e6:  shl r4,r2
+1213e8:  mov 0xe5d8,r4
+1213ec:  or r4,0xe5da
+1213f0:  mov 0xe5d8,r4
+1213f4:  movb RL4,#0x8
+1213f6:  addb 0xe5de,RL4
+1213fa:  jnb 0xfd0c.0x0,0x121402
+1213fe:  jmpa cc_UC,0x1215c2
+121402:  jmpr cc_UC,0x12144a
+121404:  movb RL4,0xe5df
+121408:  jmpr cc_EQ,0x12143e
+12140a:  subb RL4,#0x1
+12140c:  movb 0xe5df,RL4
+121410:  addb 0xe5de,0xff1e
+121414:  mov r4,0xe5d8
+121418:  rol r4,#0x1
+12141a:  mov 0xe5d8,r4
+12141e:  jnb 0xff10.0x1,0x121448
+121422:  jb 0xfd0c.0x1,0x12144a
+121426:  subb 0xe5de,0xff1e
+12142a:  ror r4,#0x1
+12142c:  mov 0xe5d8,r4
+121430:  bset 0xfd0c.0x0
+121432:  movb RL4,#0x65
+121436:  movb 0xe5df,RL4
+12143a:  jmpa cc_UC,0x1215c2
+12143e:  bset 0xfd0e.0x5
+121440:  bclr 0xfd0e.0x2
+121442:  bclr 0xfd0e.0x9
+121444:  jmpa cc_UC,0x1215c2
+121448:  bclr 0xfd0c.0x1
+12144a:  jb 0xfd0e.0x9,0x121452
+12144e:  jmpa cc_UC,0x1215c2
+121452:  movb RL4,0xe5de
+121456:  jmpr cc_NE,0x121404
+121458:  jmpa cc_UC,0x1215c2
+12145c:  mov r4,0xe5dc
+121460:  cmp r4,#0x7
+121462:  jmpa cc_UGT,0x1215c2
+121466:  shl r4,#0x1
+121468:  add r4,#0x5548
+12146c:  mov r4,[r4]
+12146e:  jmpi cc_UC,[r4]
 
 ;;;; immo_frame_decode_case0 @ 121470  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121470:  calls 0x121d74
+121474:  mov r5,0xe5d4
+121478:  shl r5,#0x1
+12147a:  or r5,r4
+12147c:  mov 0xe5d4,r5
+121480:  and r5,#0x1ff
+121484:  cmp r5,#0x1ff
+121488:  jmpr cc_NE,0x12149a
+12148a:  movb RL4,#0xe
+12148c:  movb 0xe5df,RL4
+121490:  mov r4,#0x1
+121492:  mov 0xe5dc,r4
+121496:  jmpa cc_UC,0x1215c2
+12149a:  movb RL4,0xe5df
+12149e:  cmpb RL4,#0x3
+1214a0:  jmpr cc_C,0x1214ac
+1214a2:  subb RL4,#0x3
+1214a4:  movb 0xe5df,RL4
+1214a8:  jmpa cc_UC,0x1215c2
+1214ac:  movb 0xe5df,0xff1c
+1214b0:  mov r4,#0x7
+1214b2:  mov 0xe5dc,r4
+1214b6:  jmpa cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case1 @ 1214ba  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1214ba:  mov r4,0xe5d8
+1214be:  rol r4,#0x1
+1214c0:  mov 0xe5d8,r4
+1214c4:  jb 0xff10.0x1,0x1214d8
+1214c8:  ror r4,#0x1
+1214ca:  mov 0xe5d8,r4
+1214ce:  mov r5,#0x2
+1214d0:  mov 0xe5dc,r5
+1214d4:  jmpa cc_UC,0x1215c2
+1214d8:  addb 0xe5de,0xff1e
+1214dc:  movb RL4,0xe5df
+1214e0:  jmpr cc_EQ,0x1214ec
+1214e2:  subb RL4,#0x1
+1214e4:  movb 0xe5df,RL4
+1214e8:  jmpa cc_UC,0x1215c2
+1214ec:  mov r4,#0x7
+1214ee:  mov 0xe5dc,r4
+1214f2:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case2 @ 1214f4  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1214f4:  calls 0x121d74
+1214f8:  cmp r4,#0x0
+1214fa:  jmpr cc_NE,0x12150c
+1214fc:  movb 0xe5e0,0xff1c
+121500:  movb 0xe5e1,0xff1c
+121504:  mov r4,#0x3
+121506:  mov 0xe5dc,r4
+12150a:  jmpr cc_UC,0x1215c2
+12150c:  mov r4,#0x7
+12150e:  mov 0xe5dc,r4
+121512:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case3 @ 121514  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121514:  calls 0x121d74
+121518:  mov r5,0xe5d4
+12151c:  shl r5,#0x1
+12151e:  or r5,r4
+121520:  mov 0xe5d4,r5
+121524:  subb 0xe5e1,0xff1e
+121528:  movb RL4,0xe5e1
+12152c:  cmpb RL4,#0x4
+12152e:  jmpr cc_C,0x1215c2
+121530:  subb 0xe5e0,0xff1e
+121534:  movb RL5,#0xe
+121536:  movb 0xe5df,RL5
+12153a:  mov r4,#0x4
+12153c:  mov 0xe5dc,r4
+121540:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case4 @ 121542  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121542:  calls 0x121da8
+121546:  jnb 0xfd0c.0x5,0x121576
+12154a:  jnb 0xfd0c.0x4,0x12156e
+12154e:  movb RL4,0xe5e0
+121552:  cmpb RL4,#0x4
+121554:  jmpr cc_NC,0x121566
+121556:  bclr 0xfd0c.0x4
+121558:  bclr 0xfd0c.0x5
+12155a:  movb 0xe5e1,0xff1c
+12155e:  mov r4,#0x3
+121560:  mov 0xe5dc,r4
+121564:  jmpr cc_UC,0x1215c2
+121566:  mov r4,#0x5
+121568:  mov 0xe5dc,r4
+12156c:  jmpr cc_UC,0x1215c2
+12156e:  mov r4,#0x7
+121570:  mov 0xe5dc,r4
+121574:  jmpr cc_UC,0x1215c2
+121576:  movb RL4,0xe5df
+12157a:  jmpr cc_NE,0x1215c2
+12157c:  mov r4,#0x7
+12157e:  mov 0xe5dc,r4
+121582:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case5 @ 121584  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121584:  calls 0x121d74
+121588:  cmp r4,#0x0
+12158a:  jmpr cc_NE,0x121594
+12158c:  mov r4,#0x6
+12158e:  mov 0xe5dc,r4
+121592:  jmpr cc_UC,0x1215c2
+121594:  mov r4,#0x7
+121596:  mov 0xe5dc,r4
+12159a:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case6 @ 12159c  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+12159c:  mov r4,0xe5d4
+1215a0:  and r4,#0x8000
+1215a4:  jmpr cc_EQ,0x1215b0
+1215a6:  mov r4,#0x7fff
+1215aa:  and 0xe5d4,r4
+1215ae:  bset 0xfd0e.0x1
+1215b0:  bset 0xfd0e.0x2
+1215b2:  bclr 0xfd0e.0x9
+1215b4:  movb 0xe5de,0xff1c
+1215b8:  jmpr cc_UC,0x1215c2
 
 ;;;; immo_frame_decode_case7 @ 1215ba  callers: 
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1215ba:  bclr 0xfd0e.0x2
+1215bc:  bclr 0xfd0e.0x9
+1215be:  movb 0xe5de,0xff1c
+1215c2:  jnb 0xfd0e.0x9,0x1215d0
+1215c6:  movb RL4,0xe5de
+1215ca:  cmpb RL4,#0x3
+1215cc:  jmpa cc_NC,0x12145c
+1215d0:  mov r4,0xe5d8
+1215d4:  mov 0xe5da,r4
+1215d8:  rets
 
 ;;;; immo_frame_decode_tail @ 1215da  callers: 1213a8
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1215da:  calls 0x121d44
+1215de:  rets
 
 ;;;; immo_authorize_integrity_check @ 1215e0  callers: 1387c6 138cee
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1215e0:  mov [-r0],r9
+1215e2:  movbz r4,0xe7a0
+1215e6:  sub r4,#0x1
+1215e8:  mov r5,#0x0
+1215ea:  bmov r5.0x0,0xfdfc.0x0
+1215ee:  cmp r4,r5
+1215f0:  jmpr cc_NE,0x121610
+1215f2:  movbz r4,0xe7a0
+1215f6:  add r4,#0x1
+1215f8:  movbz r5,0xe7a1
+1215fc:  cmp r4,r5
+1215fe:  jmpr cc_NE,0x121610
+121600:  movbz r4,0xe7a1
+121604:  sub r4,#0x2
+121606:  mov r5,#0x0
+121608:  bmov r5.0x0,0xfdfc.0x0
+12160c:  cmp r4,r5
+12160e:  jmpr cc_EQ,0x121614
+121610:  bset 0xff10.0x6
+121612:  jmpr cc_UC,0x121616
+121614:  bclr 0xff10.0x6
+121616:  bmov r9.0x0,0xff10.0x6
+12161a:  movbz r4,0xe7a2
+12161e:  sub r4,#0x1
+121620:  mov r5,#0x0
+121622:  bmov r5.0x0,0xfdfc.0x1
+121626:  cmp r4,r5
+121628:  jmpr cc_NE,0x121648
+12162a:  movbz r4,0xe7a2
+12162e:  add r4,#0x1
+121630:  movbz r5,0xe7a3
+121634:  cmp r4,r5
+121636:  jmpr cc_NE,0x121648
+121638:  movbz r4,0xe7a3
+12163c:  sub r4,#0x2
+12163e:  mov r5,#0x0
+121640:  bmov r5.0x0,0xfdfc.0x1
+121644:  cmp r4,r5
+121646:  jmpr cc_EQ,0x12164c
+121648:  bset 0xff10.0x6
+12164a:  jmpr cc_UC,0x12164e
+12164c:  bclr 0xff10.0x6
+12164e:  bmov r9.0x1,0xff10.0x6
+121652:  jb r9.0x0,0x12165c
+121656:  jb r9.0x1,0x12165c
+12165a:  jmpr cc_UC,0x121660
+12165c:  movb RL4,#0x1
+12165e:  jmpr cc_UC,0x121662
+121660:  movb RL4,#0x0
+121662:  mov r9,[r0+]
+121664:  rets
 
 ;;;; immo_init_reset @ 121666  callers: 12c3ca
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121666:  movb RL4,0x13e
+12166a:  andb RL4,#0x20
+12166e:  jmpa cc_NE,0x1217ce
+121672:  bclr 0xfd6a.0xb
+121674:  bclr 0xfd0e.0x4
+121676:  movb RL4,0xe795
+12167a:  cmpb RL4,0x3f89
+12167e:  jmpr cc_ULE,0x121682
+121680:  bset 0xfd0e.0x4
+121682:  jnb 0xfdf8.0x1,0x12168c
+121686:  mov r12,#0x1
+121688:  calls 0x129e74
+12168c:  bclr 0xfd6c.0x4
+12168e:  bclr 0xfd12.0x9
+121690:  bclr 0xfd0e.0x0
+121692:  mov 0xe5d2,0xff1c
+121696:  bclr 0xfd0e.0x6
+121698:  bclr 0xfd0e.0xb
+12169a:  bclr 0xfd0e.0x7
+12169c:  bclr 0xfd0e.0xa
+12169e:  bclr 0xfd0c.0x6
+1216a0:  bclr 0xfd0c.0x7
+1216a2:  bclr 0xfd0e.0xc
+1216a4:  bclr 0xfd0e.0x9
+1216a6:  bclr 0xfd0e.0xd
+1216a8:  bclr 0xfd0e.0x8
+1216aa:  jnb 0xfd56.0x2,0x1216e2
+1216ae:  movb RL4,0x136
+1216b2:  andb RL4,#0x1
+1216b4:  jmpr cc_EQ,0x1216e2
+1216b6:  mov r4,0xe79a
+1216ba:  jmpr cc_EQ,0x1216c6
+1216bc:  mov 0xe79a,0xff1c
+1216c0:  mov 0xe79c,0xff1e
+1216c4:  bclr 0xfd6c.0x4
+1216c6:  bclr 0xfdfc.0x0
+1216c8:  movb RL4,#0x1
+1216ca:  movb 0xe7a0,RL4
+1216ce:  movb RL5,#0x2
+1216d0:  movb 0xe7a1,RL5
+1216d4:  bclr 0xfd6a.0xa
+1216d6:  bclr 0xfd0e.0x4
+1216d8:  movb 0xe795,0xff1c
+1216dc:  bset 0xfd12.0x9
+1216de:  jmpa cc_UC,0x12179e
+1216e2:  mov r4,0xe79a
+1216e6:  add r4,0xe79c
+1216ea:  cmp r4,#0xffff
+1216ee:  jmpr cc_EQ,0x1216f6
+1216f0:  bset 0xfd6c.0x4
+1216f2:  bset 0xfdf8.0x0
+1216f4:  bset 0xfd0e.0x0
+1216f6:  jb 0xfd06.0xa,0x121768
+1216fa:  jb 0xfd18.0xf,0x121768
+1216fe:  bset 0xfd12.0x9
+121700:  jnb 0xfdf8.0x1,0x12170c
+121704:  movb RL4,0x134
+121708:  andb RL4,#0x2
+12170a:  jmpr cc_NE,0x121710
+12170c:  jnb 0xfd6c.0x4,0x121734
+121710:  bclr 0xfdfc.0x0
+121712:  movb RL4,#0x1
+121714:  movb 0xe7a0,RL4
+121718:  movb RL5,#0x2
+12171a:  movb 0xe7a1,RL5
+12171e:  bclr 0xfd6a.0xa
+121720:  bclr 0xfd0e.0x4
+121722:  movb 0xe795,0xff1c
+121726:  mov 0xe79a,0xff1c
+12172a:  mov 0xe79c,0xff1e
+12172e:  bclr 0xfd6c.0x4
+121730:  bset 0xfd0e.0xa
+121732:  jmpr cc_UC,0x12179e
+121734:  mov r4,0xe79a
+121738:  jmpr cc_NE,0x121742
+12173a:  mov r5,#0x1
+12173c:  mov 0xe5d2,r5
+121740:  jmpr cc_UC,0x12179e
+121742:  jnb 0xfdfc.0x0,0x121764
+121746:  jb 0xfd12.0xb,0x12175a
+12174a:  movbz r12,0xe795
+12174e:  mov r13,#0x1
+121750:  calls 0x13f25e
+121754:  movb 0xe795,RL4
+121758:  jmpr cc_UC,0x12175c
+12175a:  bclr 0xfd12.0xb
+12175c:  mov r4,#0x2
+12175e:  mov 0xe5d2,r4
+121762:  jmpr cc_UC,0x12179e
+121764:  bset 0xfd0e.0xa
+121766:  jmpr cc_UC,0x12179e
+121768:  jb 0xfdf8.0x1,0x121770
+12176c:  jnb 0xfd6c.0x4,0x121774
+121770:  bset 0xfd0e.0xa
+121772:  jmpr cc_UC,0x12179e
+121774:  mov r4,0xe79a
+121778:  jmpr cc_EQ,0x12179e
+12177a:  jnb 0xfdfc.0x0,0x12179c
+12177e:  jb 0xfd12.0xb,0x121792
+121782:  movbz r12,0xe795
+121786:  mov r13,#0x1
+121788:  calls 0x13f25e
+12178c:  movb 0xe795,RL4
+121790:  jmpr cc_UC,0x121794
+121792:  bclr 0xfd12.0xb
+121794:  mov r4,#0x2
+121796:  mov 0xe5d2,r4
+12179a:  jmpr cc_UC,0x12179e
+12179c:  bset 0xfd0e.0xa
+12179e:  mov r4,0xe5d2
+1217a2:  jmpr cc_EQ,0x1217aa
+1217a4:  calls 0x121d44
+1217a8:  jmpr cc_UC,0x1217ca
+1217aa:  bset 0xfd0e.0x8
+1217ac:  bset 0xfd0e.0xb
+1217ae:  jnb 0xfd0e.0xa,0x1217b8
+1217b2:  calls 0x121d44
+1217b6:  jmpr cc_UC,0x1217ca
+1217b8:  movb RL4,0x134
+1217bc:  andb RL4,#0x4
+1217be:  jmpr cc_EQ,0x1217ca
+1217c0:  mov r4,0xe79a
+1217c4:  jmpr cc_NE,0x1217ca
+1217c6:  calls 0x121c80
+1217ca:  calls 0x121c74
+1217ce:  rets
 
 ;;;; immo_clear_penalty @ 1217d0  callers: 12c6ca
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+1217d0:  mov [-r0],r9
+1217d2:  mov r9,r12
+1217d4:  movb RL4,0x13e
+1217d8:  andb RL4,#0x20
+1217dc:  jmpr cc_NE,0x121812
+1217de:  bclr 0xfdf8.0x0
+1217e0:  bclr 0xfdf8.0x1
+1217e2:  mov r12,#0x0
+1217e4:  calls 0x129e74
+1217e8:  cmp r9,#0x3
+1217ea:  jmpr cc_EQ,0x1217f0
+1217ec:  cmp r9,#0x2
+1217ee:  jmpr cc_NE,0x1217fa
+1217f0:  jnb 0xfdda.0x3,0x121806
+1217f4:  movb 0xe796,0xff1c
+1217f8:  jmpr cc_UC,0x121806
+1217fa:  movb 0xe796,0xff1c
+1217fe:  movb 0xe794,0xff1c
+121802:  movb 0xe795,0xff1c
+121806:  cmp r9,#0x0
+121808:  jmpr cc_EQ,0x12180e
+12180a:  cmp r9,#0x5
+12180c:  jmpr cc_NE,0x121812
+12180e:  movb 0xe6b6,0xff1c
+121812:  mov r9,[r0+]
+121814:  rets
 
 ;;;; immo_authorize_set_both @ 121816  callers: 1387c6
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121816:  bset 0xfdfc.0x0
+121818:  movb RL4,#0x2
+12181a:  movb 0xe7a0,RL4
+12181e:  movb RL5,#0x3
+121820:  movb 0xe7a1,RL5
+121824:  bclr 0xfdfc.0x1
+121826:  movb RL3,#0x1
+121828:  movb 0xe7a2,RL3
+12182c:  movb RL2,#0x2
+12182e:  movb 0xe7a3,RL2
+121832:  rets
 
 ;;;; immo_comm_request @ 121834  callers: 12c4ac
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121834:  movb RL4,0x13e
+121838:  andb RL4,#0x20
+12183c:  jmpr cc_NE,0x12184c
+12183e:  bset 0xfd0e.0xd
+121840:  jb 0xfd12.0xa,0x12184c
+121844:  bset 0xfd12.0xa
+121846:  mov r12,#0x2
+121848:  calls 0x13820e
+12184c:  rets
 
 ;;;; immo_force_authorized @ 12184e  callers: 12c712
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+12184e:  movb RL4,0x13e
+121852:  andb RL4,#0x20
+121856:  jmpr cc_NE,0x121868
+121858:  bset 0xfdfc.0x0
+12185a:  movb RL4,#0x2
+12185c:  movb 0xe7a0,RL4
+121860:  movb RL5,#0x3
+121862:  movb 0xe7a1,RL5
+121866:  bset 0xfd6a.0xa
+121868:  rets
 
 ;;;; immo_key_on_manager @ 12186a  callers: 12c516
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+12186a:  mov [-r0],r9
+12186c:  mov [-r0],r8
+12186e:  mov [-r0],r7
+121870:  mov [-r0],r6
+121872:  movb RL4,0x13e
+121876:  andb RL4,#0x20
+12187a:  jmpa cc_NE,0x121a4a
+12187e:  bclr r9.0x0
+121880:  bclr r9.0x1
+121882:  bmov 0xfd6a.0xa,0xfdfc.0x0
+121886:  jnb 0xfd54.0x2,0x121894
+12188a:  mov 0xe79a,0xff1c
+12188e:  mov 0xe79c,0xff1e
+121892:  jmpr cc_UC,0x1218aa
+121894:  jnb 0xfd54.0x3,0x1218aa
+121898:  jb 0xfd42.0xf,0x1218aa
+12189c:  bset 0xfd6c.0x4
+12189e:  bset 0xfdf8.0x0
+1218a0:  bset 0xfd0e.0x0
+1218a2:  mov 0xe79a,0xff1c
+1218a6:  mov 0xe79c,0xff1e
+1218aa:  mov r12,#0x1
+1218ac:  calls 0x121e0e
+1218b0:  cmpb RL4,#0x0
+1218b2:  jmpr cc_EQ,0x1218fc
+1218b4:  jb 0xfdfc.0x0,0x1218dc
+1218b8:  jnb 0xfdfc.0x1,0x1218dc
+1218bc:  mov r4,0xf8ae
+1218c0:  mov r5,0xf8b0
+1218c4:  add r4,#0x2
+1218c6:  addc r5,#0x0
+1218c8:  exts r5, #0x1
+1218ca:  mov r7,[r4]
+1218cc:  movbz r4,0x3f84
+1218d0:  cmp r7,r4
+1218d2:  jmpr cc_NE,0x1218d8
+1218d4:  bset r9.0x1
+1218d6:  jmpr cc_UC,0x1218fc
+1218d8:  bclr r9.0x1
+1218da:  jmpr cc_UC,0x1218fc
+1218dc:  mov r4,0xf8ae
+1218e0:  mov r5,0xf8b0
+1218e4:  add r4,#0x2
+1218e6:  addc r5,#0x0
+1218e8:  exts r5, #0x1
+1218ea:  mov r7,[r4]
+1218ec:  movbz r4,0x3f84
+1218f0:  cmp r7,r4
+1218f2:  jmpr cc_NE,0x1218fc
+1218f4:  movb RL4,0x3f84
+1218f8:  movb 0xe794,RL4
+1218fc:  mov r12,#0x2
+1218fe:  calls 0x121e0e
+121902:  cmpb RL4,#0x0
+121904:  jmpa cc_EQ,0x121a0e
+121908:  jnb 0xfdfc.0x0,0x1219d2
+12190c:  mov r4,0xe79a
+121910:  jmpr cc_EQ,0x1219d2
+121912:  bset 0xfd12.0xb
+121914:  mov r4,0xf8ae
+121918:  mov r5,0xf8b0
+12191c:  add r4,#0x4
+12191e:  addc r5,#0x0
+121920:  exts r5, #0x1
+121922:  mov r8,[r4]
+121924:  jmpa cc_EQ,0x121a0e
+121928:  movb RL4,#0x65
+12192c:  movb 0xfcd0,RL4
+121930:  movb RL5,#0xac
+121934:  movb 0xfcd1,RL5
+121938:  movb RL3,#0xf0
+12193c:  movb 0xfcd2,RL3
+121940:  movb RL2,#0x5a
+121944:  movb 0xfcd3,RL2
+121948:  cmp r8,#0xffff
+12194c:  jmpr cc_NE,0x12198a
+12194e:  mov r12,#0xfffe
+121952:  mov r13,#0x2
+121954:  calls 0x119c7c
+121958:  movb RL4,#0x65
+12195c:  movb 0xfcd0,RL4
+121960:  movb RL5,#0xac
+121964:  movb 0xfcd1,RL5
+121968:  movb RL3,#0xf0
+12196c:  movb 0xfcd2,RL3
+121970:  movb RL2,#0x5a
+121974:  movb 0xfcd3,RL2
+121978:  mov r12,#0xfffe
+12197c:  mov r13,#0x4
+12197e:  calls 0x119c7c
+121982:  movb RL4,#0x1
+121984:  movb 0xe795,RL4
+121988:  jmpr cc_UC,0x121a0e
+12198a:  mov r6,r8
+12198c:  shl r6,#0x1
+12198e:  mov r12,r6
+121990:  mov r13,#0x2
+121992:  calls 0x119c7c
+121996:  movb RL4,#0x65
+12199a:  movb 0xfcd0,RL4
+12199e:  movb RL5,#0xac
+1219a2:  movb 0xfcd1,RL5
+1219a6:  movb RL3,#0xf0
+1219aa:  movb 0xfcd2,RL3
+1219ae:  movb RL2,#0x5a
+1219b2:  movb 0xfcd3,RL2
+1219b6:  mov r12,r6
+1219b8:  mov r13,#0x4
+1219ba:  calls 0x119c7c
+1219be:  mov r5,r8
+1219c0:  cpl r5
+1219c2:  prior r4,r5
+1219c4:  mov r5,#0x10
+1219c8:  sub r5,r4
+1219ca:  add r5,#0x1
+1219cc:  movb 0xe795,RL5
+1219d0:  jmpr cc_UC,0x121a0e
+1219d2:  jb 0xfdfc.0x0,0x121a0e
+1219d6:  jnb 0xfdfc.0x1,0x121a0e
+1219da:  mov r4,0xf8ae
+1219de:  mov r5,0xf8b0
+1219e2:  add r4,#0x4
+1219e4:  addc r5,#0x0
+1219e6:  exts r5, #0x1
+1219e8:  mov r8,[r4]
+1219ea:  jmpr cc_EQ,0x121a0e
+1219ec:  cmp r8,#0xffff
+1219f0:  jmpr cc_EQ,0x121a0e
+1219f2:  mov r5,r8
+1219f4:  cpl r5
+1219f6:  prior r4,r5
+1219f8:  mov r5,#0x10
+1219fc:  sub r5,r4
+1219fe:  add r5,#0x1
+121a00:  movbz r4,0x3f89
+121a04:  cmp r5,r4
+121a06:  jmpr cc_ULE,0x121a0c
+121a08:  bset r9.0x0
+121a0a:  jmpr cc_UC,0x121a0e
+121a0c:  bclr r9.0x0
+121a0e:  jb r9.0x1,0x121a16
+121a12:  jnb r9.0x0,0x121a2a
+121a16:  movb RL4,#0x0
+121a18:  bmov r4.0x0,r9.0x1
+121a1c:  movbz r12,RL4
+121a1e:  movb RL4,#0x0
+121a20:  bmov r4.0x0,r9.0x0
+121a24:  movbz r13,RL4
+121a26:  calls 0x121e5a
+121a2a:  jnb 0xfdfc.0x1,0x121a4a
+121a2e:  movbz r12,0xe6b6
+121a32:  mov r13,#0x1
+121a34:  calls 0x13f25e
+121a38:  movb 0xe6b6,RL4
+121a3c:  bclr 0xfdfc.0x1
+121a3e:  movb RL5,#0x1
+121a40:  movb 0xe7a2,RL5
+121a44:  movb RL3,#0x2
+121a46:  movb 0xe7a3,RL3
+121a4a:  mov r6,[r0+]
+121a4c:  mov r7,[r0+]
+121a4e:  mov r8,[r0+]
+121a50:  mov r9,[r0+]
+121a52:  rets
 
 ;;;; immo_set_learn_pending @ 121a54  callers: 121e5a 129302
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121a54:  movb RL4,0x13e
+121a58:  andb RL4,#0x20
+121a5c:  jmpr cc_NE,0x121a70
+121a5e:  bset 0xfdfc.0x1
+121a60:  movb RL4,#0x2
+121a62:  movb 0xe7a2,RL4
+121a66:  movb RL5,#0x3
+121a68:  movb 0xe7a3,RL5
+121a6c:  calls 0x13e7fe
+121a70:  rets
 
 ;;;; immo_compare_dispatch @ 121a72  callers: 1211c4
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121a72:  mov r4,0xe5d2
+121a76:  cmp r4,#0x1
+121a78:  jmpr cc_EQ,0x121a84
+121a7a:  cmp r4,#0x2
+121a7c:  jmpr cc_EQ,0x121a8a
+121a7e:  cmp r4,#0x3
+121a80:  jmpr cc_EQ,0x121a90
+121a82:  jmpr cc_UC,0x121a94
+121a84:  calls 0x121a96
+121a88:  rets
+121a8a:  calls 0x121b2c
+121a8e:  rets
+121a90:  calls 0x121bec
+121a94:  rets
 
 ;;;; immo_learn_compare @ 121a96  callers: 121a72
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121a96:  jb 0xfd0e.0x9,0x121b2a
+121a9a:  jb 0xfd0e.0x6,0x121aca
+121a9e:  mov r4,0xe5d4
+121aa2:  mov 0xe5d6,r4
+121aa6:  bmov 0xfd0e.0x3,0xfd0e.0x2
+121aaa:  jnb 0xfd0e.0x2,0x121ac2
+121aae:  jb 0xfd0e.0x1,0x121ac2
+121ab2:  mov r5,0xe5d4
+121ab6:  cmp r5,0x3f82
+121aba:  jmpr cc_EQ,0x121ac2
+121abc:  bset 0xfd0e.0x7
+121abe:  calls 0x121c96
+121ac2:  bset 0xfd0e.0x6
+121ac4:  calls 0x121d44
+121ac8:  rets
+121aca:  jnb 0xfd0e.0x7,0x121b02
+121ace:  jnb 0xfd0e.0x2,0x121b26
+121ad2:  jb 0xfd0e.0x1,0x121b26
+121ad6:  mov r4,0xe5d4
+121ada:  cmp r4,0xe5d6
+121ade:  jmpr cc_NE,0x121b26
+121ae0:  cmp r4,0x3f80
+121ae4:  jmpr cc_EQ,0x121b26
+121ae6:  cmp r4,#0x7ff0
+121aea:  jmpr cc_EQ,0x121b26
+121aec:  cmp r4,#0x0
+121aee:  jmpr cc_EQ,0x121b26
+121af0:  mov 0xe79a,r4
+121af4:  mov r5,0xe5d4
+121af8:  cpl r5
+121afa:  mov 0xe79c,r5
+121afe:  bset 0xfd0e.0xa
+121b00:  jmpr cc_UC,0x121b26
+121b02:  jnb 0xfd0e.0x2,0x121b14
+121b06:  jb 0xfd0e.0x1,0x121b14
+121b0a:  mov r4,0xe5d4
+121b0e:  cmp r4,0x3f82
+121b12:  jmpr cc_NE,0x121b1c
+121b14:  jb 0xfd0e.0x2,0x121b22
+121b18:  jb 0xfd0e.0x3,0x121b22
+121b1c:  calls 0x121c96
+121b20:  jmpr cc_UC,0x121b26
+121b22:  calls 0x121c80
+121b26:  calls 0x121c52
+121b2a:  rets
 
 ;;;; immo_compare_step @ 121b2c  callers: 121a72
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121b2c:  movb RL4,0xe794
+121b30:  jmpr cc_NE,0x121be2
+121b32:  jb 0xfd0e.0x9,0x121bea
+121b36:  jb 0xfd0e.0x6,0x121b74
+121b3a:  jnb 0xfd0e.0x2,0x121b60
+121b3e:  mov r4,0xe5d4
+121b42:  cmp r4,0xe79a
+121b46:  jmpr cc_NE,0x121b60
+121b48:  jnb 0xfd0e.0x1,0x121b54
+121b4c:  mov 0xe79a,0xff1c
+121b50:  mov 0xe79c,0xff1e
+121b54:  calls 0x121c96
+121b58:  bset 0xfd0e.0xa
+121b5a:  calls 0x121c52
+121b5e:  rets
+121b60:  mov r4,0xe5d4
+121b64:  mov 0xe5d6,r4
+121b68:  bmov 0xfd0e.0x3,0xfd0e.0x2
+121b6c:  bset 0xfd0e.0x6
+121b6e:  calls 0x121d44
+121b72:  rets
+121b74:  jnb 0xfd0e.0x2,0x121b9a
+121b78:  mov r4,0xe5d4
+121b7c:  cmp r4,0xe79a
+121b80:  jmpr cc_NE,0x121b9a
+121b82:  jnb 0xfd0e.0x1,0x121b8e
+121b86:  mov 0xe79a,0xff1c
+121b8a:  mov 0xe79c,0xff1e
+121b8e:  calls 0x121c96
+121b92:  bset 0xfd0e.0xa
+121b94:  calls 0x121c52
+121b98:  rets
+121b9a:  calls 0x121c80
+121b9e:  jnb 0xfd0e.0x2,0x121bac
+121ba2:  mov r4,0xe5d4
+121ba6:  cmp r4,0x3f82
+121baa:  jmpr cc_EQ,0x121bba
+121bac:  jnb 0xfd0e.0x3,0x121bcc
+121bb0:  mov r4,0xe5d6
+121bb4:  cmp r4,0x3f82
+121bb8:  jmpr cc_NE,0x121bcc
+121bba:  bclr 0xfd0e.0x0
+121bbc:  bset 0xfd0e.0x8
+121bbe:  mov r4,#0x3
+121bc0:  mov 0xe5d2,r4
+121bc4:  bclr 0xfd0e.0x6
+121bc6:  calls 0x121d44
+121bca:  rets
+121bcc:  jb 0xfd0e.0x2,0x121bd4
+121bd0:  jnb 0xfd0e.0x3,0x121bdc
+121bd4:  movb RL4,0x3f84
+121bd8:  movb 0xe794,RL4
+121bdc:  calls 0x121c52
+121be0:  rets
+121be2:  calls 0x121c80
+121be6:  calls 0x121c52
+121bea:  rets
 
 ;;;; immo_relearn_step @ 121bec  callers: 121a72
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121bec:  jb 0xfd0e.0x9,0x121c50
+121bf0:  jb 0xfd0e.0x2,0x121c0a
+121bf4:  jb 0xfd0e.0x6,0x121c00
+121bf8:  bset 0xfd0e.0x6
+121bfa:  calls 0x121d44
+121bfe:  rets
+121c00:  calls 0x121c80
+121c04:  calls 0x121c52
+121c08:  rets
+121c0a:  mov r4,0xe5d4
+121c0e:  cmp r4,0x3f82
+121c12:  jmpr cc_NE,0x121c1c
+121c14:  bclr 0xfd0e.0x6
+121c16:  calls 0x121d44
+121c1a:  rets
+121c1c:  mov r4,0xe5d4
+121c20:  cmp r4,0xe79a
+121c24:  jmpr cc_NE,0x121c3c
+121c26:  jnb 0xfd0e.0x1,0x121c34
+121c2a:  mov 0xe79a,0xff1c
+121c2e:  mov 0xe79c,0xff1e
+121c32:  bclr 0xfd6c.0x4
+121c34:  calls 0x121c96
+121c38:  bset 0xfd0e.0xa
+121c3a:  jmpr cc_UC,0x121c4c
+121c3c:  jb 0xfd0e.0x1,0x121c48
+121c40:  movb RL4,0x3f84
+121c44:  movb 0xe794,RL4
+121c48:  calls 0x121c80
+121c4c:  calls 0x121c52
+121c50:  rets
 
 ;;;; immo_finalize @ 121c52  callers: 121bec 121a96 121b2c
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121c52:  bset 0xfd0e.0x8
+121c54:  bset 0xfd0e.0xb
+121c56:  jb 0xfd0e.0xa,0x121c6e
+121c5a:  movb RL4,0x134
+121c5e:  andb RL4,#0x4
+121c60:  jmpr cc_EQ,0x121c72
+121c62:  mov r4,0xe79a
+121c66:  jmpr cc_NE,0x121c72
+121c68:  calls 0x121c80
+121c6c:  rets
+121c6e:  calls 0x121d44
+121c72:  rets
 
 ;;;; immo_propagate_runflag @ 121c74  callers: 1211c4 121294 121666
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121c74:  jnb 0xfd0e.0x0,0x121c7c
+121c78:  bset 0xfd12.0x8
+121c7a:  rets
+121c7c:  bclr 0xfd12.0x8
+121c7e:  rets
 
 ;;;; immo_set_authorized @ 121c80  callers: 121c52 121bec 121a96 121b2c 121666
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121c80:  bset 0xfd0e.0x4
+121c82:  bset 0xfdfc.0x0
+121c84:  movb RL4,#0x2
+121c86:  movb 0xe7a0,RL4
+121c8a:  movb RL5,#0x3
+121c8c:  movb 0xe7a1,RL5
+121c90:  bset 0xfd6a.0xa
+121c92:  bset 0xfd0e.0x0
+121c94:  rets
 
 ;;;; immo_set_locked @ 121c96  callers: 121bec 121a96 121b2c
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121c96:  mov [-r0],r9
+121c98:  mov [-r0],r8
+121c9a:  mov [-r0],r7
+121c9c:  bclr r9.0x0
+121c9e:  bclr r9.0x1
+121ca0:  bclr 0xfd0e.0x4
+121ca2:  bclr 0xfdfc.0x0
+121ca4:  movb RL4,#0x1
+121ca6:  movb 0xe7a0,RL4
+121caa:  movb RL5,#0x2
+121cac:  movb 0xe7a1,RL5
+121cb0:  bclr 0xfd6a.0xa
+121cb2:  bclr 0xfd0e.0x0
+121cb4:  movb 0xe795,0xff1c
+121cb8:  mov r12,#0x2
+121cba:  calls 0x121e0e
+121cbe:  cmpb RL4,#0x0
+121cc0:  jmpr cc_EQ,0x121cf8
+121cc2:  mov r4,0xf8ae
+121cc6:  mov r5,0xf8b0
+121cca:  add r4,#0x4
+121ccc:  addc r5,#0x0
+121cce:  exts r5, #0x1
+121cd0:  mov r8,[r4]
+121cd2:  cmp r8,#0xffff
+121cd6:  jmpr cc_EQ,0x121cf8
+121cd8:  cmp r8,#0x0
+121cda:  jmpr cc_EQ,0x121cf8
+121cdc:  mov r5,r8
+121cde:  cpl r5
+121ce0:  prior r4,r5
+121ce2:  mov r5,#0x10
+121ce6:  sub r5,r4
+121ce8:  mov r8,r5
+121cea:  movbz r4,0x3f89
+121cee:  cmp r8,r4
+121cf0:  jmpr cc_C,0x121cf6
+121cf2:  bset r9.0x0
+121cf4:  jmpr cc_UC,0x121cf8
+121cf6:  bclr r9.0x0
+121cf8:  mov r12,#0x1
+121cfa:  calls 0x121e0e
+121cfe:  cmpb RL4,#0x0
+121d00:  jmpr cc_EQ,0x121d20
+121d02:  mov r4,0xf8ae
+121d06:  mov r5,0xf8b0
+121d0a:  add r4,#0x2
+121d0c:  addc r5,#0x0
+121d0e:  exts r5, #0x1
+121d10:  mov r7,[r4]
+121d12:  movbz r4,0x3f84
+121d16:  cmp r7,r4
+121d18:  jmpr cc_NE,0x121d1e
+121d1a:  bset r9.0x1
+121d1c:  jmpr cc_UC,0x121d20
+121d1e:  bclr r9.0x1
+121d20:  jb r9.0x0,0x121d28
+121d24:  jnb r9.0x1,0x121d3c
+121d28:  movb RL4,#0x0
+121d2a:  bmov r4.0x0,r9.0x1
+121d2e:  movbz r12,RL4
+121d30:  movb RL4,#0x0
+121d32:  bmov r4.0x0,r9.0x0
+121d36:  movbz r13,RL4
+121d38:  calls 0x121e5a
+121d3c:  mov r7,[r0+]
+121d3e:  mov r8,[r0+]
+121d40:  mov r9,[r0+]
+121d42:  rets
 
 ;;;; immo_frame_restart @ 121d44  callers: 1211c4 121c52 121294 121bec 1215da 121a96 121b2c 121666
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121d44:  bclr 0xfd0e.0x2
+121d46:  bclr 0xfd0e.0x1
+121d48:  bclr 0xfd0e.0x5
+121d4a:  mov 0xe5d4,0xff1c
+121d4e:  bset 0xfd0e.0x9
+121d50:  mov 0xe5dc,0xff1c
+121d54:  mov 0xe5da,0xff1c
+121d58:  movb 0xe5de,0xff1c
+121d5c:  bset 0xfd0c.0x1
+121d5e:  bclr 0xfd0c.0x0
+121d60:  bclr 0xfd0c.0x2
+121d62:  bclr 0xfd0c.0x3
+121d64:  bclr 0xfd0c.0x5
+121d66:  bclr 0xfd0c.0x4
+121d68:  bclr 0xfd04.0xa
+121d6a:  movb RL4,#0x65
+121d6e:  movb 0xe5df,RL4
+121d72:  rets
 
 ;;;; immo_get_bit @ 121d74  callers: 121470 1214f4 121514 121da8 121584
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121d74:  movb RL4,#0x3
+121d76:  subb 0xe5de,RL4
+121d7a:  mov r4,0xe5d8
+121d7e:  rol r4,#0x3
+121d80:  mov 0xe5d8,r4
+121d84:  mov r12,r4
+121d86:  and r12,#0x7
+121d88:  cmp r12,#0x5
+121d8a:  jmpr cc_NC,0x121d90
+121d8c:  cmp r12,#0x3
+121d8e:  jmpr cc_NE,0x121d94
+121d90:  mov r4,#0x1
+121d92:  jmpr cc_UC,0x121d96
+121d94:  mov r4,#0x0
+121d96:  mov r13,r4
+121d98:  xor r4,r12
+121d9a:  and r4,#0x1
+121d9c:  bmovn 0xff10.0x6,0xff10.0x3
+121da0:  bmov 0xfd0c.0x2,0xff10.0x6
+121da4:  mov r4,r13
+121da6:  rets
 
 ;;;; immo_decode_edge @ 121da8  callers: 121542
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121da8:  jb 0xfd0c.0x2,0x121de0
+121dac:  bclr 0xfd0c.0x3
+121dae:  mov r4,0xe5d8
+121db2:  rol r4,#0x1
+121db4:  mov 0xe5d8,r4
+121db8:  xor r4,0xe5d4
+121dbc:  and r4,#0x1
+121dbe:  jmpr cc_EQ,0x121dce
+121dc0:  mov r4,0xe5d8
+121dc4:  ror r4,#0x1
+121dc6:  mov 0xe5d8,r4
+121dca:  bset 0xfd0c.0x5
+121dcc:  jmpr cc_UC,0x121dfa
+121dce:  addb 0xe5de,0xff1e
+121dd2:  movb RL4,0xe5df
+121dd6:  jmpr cc_EQ,0x121dfa
+121dd8:  subb RL4,#0x1
+121dda:  movb 0xe5df,RL4
+121dde:  jmpr cc_UC,0x121dfa
+121de0:  jnb 0xfd0c.0x3,0x121df6
+121de4:  bclr 0xfd0c.0x3
+121de6:  mov r4,0xe5d8
+121dea:  ror r4,#0x1
+121dec:  mov 0xe5d8,r4
+121df0:  subb 0xe5de,0xff1e
+121df4:  jmpr cc_UC,0x121df8
+121df6:  bset 0xfd0c.0x3
+121df8:  bset 0xfd0c.0x5
+121dfa:  jnb 0xfd0c.0x5,0x121e0c
+121dfe:  calls 0x121d74
+121e02:  xor r4,0xe5d4
+121e06:  and r4,#0x1
+121e08:  jmpr cc_EQ,0x121e0c
+121e0a:  bset 0xfd0c.0x4
+121e0c:  rets
 
 ;;;; eep_record_present @ 121e0e  callers: 121c96 12186a
 121e0e:  mov r4,0xf8ae
@@ -1716,7 +2741,61 @@
 121e58:  rets
 
 ;;;; immo_eep_wipe_records @ 121e5a  callers: 121c96 12186a
-; body quarantined: quarantine/immobilizer/e3/export_named/disasm/120000.s
+121e5a:  mov [-r0],r13
+121e5c:  mov [-r0],r12
+121e5e:  calls 0x12c712
+121e62:  calls 0x11a0da
+121e66:  movb RL4,#0x65
+121e6a:  movb 0xfcd0,RL4
+121e6e:  movb RL5,#0xac
+121e72:  movb 0xfcd1,RL5
+121e76:  movb RL3,#0xf0
+121e7a:  movb 0xfcd2,RL3
+121e7e:  movb RL2,#0x5a
+121e82:  movb 0xfcd3,RL2
+121e86:  movb RL1,[r0+#0x2]
+121e8a:  jmpr cc_EQ,0x121ebc
+121e8c:  mov r12,#0x0
+121e8e:  mov r13,#0x2
+121e90:  calls 0x119c7c
+121e94:  movb RL4,#0x65
+121e98:  movb 0xfcd0,RL4
+121e9c:  movb RL5,#0xac
+121ea0:  movb 0xfcd1,RL5
+121ea4:  movb RL3,#0xf0
+121ea8:  movb 0xfcd2,RL3
+121eac:  movb RL2,#0x5a
+121eb0:  movb 0xfcd3,RL2
+121eb4:  mov r12,#0x0
+121eb6:  mov r13,#0x4
+121eb8:  calls 0x119c7c
+121ebc:  movb RL4,[r0]
+121ebe:  jmpr cc_EQ,0x121f10
+121ec0:  movb RL5,#0x65
+121ec4:  movb 0xfcd0,RL5
+121ec8:  movb RL3,#0xac
+121ecc:  movb 0xfcd1,RL3
+121ed0:  movb RL2,#0xf0
+121ed4:  movb 0xfcd2,RL2
+121ed8:  movb RL1,#0x5a
+121edc:  movb 0xfcd3,RL1
+121ee0:  mov r12,#0x0
+121ee2:  mov r13,#0x1
+121ee4:  calls 0x119c7c
+121ee8:  movb RL4,#0x65
+121eec:  movb 0xfcd0,RL4
+121ef0:  movb RL5,#0xac
+121ef4:  movb 0xfcd1,RL5
+121ef8:  movb RL3,#0xf0
+121efc:  movb 0xfcd2,RL3
+121f00:  movb RL2,#0x5a
+121f04:  movb 0xfcd3,RL2
+121f08:  mov r12,#0x0
+121f0a:  mov r13,#0x3
+121f0c:  calls 0x119c7c
+121f10:  calls 0x121a54
+121f14:  add r0,#0x4
+121f16:  rets
 
 ;;;; dtc_ff_init @ 121f18  callers: 
 121f18:  movb RL4,#0x1

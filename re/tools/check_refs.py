@@ -1,11 +1,10 @@
 """List path-like references in the repo's text files that do not resolve to an existing file or folder.
-Run from the project root: python -I re/tools/check_refs.py [--with-quarantine]   (no output = clean)
-quarantine/ is skipped unless --with-quarantine is given.
+Run from the project root: python -I re/tools/check_refs.py   (no output = clean)
 """
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 EXT = ('.md', '.py', '.json', '.ps1', '.java', '.tsv', '.txt')
-SKIP = ('export_named', '.git', 'csv') + (() if '--with-quarantine' in sys.argv else ('quarantine',))
+SKIP = ('export_named', '.git', 'csv')
 pat = re.compile(r'(?<![\w/.-])((?:\.\./|\./)*(?:[\w.-]+/)*[\w.!-]+\.(?:md|py|json|tsv|bin|java|ps1|c|s|csv|rar|txt))\b')
 dirpat = re.compile(r'`((?:\.\./)*(?:[\w-]+/)+)`')
 BAD = []

@@ -112,4 +112,4 @@ Walked by `dtc_scan_init` 0x12830E, `dtc_scan_publish` 0x128378 and `fault_react
 | permitted flash regions `{10805E,2DA2}{110000,0E}{1104F0,2FB10}{…}` | 4 windows starting with {0x108000, 0x0E}: {0x108000,0x0E} {0x10805E,0x2DA2} {0x110000,0x0E} {0x1104F0,0x2FB10} |
 | the 4-pointer array 0x111F3E {0x13835A ×2, 0x138464, 0x13856E} holds the NVM group save/restore routines | they are `dtc_scan_and_latch` ×2, `lamp_fault_priority_a`, `lamp_fault_priority_b` (DTC / MIL evaluation), called by 0x137494 in E3 (E3 array 0x112228) |
 | the OBD table at 0x111A90 is a "positive-response / session dispatch" (`kwp_resp_dispatch`) | it is the OBD-II service table of `obd_service_dispatch` |
-| access byte checked by `kwp_perm_check` 0x1241C0 | the session part is checked by `kwp_session_permitted` (E2 0x122A74); 0x1241C0 is the immobilizer gate (quarantined) |
+| access byte checked by `kwp_perm_check` 0x1241C0 | the session part is checked by `kwp_session_permitted` (E2 0x122A74); 0x1241C0 is the immobilizer gate |

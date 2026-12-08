@@ -1,6 +1,6 @@
 1ff94	1ffd5	code	E3 0x11FF94 stub_ret_11ff94 (bare rets, ignition hook; E2 stub_ret_129640) + 0x11FF96 lam_heater1_drive (heater-1 output P8.0, E2 0x12FD9A) + head of 0x11FFB2 lam_heater2_drive (P8.5, E2 0x12FDB6); instructions missing from the Ghidra export, verified by disassembly (agent d)
 20000	20043	code	E3 0x120000 ccp_cold_start_event first 68 bytes: resource-availability byte 0xB804 = 3/2 from FD56.2, resume-mode DAQ restart (lists in state 3 -> 1, 0xB807 = 4); export starts at 0x120044 (agent d)
-215e0	21621	code	E3 0x1215E0 immo_authorize_integrity_check body (identical to E2 0x121DDC); quarantined immobilizer code, not analysed (agent d)
+215e0	21621	code	E3 0x1215E0 immo_authorize_integrity_check body (identical to E2 0x121DDC); immobilizer code, see re/e3/subsys/immo_full.md (agent d)
 22104	22147	code	E3 0x122104 diag_flash_prog_id: flash key 53/96/F0/5A to 0xFCD0-3, flash_program_copy 0x13EA1E (src 0xF77A, 0x14 bytes), key cleared; export shows only the rets (agent d)
 23f08	23f49	code	E3 0x123F08 diag_mode03_read_dtc body (state 0xE0B6, dtc_read_stored_list 0x134E4A, response 0x43); missing from export, verified by disassembly (agent d)
 23f7e	23fbf	code	E3 0x123F7E diag_mode06_test_results head: TID compare chain 00/20/40/60/80/81/82/83/84 (agent d)

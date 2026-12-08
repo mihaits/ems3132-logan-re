@@ -242,47 +242,47 @@
   },
   "0x121470": {
    "name": "immo_frame_decode_case0",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x1214ba": {
    "name": "immo_frame_decode_case1",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x1214f4": {
    "name": "immo_frame_decode_case2",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x121514": {
    "name": "immo_frame_decode_case3",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x121542": {
    "name": "immo_frame_decode_case4",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x121584": {
    "name": "immo_frame_decode_case5",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x12159c": {
    "name": "immo_frame_decode_case6",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x1215ba": {
    "name": "immo_frame_decode_case7",
-   "desc": "jump-table case body inside immo_frame_decode (quarantined)",
+   "desc": "jump-table case body inside immo_frame_decode",
    "conf": "med"
   },
   "0x1215da": {
    "name": "immo_frame_decode_tail",
-   "desc": "tail of immo_frame_decode switch (quarantined)",
+   "desc": "tail of immo_frame_decode switch",
    "conf": "med"
   },
   "0x12393a": {

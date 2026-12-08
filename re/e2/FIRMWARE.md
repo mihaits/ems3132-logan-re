@@ -31,7 +31,8 @@ Names are from `re/e2/names/merged.tsv`; addresses are authoritative.
 | [subsys/diag_comm_boot.md](subsys/diag_comm_boot.md) | boot loader, K-line driver, boot KWP, CRCs, DTC engine |
 | [questions/q_kwp_app.md](questions/q_kwp_app.md) | application KWP2000 + OBD-II service map (logger basis) |
 | [questions/q_io.md](questions/q_io.md), [questions/q_units.md](questions/q_units.md) | port pins / O2 / output driver / CAN; physical units |
-| [subsys/nvm.md](subsys/nvm.md) | EEPROM emulation (immobilizer part quarantined, §12) |
+| [subsys/nvm.md](subsys/nvm.md) | EEPROM emulation (immobilizer part: [subsys/nvm_immo.md](subsys/nvm_immo.md), §12) |
+| [subsys/immo_full.md](subsys/immo_full.md) | immobilizer: frame decode, compare/learn/virgin, authorisation, blank-EEPROM relearn trace |
 | [gaps/](gaps/) + [ledger/](ledger/) | decode of every byte the first pass left unexplained; byte ledger |
 | [fn_docs/](fn_docs/) | all 1,589 functions: purpose, trigger, inputs, outputs, units |
 | [NAMES.md](NAMES.md), [names/merged.tsv](names/merged.tsv) | symbols (1,581 functions, 1,132 calibration, 1,352 RAM) |
@@ -544,7 +545,7 @@ Every byte of the image is now attributed (§19). The structures that were found
   0xE780/0xE781 = the block's own checksum word; 0xE786-0xE791 = learned idle-stepper step positions (CC19);
   **0xE795-0xE79D = the immobilizer bytes** (code count, aux, disabled-mode mirror, stored code + one's-complement);
   0xE79E/0xE79F belong to another adaptation subsystem. The immobilizer also keeps two optional key-counter records
-  (word + mirror at +4) in the discrete-record area; both are 0xFF (unwritten) in this image. Detail: §12 (quarantined).
+  (word + mirror at +4) in the discrete-record area; both are 0xFF (unwritten) in this image. Detail: §12 ().
 - Routines (export names are swapped, ERRATA rows "FIRMWARE §11 routines" and "names 0x1192B0 …"): 0x1192B0
   (`nvm_restore_all`) **writes** a snapshot, 0x1197E0 (`nvm_save_all`) **reads** one, 0x137CE8 (`nvm_powerdown_save`)
   is the **start-up load**; page scan 0x119CAC, discrete records `eep_write_word` 0x119BAC / `eep_record_present`
@@ -556,21 +557,58 @@ Every byte of the image is now attributed (§19). The structures that were found
   0x1197E0 finds both banks blank and sets 0xFD58 bits 13 + 14 (0x119830); the start-up load then clears the
   adaptation block 0xE61E (`nv_clear_e61e`) and bank B. Modules that test these bits start from defaults on that
   first key-on. The immobilizer treats it as virgin and learns the code the UCH sends (no special payload, no
-  warning lamp on this path; detail in §12, quarantined). The writer 0x1192B0 handles two blank banks by writing the
+  warning lamp on this path; detail in §12 and `subsys/immo_full.md`). The writer 0x1192B0 handles two blank banks by writing the
   first snapshot at 0x4000. **The engine does not run on that first key-on**: the learn path never reaches the
   immobilizer's authorise routine. The learned code is persisted at shutdown: power state 3 of `pwr_state_machine`
   0x128BAA runs the writer for the full group once the RAM checksum (0xE780 + sum 0xE7C0..0xE7FF = 0x539C) holds,
   and the virgin start-up re-initialises that checksum. **Procedure after a boot-loader flash: key on for a few
-  seconds, key off until the main relay drops, then key on and start.** (high; detail in §12, quarantined)
+  seconds, key off until the main relay drops, then key on and start.** (high; detail in §12 and `subsys/immo_full.md`)
 
 ---
 
-## 12. Immobilizer (quarantined)
+## 12. Immobilizer
 
-The ECU has a Renault/Dacia UCH-linked immobilizer (input P2.10 sampled by CC27; master option cal 0x341 bit5, 0 =
-active in this image). Its documentation is **quarantined** in `../quarantine/immobilizer/e2/` and is not part of the
-default context. Open it only for work on the owner's own unit that needs it; read
-`../quarantine/immobilizer/README.md` first.
+Full decode: [subsys/immo_full.md](subsys/immo_full.md) (names in `names/immo_full.json`). Summary, purpose and I/O
+only; no key value, no handshake algorithm and no bypass is given here or there.
+
+**Line and frame.** A fixed code arrives from the Renault/Dacia UCH body computer on one wire, ECU port **P2.10**,
+timed-sampled by **CC27** (`immo_line_sample_isr` 0x116D18, interval CC27 += 0x401 ≈ 4.1 ms) into the shift register
+0xF89C — software sampling, not a UART. Task 10 (0x138732) runs `immo_frame_decode` 0x121BA4: it waits for a sync
+pattern of nine 1-bits, then assembles the payload into `immo_rx_code` 0xE5D4; `immo_get_bit` 0x122570 turns three
+line samples into one bit by majority vote (noise-robust). (high)
+
+**Compare / learn.** `immo_state_machine` 0x1219C0 (task 0x1389E6) and `immo_key_on_manager` 0x122066 run the
+per-key-on handshake and compare; `immo_learn_compare` 0x122292 learns a code only when two consecutive receptions
+are identical and the code is not a reject sentinel (cal 0x3000 = 0x7000, 0x3002 = 0x7FFF, 0x7FF0, 0). Virgin
+(`0xFD58` bit 0x2000) or error (bit 0x4000) state triggers relearn — the dealer "virginize → marry" path. The stored
+code and its one's-complement live in the shared NVM block 0xE780 (bytes 0xE795-0xE79D, see §11); the value itself is
+not transcribed. (high)
+
+**Authorisation (three redundant forms + anti-tamper).** The decision is held three ways so a single flipped RAM bit
+cannot force it: `engine_authorize_flags` 0xFDFC bit0, `immo_flags` 0xFD0E bit 0x10 (= copy in `immo_status_word`
+0xFD6E bit 0x400), and a coded mirror pair 0xE7A0/0xE7A1 ({1,2} locked, {2,3} authorised). `immo_set_authorized`
+0x12247C / `immo_set_locked` 0x122492 set them together; `immo_authorize_integrity_check` 0x121DDC (run from
+start-up load 0x137CE8 (export name `nvm_powerdown_save`, ERRATA) and 0x138210) faults if the coded mirror and the plain flag disagree. Master option:
+cal 0x341 bit5 — **0 = immobilizer active**, as in this image. (high)
+
+**What is inhibited (positive-enable design).** The live engine gate is `immo_flags` bit 0x10, read through
+`FUN_121B9C` by the crank/run state machine `FUN_1296FC` (task 9). While not authorised, that state machine never
+sets `immo_status_word` bit 0x8000 — the fuel-pump-enable latch (`pump_relay_logic` 0x128EE8 energises the pump only
+with FD6C.0x80 **and** that bit) — and the crank state 0xE35C never advances to the run value 0x20. So nothing is
+actively "cut"; the pump-enable and the crank-to-run transition are only reached on authorisation, which is harder to
+defeat than a single injector-kill branch. The anti-tamper flag `0xFDFC`/`immo_status_word` bit 0x400 and the getter
+`immo_is_authorized` 0x124306 feed **diagnostics only**. (high)
+
+**Lamp.** `FUN_128658` (task 9) blinks telltale-request bit 0xFD70.0x100 while unauthorised and RPM is in a window;
+the chain 0xFD70.0x100 → FD62.2 → FDB0.2 reaches an output-staging word (physical pin not isolated). A separate fault
+telltale FD70.0x10 is raised on EEPROM-error relearn. (med)
+
+**Donor-ECU repair** (owner's own unit, factual): a replacement ECU runs this car only if its stored code matches
+what this car's UCH sends (copying the code alone does not bypass the per-start handshake), or if it is virgin and
+relearns on a stable double-read, or if cal 0x341 bit5 is set to disable the immobilizer (which also changes the
+calibration checksum). The key-counter records and the coded mirrors are not independent obstacles. (immo_full.md §9)
+
+---
 
 ---
 

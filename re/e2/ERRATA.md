@@ -149,7 +149,7 @@ document, where the same code was verified (E2 and E3 identical after relocation
 | gaps/g_prog11b.md | permitted flash regions start `{10805E,2DA2}…` | 4 windows: {0x108000,0x0E} {0x10805E,0x2DA2} {0x110000,0x0E} {0x1104F0,0x2FB10} | file 0x11A70 — checked | high |
 | gaps/g_prog11b.md, ledger | array 0x111F3E {0x13835A ×2, 0x138464, 0x13856E} = NVM group save/restore routines | `dtc_scan_and_latch` ×2, `lamp_fault_priority_a`, `lamp_fault_priority_b` (DTC / MIL evaluation) | file 0x11F3E — checked | med |
 | gaps/g_prog11b.md | table 0x111A90 = positive-response / session dispatch `kwp_resp_dispatch` | the OBD-II service table of `obd_service_dispatch` 0x124342 | prog 0x111A90 | high |
-| gaps/g_prog11b.md | access byte checked by `kwp_perm_check` 0x1241C0 | the session part is checked by `kwp_session_permitted` 0x122A74; 0x1241C0 is the immobilizer gate (quarantined) | 0x122A74 | high |
+| gaps/g_prog11b.md | access byte checked by `kwp_perm_check` 0x1241C0 | the session part is checked by `kwp_session_permitted` 0x122A74; 0x1241C0 is the immobilizer gate | 0x122A74 | high |
 | gaps/g_prog12.md | "no startup checksum; tester-driven CRC only" | no checksum blocks start-up, but the application starts a background CRC self-test (faults 0x36-0x38) | 0x12A08C — checked | high |
 | gaps/g_prog12.md | `dtc_monitor` caller 0x12C8A2 | `dtc_monitor` runs from `os_worker_list_b` once per drive cycle at key-off | 0x134504 | med |
 | gaps/g_prog12.md | constants after NVM group B (0x00E7, 0x22, 0x23, 0x24) are init constants | 0x22/0x23/0x24 are DTC fault ids (misfire / fuel system) read by `dtc_scan_and_latch` | 0x13835A | med |

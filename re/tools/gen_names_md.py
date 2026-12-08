@@ -3,7 +3,7 @@ Run after merge_names.py: python -I re/tools/gen_names_md.py [--ver e2|e3]
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
+from ver import ROOT, VER, VDIR, IMG  # noqa: E402  (--ver e2|e3, default e3)
 
 ND = os.path.join(VDIR, 'names')
 rows = {'func': [], 'ram': [], 'cal': []}
@@ -17,8 +17,7 @@ title = {'func': 'Functions', 'ram': 'RAM variables / SFR images', 'cal': 'Calib
 out = [f'# EMS3132 {VER.upper()} — symbol index', '',
        f'Generated from `re/{VER}/names/merged.tsv` (merge of `re/{VER}/names/*.json` by `re/tools/merge_names.py`) by '
        '`re/tools/gen_names_md.py`. Applied to the Ghidra project with `ApplyNames.java`. Confidence and source are in '
-       f'brackets. Clashes between sources: `re/{VER}/names/conflicts.txt`. Immobilizer-only name files are quarantined and '
-       'not included.', '']
+       f'brackets. Clashes between sources: `re/{VER}/names/conflicts.txt`.', '']
 for k in ('func', 'ram', 'cal'):
     out += ['## ' + title[k], '', '| Address | Name | Description |', '| --- | --- | --- |']
     out += ['| %s | `%s` | %s |' % (fmt[k] % a, n, d) for a, n, d in sorted(rows[k])]

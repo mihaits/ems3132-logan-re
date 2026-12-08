@@ -246,7 +246,7 @@ If the computed time is already past, the pin is set or cleared by software and 
 | CC19 0x33 | 0x116952 `idle_stepper_isr_cc19` | idle stepper step clock (phase byte to the P6.5 SSC device); triple-stored position 0xE786.., trap 0x64 on mismatch | H |
 | CC22 0x36 | 0x116E48 `isr_cc22_out_sequencer` | output-driver open-load/short diagnostic sequencer: walks the step list 0x11064E..0x11069D (40 steps), each step drives one output to its test level, re-arms CC22 = T8 + settle delay, then sends the SPI frame; bit-banged lines P8.5, P8.0, P7.3 (heaters, see `q_io.md`). End of list → task bit 0. Started by trap 0x60 0x116D08 | H (mechanism), M (outputs) |
 | CC26 0x3A | 0x116112 | **1 ms tick** (CC26 += 250, bank 0xFAA8), `os_ms_counter` 0xFC96; re-arms timers when FD56.3; ASC0 byte timing; requests **XP3** every 4 ms; trap 0x7F (coil diag) | H |
-| CC27 0x3B | 0x116CDE | P2.10 sampler every 0x401 T8 ticks (4.1 ms), 8 samples → 0xF8B8 → task 10 (immobilizer; quarantined stub) | – |
+| CC27 0x3B | 0x116CDE | P2.10 sampler every 0x401 T8 ticks (4.1 ms), 8 samples → 0xF8B8 → task 10 (immobilizer) | – |
 | CC28 0x3C | 0x116382 `isr_cc28_dash_output` | **dashboard output P7.4**. Mode FD64.14: pulse train, one pulse per unit of accumulator 0xE39A/0xE39C ÷ cal 0x2C88 (= 0x0DD9) (0xF6FC pulses, counter 0xF8D6) – fuel-consumption signal. Mode FD66.0: PWM, period 0xE3AC / high 0xE3AE from `out_dash_gauge_pwm_update` 0x12B2BC (coolant 0xE253·8 + 0x80 → temperature-gauge style) | M |
 | T1 0x21 / T8 0x3E | 0x116376 / 0x11637C | overflow extensions 0xF8F0 / 0xF8F2 | H |
 | T5 0x25 | 0x113FD0 | T5 extension 0xFA0E and stall watchdog | H |

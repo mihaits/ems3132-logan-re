@@ -13,7 +13,7 @@
 import os, re, sys, bisect, collections
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ver import ROOT, VER, VDIR, IMG, QDIR  # noqa: E402  (--ver e2|e3, default e3)
+from ver import ROOT, VER, VDIR, IMG  # noqa: E402  (--ver e2|e3, default e3)
 
 EXP = os.path.join(VDIR, 'export_named')
 

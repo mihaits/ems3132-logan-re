@@ -1,6 +1,6 @@
 # EMS3132 E2 — symbol index
 
-Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/tools/merge_names.py`) by `re/tools/gen_names_md.py`. Applied to the Ghidra project with `ApplyNames.java`. Confidence and source are in brackets. Clashes between sources: `re/e2/names/conflicts.txt`. Immobilizer-only name files are quarantined and not included.
+Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/tools/merge_names.py`) by `re/tools/gen_names_md.py`. Applied to the Ghidra project with `ApplyNames.java`. Confidence and source are in brackets. Clashes between sources: `re/e2/names/conflicts.txt`.
 
 ## Functions
 
@@ -613,7 +613,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x122328 | `immo_compare_step` | [high/b15] normal compare step (mode 2): match->lock, mismatch->authorize, schedule relearn |
 | 0x1223E8 | `immo_relearn_step` | [med/b15] relearn/3rd-pass compare handler (mode 3) |
 | 0x12244E | `immo_finalize` | [med/b15] finalize compare pass; fd0e/0x100/0x800; cal 0x337 bit2 / e79a==0 authorize |
-| 0x122470 | `immo_update_start_inhibit` | [med/b15] mirror immo_flags.0 into start-inhibit fd14 bit15 |
+| 0x122470 | `immo_propagate_runflag` | [high/immo_full] immo_flags.0 -> fd14.0x8000 (immo-not-authorized flag for lamp driver) |
 | 0x12247C | `immo_set_authorized` | [high/b15] set authorized (fdfc/1, fd6e/0x400, e7a0=2/e7a1=3) |
 | 0x122492 | `immo_set_locked` | [high/b15] set locked/not-authorized (clear authorize, e7a0=1/e7a1=2); wipe+relearn if needed |
 | 0x122540 | `immo_frame_restart` | [high/b15] reset bit engine, clear e5d4, arm reception (fd0e/0x200), timer=0x65 |
@@ -813,7 +813,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x128452 | `crank_accel_adapt_de` | [low/b20] learn adaptives E7CA/E7CC (via E71C/E71E) from channel-B accel (gain cal 0x1DC = 0: dormant) |
 | 0x128608 | `crank_accel_b_state_reset` | [med/b20] clear E348/E33A/E346/E33C/E33E/E340/E342/E344 and FD1C.11/.13/.14/.15 flags |
 | 0x128632 | `start_feature_gate_e009` | [low/b20] at crank-sync init set E009 = cal 0x300A (23) when immo-ok/boot flags allow, else 0 |
-| 0x128658 | `immo_lamp_blink` | [med/b21] [med/immo] immobilizer warning-lamp blinker (FD70.8 phase -> FD62.1/FDB0.1), 4 ms task |
+| 0x128658 | `immo_lamp_driver` | [high/immo_full] blink immo telltale fd70.0x100 (reload e0c0=0x1F) when immo_flags.0x10 clear and rpm in window |
 | 0x1286F2 | `out_stage_diag_init` | [final/zz_resolved] evidence 0x1286F2: clears E0C1, sets FD5C.7/FD1E.1 and clears all per-record fault bytes of the output-stage table flash 0x111B42 |
 | 0x12875C | `out_stage_fault_publish` | [final/zz_resolved] evidence 0x12875C: for each of the 22 output-stage records (flash 0x111B42) sets/clears the record mask in the status word at [+0x0E] from fault byte [+0x12] & mask [+0x14]; clears E0C1 |
 | 0x1287A8 | `out_stage_diag_scan` | [final/zz_resolved] evidence 0x1287A8: walks 22 x 0x22-byte output-stage descriptors at PROG FLASH 0x111B42 (near 0x5B42 via DPP1, NOT cal 0x1B42) in phases 7/14/22 (E0C1), reads SPI driver status words F8DA..F8E4, sets fault-type bytes, reports DTC id from record via 0x12A1A4 (id 0x24 debounced by E044) |
@@ -857,7 +857,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1296AA | `crank_run_reinit` | [med/b22] [med/crank_isr] re-init run state after restart: arm FD1E.14, exit fuel cut, clear substate |
 | 0x1296C4 | `crank_run_reinit_outputs` | [med/b22] [med/crank_isr] reset-list variant of crank_run_reinit, forces output nibble F730=0xf0 |
 | 0x1296DA | `nvm_fdd2_clear_variant` | [med/b22] [med/nvm] mode-dependent clear of FDD2.6/.7/.8/.9 on NVM restore/init |
-| 0x1296FC | `engine_run_gate` | [high/nvm] crank/run state machine (e35c): advances to run and sets fuel-pump latch immo_status_word.0x8000 only when immo disabled OR authorized |
+| 0x1296FC | `engine_run_gate` | [high/immo_full] crank/run state machine (e35c): advances to run and sets fuel-pump latch immo_status_word.0x8000 only when immo disabled OR authorized |
 | 0x129A02 | `ign_firstsync_crank_adv_latch` | [med/b22] [med/ignition] latch crank advance E00B at first sync, set FD1E.12, copy cyl index |
 | 0x129A26 | `fuel_cut_logic` | [high/fuel] crank exit, overrun cut FD20.0, rev limiter FD20.7, flood clear FD20.8, full-load FD20.9 |
 | 0x129D4A | `out_p85_disable_logic` | [med/b22] [med/out] drive aux output P8.5 low near rev limit (FD22.9)/E00C; counterpart of out_p85_enable_on |
@@ -1735,7 +1735,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE0BD | `pwm0_settle_cnt` | [low/b20] PWM ch0 settle/hold-off counter after a frequency change |
 | 0xE0BE | `fuel_ve` | [high/fuel] VE map output (0x086F/0x0923) |
 | 0xE0BF | `ign_base_adv` | [high/ignition] base advance incl. coolant/after-start, 0.375 deg/bit, deg = 0.375*raw-23 |
-| 0xE0C0 | `immo_lamp_blink_cnt` | [med/b21] [med/immo] immo warning-lamp blink down-counter (reload 0x1F, 4 ms) |
+| 0xE0C0 | `immo_lamp_blink_timer` | [high/immo_full] down-counter (reload 0x1F) for immo telltale blink in immo_lamp_driver |
 | 0xE0C1 | `out_stage_scan_end` | [final/zz_resolved] 0x1287A8: end index of output-stage records processed this pass (7/0x0E/0x16 of 22, flash table 0x111B42) |
 | 0xE0C2 | `out_stage_scan_idx` | [final/zz_resolved] 0x1287A8: current output-stage record index |
 | 0xE0C3 | `ign_transient_base` | [low/b21] [low/ignition] transient base offset (source of E0C5/E0CC) |
@@ -2372,7 +2372,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE59C | `sens_tps_adc_w` | [low/b34] throttle ADC descriptor result word |
 | 0xE5D0 | `immo_alt_authorize_code` | [med/b37] [med/immo] alt-immo coded authorize byte: 0x0F=authorized, 0xF0=locked |
 | 0xE5D2 | `immo_compare_mode` | [high/b15] selects immo compare sub-handler: 1=learn,2=compare,3=relearn |
+| 0xE5D4 | `immo_rx_code` | [high/immo_full] assembled received immobilizer code word |
+| 0xE5D6 | `immo_rx_code_prev` | [high/immo_full] previous reception for double-read stability |
+| 0xE5D8 | `immo_shift_reg` | [high/immo_full] frame-decode bit shift register |
 | 0xE5DA | `immo_shift_reg_save` | [med/b15] saved copy of immo_shift_reg (e5d8) across frame-decode calls |
+| 0xE5DC | `immo_bit_state` | [high/immo_full] frame bit-decoder sub-state (switch 0..7) |
+| 0xE5DE | `immo_bit_count` | [high/immo_full] received bit counter |
+| 0xE5DF | `immo_bit_timer` | [med/immo_full] bit timing countdown (reloads 0x65/0xE) |
 | 0xE5E0 | `immo_rx_byte_count` | [med/b15] received-byte counter in frame decode (states 3/4) |
 | 0xE5E1 | `immo_rx_bit_count` | [med/b15] bit counter within a received byte (frame decode state 3) |
 | 0xE5E2 | `immo_challenge_buf` | [med/b36] immobilizer challenge buffer (6+ bytes from timer/sensors) |
@@ -2406,6 +2412,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE63C | `can_node_lost_bits_b` | [final/zz_resolved] 0x12AB72: second node-lost latch byte (bit0 from E0D9); read by 0x11B76C and 0x123F24 |
 | 0xE63E | `hw_driver_err_cnt_a` | [med/b10] coil/driver A error accumulator (aged by hw_ign_outputs_off) |
 | 0xE640 | `hw_driver_err_cnt_b` | [med/b10] coil/driver B error accumulator (aged by hw_ign_outputs_off) |
+| 0xE642 | `immo_key_count_eep` | [med/immo_full] EEPROM-mirrored key count (saturating increment on learn) |
 | 0xE643 | `ff_fault_id` | [med/b15] [med/diag] freeze-frame: captured fault id (start of e643 snapshot block) |
 | 0xE644 | `ff_throttle` | [med/b15] [med/diag] freeze-frame: throttle byte (copy of e169) |
 | 0xE645 | `ff_map` | [med/b15] [med/diag] freeze-frame: MAP (copy of sens_map) |
@@ -2493,18 +2500,27 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xE71E | `crank_accel_adapt_e_work` | [low/b20] working accumulator (x16) learned into NVM E7CC |
 | 0xE720 | `crank_phase_agree_cnt_a` | [med/b06] count of P8.1-vs-chosen-phase agreement (NVM bank A) |
 | 0xE722 | `crank_phase_agree_cnt_b` | [med/b06] count of P8.1-vs-chosen-phase agreement (NVM bank B) |
-| 0xE780 | `nvm_shared_block` | [high/nvm] 32-byte NVM block: checksum + idle-stepper (e786-e791) + immo fields e795-e79d + other (e79e) |
+| 0xE780 | `nvm_shared_block` | [high/immo_full] 32-byte NVM block: checksum + idle-stepper (e786-e791) + immo fields e795-e79d + other (e79e) |
 | 0xE786 | `idle_stepper_pos` | [high/sensors_idle_ac] stepper position 0..204 |
 | 0xE787 | `idle_stepper_pos_p1` | [low/b08] stepper phase index pos+1 shadow |
 | 0xE788 | `idle_stepper_pos_p2` | [low/b08] stepper phase index pos+2 shadow |
 | 0xE78B | `idle_stepper_ph1_idx` | [low/b08] stepper drive table index, phase group 1 (triplet e78b..e78d) |
 | 0xE78E | `idle_stepper_ph2_idx` | [low/b08] stepper drive table index, phase group 2 (triplet e78e..e790) |
 | 0xE791 | `crank_phase_saved` | [med/crank_isr] segment/phase kept across stop for no-cam phase guess |
+| 0xE794 | `immo_timeout` | [low/nvm_immo] immo comm timeout countdown |
+| 0xE795 | `immo_key_count` | [med/immo_full] learned-key/code count = 0x11 - leadingzeros(~seed); stored in e780 block |
 | 0xE796 | `immo_fault_penalty` | [med/b15] immo plausibility fault penalty counter; steps cal 0x3005-7; saturates 0xFF -> locked/DTC |
 | 0xE797 | `immo_auth_counter` | [med/b36] driving-authorization attempt counter (EEPROM-backed) |
+| 0xE798 | `immo_disabled_authorize` | [med/immo_full] authorize source (bit0) when immo disabled; =1 in this image |
+| 0xE79A | `immo_code_stored` | [high/immo_full] learned immobilizer code = 0x298D (file +0x1a of e780 NVM block) |
+| 0xE79C | `immo_code_stored_inv` | [high/immo_full] one's-complement 0xD672 = ~code, integrity copy |
 | 0xE79E | `immo_seed` | [med/b36] immobilizer challenge seed / running state word |
-| 0xE7A4 | `immo_auth_state_a` | [low/b36] immo authorization handshake byte A |
-| 0xE7A5 | `immo_auth_state_b` | [low/b36] immo authorization handshake byte B |
+| 0xE7A0 | `immo_authorize_coded_a0` | [high/immo_full] coded mirror of fdfc.0: locked=1 / authorized=2 |
+| 0xE7A1 | `immo_authorize_coded_a1` | [high/immo_full] coded mirror of fdfc.0: locked=2 / authorized=3 |
+| 0xE7A2 | `immo_authorize_coded_a2` | [high/immo_full] coded mirror of fdfc.1 (learn-pending) |
+| 0xE7A3 | `immo_authorize_coded_a3` | [high/immo_full] coded mirror of fdfc.1 (learn-pending) |
+| 0xE7A4 | `immo_authorize_coded_a4` | [med/immo_full] coded mirror of fdfc.2 (disabled-mode branch) |
+| 0xE7A5 | `immo_authorize_coded_a5` | [med/immo_full] coded mirror of fdfc.2 (disabled-mode branch) |
 | 0xE7AC | `os_fatal_reason_ptr` | [high/os] pointer to reset-reason counter set by fatal trap |
 | 0xE7AE | `os_fatal_reason_chk` | [high/os] = ptr-0x6393 |
 | 0xE7B0 | `os_run_marker` | [high/os] =0xE630 while running, cleared on orderly shutdown |
@@ -2669,12 +2685,12 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xF880 | `idle_stepper_step_interval` | [low/b08] CC19 stepper step interval added to CC19 compare |
 | 0xF88A | `eep_write_counter` | [high/nvm] u32 monotonic snapshot counter (newest = highest) |
 | 0xF88E | `eep_counter_complement` | [high/nvm] u32 footer value = 0x5CB4A746 - counter |
-| 0xF892 | `eep_active_data_ptr` | [high/nvm] u32 pointer to active snapshot data/record area |
+| 0xF892 | `eep_active_data_ptr` | [high/immo_full] pointer to active snapshot discrete-record area (base+0x1f2) |
 | 0xF894 | `eep_active_data_ptr_hi` | [med/b15] high/page-cross part paired with eep_active_data_ptr (f892) |
 | 0xF896 | `eep_desc_cursor` | [med/nvm] descriptor-table walk cursor during save/restore |
 | 0xF898 | `cc7_high_time` | [med/b10] CC7/P2.7 captured high duration (T1 counts) |
 | 0xF89A | `cc7_low_time` | [med/b10] CC7/P2.7 captured low duration (T1 counts) |
-| 0xF89C | `io_p210_sample_byte` | [med/os] 8 P2.10 samples taken at 4.1 ms |
+| 0xF89C | `immo_line_sample_reg` | [high/immo_full] 16-bit shift register of P2.10 immo-line samples (CC27 ISR) |
 | 0xF89E | `crank_freq_ring` | [low/b08] CC4/CC20/CC30 period ring buffer base (8 words) |
 | 0xF8AE | `crank_freq_in_period` | [med/crank_isr] frequency input period (CC4/20/30) |
 | 0xF8B0 | `crank_freq_prev` | [med/b08] previous CC4/CC20/CC30 capture timestamp |
@@ -2873,7 +2889,9 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xFD06 | `boot_mode_bits` | [high/b00] .4 boot loader active (set 0x3246; NOT app-present), .6 stopCommunication requested, .8 entered boot from app via requestSeed, .9 post-response action pending, .13 rx frame complete, .14 cleared by trap 0x61 |
 | 0xFD08 | `kline_rx_flags` | [high/b02] .0 frame reception in progress |
 | 0xFD0A | `diag_session_flags` | [high/b00] .0 seed issued, .1 level 0x82 unlocked (programming), .2 cal+EEPROM erased ok, .3 program erased ok, .4 erase done this session, .5 post-erase CRC verified, .6 security access entered, .7 erase incl. program area, .8 level 0xFE unlocked |
-| 0xFD14 | `sys_status_fd14` | [med/b15] system status word; bit15 = immo start-inhibit (set by immo_update_start_inhibit) |
+| 0xFD0C | `immo_line_flags` | [med/immo_full] immo bit-engine/line sample flags |
+| 0xFD0E | `immo_flags` | [high/immo_full] central immo flags: 0x200 rx-arm, 0x40 got-code, 0x80 mismatch, 0x400 learned, 0x10 authorized, 0x1000 compare-fail, 0x1/0x2/0x4 decode |
+| 0xFD14 | `immo_notauth_lamp_flag` | [high/immo_full] bit0x8000 set by immo_propagate_runflag when immo not authorized; read only by immo_lamp_driver |
 | 0xFD16 | `flags_fd16` | [final/zz_resolved] shared flags: .0-.2 immobiliser init (0x121E62, not analysed here), .3-.9/.14 KWP comm/actuator/session (0x1228xx-0x124476, .9 StopCommunication), .10-.15 crank phase test (0x1250A6), .4 cleared by 0x1287A8 |
 | 0xFD1E | `flags_fd1e` | [final/zz_resolved] system/engine state flags: .0/.1/.4 output-stage diag (0x1287A8/0x1286F2), .5 RID 0xA1, .6 after-run (pwr_state_machine), .12 running/rpm valid, .13/.14 cranking (0x1296FC), others set across 0x128xxx/0x129xxx |
 | 0xFD20 | `fuel_cut_flags` | [med/b34] fuel-cut flags: .0 overrun cut, .7 rev-limit cut, .8 flood clear |
@@ -2900,6 +2918,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xFD66 | `inj_mode_flags` | [high/b07] injection mode flags: .4 PW word select, .8 actuator test, .10 360 deg swap, .11/.12 |
 | 0xFD6A | `flags_fd6a` | [final/zz_resolved] multi-subsystem flags: .0/.2/.6/.8 crank sync (0x1136E8, 0x113138, 0x131FF0 rpm substitute), .3-.7 priming (0x138AB8/0x138B36, .7 inhibits prime), .9 0x12FFE8, .11 CC28 pulse mode, .12-.14 CC28 gauge source (0x1163BC, 0x13DB60) |
 | 0xFD6C | `eng_throttle_flags` | [low/b34] throttle/sync flags: .5 closed throttle, .6 full throttle, .7 running/synced |
+| 0xFD6E | `immo_status_word` | [high/immo_full] bit0x400=authorize copy of fdfc.0; bit0x8000=engine-run/fuel-pump enable latch (set in engine_run_gate) |
 | 0xFD70 | `diag_lamp_status` | [low/b15] diag/telltale status word; bit4 = immo fault indicator |
 | 0xFD74 | `diag_flags_fd74` | [low/b16] flag word; bit 0x8 read as RoutineControl RID 0xA2 feedback (123dc2) |
 | 0xFD7A | `status_fd7a` | [low/b15] [low/diag] status word; bit8 mirrors ff_capture_flags(fdd2) bit2 |
@@ -2923,7 +2942,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xFDE6 | `dtc_status_pending` | [high/b29] pending/aging status word array FDE6/FDEA/FDEE/FDF2 (stride 4) |
 | 0xFDF8 | `immo_status2_flags` | [med/b15] immo status flags: bit0 code-integrity, bit1 penalty/locked |
 | 0xFDFA | `nvm_status_word` | [med/nvm] 2-byte NVM status word (saved in group A) |
-| 0xFDFC | `engine_authorize_flags` | [high/nvm] bit0=authorized, bit1=learn-pending; redundant with e7a0-e7a3 |
+| 0xFDFC | `engine_authorize_flags` | [high/immo_full] bit0=authorized, bit1=learn-pending, bit2=disabled-mode; mirrored by e7a0-e7a5 |
 | 0xFDFE | `kline_proto_flags` | [high/b00] .0 5-baud init address 0x7A (programming link, required for security access), .1 address 0xFA, .2 address 0x33 (ISO 9141/OBD) |
 
 ## Calibration items (offset; file = 0x8000 + offset)
@@ -3033,6 +3052,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x032B | `crank_phase_dmap_curve` | [med/b19] max /delta MAP/ vs MAP curve |
 | 0x0335 | `fuel_options` | [med/fuel] bit1 double fuel, bit2 cut below min pulse |
 | 0x0336 | `ign_mode2_opt_byte` | [low/b23] mode-2 idle-corr option bits (bit3 selects table branch) |
+| 0x0337 | `immo_option2` | [med/immo_full] secondary immo option 0xC504, bit2 used in finalize |
 | 0x0338 | `ign_knk_opts` | [med/ignition] bit0 adaptive knock +3 mode, bit2 FD26.6 input, bit6 disables cyl trim |
 | 0x0339 | `cfg_opt_0339` | [final/zz_resolved] option byte (=0xB8): bit0 immobiliser init 0x121E62 (not analysed); bits1,2,3,4,6,7 crank phase test 0x1250A6; bit5 overrun/dashpot eval 0x12C434 |
 | 0x033B | `diag_obd_feature_word` | [med/b28] OBD monitor feature-enable bits (bits 4/8/0x20/0x40/0x80); =0 in this cal -> non-OBD path |
@@ -3041,7 +3061,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x033E | `ign_altmode_enable` | [high/ignition] bit0 enables 0x13C03E alt-map switch (0 here) |
 | 0x033F | `cfg_opt_033f` | [final/zz_resolved] option byte (=0x00): bit4 comm mode 0x12AF7C + task6/task9 alt path; bit5 P8.5 = O2 heater-2 output (0x129694, 0x129D4A, 0x12FDB6, 0x1315AC, 0x13156A); bit6 network presence eval 0x12ACB4; bit7 thermal model 0x138F5A |
 | 0x0340 | `cfg_opt_0340` | [final/zz_resolved] option byte (=0x02): bit0 O2 input mode (lam_read_sensors 0x13105C), bit1 IAT curve (0x138BF4), bit2 2D dwell maps (0x12BDF4), bit4/5 A/C request/network (0x120290, 0x1200A8), bit7 priming (0x1392EE); mirrored by 0x125B14 |
-| 0x0341 | `vss_option_bits` | [med/sensors_idle_ac] bit6 = network speed instead of wired VSS (0) |
+| 0x0341 | `immo_option_byte` | [high/immo_full] immo option word 0x1210; bit5(0x20)=1 disables immobilizer (active here) |
 | 0x0342 | `ac_option_bits` | [med/sensors_idle_ac] bit1 = A/C pressure sensor fitted (1), bit2 = fan/clutch option |
 | 0x0344 | `immo_alt_option` | [med/b37] [med/immo] alt-immo option bits (bit1/bit2/bit4 gate learn/authorize branches); =0 in E2 |
 | 0x0345 | `ign_afterstart_ect_thr` | [med/ignition] coolant-at-start threshold 0x0680/0x06D1 (and E1E5 logic) |
@@ -4029,9 +4049,14 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x2FCC | `can_fault_age_init` | [final/zz_resolved] 0x11BA92: value loaded into NVM CAN fault aging counters E634..E63A on a fault event |
 | 0x2FCD | `diag_cnt_floor` | [low/b14] [low/diag] floor the decay in diag_cnt_decay_floor clamps to (38) |
 | 0x2FCE | `diag_cnt_decay_step` | [low/b14] [low/diag] decrement step in diag_cnt_decay_floor (3) |
+| 0x3000 | `immo_sentinel_virgin` | [high/immo_full] reject/virgin sentinel code 0x7000 |
+| 0x3002 | `immo_sentinel_reject` | [high/immo_full] reject sentinel code 0x7FFF |
+| 0x3004 | `immo_eep_record_id` | [med/immo_full] immo EEPROM record-id marker 0x404E |
 | 0x3005 | `immo_penalty_inc_a` | [med/b15] immo fault-penalty step added when no/mismatch code (=0x40); note: overlaps high byte of record-id word at 0x3004 |
 | 0x3006 | `immo_penalty_dec` | [med/b15] immo fault-penalty step subtracted on matching code (=0x10) |
 | 0x3007 | `immo_penalty_inc_b` | [med/b15] immo fault-penalty step added on non-reject mismatch (=0x10) |
+| 0x3008 | `immo_ref_const` | [med/immo_full] relearn reference constant 0x0375 (-> e007) |
+| 0x3009 | `immo_min_code_bits` | [low/immo_full] minimum valid code-bit threshold (byte 0x17 region) |
 | 0x300A | `start_feature_e009_val` | [low/b20] value written to E009 by 128632 (=23) |
 | 0x300B | `immo_lamp_rpm_lo` | [low/b21] [low/immo] rpm-byte window low bound for immo lamp blink |
 | 0x300C | `immo_lamp_rpm_hi` | [low/b21] [low/immo] rpm-byte window high bound for immo lamp blink |
