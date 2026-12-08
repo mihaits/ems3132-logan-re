@@ -2921,7 +2921,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0xFD6E | `immo_status_word` | [high/immo_full] bit0x400 set with fdfc.0 by the code (DDT2000: 'protected state'; meaning open, FIRMWARE §18 item 16), bit0x800 DDT 'code learned'; bit0x8000 tooth signal present / run latch (engine_run_gate); low bits: .5 rear lambda loop, .6 idle regulation, .7 lambda regulation |
 | 0xFD70 | `diag_lamp_status` | [low/b15] diag/telltale status word; bit4 = immo fault indicator |
 | 0xFD74 | `diag_flags_fd74` | [low/b16] flag word; bit 0x8 read as RoutineControl RID 0xA2 feedback (123dc2) |
-| 0xFD7A | `status_fd7a` | [high/b15] inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch, .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2 |
+| 0xFD7A | `status_fd7a` | [high/b15] inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch (code: latch low-gear limit used, FDD6.1), .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2 |
 | 0xFD9C | `dtc_status_array_2` | [med/diag_comm_boot] base of fault-status bit words (indexed by table 0x111178); confirmed copies at 0xFDE4/FDE8/FDEC/FDF0 |
 | 0xFDA4 | `nvm_reset_req_word` | [low/b32] scratch: current NV reset-request mask word processed in nvm_reset_request_dispatch |
 | 0xFDA6 | `nvm_reset_req_snapshot` | [low/b32] 4-word snapshot of app reset-request table 0x10AE14 |

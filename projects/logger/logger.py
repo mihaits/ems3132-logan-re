@@ -232,7 +232,7 @@ DECODE_E2 = {
         ("full_thr", "flag", (0, 1), _bit(6)),            # FD6C.6 full throttle
         ("key_on", "flag", (0, 1), _bit(7)),              # FD6C.7 ignition on (+APC); 1 with the engine off too
         ("ps_switch", "flag", (0, 1), _bit(3)),           # FD6C.3 power-steering pressure switch level (P2.8)
-        ("reverse_sw", "flag", (0, 1), _bit(1)),          # FD6C.1 reverse-gear switch (P2.5; not connected on the car)
+        ("reverse_sw", "flag", (0, 1), _bit(1)),          # FD6C.1 reverse-gear switch (P2.5; unwired on the car, and read only if cal 0x33A.7 = 1)
         ("ac_on", "flag", (0, 1), _bit(15)),              # FD6C.15 A/C compressor request accepted, car-confirmed
         ("closed_loop", "flag", (2,), _bbit(7)),          # FD6E.7 lambda (richness) regulation active
         ("idle_reg", "flag", (2,), _bbit(6)),             # FD6E.6 idle-speed regulation active
@@ -240,7 +240,7 @@ DECODE_E2 = {
         ("run_latch", "flag", (2, 3), _bit(15)),          # FD6E.15 tooth signal present / run latch (engine_run_gate)
         ("connected", "ids", (4,), _names([             # FD7A: inputs seen connected (car: vss ac ps)
             (0, 0, "vss"), (0, 1, "heated-windscreen"), (0, 2, "auto-gearbox"), (0, 3, "ac"), (0, 4, "ps"),
-            (0, 5, "brake"), (0, 6, "reverse"), (0, 7, "lpg")])),
+            (0, 5, "brake"), (0, 6, "reverse-used"), (0, 7, "lpg")])),
         ("rpm", "rpm", (7, 8), RPM),                      # E445:E444
         ("map", "kPa", (9,), _map_kpa),                   # E26F sens_map_raw
         ("tps_v", "V", (10,), _tps_v),                    # E270 sens_tps_raw4

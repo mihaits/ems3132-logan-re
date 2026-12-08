@@ -433,7 +433,7 @@ formula; whether it matches the fitted sensor is §18 item 1.)
 | P2.2 | CC2 | out | ignition coil B (cyl 2+3) | high |
 | P2.3 | — | in | **A/C request switch** → FDB6.3 → FD12.9 | high |
 | P2.4 | CC4 | in? | frequency-capture ISR present (variant input); no consumer in this cal | low |
-| P2.5 | — | in | **reverse-gear switch** → FD6C.1 (DDT2000; gate of the dormant FD50.0 low-gear mode); not connected on the car (FD7A.1 = 0) | high |
+| P2.5 | — | in | **reverse-gear switch** → FD6C.1 (DDT2000; gate of the dormant FD50.0 low-gear mode). **Not wired on the car's harness**: in the Logan service manual (X90, 2004) the reverse-lamp switch 155 feeds only the reverse lamp (plate 3-42) and no wire from it reaches the ECU (plate 3-49). Read into FD6C.1 only when cal 0x033A bit 7 = 1 (`vss_pulse_monitor`, 0x13BA12-0x13BA1C), so with the car's calibration (0x00) FD6C.1 stays 0 whatever the pin does | high (code) / high (wiring, factory diagram) |
 | P2.6 | CC6 | in | **vehicle-speed sensor** | med |
 | P2.7 | CC7 | in | debounced (inverted) + duty capture; no consumer → spare | med |
 | P2.8 | — | in | **power-steering pressure switch** (inverted) → FD6C.3: idle load input (air step, floor, spark offset, no idle learning). DDT2000 + car logs, §18 item 17 | high |
@@ -462,7 +462,7 @@ unless marked)
 | --- | --- |
 | FD6C | .0 information from the LPG ECU (the ch12 coded input, §1.1); .1 reverse switch (P2.5); .2 heated-windscreen selection (P2.9); .3 power-steering pressure switch (P2.8); .5 throttle closed; .6 full throttle; **.7 ignition on (+APC)**, not "engine running"; .8 brake switch, normally closed; .9 MIL request by the automatic gearbox; .10 timed torque reduction; .11 park / neutral; .13 fast-idle request; .15 A/C compressor request accepted |
 | FD6E | .0 cylinder-1 recognition done; .1 cam phase predicted; .5 double lambda loop (downstream trim) active; .6 idle regulation active; .7 lambda regulation active; .10 / .11 immobilizer status (§18 item 16); .15 tooth signal present (set in `engine_run_gate`) |
-| FD7A | inputs seen connected: .0 LPG link, .1 reverse switch, .2 brake switch, .3 power-steering switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 vehicle-speed sensor. Car: 0x98 = VSS, A/C link, PS switch |
+| FD7A | inputs seen connected: .0 LPG link, .1 reverse switch (in the code a latch "low-gear limit was used": set at 0x13BA34, restored from NV FDD6.1 at 0x13B8A2; not a wiring indicator), .2 brake switch, .3 power-steering switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 vehicle-speed sensor. Car: 0x98 = VSS, A/C link, PS switch |
 
 ### 9.2 SPI output-driver image 0xFDB4
 Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8-14 are ever written. (high)
@@ -1070,7 +1070,7 @@ Everything else is settled from the code. These items need the car, a bench, or 
    voltage at 2-3 pressures. Only needed if pin 18 is reused or for A/C diagnosis.
 6. **Connector-pin continuity.** Multimeter, ECU unplugged: pin 18 ↔ AN10 (P5.10), K-line pin ↔ P3.10/11, crank ↔
    P2.15, O2 signals ↔ AN7 (front) and AN5 (rear), coils ↔ P2.1/P2.2, injectors ↔ P2.11-14, and the connector pins of
-   **P2.4, P2.5 (reverse switch, unwired), P2.7 and ch12 (LPG link, unwired)** (candidate spare inputs). This also tells which
+   **P2.4, P2.5 (reverse switch, not wired per the service manual), P2.7 and ch12 (LPG link, unwired)** (candidate spare inputs). This also tells which
    physical O2 sensor is front/rear (code proves control vs monitor).
 7. **Units of the unnamed live cells** (E3AF, E0EC, E3D9, E0C5, E31D, E36E/F, E391, E685/3/4, E22D, E597/6): log
    LIDs 0xA2-0xAB through warm-up, idle, cruise and a full-load pull and correlate.

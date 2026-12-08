@@ -264,7 +264,7 @@
   },
   "0xfd7a": {
    "name": "status_fd7a",
-   "desc": "inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch, .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2",
+   "desc": "inputs seen connected (DDT2000): .0 LPG link, .1 reverse switch (code: latch low-gear limit used, FDD6.1), .2 brake switch, .3 PS switch, .4 A/C link, .5 auto-gearbox link, .6 heated windscreen, .7 VSS; bit8 mirrors ff_capture_flags(fdd2) bit2",
    "conf": "high"
   },
   "0xfd1e": {

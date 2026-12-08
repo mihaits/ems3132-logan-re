@@ -163,9 +163,11 @@ both stamps recompute.
 | Wiring | switch to an ECU pin (clutch pedal switch = classic two-step) | none |
 | Free-revving at standstill | normal while the switch is off | **always limited at WOT while stopped** |
 | VSS fault (FD90.7) | limit whenever the switch is active, at any speed | **limit at WOT in every gear**: limp-like, but safe |
-| Open points | **connector pin of P2.5 is unknown** (nothing known to be wired to it on the car); polarity: FDB6.5 = 1 when the pin reads high (P2.5 is not inverted, debounce `io_debounce_p2_inputs` 0x117F58, mask 0x3A8, inverted 0x180) | none in the ECU |
+| Open points | **connector pin of P2.5 is unknown** (nothing wired to it per the service manual; `p25` needs a new wire); polarity: FDB6.5 = 1 when the pin reads high (P2.5 is not inverted, debounce `io_debounce_p2_inputs` 0x117F58, mask 0x3A8, inverted 0x180) | none in the ECU |
 
-P2.5 is the ECU's **reverse-gear switch** input (DDT2000 name; not connected on this car, `re/e2/FIRMWARE.md` §9.1):
+P2.5 is the ECU's **reverse-gear switch** input (DDT2000 name). It is **not wired on this car**: the service manual's diagrams wire the
+reverse-lamp switch to the lamp only (`re/e2/FIRMWARE.md` §9.1). The car logs cannot show it either way, because FD6C.1 is read
+only when cal 0x033A bit 7 = 1:
 the factory FD50.0 mode is a reverse / low-gear limit, so `p25` reuses that input for a clutch or launch switch.
 
 Recommendation: start with **`wot`**, because it needs no wiring and every part of the path is confirmed in the code.
