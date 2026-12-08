@@ -4,6 +4,11 @@ Static reverse-engineering of a Siemens/Continental **EMS3132** engine ECU (Infi
 versions. Every byte of each 256 KB image is accounted for (byte ledger at 0 unexplained), every function is
 decompiled, named and documented. Read-only: nothing has been flashed to any car.
 
+**Purpose.** A hobby project by the owner of one 2005 Dacia Logan 1.6, about that car: understanding its engine
+software, live-data logging, a verified backup of its ECU, donor-ECU repair, and documented, bench-tested tuning
+changes (launch limiter, nitrous timing retard). It works through the car's own diagnostic port, is not meant for other
+people's vehicles, and does not defeat the anti-theft system.
+
 | Version | Software / calibration | Emissions | Status |
 | --- | --- | --- | --- |
 | **E2** — the owner's car's code | S110140011A (image cal 8200488276) | Euro 2 image; the car's own cal is Euro 3 | **the car runs this program byte for byte** with its own calibration **8200483739** ([`projects/dumper_flasher/CAR_VS_E2.md`](projects/dumper_flasher/CAR_VS_E2.md)); analysis in `re/e2/`, corrections in `re/e2/ERRATA.md` |

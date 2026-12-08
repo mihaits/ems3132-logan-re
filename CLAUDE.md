@@ -3,6 +3,12 @@
 This repository is a finished static reverse-engineering of the EMS3132 engine ECU of the owner's Dacia Logan 1.6
 (K7M), in two software versions, plus tools that work with the car.
 
+**What this project is for.** A hobby project by the owner of a 2005 Dacia Logan 1.6 (K7M) about that one car:
+understand its engine software, log live data, keep a verified backup of its ECU, repair it with a donor ECU if needed,
+and make documented, bench-tested tuning changes to it (a launch limiter, a timing retard for nitrous). Everything here
+works through the car's own diagnostic port and the owner's own hardware. It is not for other people's vehicles, and
+it does not defeat the anti-theft system (see Scope below).
+
 - **The car runs the E2 code** byte for byte (`firmware/extracted/logan16_S110140011A_E2_full.bin`, analysis in `re/e2/`)
   **with its own calibration 8200483739** (`projects/dumper_flasher/CAR_VS_E2.md`). Work for the car uses E2 addresses
   and the car's calibration values.
