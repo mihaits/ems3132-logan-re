@@ -1059,7 +1059,8 @@ Everything else is settled from the code. These items need the car, a bench, or 
 16. **Ignition-off threshold.** raw 0x8E on ch13 ≈ 4.0 V if ch13 shares ch8's divider; confirm with a variable supply
     on the bench.
 17. **P2.8 = cabin blower?** Warm idle, logger on LID 0xA3: switch the blower off ↔ speed 1-4; FD68.3 must follow
-    (and give the polarity), and idle should bump briefly at switch-on.
+    (and give the polarity), and idle should bump briefly at switch-on. A car drive log suggests the power-steering
+    switch instead; combined test in `../e2/FIRMWARE.md` §18 item 17.
     **CC22 serial device / P7.3 load / ch12, P2.4, P2.5 signals.** Scope the candidate outputs and inputs during
     key-on (only matters for full output-stage documentation).
 18. **Knock chip part number and frequency per code.** Read the chip marking on the board (bench).

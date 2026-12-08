@@ -436,8 +436,8 @@ formula; whether it matches the fitted sensor is §18 item 1.)
 | P2.5 | — | in | switch → FD6C.1 (gear / alternate-map gate, part of dormant FD50.0) | med |
 | P2.6 | CC6 | in | **vehicle-speed sensor** | med |
 | P2.7 | CC7 | in | debounced (inverted) + duty capture; no consumer → spare | med |
-| P2.8 | — | in | switch (inverted) → FD6C.3, inhibits warm idle adaptation | med |
-| P2.9 | — | in | **power-steering pressure switch** → FD6C.2 | med |
+| P2.8 | — | in | switch (inverted) → FD6C.3, idle load input (air step, floor, spark offset, no idle learning). Identity open: cabin-blower signal (service manual, E3 docs) or power-steering pressure switch (car drive log); §18 item 17 | med (code) / low (identity) |
+| P2.9 | — | in | power-steering pressure switch → FD6C.2 (code treats it so); FD6C.2 never changed in any car log, §18 item 17 | med (code) / low (wiring) |
 | P2.10 | CC27 | in | **immobilizer line** | high |
 | P2.11-P2.14 | CC11-CC14 | out | injectors (k2, k3, k0, k1) | high |
 | P2.15 | CC15 | in | **crank 60-2** (also T7IN) | high |
@@ -1209,6 +1209,18 @@ Everything else is settled from the code. These items need the car, a bench, or 
     runs, including 13 min of driving with the run latch FD6E.15 set (`projects/logger/logs/run5_drive_warmup.csv`).
     Either the car is authorised through 0x122012 only, or something clears the bit after start. To settle: log A2
     from ignition-on through the start (logger, raw on) and note whether the bit is ever 1.
+17. **What drives P2.8 (FD6C.3), and is P2.9 (FD6C.2) wired?** Two readings, neither confirmed:
+    - *Cabin blower* (E3 `subsys/sensors_idle_ac.md` §4.3.1): the L90 service manual (62C) routes climate-panel pin
+      A4 "Informație GMV viteză 0" to the injection ECU, and P2.8 is the only live load input left.
+    - *Power-steering pressure switch* (observation, 2026-12-08): in the warm-up drive log
+      (`projects/logger/logs/run5_drive_warmup.csv`, LID A2 byte 0 bit 3) FD6C.3 changed 20 times, only when pulling
+      away from a stop or re-accelerating at 15-25 km/h, the moments a wheel is turned at low speed. At t = 235-241 s
+      it was on with rpm/speed constant (77-80 rpm per km/h), so it is not a clutch switch. It never changed in the
+      idle runs. FD6C.2 (P2.9, the input the code treats as the power-steering switch) never changed in any run.
+    - *Against the blower* (2026-12-07, live dashboard, no log file kept; engine state not recorded): FD6C.3 stayed 0
+      with the blower on and with it off.
+    Test, warm idle, parked, logger on LID A2 (raw on): turn the wheel to full lock and hold, both ways; then switch
+    the blower 0 ↔ 4. Note which of FD6C.3 / FD6C.2 follows each.
 
 ---
 

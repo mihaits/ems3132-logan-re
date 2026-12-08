@@ -112,8 +112,8 @@ Debounce reader `io_debounce_p2_inputs` 0x117F58: samples P2 twice 10 T1-ticks a
 | P2.5 | — | in | **digital switch → FDB6.5 → FD6C.1**, only reader: the FD50.0 "torque-limited low-speed mode" (§11). **Not wired on the car** (§11) | 0x117F58; `vss_pulse_monitor` 0x13B95C @0x13BA1C | high (path), med (not wired) |
 | P2.6 | CC6 | in | **vehicle-speed (VSS) pulse input** | ISR 0x11686A | med |
 | P2.7 | — | in | debounced (inverted) → FDB6.7, **no consumer found** → spare/reserved | 0x117F58; no reader of FDB6.7 in image | med |
-| P2.8 | — | in | **digital switch (inverted) → FDB6.8 → FD6C.3** (inhibits warm idle adaptation) | 0x117F58; 0x13749E @0x13749E `bmov FD6C.3,FDB6.8` | med |
-| P2.9 | — | in | **power-steering pressure switch → FDB6.9 → FD6C.2** (and FD6C.8 inverted) | 0x13C668 @0x13C668 `bmov FD6C.2,FDB6.9`; 0x13D9EC `bmovn FD6C.8,FDB6.9` | med |
+| P2.8 | — | in | **digital switch (inverted) → FDB6.8 → FD6C.3** (idle load input, inhibits warm idle adaptation). Physical source open: cabin blower (service manual) or power-steering pressure switch (drive log); a blower on/off check on the car left it at 0 (FIRMWARE §18 item 17) | 0x117F58; 0x13749E @0x13749E `bmov FD6C.3,FDB6.8` | med (code) / low (source) |
+| P2.9 | — | in | **power-steering pressure switch → FDB6.9 → FD6C.2** (and FD6C.8 inverted), as the code uses it; FD6C.2 never changed in a car log (FIRMWARE §18 item 17) | 0x13C668 @0x13C668 `bmov FD6C.2,FDB6.9`; 0x13D9EC `bmovn FD6C.8,FDB6.9` | med (code) / low (wiring) |
 | P2.10 | CC27 | in | **immobilizer line** (frame sampled by CC27 ISR) | FIRMWARE §1 | high |
 | P2.11 | CC11 | out | injector | FIRMWARE §1 | high |
 | P2.12 | CC12 | out | injector | FIRMWARE §1 | high |
