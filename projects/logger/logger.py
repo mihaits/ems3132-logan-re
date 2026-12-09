@@ -15,6 +15,9 @@ Anything else is refused by send_kwp() (whitelist). There is no write, no
 security access, no IO control, no routine, no DTC clear, no DDLI, no flashing.
 The other nodes on the line (raw KKL cable only) get the same services, from their own LID whitelists:
 the UCH body computer (keys 26xx) and the ABS unit (keys 01xx).
+One exception, only when LID E1 is polled (raw cable): 0x2C DynamicallyDefineLocalIdentifier for identifier E1,
+with the fixed list of 12 engine RAM words in DDLI_ADDRS (ddli_request_ok()). It fills the ECU's diagnostic
+"what to send for E1" table in RAM, which only the 21 E1 answer reads; it is gone at the next power-down.
 
 --probe prints LID 0x80 (calibration ident, compared with the car's), LID 0x81 (the VIN stored in the ECU),
 the decoded fault words and every LID, checking each length against the decode table.
@@ -511,6 +514,56 @@ for _k, _v in list(DECODE_UCH.items()) + list(DECODE_ABS.items()):
     DECODE_E2[_k] = DECODE_E3[_k] = _v
 
 
+# ---------------------------------------------------------------- custom block E1 (DDLI, raw cable only)
+# One 24-byte block with the A2 + A4 values the dashboard uses, read with a single `21 E1` instead of `21 A2` +
+# `21 A4`. Defined after every ECU connect: `2C E1 04` clears the list, then three `2C E1` requests of exactly four
+# items `03 <pos> 02 <addr24>` (the ECU stops adding when a request carries another count; E2 kwp_svc_ddli 0x122FA8,
+# re/e2/questions/q_kwp_app.md §5). Each item is one aligned RAM word, low byte first. All inside the ECU's DDLI RAM
+# windows (E000-E5CF, FD10-FDF7); no immobilizer or EEPROM cells. Sequence proven on the car by
+# projects/dumper_flasher/ddli_dump.py (flash and RAM words, 2026-12-06).
+DDLI_ADDRS = [0xFD6C, 0xFD6E, 0xE444, 0xE26E, 0xE270, 0xE15E, 0xE226, 0xE280, 0xE532, 0xE3D8, 0xE0FA, 0xE15C]
+DDLI_RAM_WINDOWS = [(0xE000, 0xE5CF), (0xFD10, 0xFDF7)]
+DDLI_E1 = (24, [                                          # byte i = DDLI_ADDRS[i // 2] + i % 2
+    ("closed_thr", "flag", (0, 1), _bit(5)), ("full_thr", "flag", (0, 1), _bit(6)),     # FD6C
+    ("key_on", "flag", (0, 1), _bit(7)), ("ps_switch", "flag", (0, 1), _bit(3)),
+    ("ac_on", "flag", (0, 1), _bit(15)),
+    ("closed_loop", "flag", (2,), _bbit(7)), ("idle_reg", "flag", (2,), _bbit(6)),      # FD6E
+    ("rear_trim", "flag", (2, 3), _bit(5)), ("run_latch", "flag", (2, 3), _bit(15)),
+    ("rpm", "rpm", (5, 4), RPM),                          # E445:E444
+    ("map", "kPa", (7,), _map_kpa),                       # E26F
+    ("tps_v", "V", (8,), _tps_v), ("tps", "%", (8,), _tps),                                # E270
+    ("o2_up", "V", (10,), _o2),                           # E15E
+    ("ect", "C", (12,), _temp), ("iat", "C", (13,), _temp),                                # E226, E227
+    ("batt", "V", (14,), _batt),                          # E280
+    ("speed", "km/h", (15,), _raw),                       # E281 (as LID A3)
+    ("inj_ms", "ms", (17, 16), _injms),                   # E533:E532
+    ("lam_factor", "ratio", (19,), _ratio128),            # E3D9
+    ("adv", "degBTDC", (21,), _adv),                      # E0FB
+    ("o2_down", "V", (23,), _o2),                         # E15D
+])
+DDLI_KEY = 0xE1
+DECODE_E2[DDLI_KEY] = DECODE_E3[DDLI_KEY] = DDLI_E1
+
+
+def ddli_item(pos, addr):
+    return [0x03, pos, 0x02, addr >> 16 & 0xFF, addr >> 8 & 0xFF, addr & 0xFF]
+
+
+def ddli_request_ok(p):
+    """The only 0x2C requests the logger sends: clear E1, or four items of the fixed list at their positions."""
+    p = list(p)
+    if p == [0x2C, 0xE1, 0x04]:
+        return True
+    if len(p) != 2 + 4 * 6 or p[:2] != [0x2C, 0xE1]:
+        return False
+    for j in range(4):
+        it = p[2 + 6 * j:8 + 6 * j]
+        pos = it[1]
+        if not 1 <= pos <= len(DDLI_ADDRS) or it != ddli_item(pos, DDLI_ADDRS[pos - 1]):
+            return False
+    return True
+
+
 def kname(key):
     """A2 for engine LIDs, 26DC / 01C0 for the other nodes."""
     return "%02X" % key if key <= 0xFF else "%04X" % key
@@ -759,8 +812,30 @@ VER_SIM = ["e2"]           # decode table the simulated ECU answers with (set by
 _T0 = time.monotonic()
 
 
+# RAM sources of LIDs A2 / A3 / A4 (E2, re/e2/FIRMWARE.md §14.2): the mock ECU's RAM for the E1 block is what its
+# own A2 / A3 / A4 answers put there, so E1 must decode to the same values as A2 + A4.
+LID_SRC_E2 = {
+    0xA4: [0xFD71, 0xFD72, 0xFD73, 0xFD6E, 0xFD6F, 0xFD7C, 0xFD7D, 0xFD7E, 0xFD92, 0xFDDC, 0xE445, 0xE444, 0xE3D9,
+           0xE533, 0xE532, 0xE0FB],
+    0xA3: [0xFD6C, 0xFD6D, 0xFD6E, 0xFD6F, 0xFD7A, 0xFD90, 0xFDDA, 0xFD93, 0xFDDD, 0xE445, 0xE444, 0xE281, 0xE078,
+           0xE2CE],
+    0xA2: [0xFD6C, 0xFD6D, 0xFD6E, 0xFD6F, 0xFD7A, 0xFD91, 0xFDDB, 0xE445, 0xE444, 0xE26F, 0xE270, 0xE15E, 0xE15D,
+           0xE226, 0xE227, 0xE280, 0xE3AF, 0xE0EC],
+}
+MOCK_E1 = []               # the mock ECU's E1 list: RAM word addresses
+
+
+def _mock_ram(ver, t0):
+    ram = {}
+    for lid in (0xA4, 0xA3, 0xA2):                         # A2 last: its flag bytes win
+        for a, v in zip(LID_SRC_E2[lid], mock_ecu_data(ver, [0x21, lid], t0)[2:]):
+            ram[a] = v
+    return ram
+
+
 def mock_ecu_data(ver, req, t0=_T0):
     """The mock ECU's answer (service bytes) to one request: plausible E2 (or E3) frames, rpm sweeping 850-3350."""
+    req = list(req)
     sid = req[0]
     k = time.monotonic() - t0
     rpm = int(850 + 2500 * (k % 4) / 4)
@@ -771,6 +846,24 @@ def mock_ecu_data(ver, req, t0=_T0):
         data = [0x61, 0x81] + list(IDENT[ver]["vin"]) + [0xCB, 0x1C]
     elif sid == 0x21 and req[1] == 0x80:
         data = [0x61, 0x80] + list(IDENT[ver]["lid80"] or IDENT["e3"]["lid80"])
+    elif sid == 0x2C and req == [0x2C, 0xE1, 0x04]:
+        MOCK_E1.clear()
+        data = [0x6C, 0xE1]
+    elif sid == 0x2C and len(req) >= 8 and req[1] == 0xE1:
+        items = [req[i:i + 6] for i in range(2, len(req), 6)]
+        ok = len(items) == 4 and len(MOCK_E1) + 4 <= 12 and all(
+            len(it) == 6 and it[0] == 0x03 and it[2] == 0x02 and it[3] == 0 and
+            any(lo <= (it[4] << 8 | it[5]) and (it[4] << 8 | it[5]) + 1 <= hi for lo, hi in DDLI_RAM_WINDOWS)
+            for it in items)
+        if ok:                                             # the ECU adds items only from 4-item requests
+            MOCK_E1.extend(it[4] << 8 | it[5] for it in items)
+        data = [0x6C, 0xE1] if ok else [0x7F, 0x2C, 0x12]
+    elif sid == 0x21 and req[1] == 0xE1:
+        if req[2:] == [0x05]:
+            data = [0x61, 0xE1]
+        else:
+            ram = _mock_ram(ver, t0)
+            data = [0x61, 0xE1] + [ram.get(a + i, 0) for a in MOCK_E1 for i in (0, 1)]
     elif sid == 0x21 and req[1] in table:
         n = table[req[1]][0]
         body = [0x80] * n
@@ -1004,7 +1097,7 @@ class KLineKwp(Kwp):
     def send_kwp(self, payload, timeout=1.0, p3=None):
         """p3=0 sends at once: used to hit the gap right after a frame (e.g. to stop a periodic 21 E1 stream)."""
         sid = payload[0]
-        if sid not in ALLOWED_SIDS:
+        if sid not in ALLOWED_SIDS and not (sid == 0x2C and self.addr == ECU_ADDR and ddli_request_ok(payload)):
             raise ValueError("SID 0x%02X refused: logger is read-only" % sid)
         p3 = self.P3_S if p3 is None else p3
         n = len(payload)
@@ -1070,6 +1163,10 @@ class Links:
     def __init__(self, ecu, keys, node_period=NODE_PERIOD_S, note=None):
         self.ecu = ecu
         self.need_ecu = any(k <= 0xFF for k in keys)
+        self.ddli = DDLI_KEY in keys
+        self.ddli_mode = None                              # "single": `21 E1`; "stream": `21 E1 04` + `21 E1 05`
+        if self.ddli and not isinstance(ecu, KLineKwp):
+            raise LinkError("LID E1 (custom block) needs the raw KKL cable: --port kkl:/dev/ttyUSB0 (or kkl:sim)")
         self.node_period = node_period
         self.note = note or (lambda t: print(t, file=sys.stderr))
         self.last = None                                   # link of the previous request
@@ -1103,6 +1200,42 @@ class Links:
         if self.need_ecu:
             self.ecu.connect()
             self.last = self.ecu                           # the 5-baud init also ends the fast-init sessions
+            if self.ddli:
+                self.ddli_define()
+
+    def ddli_define(self):
+        """Fill the ECU's E1 list with DDLI_ADDRS, then find out how E1 is read: a plain `21 E1` (one answer) if the
+        ECU takes it, else `21 E1 04` with the periodic repeat stopped at once (as ddli_dump.py does)."""
+        e = self.ecu
+        e.send_kwp([0x2C, 0xE1, 0x04])
+        for i in range(0, len(DDLI_ADDRS), 4):
+            e.send_kwp([0x2C, 0xE1] + sum((ddli_item(i + j + 1, a) for j, a in enumerate(DDLI_ADDRS[i:i + 4])), []))
+        self.ddli_mode = "single"
+        try:
+            data = self._ddli_read()
+        except LinkError as ex:
+            self.note("plain 21 E1 refused (%s): reading E1 with 21 E1 04 + stop" % ex)
+            self.ddli_mode = "stream"
+            data = self._ddli_read()
+        if len(data) != DDLI_E1[0]:
+            raise LinkError("E1 returned %d bytes, expected %d" % (len(data), DDLI_E1[0]))
+
+    def _ddli_read(self):
+        e = self.ecu
+        if self.ddli_mode == "single":
+            r = e.send_kwp([0x21, 0xE1])
+        else:
+            r = e.send_kwp([0x21, 0xE1, 0x04])
+            try:                                           # the stop, sent inside the gap after the answer
+                st = e.send_kwp([0x21, 0xE1, 0x05], timeout=0.2, p3=0)
+                if len(st) != 2:
+                    raise LinkError("stream frame instead of the stop answer")
+            except LinkError:
+                if not e.stop_periodic():
+                    raise LinkError("could not stop the periodic E1 stream")
+        if len(r) < 2 or r[1] != 0xE1:
+            raise LinkError("LID mismatch: asked E1 got %s" % bytes(r[:2]).hex(" "))
+        return r[2:]
 
     def _node_read(self, link, lid):
         if self.last is not link:                          # another node was addressed: this one's session is gone
@@ -1111,6 +1244,9 @@ class Links:
         return link.read_lid(lid)
 
     def read(self, key):
+        if key == DDLI_KEY:
+            self.last = self.ecu
+            return self._ddli_read()
         if key <= 0xFF:
             self.last = self.ecu
             return self.ecu.read_lid(key)
@@ -1155,6 +1291,8 @@ class Links:
         link = self.nodes[key >> 8] if key > 0xFF else self.ecu
         link.connect()
         self.last = link
+        if link is self.ecu and self.ddli:
+            self.ddli_define()
 
     def close(self):
         for link in list(self.nodes.values()) + ([self.ecu] if self.need_ecu else []):
@@ -1294,7 +1432,7 @@ def main():
     if args.lids:
         lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
     elif args.probe:
-        lids = [l for l in DECODE if l <= 0xFF and (l not in SESSION80_LIDS or args.session == "80")]
+        lids = [l for l in DECODE if l <= 0xFF and l != DDLI_KEY and (l not in SESSION80_LIDS or args.session == "80")]
     else:
         lids = [int(x, 16) for x in LIDS]
     bad = [l for l in lids if l not in DECODE]

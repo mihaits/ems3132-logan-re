@@ -7,7 +7,8 @@
 
 Standard library only, no internet needed (the page has no external assets). The server owns the adapter; the page
 connects/disconnects, picks the LID preset and starts/stops CSV recording (same columns as logger.py, raw hex
-included) into projects/logger/logs/. Read-only: logger.py's SID whitelist (10/21/3E/82) applies.
+included) into projects/logger/logs/. Read-only: logger.py's SID whitelist (10/21/3E/82) applies; the "block" presets
+add the fixed E1 definition (2C E1, ECU RAM table only, logger.py DDLI_ADDRS).
 """
 import argparse
 import csv
@@ -27,6 +28,9 @@ lg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lg)
 
 PRESETS = {                                    # name: LIDs polled round-robin
+    "block": ["E1"],                           # custom E1 block (A2 + A4 values in one read), raw cable only
+    "block+uch": ["E1", "26DC", "26DD", "26DE"],
+    "block+all": ["E1", "26DC", "26DD", "26DE", "01C0", "01C2"],
     "fast": ["A2"],                            # ~3.7 Hz on the KW901; raw KKL cable ~24 Hz (simulated, P3 5 ms)
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],

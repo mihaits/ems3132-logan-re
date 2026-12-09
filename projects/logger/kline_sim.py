@@ -7,7 +7,7 @@ what the nodes answer, in real time at 10400 Bd. The wake-ups are decoded from t
 
 | Node | Address | Wake-up | Behaviour (as measured on the car 2026-12-05..09) |
 | --- | --- | --- | --- |
-| engine ECU | 0x7A | 5-baud: 55 D0 8F, ~KB2, ~addr | answers in ~8 ms; accepts a request with no gap; session ends after 5 s silence or `82`; keeps its session while other nodes are addressed |
+| engine ECU | 0x7A | 5-baud: 55 D0 8F, ~KB2, ~addr | answers in ~8 ms; accepts a request with no gap; session ends after 5 s silence or `82`; keeps its session while other nodes are addressed; `21 E1 04` repeats the E1 block every ~48 ms until `21 E1 05` (car, ddli_dump.py); whether a plain `21 E1` answers once is not measured (`e1_plain`) |
 | UCH | 0x26 | fast init: C1 D0 8F | answers in ~30 ms; **drops its session on any frame to another node or on a 5-baud wake-up** |
 | ABS | 0x01 | fast init | refuses `10 C0` (NRC 11), reads in the default session; front-right wheel drops out for 0.3 s every 4 s; drops its session like the UCH (`abs_drops`, not measured) |
 
@@ -48,12 +48,14 @@ class Node:
 
 
 class SimLine:
-    def __init__(self, ecu_data, abs_drops=True, node_p3_min=0.0):
+    def __init__(self, ecu_data, abs_drops=True, node_p3_min=0.0, e1_plain=True):
         self.port = "sim"
         self.dtr = self.rts = False
         self.timeout = 0.02
         self.ecu_data = ecu_data         # fn(request bytes) -> answer bytes (service level)
         self.node_p3_min = node_p3_min
+        self.e1_plain = e1_plain
+        self.stream = None               # periodic 21 E1 04: time of the next frame
         self.nodes = {ECU: Node(ECU, 0.008, drops=False, five_baud=True), UCH: Node(UCH, 0.030, drops=True),
                       ABS: Node(ABS, 0.025, drops=abs_drops)}
         self.rx = []                     # [(time the byte is complete, byte)]
@@ -74,6 +76,7 @@ class SimLine:
 
     def reset_input_buffer(self):
         self._decode_5baud()
+        self._pump()
         now = time.monotonic()
         self.rx = [(t, b) for t, b in self.rx if t > now]
 
@@ -81,6 +84,7 @@ class SimLine:
         end = time.monotonic() + self.timeout
         while True:
             self._decode_5baud()
+            self._pump()
             now = time.monotonic()
             ready = [x for x in self.rx[:n] if x[0] <= now]
             if ready or now >= end:
@@ -146,6 +150,13 @@ class SimLine:
         return len(data)
 
     # ---- internals
+    def _pump(self):
+        """The ECU's periodic E1 frames: one every 48 ms (~29 ms frame + ~17 ms gap) while the stream runs."""
+        now = time.monotonic()
+        while self.stream is not None and self.stream <= now:
+            self._frame(self.nodes[ECU], self.stream, bytes(self.ecu_data(b"\x21\xE1")))
+            self.stream += 0.048
+
     def _send(self, t, data):
         for i, b in enumerate(data):
             self.rx.append((t + (i + 1) * BYTE_S, b))
@@ -186,6 +197,13 @@ class SimLine:
     def _answer(self, node, p):
         sid = p[0]
         if node.addr == ECU:
+            if p == b"\x21\xE1" and not self.e1_plain:
+                return bytes([0x7F, 0x21, 0x12])
+            if p == b"\x21\xE1\x04":
+                self.stream = time.monotonic() + 0.048
+                return bytes(self.ecu_data(b"\x21\xE1"))
+            if p == b"\x21\xE1\x05":
+                self.stream = None
             return bytes(self.ecu_data(p))
         if sid == 0x10:
             return b"\x50" if node.addr == UCH else bytes([0x7F, 0x10, 0x11])
