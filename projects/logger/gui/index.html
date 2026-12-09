@@ -144,6 +144,8 @@ const TILES = [
   ["lam_factor", "Fuel correction", "×", 3], ["adv", "Spark adv.", "° BTDC", 1], ["inj_ms", "Injection", "ms", 2],
   ["idle_target", "Idle target", "rpm", 0], ["lam_adapt_mul", "Adapt mul", "%", 1], ["idle_step_hi", "Idle stepper", "raw", 0],
   ["uch_batt", "UCH battery", "V", 2], ["uch_speed", "UCH speed", "km/h", 0],
+  ["abs_fl", "ABS front left", "km/h", 1], ["abs_fr", "ABS front right", "km/h", 1], ["abs_rl", "ABS rear left", "km/h", 1],
+  ["abs_rr", "ABS rear right", "km/h", 1], ["abs_dev", "ABS wheel gap", "km/h", 1], ["abs_batt", "ABS battery", "V", 2],
 ];
 // [key, title, unit, decimals, base range (grows with the data)]
 const CHARTS = [
@@ -151,11 +153,14 @@ const CHARTS = [
   ["o2_up", "O2 front", "V", 2, [0, 1]], ["lam_factor", "Fuel correction", "×", 3, [0.85, 1.15]],
   ["adv", "Spark advance", "° BTDC", 1, [0, 30]], ["inj_ms", "Injection time", "ms", 2, [0, 6]],
   ["speed", "Speed", "km/h", 0, [0, 60]], ["ect", "Coolant", "°C", 1, [0, 100]], ["batt", "Battery", "V", 2, [11, 15]],
+  ["abs_vehicle", "ABS vehicle speed", "km/h", 1, [0, 60]],
+  ["abs_dev", "ABS: one wheel apart from the other three", "km/h", 1, [0, 5]],
 ];
 const FLAGS = [["key_on", "Ignition on"], ["closed_loop", "Closed loop"], ["idle_reg", "Idle regulation"], ["rear_trim", "Rear O2 trim"], ["ps_switch", "Power steering"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"], ["ac_on", "A/C on"], ["run_latch", "Run latch"],
                ["uch_defrost_req", "UCH: defrost button"], ["uch_defrost_relay", "UCH: defrost relay"], ["uch_engine_running", "UCH: engine running"],
                ["uch_front_doors_open", "UCH: front doors"], ["uch_rear_doors_open", "UCH: rear doors"], ["uch_side_lights", "UCH: side lights"],
-               ["uch_headlights", "UCH: headlights"], ["uch_belt_unbuckled", "UCH: belt unbuckled"]];
+               ["uch_headlights", "UCH: headlights"], ["uch_belt_unbuckled", "UCH: belt unbuckled"],
+               ["abs_brake", "ABS: brake pedal"], ["abs_ok", "ABS: function OK"], ["abs_ref_ok", "ABS: REF OK"]];
 // names from the DDT2000 definition of this ECU (FIRMWARE §9.1); A2 bytes 0-1 = FD6C, 2-3 = FD6E, 4 = FD7A
 const BIT_NAMES = { "A2.0.0": "LPG ECU info (ch12)", "A2.0.1": "reverse switch (P2.5)", "A2.0.2": "heated windscreen select (P2.9)",
                     "A2.0.3": "power-steering switch (P2.8)", "A2.0.5": "closed thr", "A2.0.6": "full thr", "A2.0.7": "ignition on",
@@ -322,20 +327,22 @@ function renderBits(raw) {
 }
 
 // ---------- live data
+const held = {};          // last value of every field: the UCH / ABS are read only once a second between engine rows
 function onSample(s) {
   buf.push({ t: s.t, v: s.v });
   while (buf.length && buf[0].t < s.t - 300) buf.shift();
+  Object.assign(held, s.v);
   for (const [k, , , dp] of TILES) {
-    const el = $("tile-" + k), v = s.v[k];
+    const el = $("tile-" + k), v = held[k];
     el.classList.toggle("na", v == null);
     el.querySelector(".v").firstChild.nodeValue = fmt(v, dp);
   }
   for (const [k] of FLAGS) {
-    const el = $("flag-" + k), v = s.v[k];
+    const el = $("flag-" + k), v = held[k];
     el.classList.toggle("on", v === 1);
     el.querySelector(".ic").textContent = v == null ? "–" : v ? "✓" : "○";
   }
-  $("rate").textContent = s.rate.toFixed(1) + " req/s · " + s.cycle_ms + " ms/cycle";
+  $("rate").textContent = s.rows.toFixed(1) + " rows/s · " + s.rate.toFixed(1) + " req/s · " + s.cycle_ms + " ms/row";
   if (state.rec) $("rec").textContent = "■ Stop (" + s.rec_rows + " rows)";
   renderBits(s.raw);
   renderFaults(s.v);
@@ -388,11 +395,11 @@ function onState(st) {
 function cmd(o) { return fetch("/api/cmd", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }); }
 $("conn").onclick = () => {
   if (state.link === "live" || state.link === "connecting") return cmd({ op: "disconnect" });
-  buf.length = 0;
+  buf.length = 0; for (const k in held) delete held[k];
   cmd({ op: "connect", port: $("port").value.trim(), ver: $("ver").value, mock: $("mock").checked, preset: $("preset").value });
 };
 $("rec").onclick = () => cmd({ op: "record" });
-$("preset").onchange = () => { buf.length = 0; cmd({ op: "preset", preset: $("preset").value }); };
+$("preset").onchange = () => { buf.length = 0; for (const k in held) delete held[k]; cmd({ op: "preset", preset: $("preset").value }); };
 
 fetch("/api/state").then(r => r.json()).then(j => {
   for (const [name, lids] of Object.entries(j.presets)) {

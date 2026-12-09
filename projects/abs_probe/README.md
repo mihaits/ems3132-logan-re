@@ -69,6 +69,8 @@ every 10th poll). A wheel that repeatedly dips alone over bumps points at its se
 ring, worn wheel bearing) or connector; all four dipping together is the car, not a sensor. Faults stored during the
 drive are read again at the end.
 
+The logger reads the ABS too (keys `01C0`, `01C2`, dashboard presets "abs", "ecu+abs", "all"; `../logger/README.md`).
+
 **Next steps.** A `--watch` drive over the bumps that trigger it (a passenger runs the laptop). No stored fault so far
 means the unit has not logged a sensor fault; a dropout short enough to trigger regulation without a fault only shows
 in the watch.

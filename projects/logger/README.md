@@ -28,11 +28,50 @@ then ignores `21` until a new fast init. The logger therefore fast-inits the UCH
 its default session answers `21`): A2+A4+26DC+26DD+26DE ran at ~1.1 rows/s with no failures (high). Engine and UCH
 battery readings agree (14.06 / 14.12 V).
 
+**ABS, 2026-12-10.** Keys `01C0` (wheel speeds FL FR RL RR + vehicle, and `abs_dev` = the largest gap of one wheel
+from the median of the other three) and `01C2` (supply, brake pedal, ABS OK, REF OK); layouts and the car's answers
+in `../abs_probe/README.md`. The ABS refuses `10 C0`, so its link is a fast init only. Treated like the UCH at every
+switch (whether it keeps its session while others are addressed is not measured). Not yet run through the logger on
+the car.
+
+**Update rate (2026-12-10).** Where the time went on the car (raw cable, measured 2026-12-09):
+
+| Step | Time | Note |
+| --- | --- | --- |
+| ECU request + answer (A2) | ~35 ms | ~6 + ~22 bytes at 10.4 kBd (~1 ms each) + ~8 ms ECU reaction |
+| P3 gap before each request | 60 ms | ISO default; the ECU needs none (measured 2026-12-06 with `ddli_dump.py`, which runs at 2 ms) |
+| UCH visit: bus idle before its fast init | 300 ms | ISO W5 |
+| UCH fast init + StartCommunication answer | ~90 ms | |
+| UCH request + answer | ~46 ms each | ~30 ms reaction |
+
+Changes: P3 to the ECU 5 ms (`P3_ECU_S`); the UCH / ABS first try P3 10 ms and 60 ms idle before a fast init, and
+fall back to the ISO 60 / 300 ms for the rest of the run after a failure; with engine LIDs in the poll the other
+nodes are read once per `--node-period` (default 1 s), all of a node's LIDs in one visit, so the engine rows keep
+their rate (rows in between have blank node columns; the dashboard holds the last value). Measured on the simulated
+line (`kline_sim.py`), which reproduces the car's old figures (10.4 req/s for A2+A4, 1.15 rows/s for A2+A4+UCH ×3):
+
+| Poll | Car before | Simulated now |
+| --- | --- | --- |
+| A2 | ~10 rows/s | 23.6 rows/s |
+| A2 A4 | 5.2 rows/s | 12.1 rows/s |
+| A2 A4 + 26DC 26DD 26DE | 1.1 rows/s | 8.1 rows/s (engine every row, UCH once a second) |
+| A2 A4 + UCH ×3 + 01C0 01C2 | – | 5.0 rows/s |
+| 01C0 01C2 (ABS alone) | – | 9.5 rows/s |
+
+The remaining limit is the wire: 10.4 kBd and one request per answer. To confirm on the car: the ECU at 5 ms (expected,
+the dumper already runs at 2 ms), and whether the UCH and ABS accept 10 ms / 60 ms (the fallback note says if not).
+A further step, not built: one DDLI block (`2C E1`, up to 12 two-byte RAM items, RAM windows in
+`../dumper_flasher/TOOLING_FEASIBILITY.md`) holding the A2+A4 cells read with a single `21 E1`, about twice the A2+A4
+row rate. It writes the ECU's DDLI definition table in RAM, which the logger's whitelist does not allow today.
+For hunting ABS sensor dropouts poll the ABS alone (preset "abs" or `../abs_probe/abs_probe.py --watch`): at one
+visit a second the mixed presets miss a 0.3 s dropout.
+
 | File | Contents |
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
-| [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB, faults A2+AF+AD) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8), fault panel (live / stored / MIL page with meanings). Stdlib only, works offline, `--mock` for no hardware |
-| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4` (UCH blocks: `26DC,26DD,...`), `--session`, `--ver e2/e3`, `--raw`, `--mock` (engine ECU only) |
+| [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB, faults A2+AF+AD, uch, abs, ecu+uch, ecu+abs, all) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8), fault panel (live / stored / MIL page with meanings). Stdlib only, works offline, `--mock` for no hardware |
+| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4` (UCH blocks: `26DC,26DD,...`), `--session`, `--ver e2/e3`, `--raw`, `--node-period`, `--mock` (ELM + engine ECU only), `--port kkl:sim` (simulated line, all three nodes) |
+| [kline_sim.py](kline_sim.py) | simulated K-line for the raw-cable code: engine ECU (5-baud), UCH and ABS (fast init) with byte timing, cable echo and the session behaviour measured on the car; plausible data only, no firmware |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`
 (StartDiagnosticSession), identification with `21 80` / `21 81`, then round-robin `21 <LID>`

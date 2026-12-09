@@ -3,6 +3,7 @@
 
   python3 -I projects/logger/gui_logger.py                  # then open http://127.0.0.1:8770
   python3 -I projects/logger/gui_logger.py --mock           # fake ECU, no hardware
+  python3 -I projects/logger/gui_logger.py --port kkl:sim   # simulated K-line: engine ECU, UCH and ABS
 
 Standard library only, no internet needed (the page has no external assets). The server owns the adapter; the page
 connects/disconnects, picks the LID preset and starts/stops CSV recording (same columns as logger.py, raw hex
@@ -26,13 +27,16 @@ lg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lg)
 
 PRESETS = {                                    # name: LIDs polled round-robin
-    "fast": ["A2"],                            # ~3.7 Hz on the KW901, ~10 Hz on the raw KKL cable
+    "fast": ["A2"],                            # ~3.7 Hz on the KW901; raw KKL cable ~24 Hz (simulated, P3 5 ms)
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],
     "idle": ["A2", "A7", "AB"],
     "faults": ["A2", "AF", "AD"],              # fault words decoded to P-codes (FIRMWARE §14.5)
     "uch": ["26DC", "26DD", "26DE"],           # body computer: inputs, outputs, coded values (KKL cable only)
-    "ecu+uch": ["A2", "26DC", "26DD"],         # both nodes on the one K-line, alternating (experimental)
+    "abs": ["01C0", "01C2"],                   # ABS: wheel speeds, status (KKL cable only)
+    "ecu+uch": ["A2", "A4", "26DC", "26DD", "26DE"],   # UCH read once per second between engine rows
+    "ecu+abs": ["A2", "A4", "01C0", "01C2"],
+    "all": ["A2", "A4", "26DC", "26DD", "26DE", "01C0", "01C2"],
 }
 LOG_DIR = os.path.join(HERE, "logs")
 
@@ -75,14 +79,15 @@ class Engine(threading.Thread):
         a = self.state
         self.set(link="connecting")
         lg.DECODE = lg.DECODE_BY_VER[a["ver"]]
-        if a["port"].startswith("kkl:") and not a["mock"]:       # raw K-line cable, no ELM
+        if a["port"].startswith("kkl:") and not a["mock"]:       # raw K-line cable (or kkl:sim), no ELM
             self.kwp = lg.KLineKwp(a["port"][4:], "C0")
+            self.kwp.P3_S = lg.P3_ECU_S
             self.ser = self.kwp.ser
         else:
             ns = argparse.Namespace(mock=a["mock"], port=a["port"], baud=38400, ver=a["ver"])
             self.ser = lg.open_port(ns)
             self.kwp = lg.Kwp(lg.Elm327(self.ser), "C0", True)
-        self.links = lg.Links(self.kwp, self.lids())
+        self.links = lg.Links(self.kwp, self.lids(), note=self.note)
         adapter = self.kwp.setup_adapter()
         self.links.connect()
         vin = ident = ""
@@ -120,7 +125,7 @@ class Engine(threading.Thread):
         path = os.path.join(LOG_DIR, _dt.datetime.now().strftime("gui_%Y%m%d_%H%M%S.csv"))
         fh = open(path, "w", newline="")
         w = csv.writer(fh)
-        w.writerow(["time", "t_s", "cycle_ms"] + cols + ["raw_%02X" % l for l in lids])
+        w.writerow(["time", "t_s", "cycle_ms"] + cols + ["raw_%s" % lg.kname(l) for l in lids])
         self.rec = {"fh": fh, "w": w, "cols": cols, "keymap": keymap, "lids": lids, "t0": time.monotonic()}
         self.set(rec=os.path.relpath(path, os.path.join(HERE, "..", "..")), rec_rows=0)
         self.note("recording to %s" % self.state["rec"])
@@ -152,9 +157,10 @@ class Engine(threading.Thread):
             self.close_link()
             self.note("disconnected")
         elif op == "preset" and c.get("preset") in PRESETS and not self.rec:
-            uch_before = any(int(x, 16) > 0xFF for x in PRESETS[self.state["preset"]])
+            nodes = lambda: {k >> 8 for k in self.lids() if k > 0xFF} | ({0} if min(self.lids()) <= 0xFF else set())
+            before = nodes()
             self.set(preset=c["preset"])
-            if self.kwp and uch_before != any(k > 0xFF for k in self.lids()):
+            if self.kwp and before != nodes():
                 self.note("preset changes the nodes polled: reconnect")
                 self.close_link()
         elif op == "record":
@@ -165,7 +171,7 @@ class Engine(threading.Thread):
 
     def run(self):
         fails = 0
-        t_cycles = []
+        t_cycles = []                          # (time, requests) of the rows of the last 5 s
         while True:
             try:
                 while True:
@@ -178,16 +184,16 @@ class Engine(threading.Thread):
             lids = self.lids()
             tc = time.monotonic()
             vals, raws, cols = {}, {}, {}
-            lid = lids[0]
             try:
-                for lid in lids:
-                    data = self.links.read(lid)
-                    raws["%02X" % lid] = "".join("%02X" % x for x in data)
+                got = self.links.cycle(lids)
+                for lid, data in got:
+                    raws[lg.kname(lid)] = "".join("%02X" % x for x in data)
                     for k, v in lg.decode(lid, data).items():
                         vals.setdefault(k, v)
                         cols[(lid, k)] = v
                 fails = 0
             except lg.LinkError as ex:
+                lid = getattr(ex, "key", lids[0])
                 fails += 1
                 self.set(errors=self.state["errors"] + 1)
                 self.note("poll failed (%d): %s" % (fails, ex))
@@ -195,7 +201,7 @@ class Engine(threading.Thread):
                     try:
                         time.sleep(1.0)
                         self.links.reconnect(lid)
-                        self.note("re-init of %s OK" % ("the UCH" if lid > 0xFF else "the ECU"))
+                        self.note("re-init of %s OK" % lg.link_name(lid))
                         fails = 0
                     except Exception as ex2:
                         self.note("re-init failed: %s" % ex2)
@@ -204,20 +210,23 @@ class Engine(threading.Thread):
                             self.set(link="error")
                 continue
             now = time.monotonic()
-            t_cycles = [t for t in t_cycles if now - t < 5] + [now]
-            rate = (len(t_cycles) - 1) * len(lids) / (now - t_cycles[0]) if len(t_cycles) > 1 else 0
-            self.state.update(rate=round(rate, 2), cycle_ms=round((now - tc) * 1000))
+            t_cycles = [x for x in t_cycles if now - x[0] < 5] + [(now, len(got))]
+            span = now - t_cycles[0][0]
+            rate = sum(n for _, n in t_cycles[1:]) / span if span else 0
+            rows = (len(t_cycles) - 1) / span if span else 0
+            self.state.update(rate=round(rate, 2), rows=round(rows, 2), cycle_ms=round((now - tc) * 1000))
             if self.rec and self.rec["lids"] == lids:
                 r = self.rec
                 row = [_dt.datetime.now().isoformat(timespec="milliseconds"), round(tc - r["t0"], 3),
                        self.state["cycle_ms"]]
                 by_col = {r["keymap"][key]: v for key, v in cols.items()}
                 row += [by_col.get(c.split("[")[0], "") for c in r["cols"]]
-                row += [raws.get("%02X" % l, "") for l in lids]
+                row += [raws.get(lg.kname(l), "") for l in lids]
                 r["w"].writerow(row)
                 r["fh"].flush()
                 self.state["rec_rows"] += 1
             self.publish("sample", {"t": time.time(), "v": vals, "raw": raws, "rate": self.state["rate"],
+                                    "rows": self.state["rows"],
                                     "cycle_ms": self.state["cycle_ms"], "rec_rows": self.state["rec_rows"]})
 
 

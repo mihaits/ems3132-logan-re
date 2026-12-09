@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 EMS3132 (Dacia Logan 1.6 8V K7M) live-data logger on the OBD2 K-line, ISO 14230 / KWP2000, through a raw
-KKL cable (--port kkl:/dev/ttyUSB0, ~10 requests/s) or an ELM327 (USB, or Bluetooth with --port bt:<MAC>).
+KKL cable (--port kkl:/dev/ttyUSB0, ~25 requests/s at P3 5 ms) or an ELM327 (USB, or Bluetooth with --port bt:<MAC>).
 
 Target: the owner's car, E2 program code S110140011A with its own calibration 8200483739 (--ver e2, default).
 --ver e3 selects the S110140023A table: same LIDs and byte order, LID 0xAA 13 bytes instead of 12.
@@ -13,6 +13,8 @@ Working on the car since 2026-12-05 (projects/logger/README.md). Sources: re/e2/
     0x3E TesterPresent, 0x82 StopCommunication.
 Anything else is refused by send_kwp() (whitelist). There is no write, no
 security access, no IO control, no routine, no DTC clear, no DDLI, no flashing.
+The other nodes on the line (raw KKL cable only) get the same services, from their own LID whitelists:
+the UCH body computer (keys 26xx) and the ABS unit (keys 01xx).
 
 --probe prints LID 0x80 (calibration ident, compared with the car's), LID 0x81 (the VIN stored in the ECU),
 the decoded fault words and every LID, checking each length against the decode table.
@@ -38,7 +40,14 @@ SESSION = "C0"         # StartDiagnosticSession sub-function: C0, B0, A0 or 80 (
 VER = "e2"             # decode table: e2 = the car (E2 code S110140011A + cal 8200483739, default) or e3 (S110140023A)
 ECU_ADDR = 0x7A        # 5-baud init / physical target address of the enhanced KWP dispatcher
 TESTER_ADDR = 0xF1     # the ECU requires source 0xF1
-MIN_GAP_S = 0.055      # P3: minimum gap between ECU reply and next request (ISO default; ECU limit unknown)
+MIN_GAP_S = 0.055      # P3 through an ELM: minimum gap between ECU reply and next request (ISO default)
+P3_ECU_S = 0.005       # P3 on the raw cable to the engine ECU: it accepts a request with no gap after its answer
+                       # (measured 2026-12-06, projects/dumper_flasher/ddli_dump.py runs at 2 ms)
+P3_NODE_S = 0.010      # first try for the UCH / ABS; on a failure a node falls back to the ISO timing below
+P3_ISO_S = 0.060       # ISO 14230 P3min 55 ms
+IDLE_NODE_S = 0.060    # bus idle before a fast init when switching nodes (ISO: P3min after StopCommunication)
+IDLE_ISO_S = 0.300     # ISO W5, the safe value (and the fallback)
+NODE_PERIOD_S = 1.0    # with ECU LIDs in the poll: read each other node once per this many seconds
 CMD_TIMEOUT_S = 3.0    # host-side timeout waiting for the ELM '>' prompt
 INIT_TIMEOUT_S = 8.0   # the first request also does the 5-baud init (~2.5 s)
 RESP_COUNT_SUFFIX = True   # append " 1" so the ELM returns after one response (ELM v1.3+)
@@ -455,8 +464,56 @@ DECODE_UCH = {
         ("uch_lock_speed", "km/h", (38,), _raw),
     ]),
 }
-for _k, _v in DECODE_UCH.items():
+
+# ---------------------------------------------------------------- ABS tables
+# The car's ABS: Bosch ABS 8, Renault 7701059138, soft 6FAA, address 0x01, KWP2000 fast init; refuses 10 C0 and
+# answers every read in its default session (car run 2026-12-09). Layouts from DDT2000 ABS8_X90_V1.6
+# (projects/abs_probe/README.md). Never read: 21 81 (VIN).
+ABS_ADDR = 0x01
+ABS_LIDS = {0x80, 0xB0, 0xC0, 0xC2, 0xD1, 0x02, 0xE0}
+ABS_NEVER = {0x81}
+
+
+def _abs(lid):
+    return ABS_ADDR << 8 | lid
+
+
+def _abs_dev(*b):
+    """Largest gap (km/h) of one wheel from the median of the other three: a sensor or tone-ring dropout."""
+    w = [(b[i] << 8 | b[i + 1]) / 100 for i in (0, 2, 4, 6)]
+    gaps = []
+    for i in range(4):
+        o = sorted(w[:i] + w[i + 1:])
+        gaps.append(abs(w[i] - o[1]))
+    return round(max(gaps), 2)
+
+
+DECODE_ABS = {
+    _abs(0xC0): (10, [                                    # wheel speeds, 0.01 km/h, big-endian
+        ("abs_fl", "km/h", (0, 1), lambda h, l: (h << 8 | l) / 100),
+        ("abs_fr", "km/h", (2, 3), lambda h, l: (h << 8 | l) / 100),
+        ("abs_rl", "km/h", (4, 5), lambda h, l: (h << 8 | l) / 100),
+        ("abs_rr", "km/h", (6, 7), lambda h, l: (h << 8 | l) / 100),
+        ("abs_vehicle", "km/h", (8, 9), lambda h, l: (h << 8 | l) / 100),
+        ("abs_dev", "km/h", tuple(range(8)), _abs_dev),
+    ]),
+    _abs(0xC2): (2, [                                     # status
+        ("abs_batt", "V", (0,), lambda x: round(x * 0.08, 2)),
+        ("abs_brake", "flag", (1,), _mbit(0)), ("abs_ok", "flag", (1,), _mbit(1)),
+        ("abs_ref_ok", "flag", (1,), _mbit(2)),
+    ]),
+}
+
+# Other nodes on the K-line: address -> name, readable LIDs, never-read LIDs, session (None = none: default session)
+NODES = {UCH_ADDR: ("UCH", UCH_LIDS, UCH_NEVER, "C0"), ABS_ADDR: ("ABS", ABS_LIDS, ABS_NEVER, None)}
+
+for _k, _v in list(DECODE_UCH.items()) + list(DECODE_ABS.items()):
     DECODE_E2[_k] = DECODE_E3[_k] = _v
+
+
+def kname(key):
+    """A2 for engine LIDs, 26DC / 01C0 for the other nodes."""
+    return "%02X" % key if key <= 0xFF else "%04X" % key
 SESSION80_LIDS = {0x94, 0x95, 0x96}
 
 
@@ -633,7 +690,7 @@ def columns(lids):
     cols, keymap = [], {}
     for lid in lids:
         for name, unit, _, _ in DECODE[lid][1]:
-            col = name if count[name] == 1 else "%s_%02X" % (name, lid)
+            col = name if count[name] == 1 else "%s_%s" % (name, kname(lid))
             keymap[(lid, name)] = col
             cols.append("%s[%s]" % (col, unit))
     return cols, keymap
@@ -688,46 +745,56 @@ class MockSerial:
         return len(b)
 
     def _ecu(self, req):
-        sid = req[0]
-        k = time.monotonic() - self.t0
-        rpm = int(850 + 2500 * (k % 4) / 4)
-        table = DECODE_BY_VER[self.ver]
-        if sid == 0x10:
-            data = [0x50, req[1]]
-        elif sid == 0x21 and req[1] == 0x81:
-            data = [0x61, 0x81] + list(IDENT[self.ver]["vin"]) + [0xCB, 0x1C]
-        elif sid == 0x21 and req[1] == 0x80:
-            data = [0x61, 0x80] + list(IDENT[self.ver]["lid80"] or IDENT["e3"]["lid80"])
-        elif sid == 0x21 and req[1] in table:
-            n = table[req[1]][0]
-            body = [0x80] * n
-            if req[1] in (0x95, 0x96):                         # ADC words: channel number in bits 12-15, ~2.5 V
-                chans = list(range(15, 3, -1)) if req[1] == 0x95 else [3, 2, 1, 0]
-                for i, ch in enumerate(chans):
-                    w = (ch << 12) | 0x200
-                    body[2 * i], body[2 * i + 1] = w >> 8, w & 0xFF
-            for name, unit, offs, fn in table[req[1]][1]:
-                if name == "rpm":
-                    body[offs[0]], body[offs[1]] = rpm >> 8, rpm & 0xFF
-                elif name in MOCK_RAW and len(MOCK_RAW[name]) == len(offs):
-                    for o, v in zip(offs, MOCK_RAW[name]):
-                        body[o] = v
-            for o, v in MOCK_BYTES.get(req[1], {}).items():
-                body[o] = v
-            data = [0x61, req[1]] + body
-        elif sid == 0x21:
-            data = [0x7F, 0x21, 0x12]
-        elif sid in (0x3E, 0x82):
-            data = [sid + 0x40]
-        else:
-            data = [0x7F, sid, 0x11]
+        data = mock_ecu_data(self.ver, req, self.t0)
         frame = [0x80 | len(data), TESTER_ADDR, ECU_ADDR] + data
         frame.append(sum(frame) & 0xFF)
-        pre = "BUS INIT: ...OK\r" if sid == 0x10 else ""
+        pre = "BUS INIT: ...OK\r" if req[0] == 0x10 else ""
         return pre + "".join("%02X" % x for x in frame)
 
     def close(self):
         pass
+
+
+VER_SIM = ["e2"]           # decode table the simulated ECU answers with (set by main)
+_T0 = time.monotonic()
+
+
+def mock_ecu_data(ver, req, t0=_T0):
+    """The mock ECU's answer (service bytes) to one request: plausible E2 (or E3) frames, rpm sweeping 850-3350."""
+    sid = req[0]
+    k = time.monotonic() - t0
+    rpm = int(850 + 2500 * (k % 4) / 4)
+    table = DECODE_BY_VER[ver]
+    if sid == 0x10:
+        data = [0x50, req[1]]
+    elif sid == 0x21 and req[1] == 0x81:
+        data = [0x61, 0x81] + list(IDENT[ver]["vin"]) + [0xCB, 0x1C]
+    elif sid == 0x21 and req[1] == 0x80:
+        data = [0x61, 0x80] + list(IDENT[ver]["lid80"] or IDENT["e3"]["lid80"])
+    elif sid == 0x21 and req[1] in table:
+        n = table[req[1]][0]
+        body = [0x80] * n
+        if req[1] in (0x95, 0x96):                         # ADC words: channel number in bits 12-15, ~2.5 V
+            chans = list(range(15, 3, -1)) if req[1] == 0x95 else [3, 2, 1, 0]
+            for i, ch in enumerate(chans):
+                w = (ch << 12) | 0x200
+                body[2 * i], body[2 * i + 1] = w >> 8, w & 0xFF
+        for name, unit, offs, fn in table[req[1]][1]:
+            if name == "rpm":
+                body[offs[0]], body[offs[1]] = rpm >> 8, rpm & 0xFF
+            elif name in MOCK_RAW and len(MOCK_RAW[name]) == len(offs):
+                for o, v in zip(offs, MOCK_RAW[name]):
+                    body[o] = v
+        for o, v in MOCK_BYTES.get(req[1], {}).items():
+            body[o] = v
+        data = [0x61, req[1]] + body
+    elif sid == 0x21:
+        data = [0x7F, 0x21, 0x12]
+    elif sid in (0x3E, 0x82):
+        data = [sid + 0x40]
+    else:
+        data = [0x7F, sid, 0x11]
+    return data
 
 
 class BtSerial:
@@ -783,10 +850,15 @@ class KLineKwp(Kwp):
     the KWP framing/checksum and drops the cable's echo. Same interface as Kwp. Port: kkl:/dev/ttyUSB0 or kkl:COM3.
     First car run 2026-12-06: init 55 D0 8F / 85, ~10 requests/s."""
 
-    P3_S = 0.06            # gap before each request (ISO P3min 55 ms)
+    P3_S = 0.06            # gap before each request (ISO P3min 55 ms); the logger sets its own per link
+    IDLE_S = 0.3           # bus idle before a fast init (ISO W5)
 
     def __init__(self, path, session=SESSION, addr=ECU_ADDR, fast=False, ser=None):
-        """addr/fast: another node on the same line (the UCH: 0x26, fast init); ser: share an open port."""
+        """addr/fast: another node on the same line (UCH 0x26, ABS 0x01: fast init); ser: share an open port.
+        session None: no StartDiagnosticSession (the ABS refuses it and reads in its default session).
+        path "sim": the simulated K-line of kline_sim.py (engine ECU, UCH, ABS), no hardware."""
+        if ser is None and path == "sim":
+            ser = _sim_line()
         if ser is None:
             import serial
             ser = serial.Serial(path, 10400, timeout=0.02)
@@ -797,7 +869,7 @@ class KLineKwp(Kwp):
                 pass
         self.ser = ser
         self.addr, self.fast = addr, fast
-        self.session = int(session, 16)
+        self.session = None if session is None else int(session, 16)
         self.resp_count = False
         self.t_last = 0.0
 
@@ -863,8 +935,8 @@ class KLineKwp(Kwp):
         self.ser.reset_input_buffer()
 
     def _fast_init(self):
-        """ISO 14230 fast init (25 ms low, 25 ms high, StartCommunication); the UCH accepts only this."""
-        self._quiet(0.3, 0.6)
+        """ISO 14230 fast init (25 ms low, 25 ms high, StartCommunication); the UCH and the ABS accept only this."""
+        self._quiet(self.IDLE_S, self.IDLE_S + 0.3)
         t = time.monotonic()
         self.ser.break_condition = True
         while time.monotonic() < t + 0.025:
@@ -887,6 +959,8 @@ class KLineKwp(Kwp):
         A fast-init node (the UCH) gets one fast init instead."""
         if self.fast:
             self._fast_init()
+            if self.session is None:
+                return
             r = self.send_kwp([0x10, self.session], timeout=1.0)
             if not r or r[0] != 0x50:
                 raise LinkError("unexpected session response %s" % " ".join("%02X" % x for x in r))
@@ -981,54 +1055,124 @@ class KLineKwp(Kwp):
 
 
 class Links:
-    """The engine ECU link plus, when a key > 0xFF is polled, the UCH on the same KKL cable.
+    """The engine ECU link plus, for keys > 0xFF, the other nodes on the same KKL cable (UCH 26xx, ABS 01xx).
 
-    Both nodes sit on the one K-line; every request carries its target address, so polling alternates between them.
-    Car run 2026-12-09: the engine ECU keeps its session while the UCH is addressed, but the UCH drops its session as
-    soon as a request to the ECU goes on the line (it then ignores `21`, until a new fast init). So every switch
-    back to the UCH starts with a fast init (~0.4 s; its default session answers `21`): ~1.9 ECU+UCH pairs/s."""
+    All nodes sit on the one K-line; every request carries its target address. Car run 2026-12-09: the engine ECU
+    keeps its session while the UCH is addressed, but the UCH drops its session as soon as a request to the ECU (or
+    its 5-baud init) goes on the line and then ignores `21` until a new fast init. So every switch to a fast-init node
+    starts with a fast init; its default session answers `21`. The ABS is treated the same way (not yet measured).
 
-    def __init__(self, ecu, keys):
+    cycle() reads one row: every engine LID, and each other node's LIDs together (one fast init per visit) once per
+    node_period while engine LIDs are polled, so the slow body data does not hold up the engine rate.
+    Timing: the ECU at P3_ECU_S; the other nodes first at P3_NODE_S / IDLE_NODE_S and, after a failure, at the ISO
+    values for the rest of the run."""
+
+    def __init__(self, ecu, keys, node_period=NODE_PERIOD_S, note=None):
         self.ecu = ecu
         self.need_ecu = any(k <= 0xFF for k in keys)
-        self.last = None                                   # node of the previous request
-        self.uch = None
-        if any(k > 0xFF for k in keys):
+        self.node_period = node_period
+        self.note = note or (lambda t: print(t, file=sys.stderr))
+        self.last = None                                   # link of the previous request
+        self.visited = {}                                  # node address -> time of the last visit
+        self.nodes = {}
+        for addr in sorted({k >> 8 for k in keys if k > 0xFF}):
+            if addr not in NODES:
+                raise ValueError("no node at address 0x%02X" % addr)
             if not isinstance(ecu, KLineKwp):
-                raise LinkError("the UCH needs the raw KKL cable (fast init): --port kkl:/dev/ttyUSB0")
-            self.uch = KLineKwp(None, "C0", addr=UCH_ADDR, fast=True, ser=ecu.ser)
+                raise LinkError("the %s needs the raw KKL cable (fast init): --port kkl:/dev/ttyUSB0" % NODES[addr][0])
+            link = KLineKwp(None, NODES[addr][3], addr=addr, fast=True, ser=ecu.ser)
+            link.P3_S, link.IDLE_S = P3_NODE_S, IDLE_NODE_S
+            self.nodes[addr] = link
+
+    @property
+    def uch(self):
+        return self.nodes.get(UCH_ADDR)
 
     def connect(self):
-        if self.uch:
+        for addr, link in self.nodes.items():
+            fast = link.P3_S < P3_ISO_S
+            link.P3_S, link.IDLE_S = P3_ISO_S, IDLE_ISO_S   # the first init with the safe timing
             try:
-                self.uch.connect()
+                link.connect()
             except LinkError:                              # a session left open by an earlier run: let it time out
                 time.sleep(5.5)
-                self.uch.connect()
+                link.connect()
+            if fast:
+                link.P3_S, link.IDLE_S = P3_NODE_S, IDLE_NODE_S
+            self.last = link
         if self.need_ecu:
             self.ecu.connect()
-            self.last = self.ecu                           # the 5-baud init also ends the UCH session
+            self.last = self.ecu                           # the 5-baud init also ends the fast-init sessions
+
+    def _node_read(self, link, lid):
+        if self.last is not link:                          # another node was addressed: this one's session is gone
+            self.last = link
+            link._fast_init()
+        return link.read_lid(lid)
 
     def read(self, key):
         if key <= 0xFF:
             self.last = self.ecu
             return self.ecu.read_lid(key)
-        lid = key & 0xFF
-        if key >> 8 != UCH_ADDR or lid not in UCH_LIDS or lid in UCH_NEVER:
-            raise ValueError("21 %02X to 0x%02X refused: not in the UCH whitelist" % (lid, key >> 8))
-        if self.last is self.ecu:                          # an ECU request ended the UCH session
-            self.uch._fast_init()
-        self.last = self.uch
-        return self.uch.read_lid(lid)
+        addr, lid = key >> 8, key & 0xFF
+        link = self.nodes.get(addr)
+        if link is None or lid not in NODES[addr][1] or lid in NODES[addr][2]:
+            raise ValueError("21 %02X to 0x%02X refused: not in that node's whitelist" % (lid, addr))
+        try:
+            return self._node_read(link, lid)
+        except LinkError as ex:
+            if link.P3_S >= P3_ISO_S:
+                raise
+            link.P3_S, link.IDLE_S = P3_ISO_S, IDLE_ISO_S
+            self.note("%s: %s; switching it to ISO timing (P3 %d ms, idle %d ms)"
+                      % (NODES[addr][0], ex, P3_ISO_S * 1000, IDLE_ISO_S * 1000))
+            self.last = None
+            return self._node_read(link, lid)
+
+    def cycle(self, keys):
+        """One row: [(key, data)]. A LinkError carries .key, the key that failed."""
+        out, now = [], time.monotonic()
+        ecu_keys = [k for k in keys if k <= 0xFF]
+        groups = {}
+        for k in keys:
+            if k > 0xFF:
+                groups.setdefault(k >> 8, []).append(k)
+        todo = list(ecu_keys)
+        for addr, ks in groups.items():
+            if not ecu_keys or now - self.visited.get(addr, -1e9) >= self.node_period:
+                todo += ks
+        for k in todo:
+            try:
+                out.append((k, self.read(k)))
+            except LinkError as ex:
+                ex.key = k
+                raise
+            if k > 0xFF:
+                self.visited[k >> 8] = now
+        return out
 
     def reconnect(self, key):
-        (self.uch if key > 0xFF else self.ecu).connect()
-        self.last = None
+        link = self.nodes[key >> 8] if key > 0xFF else self.ecu
+        link.connect()
+        self.last = link
 
     def close(self):
-        for link in (self.uch, self.ecu if self.need_ecu else None):
-            if link:
-                link.close()
+        for link in list(self.nodes.values()) + ([self.ecu] if self.need_ecu else []):
+            link.close()
+
+
+def link_name(key):
+    return NODES[key >> 8][0] if key > 0xFF else "the ECU"
+
+
+def _sim_line():
+    import importlib.util
+    import os
+    spec = importlib.util.spec_from_file_location("kline_sim", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                            "kline_sim.py"))
+    sim = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sim)
+    return sim.SimLine(lambda req: mock_ecu_data(VER_SIM[0], req))
 
 
 # ---------------------------------------------------------------- main
@@ -1066,11 +1210,12 @@ def _fault_text(label):
 
 def probe(links, lids, ver):
     kwp = links.ecu
-    if links.uch:
+    for addr in links.nodes:
         try:
-            print("UCH 0x26 ident (21 80): %s" % bytes(links.read(_uch(0x80))).hex(" ").upper())
+            print("%s 0x%02X ident (21 80): %s" % (NODES[addr][0], addr,
+                                                  bytes(links.read(addr << 8 | 0x80)).hex(" ").upper()))
         except LinkError as ex:
-            print("UCH 21 80:", ex)
+            print("%s 21 80: %s" % (NODES[addr][0], ex))
     if not links.need_ecu:
         lids = [l for l in lids if l > 0xFF]
     else:
@@ -1104,7 +1249,7 @@ def _probe_lids(links, lids):
     for lid in lids:
         try:
             data = links.read(lid)
-            print("LID %02X raw: %s" % (lid, " ".join("%02X" % x for x in data)))
+            print("LID %s raw: %s" % (kname(lid), " ".join("%02X" % x for x in data)))
             v = decode(lid, data)
             print("        ", v)
             for kind in FAULT_KINDS:
@@ -1112,7 +1257,7 @@ def _probe_lids(links, lids):
                     if k in v:
                         faults.setdefault(kind, []).extend(v[k].split())
         except LinkError as ex:
-            print("LID %02X: %s" % (lid, ex))
+            print("LID %s: %s" % (kname(lid), ex))
     if faults:
         print("faults (LIDs AF + AD, FIRMWARE §14.5):")
         for kind, name in zip(FAULT_KINDS, ("live", "stored", "MIL page")):
@@ -1127,8 +1272,8 @@ def main():
     ap.add_argument("--ver", default=VER, choices=sorted(DECODE_BY_VER),
                     help="decode table: e2 = the car (default), e3 = S110140023A")
     ap.add_argument("--lids", default=None, help="comma list, from: " +
-                    ",".join("%02X" % k for k in DECODE_E2) + " (default %s; --probe default: all engine LIDs;"
-                    " 26xx = the UCH body computer, raw KKL cable only)" % ",".join(LIDS))
+                    ",".join(kname(k) for k in DECODE_E2) + " (default %s; --probe default: all engine LIDs;"
+                    " 26xx = the UCH body computer, 01xx = the ABS, raw KKL cable only)" % ",".join(LIDS))
     ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"],
                     help="80 is needed for LIDs 94/95/96")
     ap.add_argument("--out", default=None, help="CSV path (default logan_<time>.csv)")
@@ -1136,10 +1281,15 @@ def main():
     ap.add_argument("--probe", action="store_true", help="read ID + each LID once, print, exit")
     ap.add_argument("--no-count", action="store_true", help="don't append the ELM response-count digit")
     ap.add_argument("--seconds", type=float, default=0, help="stop after N seconds (0 = until Ctrl-C)")
-    ap.add_argument("--mock", action="store_true", help="fake adapter+ECU, no hardware")
+    ap.add_argument("--node-period", type=float, default=NODE_PERIOD_S, metavar="S",
+                    help="with engine LIDs in the poll: read the UCH / ABS LIDs once per S seconds (default %g)"
+                    % NODE_PERIOD_S)
+    ap.add_argument("--mock", action="store_true", help="fake ELM adapter + ECU, no hardware (engine ECU only; for"
+                    " every node use --port kkl:sim)")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
     DECODE = DECODE_BY_VER[args.ver]
+    VER_SIM[0] = args.ver
 
     if args.lids:
         lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
@@ -1149,18 +1299,19 @@ def main():
         lids = [int(x, 16) for x in LIDS]
     bad = [l for l in lids if l not in DECODE]
     if bad:
-        sys.exit("no decode table for LID(s) %s" % ["%02X" % l for l in bad])
+        sys.exit("no decode table for LID(s) %s" % [kname(l) for l in bad])
     if args.session != "80" and any(l in SESSION80_LIDS for l in lids):
         print("note: LIDs 94/95/96 need --session 80 (expect NRC 22 otherwise)", file=sys.stderr)
 
     if args.port.startswith("kkl:"):                      # raw K-line cable, no ELM
         kwp = KLineKwp(args.port[4:], args.session)
+        kwp.P3_S = P3_ECU_S
         ser = kwp.ser
     else:
         ser = open_port(args)
         kwp = Kwp(Elm327(ser, args.verbose), args.session, not args.no_count)
     try:
-        links = Links(kwp, lids)
+        links = Links(kwp, lids, args.node_period)
         print("adapter:", kwp.setup_adapter())
         links.connect()
         if links.need_ecu:
@@ -1168,7 +1319,7 @@ def main():
     except LinkError as ex:
         ser.close()
         sys.exit("init failed: %s\n(the ECU accepts 5-baud init to 0x7A only, the UCH fast init only; try"
-                 " --session A0/B0, --no-count, -v, or another adapter)" % ex)
+                 " --session A0/B0, --no-count, -v, or another adapter; the ABS fast init only)" % ex)
 
     if args.probe:
         probe(links, lids, args.ver)
@@ -1177,12 +1328,15 @@ def main():
         return
 
     cols, keymap = columns(lids)
-    header = ["time", "t_s", "cycle_ms"] + cols + (["raw_%02X" % l for l in lids] if args.raw else [])
+    header = ["time", "t_s", "cycle_ms"] + cols + (["raw_%s" % kname(l) for l in lids] if args.raw else [])
     path = args.out or _dt.datetime.now().strftime("logan_%Y%m%d_%H%M%S.csv")
     t0 = time.monotonic()
     fails = reinits = rows = 0
     print("logging LIDs %s (%s decoding) to %s  (Ctrl-C to stop)"
-          % (",".join("%02X" % l for l in lids), args.ver.upper(), path))
+          % (",".join(kname(l) for l in lids), args.ver.upper(), path))
+    if links.nodes and links.need_ecu:
+        print("%s read once per %g s; engine LIDs every row (blank node columns = not read in that row)"
+              % (" and ".join(NODES[a][0] for a in links.nodes), args.node_period))
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(header)
@@ -1191,15 +1345,14 @@ def main():
                 tc = time.monotonic()
                 row = {}
                 raws = {}
-                lid = lids[0]
                 try:
-                    for lid in lids:
-                        data = links.read(lid)
+                    for lid, data in links.cycle(lids):
                         raws[lid] = "".join("%02X" % x for x in data)
                         for k, v in decode(lid, data).items():
                             row[keymap[(lid, k)]] = v
                     fails = reinits = 0
                 except LinkError as ex:
+                    lid = getattr(ex, "key", lids[0])
                     fails += 1
                     print("poll failed (%d/%d): %s" % (fails, MAX_FAILS, ex), file=sys.stderr)
                     if fails >= MAX_FAILS:
@@ -1210,7 +1363,7 @@ def main():
                             time.sleep(1.0)
                             try:
                                 links.reconnect(lid)
-                                print("re-init of %s OK" % ("the UCH" if lid > 0xFF else "the ECU"), file=sys.stderr)
+                                print("re-init of %s OK" % link_name(lid), file=sys.stderr)
                                 fails = 0
                                 break
                             except LinkError as ex2:
