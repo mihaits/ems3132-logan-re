@@ -984,12 +984,14 @@ class Links:
     """The engine ECU link plus, when a key > 0xFF is polled, the UCH on the same KKL cable.
 
     Both nodes sit on the one K-line; every request carries its target address, so polling alternates between them.
-    Whether each node keeps its session while the other is addressed (and survives the other's init) is what the
-    first car run of a mixed poll shows (EXPERIMENTAL). Each link is re-initialised on its own when it fails."""
+    Car run 2026-12-09: the engine ECU keeps its session while the UCH is addressed, but the UCH drops its session as
+    soon as a request to the ECU goes on the line (it then ignores `21`, until a new fast init). So every switch
+    back to the UCH starts with a fast init (~0.4 s; its default session answers `21`): ~1.9 ECU+UCH pairs/s."""
 
     def __init__(self, ecu, keys):
         self.ecu = ecu
         self.need_ecu = any(k <= 0xFF for k in keys)
+        self.last = None                                   # node of the previous request
         self.uch = None
         if any(k > 0xFF for k in keys):
             if not isinstance(ecu, KLineKwp):
@@ -998,20 +1000,30 @@ class Links:
 
     def connect(self):
         if self.uch:
-            self.uch.connect()
+            try:
+                self.uch.connect()
+            except LinkError:                              # a session left open by an earlier run: let it time out
+                time.sleep(5.5)
+                self.uch.connect()
         if self.need_ecu:
             self.ecu.connect()
+            self.last = self.ecu                           # the 5-baud init also ends the UCH session
 
     def read(self, key):
         if key <= 0xFF:
+            self.last = self.ecu
             return self.ecu.read_lid(key)
         lid = key & 0xFF
         if key >> 8 != UCH_ADDR or lid not in UCH_LIDS or lid in UCH_NEVER:
             raise ValueError("21 %02X to 0x%02X refused: not in the UCH whitelist" % (lid, key >> 8))
+        if self.last is self.ecu:                          # an ECU request ended the UCH session
+            self.uch._fast_init()
+        self.last = self.uch
         return self.uch.read_lid(lid)
 
     def reconnect(self, key):
         (self.uch if key > 0xFF else self.ecu).connect()
+        self.last = None
 
     def close(self):
         for link in (self.uch, self.ecu if self.need_ecu else None):

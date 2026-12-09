@@ -5,8 +5,17 @@ frames, and watch the four wheel speeds while driving. The specific question: th
 bumps without hard braking. A wheel-speed sensor or tone ring that drops out for a moment produces exactly this, and
 it shows up as one wheel briefly reading apart from the other three.
 
-**Status.** Written and tested against its mock only (2026-12-08). Not run on the car: it is not yet confirmed that
-the car has ABS, or that it answers at 0x01.
+**Status.** First car run 2026-12-09 (engine idling, stationary): identification, configuration, status and faults
+read; the `--watch` drive is still to do.
+
+| Item | Car result |
+| --- | --- |
+| Link | fast init to 0x01 answers; `10 C0` gets NRC 11 (not supported), every `21` / `17` read works in the default session |
+| Ident (`21 80`) | Renault 7701059138, supplier 037 (Bosch), diag version 18, after-sales soft 6FAA / 1209, supplier soft 9140 / 0101, built week 25 of 2005 (`21 B0`: 2005-05-18). Soft 6FAA is not one of the DDT2000 variants (EF9E, FCB0, 972A, ED6B), but every layout below decodes plausibly (med) |
+| Config | vehicle selection L90/B90, 44 pole pairs; tyre circumference 1894 mm (min 1650, max 1905); tyre index 244 = not in the DDT list; hydraulic fill OK |
+| Status | supply 14.00 V (engine ECU at the same time: 14.06 V, so the 0.08 V scaling holds, high); brake released, ABS OK, REF OK |
+| Wheel speeds | stationary: all four 0.39 km/h (raw 0x27), vehicle 0.00: a floor value at rest, not motion (med) |
+| Faults | none stored (`57 00`), so no freeze frames |
 
 | File | Contents |
 | --- | --- |
@@ -60,5 +69,6 @@ every 10th poll). A wheel that repeatedly dips alone over bumps points at its se
 ring, worn wheel bearing) or connector; all four dipping together is the car, not a sensor. Faults stored during the
 drive are read again at the end.
 
-**Next steps.** Run the identification on the car (does it answer at 0x01, which soft version); record the faults and
-freeze frames; then a `--watch` drive over the bumps that trigger it.
+**Next steps.** A `--watch` drive over the bumps that trigger it (a passenger runs the laptop). No stored fault so far
+means the unit has not logged a sensor fault; a dropout short enough to trigger regulation without a fault only shows
+in the watch.

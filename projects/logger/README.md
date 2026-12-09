@@ -22,7 +22,11 @@ current / battery, `2694` faults and counters, `26D0` option bits, `26D1` timers
 from the UCH's DDT2000 definition (`../uch_probe/README.md`). The UCH's immobilizer identifiers (21 DB, A2, D8) are
 never read and immobilizer-related fields are left out of the blocks that are read. Mixing nodes in one poll
 (`--lids A2,26DC,26DD`, dashboard preset "ecu+uch") alternates requests between them on the one K-line: tested on a
-simulated line only, **not yet on the car** (whether each node keeps its session while the other is addressed).
+car 2026-12-09 (engine idling, raw cable, `logs/run6_idle_ecu_uch.csv`): the ECU keeps its session while the UCH is
+addressed, but the UCH drops its session as soon as a request to the ECU (or its 5-baud init) goes on the line, and
+then ignores `21` until a new fast init. The logger therefore fast-inits the UCH at every switch back to it (~0.4 s;
+its default session answers `21`): A2+A4+26DC+26DD+26DE ran at ~1.1 rows/s with no failures (high). Engine and UCH
+battery readings agree (14.06 / 14.12 V).
 
 | File | Contents |
 | --- | --- |
