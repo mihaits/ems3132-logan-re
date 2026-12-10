@@ -18,7 +18,10 @@ FD90.7). This script switches that path on and recalibrates it (README.md §2-§
                "skip this coil cycle if FD50.0 and RPM E438 > cal word 0x23E2"; cal 0x23E2 = launch rpm and the
                fuel limit cal 0x2742 = launch rpm + --fuel-margin as a backstop (README.md §5)
 
-then recomputes the program CRC stamp (0x110010) and the calibration CRC stamp (descriptor cal 0x7FE0).
+then recomputes the calibration CRC stamp (descriptor cal 0x7FE0). The program CRC stamp (0x110010) keeps its value:
+a 2-byte CRC fill word in the patched program sector (image_tools.keep_program_stamp: 0x13FFFA for --trigger wot)
+absorbs the change, so the flasher erases only that sector. --restamp-program recomputes the stamp instead (sector
+0x10000 then changes too).
 
 Safety checks:
   * the CRC layout (pointer table 0x11043A.., program segment table 0x110012.., calibration descriptor cal 0x7FE0)
@@ -141,6 +144,9 @@ def main():
                     help='fuel = stock fuel-cut limiter (default); spark = skip sparks above --rpm, fuel cut as backstop')
     ap.add_argument('--fuel-margin', type=int, default=250,
                     help='--cut spark: fuel-cut backstop this many rpm above the spark-cut limit (default 250)')
+    ap.add_argument('--restamp-program', action='store_true',
+                    help='recompute the program CRC stamp instead of keeping it with a CRC fill word (sector 0x10000 '
+                         'then changes as well)')
     a = ap.parse_args()
 
     # ---- input identity and CRC layout
@@ -237,12 +243,22 @@ def main():
     old = bytes(img)
     for o, new, _ in plan:
         img[o:o + len(new)] = new
+    fill = None
+    if a.restamp_program:
+        p2 = stamps(img)[0]
+        img[PROG_STAMP:PROG_STAMP + 2] = p2.to_bytes(2, 'little')
+    else:                       # keep the stamp: a CRC fill word in the patched sector absorbs the change
+        sys.path.insert(0, os.path.join(ROOT, 'projects', 'dumper_flasher'))
+        import image_tools
+        fill = image_tools.keep_program_stamp(img, old)
     p2, c2 = stamps(img)
-    img[PROG_STAMP:PROG_STAMP + 2] = p2.to_bytes(2, 'little')
     img[CAL_DESC:CAL_DESC + 2] = c2.to_bytes(2, 'little')
     assert stamps(img) == (word(img, PROG_STAMP), word(img, CAL_DESC))
+    if fill is not None:
+        plan.append((fill, img[fill:fill + 2], 'program CRC fill word (erased flash nothing reads), set so the '
+                     'program CRC stamp keeps its value: only the patched sector changes'))
     plan += [(PROG_STAMP, img[PROG_STAMP:PROG_STAMP + 2], 'program CRC stamp (CRC-16/A001, init word 0x110070, '
-              '0x110210-0x13FFFF), recomputed'),
+              '0x110210-0x13FFFF), ' + ('recomputed' if a.restamp_program else 'unchanged')),
              (CAL_DESC, img[CAL_DESC:CAL_DESC + 2], 'calibration CRC stamp (CRC-16/A001, init cal word 0x005A, '
               'cal 0x005E-0x7FCF), recomputed' + (' over E2\'s cal tail: not valid for the car' if not_flashable else ''))]
 

@@ -46,6 +46,7 @@ the EEPROM area, all three CRC stamps verified; its boot and program code are E2
 | `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch with its image builder (not flashed) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut, with its image builder (not flashed) |
+| `projects/tuner/` | **subproject**: the app (local web page) over all of the above: live data and recording, log viewer, calibration editor for every table and scalar, two-step builder, flashing with the required checks, full backups and restore; `--sim` runs without the car |
 | `projects/abs_probe/` | **subproject**: read-only ABS probe (Bosch ABS 8 at 0x01): identification, status, faults and freeze frames, wheel-speed watch for sensor dropouts (mock-tested, not run on the car) |
 | `docs_car/` | local only (git-ignored): workshop-manual pages for the car |
 
@@ -83,14 +84,16 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
   constant is readable without a key (`21 F1`). `projects/security_verifier/`.
 - **Dumper:** complete 256 KB backup of the car's ECU over K-line (`l2_dump.py`, ~1 KB/s), verified (boot, program
   and calibration stamps; cross-check with the level-1 read).
-- **Flasher:** calibration only, keeps the EEPROM area (`flash_write.py`: level 2, a RAM payload that erases only the
-  calibration sector, then the boot loader's own `34 81` write, `31 82` check, `35 80` read-back and `34 83` record).
-  Emulator self-test passes; first car run 2026-12-10 with the stock calibration: 1 min 31 s, read-back equal,
-  engine runs with no faults and its adaptations kept. `--program` adds the three program sectors for program patches
-  at reviewed sites (the boot erase job without its EEPROM step); emulator-tested, not yet run on the car.
+- **Flasher:** keeps the EEPROM area (`flash_write.py`: level 2, a RAM routine that erases only what changes, then
+  the boot loader's own `34 81`/`34 82` write, `31 82` check and `35 80` read-back). First car run 2026-12-10 with
+  the stock calibration (old session with a `34 83` record): 1 min 31 s, read-back equal, engine runs with no faults
+  and its adaptations kept. The default session now writes no programming record (the same RAM routine sets cal
+  0x7FF2 after the CRC check passes) and erases only the program sectors that change (WOT two-step: calibration +
+  sector 0x30000, ~7 min); emulator-tested, not yet run on the car.
+- **Tuner app:** `projects/tuner/` (live, logs, calibration editor, patches, flash, backup); tested on the simulator.
 - **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
   script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
   `projects/two_step/build_two_step.py` builds from the car's own read. The car's P2.5 input reads 0 unwired, so the
-  usable build is the wide-open-throttle trigger (4 program bytes): flashable with `flash_write.py --program`, dry run
-  and emulated session pass. Nothing flashed.
+  usable build is the wide-open-throttle trigger (2 program bytes + a 2-byte CRC fill word, program stamp unchanged):
+  dry run and emulated session pass. Nothing flashed.

@@ -47,11 +47,24 @@ def log(msg):
     print("%s %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
-def a001(data, c):
-    for b in data:
-        c ^= b
+def _a001_table():
+    t = []
+    for n in range(256):
+        c = n
         for _ in range(8):
             c = (c >> 1) ^ 0xA001 if c & 1 else c >> 1
+        t.append(c)
+    return t
+
+
+A001 = _a001_table()
+
+
+def a001(data, c):
+    """CRC-16/A001 (reflected), table-driven; same result as the bitwise form in the boot's crc16_a001 0x2BD2."""
+    t = A001
+    for b in data:
+        c = (c >> 8) ^ t[(c ^ b) & 0xFF]
     return c
 
 
@@ -62,8 +75,9 @@ def stamps(img):
     bs, be = d(0x3EF8), d(0x3EFC)
     ip = d(0x10442) - 0x100000 if d(0x10442) >= 0x100000 else d(0x10442)
     boot = (w(0x3EF4), a001(img[bs:be + 1], w(ip)) if be < 0x4000 else None)
-    rng = [(d(0x10014 + 8 * i) - 0x100000, d(0x10018 + 8 * i) - 0x100000) for i in range(w(0x10012))]
-    prog = (w(0x10010), a001(b"".join(img[s:e + 1] for s, e in rng), w(0x10070)))
+    n = w(0x10012)                       # E2: 3 segments; an erased table (0xFFFF) means no program in the image
+    rng = [(d(0x10014 + 8 * i) - 0x100000, d(0x10018 + 8 * i) - 0x100000) for i in range(n)] if n <= 8 else None
+    prog = (w(0x10010), a001(b"".join(img[s:e + 1] for s, e in rng), w(0x10070)) if rng is not None else None)
     lo, hi = d(0xFFE4) - 0x100000, d(0xFFE8) - 0x100000
     cal = (w(0xFFE0), a001(img[lo:hi + 1], w(0x805A)))
     return boot, prog, cal
@@ -307,10 +321,13 @@ def main():
                     help="probe = 27 FD seed + no-grant checks, NO key; sanity = key once, load the reader, a few "
                          "known reads, reset; full = sanity + the whole 256 KB (default)")
     ap.add_argument("--selftest", action="store_true", help="offline run against a simulated ECU")
+    ap.add_argument("--compare", default=L1FULL, help="image whose cal + program the read must equal (default: the "
+                    "level-1 read of the stock car); 'none' after the car was flashed with another image: then only "
+                    "the three CRC stamps decide")
     args = ap.parse_args()
 
     assert (kg.SEED_CONST, kg.KEY_CONST) == (0x9DD8, 0x3F3F)
-    l1 = open(L1FULL, "rb").read()
+    l1 = open(args.compare, "rb").read() if args.compare != "none" else None
     link = SimLink() if args.selftest else KLine(args.port)
     if args.selftest:
         args.out += "_selftest"
@@ -351,8 +368,8 @@ def main():
                    % (a0.hex(" "), a1.hex(" "))),
                   (beta == b"\x3f\x3f", "key constant 0x103D72 = %s (expect 3f 3f)" % beta.hex(" ")),
                   (rec0 == rec, "factory record 0x103D74 %s the 21 F0/F1 answer" % ("=" if rec0 == rec else "!=")),
-                  (cal == l1[0x8000:0x8100], "0x108000 block %s the level-1 dump"
-                   % ("=" if cal == l1[0x8000:0x8100] else "!="))]
+                  (l1 is None or cal == l1[0x8000:0x8100], "0x108000 block %s the comparison image"
+                   % ("(not compared)" if l1 is None else "=" if cal == l1[0x8000:0x8100] else "!="))]
         for ok, text in checks:
             log("[%s] %s" % ("+" if ok else "-", text))
         if not all(ok for ok, _ in checks):
@@ -382,10 +399,10 @@ def main():
         link.close()
 
     (bs, bc), (ps, pc), (cs, cc) = stamps(img)
-    diff = [o for o in range(0x8000, SIZE) if img[o] != l1[o]]
+    diff = [o for o in range(0x8000, SIZE) if img[o] != l1[o]] if l1 is not None else []
     log("boot stamp 0x%04X computed %s; program 0x%04X computed 0x%04X; calibration 0x%04X computed 0x%04X"
         % (bs, "0x%04X" % bc if bc is not None else "n/a", ps, pc, cs, cc))
-    log("cal + program vs the level-1 dump: %d bytes differ%s" % (len(diff), "" if not diff else
+    log("cal + program vs %s: %d bytes differ%s" % (os.path.basename(args.compare), len(diff), "" if not diff else
         " (first at 0x%05X)" % diff[0]))
     log("seed constant 0x3DA2 = %s, key constant 0x3D72 = %s; boot record 0x3D74 %s"
         % (img[0x3DA2:0x3DA4].hex(" "), img[0x3D72:0x3D74].hex(" "),

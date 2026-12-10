@@ -718,7 +718,10 @@ used on the car 2026-12-07/08)
 | `82` / `3E` | 0x133C / 0x134E | stop communication / tester present | — |
 
 **Erase groups** (`boot_flash_erase_group` 0x07E0, high): 0 = calibration 0x8000-0xFFFF (clears cal 0x7FF2 first),
-1 = EEPROM area 0x4000-0x7FFF, 2 = program 0x10000-0x3FFFF. A group that is already blank is skipped. The erase job
+1 = EEPROM area 0x4000-0x7FFF, 2 = program 0x10000-0x3FFFF. A group that is already blank is skipped.
+`boot_flash_region_erase` 0x2D1A erases a group sector by sector: unlock bytes FCD0/FCD1 = 0x65/0xAC, then
+`boot_flash_erase_args` 0x27FC with r12:r13 = sector address (group 1: 0x4000, 0x6000; group 2: 0x10000, 0x20000,
+0x30000, each separately), result in FD06.1 after each sector (high, disassembly). The erase job
 `boot_job_erase_flash` 0x1368 always runs groups 0 and 1, and adds group 2 for `31 81 82`. The handler 0x0CD4
 accepts only options 0x81 / 0x82 (0x01 = status poll; others NRC 0x12). **No boot request erases only the EEPROM area,
 and none erases calibration without it.** An EEPROM-only erase would need own code run through the level-2 RAM loader
@@ -731,7 +734,7 @@ and none erases calibration without it.** An EEPROM-only erase would need own co
 | erase | `31 81 81 F0 5A` / `31 81 82 F0 5A`: the two last bytes become the flash write key FCD2/FCD3 (job 0x1368); every later flash write checks F0/5A after programming and software-resets otherwise (0x2E70). Status `31 81 01` → `71 81 s`, FCB0: 1 running, 2 done, 4 calibration/EEPROM failed, 8 program failed |
 | write | `34 81 AH AM AL N <N data> C_lo C_hi`, 1 ≤ N ≤ 48, AH:AM:AL = file offset, C = ~CRC-16/X.25 over the frame before it (the boot checks the residue 0xF0B8). Address classes (`boot_addr_range_valid` 0x2DBA): calibration 0x8000-0xFFEF, record area 0xFFF0-0xFFF7, program 0x10000-0x3FFFF (`34 82` only). Calibration needs FD0A.2 (calibration erased). **`34 82` writes when FD0A.3 (program erased) or FD0A.2 is set**: with FD0A.3 clear the handler falls through to the FD0A.2 test (0x0F54-0x0F66), so once the calibration is erased the boot also programs into a non-erased program sector (AND-only, then compares: `74 04` on mismatch). Answers `74 02` written, `74 04` flash write failed, `74 0A` frame CRC bad. No blank or read-back check per write: flash only clears bits |
 | check | `31 82 00` → `71 82 01`, then the boot loop's background checker 0x2810 (one byte per pass) verifies boot, program and calibration stamps (§13.4); `31 82 01` → `71 82 s`, FCB1: 1 running, 2 pass, 4 calibration bad, 8 program bad. Starting it clears FD0A.2/.3 (no more writes); a pass sets FD0A.5 |
-| record | `34 83 00 00 00 30 <48-byte record> C_lo C_hi` (same frame CRC), needs FD0A.5: writes the next free slot of 7 at boot 0x3DA4 in two 24-byte halves, then the 0x5C marker at byte 45, then cal 0x7FF2 = 0xF0 → `74 02`. All 7 slots used: no record, cal 0x7FF2 = 0xF0 anyway → `74 08`. A failed half: marker 0x00 → `74 04` |
+| record | `34 83 00 00 00 30 <48-byte record> C_lo C_hi` (same frame CRC), needs FD0A.5: writes the next free slot of 7 at boot 0x3DA4 in two 24-byte halves, then the 0x5C marker at byte 45, then cal 0x7FF2 = 0xF0 → `74 02`. All 7 slots used: no record, cal 0x7FF2 = 0xF0 anyway → `74 08`. A failed half: marker 0x00 → `74 04`. The 0xF0 is written by `boot_mark_programmed` 0x07BC: `boot_flash_write_byte` 0x0732 (0x10FFF2, 0xF0), FD0A.5 cleared, write key FCD2/FCD3 zeroed, then the `74` answer; nothing in it depends on the record (high, disassembly) |
 
 The flash primitives 0x269C (sector erase) and 0x24CC (program) copy their RAM routines to **0xE000-0xE137** and zero
 that range afterwards (high): RAM code loaded with `3D` that calls them must live above 0xE138. The calibration CRC

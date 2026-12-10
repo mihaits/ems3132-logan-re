@@ -86,7 +86,7 @@ byte 0 was 0xA0 in every probe of 2026-12-09/10, idle and after the flash, so 0x
 | prog 0x114EF0, 0x11549C (`--cut spark` only) | factory spark-cut test blocks (88 B each) | launch spark cut (§5) |
 | cal 0x23E2 (word) | 0 | `--cut spark`: spark-cut rpm; cal 0x2742 then = rpm + `--fuel-margin` (default 250) |
 | prog 0x13BA1C (`--trigger wot` only) | `4A 5B 36 51` bmov FD6C.1, FDB6.5 | `4A 36 36 61` bmov FD6C.1, FD6C.6 |
-| program CRC stamp 0x110010 | 0x2FBA (E2; not read from the car) | recomputed (changes only with `--trigger wot` or `--cut spark`) |
+| program CRC stamp 0x110010 | 0x2FBA (E2 and the car) | **kept**: with `--trigger wot` or `--cut spark` a 2-byte CRC fill word in the patched sector (0x13FFFA for wot, erased flash nothing reads) is solved so the stamp stays 0x2FBA, and only that sector changes (`../dumper_flasher/image_tools.py`); `--restamp-program` recomputes the stamp instead |
 | calibration CRC stamp, descriptor cal 0x7FE0 | 0xF5FF (E2; not read from the car) | recomputed |
 
 E2 CRC layout used (high, recomputed on the E2 image: 0x2FBA and 0xF5FF match; [`re/e2/ERRATA.md`](../../re/e2/ERRATA.md)
@@ -191,24 +191,27 @@ Not flashed.
 
 ### WOT trigger with the program flasher (2026-12-10)
 
-`flash_write.py --program` (program sectors too, `../dumper_flasher/README.md`) flashes the `--trigger wot` build. Its
-program changes are the 4 bytes at 0x13BA1C and the program stamp, both in the flasher's reviewed `PROGRAM_SITES`.
+`flash_write.py` (default minimal session, `../dumper_flasher/README.md`) flashes the `--trigger wot` build. Its
+program changes are 2 bytes at 0x13BA1D/0x13BA1F (trigger) and the CRC fill word 0x13FFFA, all in the flasher's
+reviewed `PROGRAM_SITES`; the program stamp keeps 0x2FBA, so only sector 0x30000 is erased besides the calibration.
+The tuner app (`../tuner/`, Patches and Flash tabs) runs the same steps.
 
 ```bash
 python3 -I projects/two_step/build_two_step.py --in projects/dumper_flasher/dumps/car_8200483739_full.bin --out projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --rpm 3500 --trigger wot --cut fuel
-python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --program --dry-run
-python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --program --emulate
+python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --dry-run
+python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --emulate
 ```
 
 | Check (offline) | Result |
 | --- | --- |
-| Build | 10 runs, 233 bytes listed (231 differ: 2 of the 4 trigger bytes are unchanged); output stamps program 0xE014, calibration 0xDAF4 |
-| Byte diff against the full read | 227 calibration bytes + 4 program bytes (0x110010-11, 0x13BA1D, 0x13BA1F) |
-| `--program --dry-run` | image OK, 3756 blocks (calibration + the three program sectors) |
-| `--program --emulate` | calibration then program sectors erased, EEPROM area untouched; **boot CRC checker 0x2810 passes the new program and calibration stamps**; 3756 blocks read back equal; record `74 02`; final chip = the image apart from the record |
+| Build (2026-12-10, stamp kept) | 10 entries, 233 bytes listed; output stamps program 0x2FBA (unchanged; fill word 0x13FFFA = `41 38`), calibration 0xDAF4 |
+| Byte diff against the full read | 227 calibration bytes + 4 program bytes (0x13BA1D, 0x13BA1F, 0x13FFFA-FB), all in sector 0x30000 |
+| `--dry-run` | image OK; program sector 0x30000 only, 1503 blocks |
+| `--emulate` (minimal session) | level 2; op 00 grant, `35 80` of the patch sites (the chip = the car's read); erase calibration + sector 0x30000 only; 1503 blocks written; **boot CRC checker 0x2810 passes** (stamp 0x2FBA unchanged, calibration 0xDAF4); 1503 blocks read back equal; op 10: cal 0x7FF2 = F0, no record; final chip = the image, boot block, records and EEPROM area unchanged |
 
-On the car the session takes ~16 min with the ignition on and the engine off (3756 blocks written at ~364 B/s, then
-read back): battery charger on. Behaviour: limit at 3500 rpm while stopped **and** at wide-open throttle (FD6C.6,
+On the car the session takes ~7 min with the ignition on and the engine off (1503 blocks written at ~364 B/s, then
+read back): battery charger on. (The first build recomputed the program stamp instead: 3756 blocks, ~16 min with the
+old `--program` session.) Behaviour: limit at 3500 rpm while stopped **and** at wide-open throttle (FD6C.6,
 relative TPS > 164 counts, off at ≤ 158); a free rev at standstill below WOT is unlimited.
 
 ## 4. Trigger: choose one

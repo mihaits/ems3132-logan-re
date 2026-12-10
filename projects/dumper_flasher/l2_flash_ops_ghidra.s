@@ -1,0 +1,71 @@
+# Ghidra (C166 module) disassembly of the l2_flash_ops.py RAM image, base 0xE000 - the independent decode
+# the flasher self-test runs. Regenerate after any payload change: python3 -I l2_flash_ops.py --ghidra-fixture
+00e014: jmps 0x00e138
+00e138: movb RL4,#0x1
+00e13a: movb 0xfcb0,RL4
+00e13e: movb RL4,0xe1f6
+00e142: jnb r4.0x4,0x00e15c
+00e146: jnb 0xfd0a.0x5,0x00e1b8
+00e14a: callr 0x00e1cc
+00e14c: mov r14,#0xf0
+00e150: callr 0x00e1d6
+00e152: bclr 0xfd0a.0x5
+00e154: mov r4,#0x0
+00e156: mov 0xfcd2,r4
+00e15a: jmpr cc_UC,0x00e1ae
+00e15c: movb RL4,0xe1f6
+00e160: jnb r4.0x0,0x00e1ae
+00e164: bclr 0xfd0a.0x2
+00e166: bclr 0xfd0a.0x3
+00e168: bset 0xfd0a.0x4
+00e16a: callr 0x00e1cc
+00e16c: mov r12,#0x0
+00e16e: calla cc_UC,0x0007e0
+00e172: cmpb RL4,#0x0
+00e174: jmpr cc_EQ,0x00e1bc
+00e176: bset 0xfd0a.0x2
+00e178: movb RL4,0xe1f6
+00e17c: jnb r4.0x1,0x00e18a
+00e180: mov r13,#0x1
+00e182: callr 0x00e1e4
+00e184: jnb 0xfd06.0x1,0x00e1c4
+00e188: bset 0xfd0a.0x3
+00e18a: movb RL4,0xe1f6
+00e18e: jnb r4.0x2,0x00e19c
+00e192: mov r13,#0x2
+00e194: callr 0x00e1e4
+00e196: jnb 0xfd06.0x1,0x00e1c4
+00e19a: bset 0xfd0a.0x3
+00e19c: movb RL4,0xe1f6
+00e1a0: jnb r4.0x3,0x00e1ae
+00e1a4: mov r13,#0x3
+00e1a6: callr 0x00e1e4
+00e1a8: jnb 0xfd06.0x1,0x00e1c4
+00e1ac: bset 0xfd0a.0x3
+00e1ae: bset 0xfd0a.0x1
+00e1b0: movb RL4,#0x2
+00e1b2: movb 0xfcb0,RL4
+00e1b6: ret
+00e1b8: movb RL4,#0x4
+00e1ba: jmpr cc_UC,0x00e1b2
+00e1bc: mov r14,#0x0
+00e1be: callr 0x00e1d6
+00e1c0: movb RL4,#0x4
+00e1c2: jmpr cc_UC,0x00e1b2
+00e1c4: mov r14,#0x0
+00e1c6: callr 0x00e1d6
+00e1c8: movb RL4,#0x8
+00e1ca: jmpr cc_UC,0x00e1b2
+00e1cc: mov r4,#0x5af0
+00e1d0: mov 0xfcd2,r4
+00e1d4: ret
+00e1d6: mov r12,#0xfff2
+00e1da: mov r13,#0x10
+00e1de: calla cc_UC,0x000732
+00e1e2: ret
+00e1e4: mov r4,#0xac65
+00e1e8: mov 0xfcd0,r4
+00e1ec: callr 0x00e1cc
+00e1ee: mov r12,#0x0
+00e1f0: calls 0x0027fc
+00e1f4: ret

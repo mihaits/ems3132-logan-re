@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logan Tuner</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f1f0ec; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --series: #2a78d6; --hi: #eb6834;
+  --good: #0ca30c; --warning: #c98a00; --critical: #d03b3b;
+  --btn: #ecebe6; --btn-ink: #0b0b0b; --accent: #2a78d6; --accent-ink: #fff; --sel: rgba(42,120,214,0.22);
+  --h0: 214; --h1: 18;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --series: #3987e5; --hi: #d95926; --warning: #fab219;
+    --btn: #2a2a28; --btn-ink: #f0efec; --accent: #3987e5; --accent-ink: #0b0b0b; --sel: rgba(57,135,229,0.30);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --series: #3987e5; --hi: #d95926; --warning: #fab219;
+  --btn: #2a2a28; --btn-ink: #f0efec; --accent: #3987e5; --accent-ink: #0b0b0b; --sel: rgba(57,135,229,0.30);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--ring); background: var(--page); }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .01em; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+nav button { background: none; border: 0; border-radius: 6px; padding: 6px 11px; color: var(--ink-2); }
+nav button.on { background: var(--btn); color: var(--ink); font-weight: 600; }
+.spacer { flex: 1; }
+input, select, button, textarea { font: inherit; color: var(--btn-ink); background: var(--btn); border: 1px solid var(--ring); border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+button.danger { background: var(--critical); color: #fff; border-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+button.link { background: none; border: 0; color: var(--accent); padding: 0 2px; }
+.mono, code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+.pill { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--ring); color: var(--ink-2); white-space: nowrap; font-size: 13px; }
+.pill.sim { color: var(--warning); border-color: var(--warning); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--critical); } .dot.run { background: var(--warning); }
+#views { flex: 1; min-height: 0; position: relative; }
+.view { position: absolute; inset: 0; display: none; overflow: auto; }
+.view.on { display: block; }
+.pad { padding: 14px 16px 40px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.card h2 { font-size: 15px; margin: 0 0 6px; }
+.card h3 { font-size: 13px; margin: 10px 0 4px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.stack { display: grid; gap: 14px; }
+.muted { color: var(--muted); } .ink2 { color: var(--ink-2); }
+.ok { color: var(--good); } .bad { color: var(--critical); } .warn { color: var(--warning); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+label.f { display: grid; gap: 3px; font-size: 12.5px; color: var(--ink-2); }
+table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.list th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--ring); padding: 5px 6px; position: sticky; top: 0; background: var(--surface); }
+table.list td { border-bottom: 1px solid var(--grid); padding: 5px 6px; vertical-align: top; }
+table.list tr.pick { cursor: pointer; } table.list tr.pick:hover td { background: var(--surface-2); }
+table.list tr.sel td { background: var(--sel); }
+.tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--btn); color: var(--ink-2); margin: 1px 2px 1px 0; }
+.tag.good { color: var(--good); } .tag.bad { color: var(--critical); } .tag.warn { color: var(--warning); } .tag.acc { color: var(--accent); }
+/* live */
+#v-live iframe { border: 0; width: 100%; height: 100%; display: block; }
+/* calibration */
+#v-cal { display: none; }
+#v-cal.on { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto 1fr; overflow: hidden; }
+.calbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--ring); }
+.side { border-right: 1px solid var(--ring); display: flex; flex-direction: column; min-height: 0; }
+.side .tools { padding: 8px; display: grid; gap: 6px; border-bottom: 1px solid var(--ring); }
+.side .items { overflow: auto; flex: 1; padding: 4px 0 20px; }
+.side .grp { padding: 8px 12px 2px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.side .it { padding: 4px 12px; cursor: pointer; display: flex; gap: 6px; align-items: baseline; }
+.side .it:hover { background: var(--surface-2); }
+.side .it.on { background: var(--sel); }
+.side .it .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.side .it .d { font-size: 11.5px; color: var(--muted); }
+.side .it.mod .n::after { content: " \25CF"; color: var(--hi); }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface); }
+.seg button.on { background: var(--btn); font-weight: 600; }
+.editor { overflow: auto; padding: 12px 16px 40px; min-width: 0; }
+.ehead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ehead h2 { margin: 0; font-size: 17px; }
+.notes { color: var(--ink-2); margin: 4px 0 10px; max-width: 980px; }
+.ops { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.ops input { width: 80px; }
+.mapwrap { overflow: auto; max-width: 100%; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); display: inline-block; }
+table.map { border-collapse: separate; border-spacing: 0; font-family: ui-monospace, Menlo, monospace; font-size: 12px; user-select: none; }
+table.map th { background: var(--surface-2); color: var(--ink-2); font-weight: 500; padding: 3px 6px; text-align: right; position: sticky; }
+table.map thead th { top: 0; z-index: 1; } table.map tbody th { left: 0; z-index: 1; }
+table.map thead th.corner { left: 0; z-index: 2; font-size: 10.5px; text-align: left; color: var(--muted); }
+table.map td { padding: 3px 6px; text-align: right; min-width: 46px; border-right: 1px solid var(--ring); border-bottom: 1px solid var(--ring); cursor: cell; color: #111; }
+table.map td.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.map td.mod { box-shadow: inset 0 0 0 2px var(--hi); font-weight: 700; }
+table.map td.cmp { box-shadow: inset 0 -3px 0 0 #7d3cc8; }
+.axisnote { font-size: 12px; color: var(--muted); margin: 6px 0; }
+svg.curve { display: block; margin-top: 12px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; }
+table.scal td input { width: 92px; }
+.bits { display: inline-flex; gap: 2px; }
+.bits span { width: 15px; text-align: center; font-size: 11px; border-radius: 3px; background: var(--btn); color: var(--muted); cursor: pointer; }
+.bits span.on { background: var(--accent); color: var(--accent-ink); }
+/* logs */
+#v-logs.on { display: grid; grid-template-columns: 280px 1fr; }
+.charts { padding: 12px 16px 40px; display: grid; gap: 6px; }
+.chart { position: relative; height: 120px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart .lab { position: absolute; left: 10px; top: 6px; font-size: 12px; color: var(--ink-2); pointer-events: none; }
+.chart .val { position: absolute; right: 10px; top: 6px; font-size: 13px; font-weight: 600; pointer-events: none; }
+.cols { display: flex; flex-wrap: wrap; gap: 4px; }
+.cols label { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--btn); cursor: pointer; }
+.cols label.on { background: var(--accent); color: var(--accent-ink); }
+.cols input { display: none; }
+/* console */
+#console { border-top: 1px solid var(--ring); background: var(--surface); display: none; }
+#console.on { display: block; }
+#console .bar { display: flex; gap: 10px; align-items: center; padding: 6px 16px; }
+#console pre { margin: 0; max-height: 230px; overflow: auto; padding: 6px 16px 10px; font-size: 12px; white-space: pre-wrap; }
+#console.min pre { display: none; }
+.prog { height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; width: 220px; }
+.prog i { display: block; height: 100%; background: var(--accent); width: 0; }
+.steps { display: grid; gap: 10px; }
+.gate { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); }
+.imgcard { border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; cursor: pointer; background: var(--surface); }
+.imgcard:hover { background: var(--surface-2); }
+.imgcard.sel { outline: 2px solid var(--accent); }
+.imgcard.dis { opacity: .55; }
+.imgs { display: grid; gap: 6px; max-height: 420px; overflow: auto; }
+.callout { border-left: 3px solid var(--warning); padding: 6px 10px; background: var(--surface-2); border-radius: 0 6px 6px 0; margin: 8px 0; }
+.callout.info { border-color: var(--accent); }
+dialog { border: 1px solid var(--ring); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 16px 18px; max-width: 520px; }
+#toast { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; max-width: 460px; }
+#toast div { background: var(--surface); border: 1px solid var(--ring); border-left: 4px solid var(--good); border-radius: 8px; padding: 9px 12px; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+#toast div.bad { border-left-color: var(--critical); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+@media (max-width: 760px) {
+  #v-cal.on, #v-logs.on { grid-template-columns: 1fr; overflow: auto; }
+  .side { border-right: 0; border-bottom: 1px solid var(--ring); max-height: 300px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Logan Tuner</h1>
+  <span class="pill sim" id="simpill" hidden>SIMULATION</span>
+  <nav id="nav">
+    <button data-v="live" class="on">Live</button>
+    <button data-v="logs">Logs</button>
+    <button data-v="cal">Calibration</button>
+    <button data-v="patch">Patches</button>
+    <button data-v="flash">Flash</button>
+    <button data-v="backup">Backup</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="pill" title="Image on the car (last completed write in dumps/flash_history.jsonl, else the car's read)"><span class="dot ok"></span><span id="oncar">-</span></span>
+  <span class="pill" id="jobpill" hidden><span class="dot run"></span><span id="jobtxt"></span></span>
+  <label class="row ink2" title="Cable used by flash, check and backup jobs (Live has its own field)">cable <input id="port" class="mono" style="width:170px" value="kkl:/dev/ttyUSB0"></label>
+</header>
+
+<div id="views">
+  <section class="view on" id="v-live"><iframe id="liveframe" title="Live data"></iframe></section>
+
+  <section class="view" id="v-logs">
+    <div class="side">
+      <div class="tools"><input id="logfilter" placeholder="Filter logs"></div>
+      <div class="items" id="loglist"></div>
+    </div>
+    <div class="charts" id="logmain"><div class="muted">Pick a recorded CSV on the left. Recording happens in Live.</div></div>
+  </section>
+
+  <section class="view" id="v-cal">
+    <div class="calbar">
+      <label class="row ink2">Image <select id="calimg"></select></label>
+      <label class="row ink2">Compare <select id="calcmp"><option value="">none</option></select></label>
+      <span class="spacer"></span>
+      <span class="ink2" id="editcount">No changes</span>
+      <button id="undo" disabled>Undo</button>
+      <button id="revert" disabled>Revert all</button>
+      <button id="saveas" class="primary" disabled>Save as new image</button>
+    </div>
+    <div class="side">
+      <div class="tools">
+        <div class="seg"><button data-k="tables" class="on">Tables</button><button data-k="scalars">Scalars</button><button data-k="changes">Changes</button></div>
+        <input id="calsearch" placeholder="Search name, address, notes">
+        <label class="row ink2" style="font-size:12.5px"><input type="checkbox" id="hideunk"> hide unidentified</label>
+      </div>
+      <div class="items" id="calitems"></div>
+    </div>
+    <div class="editor" id="editor"><div class="muted">Loading the calibration catalog…</div></div>
+  </section>
+
+  <section class="view" id="v-patch"><div class="pad grid2" id="patchmain"></div></section>
+  <section class="view" id="v-flash"><div class="pad stack" id="flashmain"></div></section>
+  <section class="view" id="v-backup"><div class="pad stack" id="backupmain"></div></section>
+</div>
+
+<div id="console">
+  <div class="bar">
+    <strong id="cons-title">Job</strong><span id="cons-state" class="ink2"></span>
+    <div class="prog" id="cons-prog" hidden><i></i></div><span id="cons-progtxt" class="muted"></span>
+    <span class="spacer"></span>
+    <button id="cons-stop">Stop</button><button id="cons-min">Hide output</button><button id="cons-close">Close</button>
+  </div>
+  <pre id="cons-out" class="mono"></pre>
+</div>
+
+<div id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="dlgform"></form></dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "html") e.innerHTML = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+};
+const api = async (path, body) => {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const svg = (W, H, inner) => { const d = document.createElement("div"); d.innerHTML = `<svg class="curve" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${inner}</svg>`; return d.firstChild; };
+const hex = (v, n = 4) => "0x" + v.toString(16).toUpperCase().padStart(n, "0");
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("tuner." + k)) ?? d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem("tuner." + k, JSON.stringify(v)); } catch {} } };
+
+const S = { app: null, images: null, cat: null, vals: {}, job: null, view: "live" };
+
+/* ------------------------------------------------------------------ shell */
+function show(v) {
+  S.view = v; store.set("view", v);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if (v === "live" && !$("#liveframe").src) $("#liveframe").src = "/live";
+  if (v === "logs") Logs.init();
+  if (v === "cal") Cal.init();
+  if (v === "patch") Patch.render();
+  if (v === "flash") Flash.render();
+  if (v === "backup") Backup.render();
+}
+$("#nav").addEventListener("click", e => { if (e.target.dataset.v) show(e.target.dataset.v); });
+$("#port").value = store.get("port", "kkl:/dev/ttyUSB0");
+$("#port").addEventListener("change", () => store.set("port", $("#port").value.trim()));
+
+async function loadImages() {
+  S.images = await api("/api/images");
+  const on = S.images.images.find(i => i.on_car);
+  $("#oncar").textContent = on ? "on car: " + on.name.replace(/\.bin$/, "") : "on car: " + S.images.on_car.slice(0, 8);
+  return S.images;
+}
+const imgById = id => S.images?.images.find(i => i.id === id);
+const imgLabel = i => (i.dir === "dumps" ? "" : i.dir + "/") + i.name.replace(/\.bin$/, "");
+
+/* ------------------------------------------------------------------ job console */
+const Con = {
+  open(title) { $("#console").classList.add("on"); $("#console").classList.remove("min"); $("#cons-title").textContent = title; },
+  update(job) {
+    S.job = job;
+    if (!job) return;
+    $("#jobpill").hidden = !job.running;
+    $("#jobtxt").textContent = job.title;
+    $("#cons-title").textContent = job.title;
+    $("#cons-state").innerHTML = job.running ? "running since " + job.start : (job.rc === 0 ? '<span class="ok">finished OK</span>' : '<span class="bad">exit ' + job.rc + "</span>");
+    $("#cons-stop").disabled = !job.running || (job.kind === "flash" && !S.app.sim);
+    const p = job.progress;
+    $("#cons-prog").hidden = !p;
+    if (p) { $("#cons-prog i").style.width = (100 * p[0] / p[1]).toFixed(1) + "%"; $("#cons-progtxt").textContent = p[2] + " " + p[0] + "/" + p[1]; }
+    else $("#cons-progtxt").textContent = "";
+  },
+  line(l) {
+    const o = $("#cons-out"); const atEnd = o.scrollTop + o.clientHeight >= o.scrollHeight - 8;
+    o.append(l + "\n");
+    if (o.textContent.length > 300000) o.textContent = o.textContent.slice(-200000);
+    if (atEnd) o.scrollTop = o.scrollHeight;
+  },
+};
+$("#cons-min").onclick = () => { $("#console").classList.toggle("min"); $("#cons-min").textContent = $("#console").classList.contains("min") ? "Show output" : "Hide output"; };
+$("#cons-close").onclick = () => $("#console").classList.remove("on");
+$("#cons-stop").onclick = () => api("/api/job/stop", {}).catch(e => toast(e.message, true));
+const jobDone = [];
+async function runJob(body, title) {
+  body.port = $("#port").value.trim();
+  $("#cons-out").textContent = "";
+  Con.open(title || body.kind);
+  try {
+    const j = await api("/api/job/start", body);
+    // a quick job can finish (exit event) before this reply arrives: keep the newer state
+    if (!(S.job && S.job.start === j.start && S.job.kind === j.kind && !S.job.running)) Con.update(j);
+  }
+  catch (e) { Con.line("refused: " + e.message); toast(e.message, true); }
+  if (S.view === "flash") Flash.render(); else if (S.view === "backup") Backup.render();
+}
+
+function events() {
+  const es = new EventSource("/events");
+  es.addEventListener("job", e => {
+    const d = JSON.parse(e.data);
+    Con.line(d.line); Con.update(d.job);
+    if (d.job && !d.job.running && /^\[exit/.test(d.line)) {
+      loadImages().then(() => { if (S.view === "flash") Flash.render(); if (S.view === "backup") Backup.render(); if (S.view === "patch") Patch.render(); });
+      if (S.view === "cal") Cal.refreshImages();
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ dialog helper */
+function toast(msg, bad) {
+  const t = el("div", { class: bad ? "bad" : "" }, msg);
+  $("#toast").append(t); setTimeout(() => t.remove(), bad ? 9000 : 5000);
+}
+async function ask(text, yes = "OK") { return (await dialog(text, el("div"), [["Cancel", "no"], [yes, "yes", "primary"]])) === "yes"; }
+function dialog(title, body, buttons) {
+  const d = $("#dlg"), f = $("#dlgform");
+  f.replaceChildren(el("h2", { style: "margin:0 0 8px;font-size:16px" }, title), body,
+    el("div", { class: "row", style: "justify-content:flex-end;margin-top:14px" },
+      buttons.map(([label, val, cls]) => el("button", { value: val, class: cls || "" }, label))));
+  return new Promise(res => { d.onclose = () => res(d.returnValue); d.showModal(); });
+}
+
+/* ------------------------------------------------------------------ logs */
+const Logs = {
+  done: false, data: null, sel: [],
+  async init() {
+    if (this.done) return; this.done = true;
+    const list = await api("/api/logs");
+    const draw = () => {
+      const q = $("#logfilter").value.toLowerCase();
+      $("#loglist").replaceChildren(...list.filter(l => l.name.toLowerCase().includes(q)).map(l =>
+        el("div", { class: "it" + (this.cur === l.name ? " on" : ""), onclick: () => { this.open(l.name); draw(); } },
+          el("span", { class: "n" }, l.name.replace(/\.csv$/, "")), el("span", { class: "d" }, l.kb + " KB"))));
+    };
+    $("#logfilter").oninput = draw; draw();
+  },
+  async open(name) {
+    this.cur = name;
+    const txt = await api("/api/logs/get?name=" + encodeURIComponent(name));
+    const lines = txt.trim().split(/\r?\n/), head = lines[0].split(",");
+    const rows = lines.slice(1).map(l => l.split(","));
+    const tcol = head.indexOf("t_s");
+    const cols = head.map((h, i) => ({ h, i })).filter(c => c.i > 2 && !c.h.startsWith("raw_") && rows.some(r => r[c.i] !== "" && isFinite(+r[c.i])));
+    this.data = { name, head, rows, t: rows.map(r => +r[tcol]), cols };
+    const pref = store.get("logcols", ["rpm_A2[rpm]", "map[kPa]", "tps[%]", "adv[degBTDC]"]);
+    this.sel = cols.filter(c => pref.includes(c.h)).map(c => c.i);
+    if (!this.sel.length) this.sel = cols.slice(0, 4).map(c => c.i);
+    this.render();
+  },
+  render() {
+    const d = this.data, main = $("#logmain");
+    const chips = el("div", { class: "cols" }, d.cols.map(c => {
+      const on = this.sel.includes(c.i);
+      return el("label", { class: on ? "on" : "", onclick: e => { e.preventDefault(); this.sel = on ? this.sel.filter(x => x !== c.i) : [...this.sel, c.i]; store.set("logcols", d.cols.filter(x => this.sel.includes(x.i)).map(x => x.h)); this.render(); } }, c.h);
+    }));
+    const dur = d.t.length ? d.t[d.t.length - 1] - d.t[0] : 0;
+    main.replaceChildren(el("div", { class: "row" }, el("strong", {}, d.name), el("span", { class: "muted" }, d.rows.length + " rows, " + dur.toFixed(1) + " s")), chips);
+    this.charts = this.sel.map(i => {
+      const c = d.cols.find(x => x.i === i);
+      const box = el("div", { class: "chart" }, el("canvas"), el("span", { class: "lab" }, c.h), el("span", { class: "val" }));
+      main.append(box);
+      return { box, i, h: c.h, y: d.rows.map(r => r[i] === "" ? NaN : +r[i]) };
+    });
+    this.hover = null;
+    requestAnimationFrame(() => this.draw());
+    main.querySelectorAll("canvas").forEach(cv => {
+      cv.onpointermove = e => { const r = cv.getBoundingClientRect(); this.hover = (e.clientX - r.left) / r.width; this.draw(); };
+      cv.onpointerleave = () => { this.hover = null; this.draw(); };
+    });
+  },
+  draw() {
+    const d = this.data; if (!d || !this.charts) return;
+    const t0 = d.t[0], t1 = d.t[d.t.length - 1] || 1;
+    const cs = getComputedStyle(document.documentElement);
+    const hi = this.hover == null ? -1 : Math.round(this.hover * (d.t.length - 1));
+    for (const ch of this.charts) {
+      const cv = ch.box.querySelector("canvas"), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+      cv.width = r.width * dpr; cv.height = r.height * dpr;
+      const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      const ys = ch.y.filter(isFinite); let lo = Math.min(...ys), hi2 = Math.max(...ys); if (lo === hi2) { lo -= 1; hi2 += 1; }
+      const X = t => 8 + (r.width - 16) * (t - t0) / (t1 - t0 || 1), Y = v => r.height - 8 - (r.height - 30) * (v - lo) / (hi2 - lo);
+      g.strokeStyle = cs.getPropertyValue("--grid"); g.lineWidth = 1;
+      for (const f of [0, .5, 1]) { const y = Y(lo + f * (hi2 - lo)); g.beginPath(); g.moveTo(8, y); g.lineTo(r.width - 8, y); g.stroke(); }
+      g.strokeStyle = cs.getPropertyValue("--series"); g.lineWidth = 1.5; g.beginPath();
+      let pen = false;
+      ch.y.forEach((v, k) => { if (!isFinite(v)) { pen = false; return; } const x = X(d.t[k]), y = Y(v); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
+      g.stroke();
+      g.fillStyle = cs.getPropertyValue("--muted"); g.font = "11px system-ui"; g.fillText(hi2.toPrecision(4), r.width - 60, 30); g.fillText(lo.toPrecision(4), r.width - 60, r.height - 12);
+      if (hi >= 0) {
+        g.strokeStyle = cs.getPropertyValue("--hi"); g.beginPath(); g.moveTo(X(d.t[hi]), 0); g.lineTo(X(d.t[hi]), r.height); g.stroke();
+        ch.box.querySelector(".val").textContent = (isFinite(ch.y[hi]) ? ch.y[hi] : "-") + "  @ " + d.t[hi].toFixed(2) + " s";
+      } else ch.box.querySelector(".val").textContent = "";
+    }
+  },
+};
+window.addEventListener("resize", () => Logs.draw());
+
+/* ------------------------------------------------------------------ calibration */
+const Cal = {
+  done: false, mode: "tables", cur: null, edits: new Map(), hist: [], selA: null, selB: null, phys: true,
+  async init() {
+    if (this.done) return; this.done = true;
+    S.cat = await api("/api/cal/catalog");
+    this.byId = Object.fromEntries(S.cat.tables.map(t => ["t" + t.id, t]));
+    S.cat.scalars.forEach(s => this.byId["s" + s.cal.toString(16).padStart(4, "0")] = s);
+    await this.refreshImages();
+    const init = store.get("calimg", null);
+    const def = (init && imgById(init)) ? init : (S.images.images.find(i => i.on_car && !i.boot_blank) || S.images.images[0]).id;
+    $("#calimg").value = def;
+    await this.loadBase(def);
+    document.querySelectorAll("#v-cal .seg button").forEach(b => b.onclick = () => {
+      this.mode = b.dataset.k; document.querySelectorAll("#v-cal .seg button").forEach(x => x.classList.toggle("on", x === b)); this.list();
+    });
+    $("#calsearch").oninput = () => this.list();
+    $("#hideunk").checked = store.get("hideunk", true);
+    $("#hideunk").onchange = () => { store.set("hideunk", $("#hideunk").checked); this.list(); };
+    $("#calimg").onchange = async () => {
+      if (this.edits.size && !await ask("Discard " + this.edits.size + " unsaved byte changes?", "Discard")) { $("#calimg").value = this.base; return; }
+      await this.loadBase($("#calimg").value);
+    };
+    $("#calcmp").onchange = async () => { const v = $("#calcmp").value; this.cmp = v ? await this.values(v) : null; this.list(); this.renderCur(); };
+    $("#undo").onclick = () => this.undo();
+    $("#revert").onclick = async () => { if (await ask("Revert all unsaved changes?", "Revert")) { this.edits.clear(); this.hist = []; this.changed(); } };
+    $("#saveas").onclick = () => this.save();
+    document.addEventListener("keydown", e => this.key(e));
+    this.open(store.get("calcur", "t039c"));
+  },
+  async refreshImages() {
+    await loadImages();
+    const opts = S.images.images.filter(i => !i.boot_blank || i.stamps.calibration.ok).map(i => el("option", { value: i.id }, imgLabel(i) + (i.on_car ? "  (on car)" : "")));
+    const keep = $("#calimg").value, keepc = $("#calcmp").value;
+    $("#calimg").replaceChildren(...opts);
+    $("#calcmp").replaceChildren(el("option", { value: "" }, "none"), ...opts.map(o => o.cloneNode(true)));
+    if (keep) $("#calimg").value = keep; $("#calcmp").value = keepc;
+  },
+  async values(id) { if (!S.vals[id]) S.vals[id] = await api("/api/cal/values?img=" + encodeURIComponent(id)); return S.vals[id]; },
+  async loadBase(id) {
+    this.base = id; store.set("calimg", id);
+    this.bv = await this.values(id);
+    this.edits.clear(); this.hist = [];
+    this.changed();
+  },
+  /* raw byte access with edits on top */
+  item(key) { return this.byId[key]; },
+  baseRaw(it, k) {
+    if (it.cal !== undefined && it.rows === undefined) return this.bv.scalars[it.cal.toString(16).padStart(4, "0")];
+    return this.bv.tables[it.id].data[k];
+  },
+  raw(it, k = 0) {
+    const w = it.word ? 2 : 1, off = it.off + k * w;
+    if (![...Array(w).keys()].some(i => this.edits.has(off + i))) return this.baseRaw(it, k);
+    const b0 = this.edits.get(off) ?? (this.baseRaw(it, k) & 0xFF);
+    if (!it.word) return b0;
+    const b1 = this.edits.get(off + 1) ?? (this.baseRaw(it, k) >> 8);
+    return b0 | b1 << 8;
+  },
+  cmpRaw(it, k = 0) {
+    if (!this.cmp) return null;
+    if (it.rows === undefined) return this.cmp.scalars[it.cal.toString(16).padStart(4, "0")];
+    return this.cmp.tables[it.id].data[k];
+  },
+  setRaw(it, k, v, batch) {
+    const max = it.word ? 65535 : 255; v = Math.max(0, Math.min(max, Math.round(v)));
+    const w = it.word ? 2 : 1, off = it.off + k * w, base = this.baseRaw(it, k);
+    const bytes = it.word ? [v & 0xFF, v >> 8] : [v];
+    const bb = it.word ? [base & 0xFF, base >> 8] : [base];
+    bytes.forEach((b, i) => { batch.push([off + i, this.edits.has(off + i) ? this.edits.get(off + i) : undefined]);
+      if (b === bb[i]) this.edits.delete(off + i); else this.edits.set(off + i, b); });
+  },
+  isMod(it, k = 0) { const w = it.word ? 2 : 1, off = it.off + k * w; return this.edits.has(off) || (it.word && this.edits.has(off + 1)); },
+  modItem(it) { const n = it.rows ? it.rows * it.cols * (it.word ? 2 : 1) : (it.word ? 2 : 1); for (let i = 0; i < n; i++) if (this.edits.has(it.off + i)) return true; return false; },
+  commit(batch) { if (batch.length) { this.hist.push(batch); this.changed(); } },
+  undo() { const b = this.hist.pop(); if (!b) return; for (const [off, old] of b.reverse()) old === undefined ? this.edits.delete(off) : this.edits.set(off, old); this.changed(); },
+  changed() {
+    const n = this.edits.size;
+    $("#editcount").textContent = n ? n + " byte" + (n > 1 ? "s" : "") + " changed (unsaved)" : "No changes";
+    $("#undo").disabled = !this.hist.length; $("#revert").disabled = !n; $("#saveas").disabled = !n;
+    this.list(); this.renderCur();
+  },
+  conv(it) { return this.phys && it.conv ? it.conv : null; },
+  fmt(it, raw) { const c = this.conv(it); return c ? (raw * c.scale + c.offset).toFixed(c.dp) : String(raw); },
+  toRaw(it, phys) { const c = this.conv(it); return c ? (phys - c.offset) / c.scale : phys; },
+  axisFmt(ax, v) { return ax.conv ? Math.round(v * ax.conv.scale + ax.conv.offset) : v; },
+  /* list */
+  list() {
+    const q = $("#calsearch").value.toLowerCase().trim(), hide = $("#hideunk").checked, box = $("#calitems");
+    const match = it => !q || [it.name, it.title, it.notes, it.desc, it.group, hex(it.cal)].some(s => s && s.toLowerCase().includes(q));
+    const row = (key, it, dim) => el("div", { class: "it" + (this.cur === key ? " on" : "") + (this.modItem(it) ? " mod" : ""), title: it.name, onclick: () => this.open(key) },
+      el("span", { class: "n" }, it.title || it.name), el("span", { class: "d" }, dim));
+    const out = [];
+    if (this.mode === "changes") {
+      const items = Object.entries(this.byId).filter(([, it]) => this.modItem(it));
+      out.push(el("div", { class: "grp" }, "Unsaved changes"));
+      if (!items.length) out.push(el("div", { class: "it muted" }, "none"));
+      items.forEach(([k, it]) => out.push(row(k, it, hex(it.cal))));
+      if (this.cmp) {
+        out.push(el("div", { class: "grp" }, "Differs from the compare image"));
+        Object.entries(this.byId).filter(([, it]) => this.differsCmp(it)).forEach(([k, it]) => out.push(row(k, it, hex(it.cal))));
+      }
+      return box.replaceChildren(...out);
+    }
+    if (this.mode === "tables") {
+      const ts = S.cat.tables.filter(t => match(t) && !(hide && t.group === "Unidentified"));
+      const fav = ts.filter(t => t.fav);
+      if (fav.length) { out.push(el("div", { class: "grp" }, "Favourites")); fav.forEach(t => out.push(row("t" + t.id, t, t.rows > 1 && t.cols > 1 ? t.rows + "×" + t.cols : t.rows + ""))); }
+      const groups = [...new Set(ts.map(t => t.group))].sort((a, b) => (a === "Unidentified") - (b === "Unidentified") || a.localeCompare(b));
+      for (const g of groups) {
+        out.push(el("div", { class: "grp" }, g));
+        ts.filter(t => t.group === g).forEach(t => out.push(row("t" + t.id, t, t.cols > 1 ? t.rows + "×" + t.cols : t.rows + "")));
+      }
+    } else {
+      const ss = S.cat.scalars.filter(s => match(s) && !(hide && s.group === "Unnamed"));
+      const fav = ss.filter(s => s.fav);
+      if (fav.length) { out.push(el("div", { class: "grp" }, "Favourites")); fav.forEach(s => out.push(row("s" + s.cal.toString(16).padStart(4, "0"), s, this.fmt(s, this.raw(s))))); }
+      out.push(el("div", { class: "grp" }, "All scalars (" + ss.length + ") — open one to see the full list"));
+      ss.filter(s => !s.fav).slice(0, 400).forEach(s => out.push(row("s" + s.cal.toString(16).padStart(4, "0"), s, this.fmt(s, this.raw(s)))));
+    }
+    box.replaceChildren(...out);
+  },
+  differsCmp(it) {
+    if (!this.cmp) return false;
+    const n = it.rows ? it.rows * it.cols : 1;
+    for (let k = 0; k < n; k++) if (this.raw(it, k) !== this.cmpRaw(it, k)) return true;
+    return false;
+  },
+  open(key) {
+    if (!this.byId[key]) key = "t039c";
+    this.cur = key; store.set("calcur", key); this.selA = this.selB = null;
+    this.list(); this.renderCur();
+  },
+  renderCur() {
+    if (!this.cur || !this.bv) return;
+    const it = this.byId[this.cur], ed = $("#editor");
+    if (it.rows === undefined) return this.renderScalars(it);
+    const head = el("div", { class: "ehead" },
+      el("h2", {}, it.title || it.name), it.title ? el("code", {}, it.name) : null,
+      el("span", { class: "tag" }, it.type + " " + (it.cols > 1 ? it.rows + "×" + it.cols : it.rows) + " " + (it.word ? "word" : "byte")),
+      el("span", { class: "tag " + (it.conf === "high" ? "good" : it.conf === "low" ? "warn" : "") }, it.conf + " confidence"),
+      el("span", { class: "muted mono" }, "cal " + hex(it.cal) + " · file " + hex(it.off, 5) + (it.functions.length ? " · read by " + it.functions.map(f => "0x" + f.toUpperCase()).join(", ") : "")),
+      it.editable ? null : el("span", { class: "tag bad" }, "read-only (outside the calibration)"));
+    const notes = el("div", { class: "notes" }, it.notes || "");
+    const ops = el("div", { class: "ops" });
+    if (it.conv) ops.append(el("div", { class: "seg" },
+      el("button", { class: this.phys ? "on" : "", onclick: () => { this.phys = true; this.renderCur(); } }, it.conv.unit),
+      el("button", { class: this.phys ? "" : "on", onclick: () => { this.phys = false; this.renderCur(); } }, "raw")));
+    const val = el("input", { id: "opval", placeholder: "value", value: store.get("opval", "1") });
+    val.onchange = () => store.set("opval", val.value);
+    val.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); setBtn.click(); val.blur(); } if (e.key === "Escape") val.blur(); };
+    const sel = () => this.selection(it);
+    const apply = fn => { if (!it.editable) return; const b = []; for (const k of sel()) this.setRaw(it, k, fn(this.raw(it, k), k), b); this.commit(b); };
+    const setBtn = el("button", { onclick: () => { const v = num(); apply(() => this.toRaw(it, v)); }, title: "Set selection to value (in the shown unit)" }, "Set =");
+    const num = () => { const v = parseFloat(val.value); if (!isFinite(v)) { toast("Enter a number in the value box", true); throw 0; } return v; };
+    ops.append(val,
+      setBtn,
+      el("button", { onclick: () => { const v = num(); apply(r => this.toRaw(it, +this.fmt(it, r) + v)); }, title: "Add value (in the shown unit)" }, "Add +"),
+      el("button", { onclick: () => { const v = num(); apply(r => this.toRaw(it, +this.fmt(it, r) - v)); } }, "Sub −"),
+      el("button", { onclick: () => { const v = num(); apply(r => r * (1 + v / 100)); }, title: "Scale raw values by value %" }, "± %"),
+      el("button", { onclick: () => this.interp(it, "h"), title: "Interpolate each selected row between its end cells" }, "Interp ↔"),
+      el("button", { onclick: () => this.interp(it, "v"), title: "Interpolate each selected column between its end cells" }, "Interp ↕"),
+      el("button", { onclick: () => { const b = []; for (const k of sel()) this.setRaw(it, k, this.baseRaw(it, k), b); this.commit(b); }, title: "Back to the image's values" }, "Reset sel."),
+      el("button", { onclick: () => this.copy(it) }, "Copy"),
+      el("button", { onclick: () => this.paste(it), disabled: !it.editable }, "Paste"),
+      el("span", { class: "muted", style: "font-size:12px" }, "Click / shift-click / drag to select · type a number + Enter to set · +/− one raw step · arrows move · Ctrl-Z undo"));
+    const grid = this.grid(it);
+    const ax = [];
+    if (it.row_axis) ax.push("Rows: " + it.row_axis.label + (it.row_axis.input ? " (" + it.row_axis.input + ")" : "") + (it.row_axis.conv ? ", shown in " + it.row_axis.conv.unit : ""));
+    if (it.col_axis) ax.push("Columns: " + it.col_axis.label + (it.col_axis.input ? " (" + it.col_axis.input + ")" : ""));
+    ax.push("Breakpoint axes are read from the image and shown read-only.");
+    ed.replaceChildren(head, notes, ops, grid, el("div", { class: "axisnote" }, ax.join(" · ")), it.cols === 1 || it.rows === 1 ? this.curve(it) : this.rowsChart(it));
+  },
+  axes(it) { const v = this.bv.tables[it.id]; return [v.row || [0], v.col || [0]]; },
+  grid(it) {
+    const [ra, ca] = this.axes(it), R = it.rows, C = it.cols;
+    const oneRow = C === 1 && R > 1;           // 1D: show horizontally
+    const nR = oneRow ? 1 : R, nC = oneRow ? R : C;
+    const idx = (r, c) => oneRow ? c : r * C + c;
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < R * C; k++) { const v = this.raw(it, k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const color = v => { const f = hi > lo ? (v - lo) / (hi - lo) : .5; const h = 220 - 220 * f; return "hsl(" + h + " 70% " + (82 - 10 * Math.abs(f - .5)) + "%)"; };
+    const selset = new Set(this.selection(it));
+    const thead = el("thead", {}, el("tr", {}, el("th", { class: "corner" }, oneRow ? (it.row_axis?.conv?.unit || "") : (it.row_axis?.conv?.unit || "↓") + " / →"),
+      ...[...Array(nC).keys()].map(c => el("th", {}, oneRow ? this.axisFmt(it.row_axis || {}, ra[c]) : this.axisFmt(it.col_axis || {}, ca[c])))));
+    const tbody = el("tbody");
+    for (let r = 0; r < nR; r++) {
+      const tr = el("tr", {}, el("th", {}, oneRow ? "" : this.axisFmt(it.row_axis || {}, ra[r])));
+      for (let c = 0; c < nC; c++) {
+        const k = idx(r, c), v = this.raw(it, k), cv = this.cmpRaw(it, k);
+        const td = el("td", { "data-k": k, class: (selset.has(k) ? "sel " : "") + (this.isMod(it, k) ? "mod " : "") + (cv != null && cv !== v ? "cmp" : ""),
+          style: "background:" + color(v), title: "raw " + v + (it.word ? "" : " (" + hex(v, 2) + ")") + (this.isMod(it, k) ? " · image " + this.baseRaw(it, k) : "") + (cv != null ? " · compare " + this.fmt(it, cv) : "") }, this.fmt(it, v));
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    const t = el("table", { class: "map" }, thead, tbody);
+    let drag = false;
+    const cellK = e => { const td = e.target.closest("td"); return td ? +td.dataset.k : null; };
+    t.onpointerdown = e => { const k = cellK(e); if (k == null) return; if (e.shiftKey && this.selA != null) this.selB = k; else { this.selA = this.selB = k; } drag = true; this.paintSel(it, t); };
+    t.onpointerover = e => { if (!drag) return; const k = cellK(e); if (k != null) { this.selB = k; this.paintSel(it, t); } };
+    window.onpointerup = () => drag = false;
+    return el("div", { class: "mapwrap" }, t);
+  },
+  paintSel(it, t) { const s = new Set(this.selection(it)); t.querySelectorAll("td").forEach(td => td.classList.toggle("sel", s.has(+td.dataset.k))); },
+  rc(it, k) { return it.cols === 1 ? [0, k] : [Math.floor(k / it.cols), k % it.cols]; },
+  selection(it) {
+    if (this.selA == null) return [];
+    const [r0, c0] = this.rc(it, this.selA), [r1, c1] = this.rc(it, this.selB ?? this.selA), out = [];
+    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(it.cols === 1 ? c : r * it.cols + c);
+    return out;
+  },
+  interp(it, dir) {
+    if (!it.editable) return;
+    const s = this.selection(it); if (s.length < 3) return;
+    const rcs = s.map(k => this.rc(it, k)), rows = [...new Set(rcs.map(x => x[0]))], cols = [...new Set(rcs.map(x => x[1]))];
+    const K = (r, c) => it.cols === 1 ? c : r * it.cols + c, b = [];
+    if (dir === "h") for (const r of rows) { const a = this.raw(it, K(r, cols[0])), z = this.raw(it, K(r, cols[cols.length - 1])); cols.forEach((c, i) => this.setRaw(it, K(r, c), a + (z - a) * i / (cols.length - 1), b)); }
+    else for (const c of cols) { const a = this.raw(it, K(rows[0], c)), z = this.raw(it, K(rows[rows.length - 1], c)); rows.forEach((r, i) => this.setRaw(it, K(r, c), a + (z - a) * i / (rows.length - 1), b)); }
+    this.commit(b);
+  },
+  copy(it) {
+    const s = this.selection(it); if (!s.length) return;
+    const rcs = s.map(k => this.rc(it, k)), rows = [...new Set(rcs.map(x => x[0]))];
+    const txt = rows.map(r => s.filter(k => this.rc(it, k)[0] === r).map(k => this.fmt(it, this.raw(it, k))).join("\t")).join("\n");
+    navigator.clipboard?.writeText(txt);
+  },
+  async paste(it) {
+    if (this.selA == null) return toast("Select the top-left cell first", true);
+    let txt; try { txt = await navigator.clipboard.readText(); } catch { return toast("Clipboard not readable here: allow clipboard access", true); }
+    if (!txt) return;
+    const [r0, c0] = this.rc(it, Math.min(this.selA, this.selB ?? this.selA)), b = [];
+    txt.trim().split(/\r?\n/).forEach((line, i) => line.split(/\t|,|;/).forEach((v, j) => {
+      const r = r0 + i, c = c0 + j; if (isFinite(+v) && c < (it.cols === 1 ? it.rows : it.cols) && (it.cols === 1 ? r === 0 : r < it.rows)) this.setRaw(it, it.cols === 1 ? c : r * it.cols + c, this.toRaw(it, +v), b);
+    }));
+    this.commit(b);
+  },
+  key(e) {
+    if (S.view !== "cal") return;
+    if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); return this.undo(); }
+    const it = this.byId[this.cur]; if (!it || it.rows === undefined || this.selA == null || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    const R = it.cols === 1 ? 1 : it.rows, C = it.cols === 1 ? it.rows : it.cols;
+    let [r, c] = this.rc(it, this.selB ?? this.selA);
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv) {
+      e.preventDefault(); r = Math.max(0, Math.min(R - 1, r + mv[0])); c = Math.max(0, Math.min(C - 1, c + mv[1]));
+      const k = it.cols === 1 ? c : r * it.cols + c; if (e.shiftKey) this.selB = k; else this.selA = this.selB = k; return this.renderCur();
+    }
+    if (e.key === "+" || e.key === "-") {
+      e.preventDefault(); if (!it.editable) return; const b = [], d = e.key === "+" ? 1 : -1;
+      for (const k of this.selection(it)) this.setRaw(it, k, this.raw(it, k) + d, b); return this.commit(b);
+    }
+    if (/^[0-9.-]$/.test(e.key) && e.key !== "-" || e.key === "=") {
+      e.preventDefault();                       // start typing a value: Enter in the box sets the selection
+      const v = $("#opval"); v.value = e.key === "=" ? "" : e.key; v.focus();
+    }
+  },
+  curve(it) {
+    const [ra] = this.axes(it), n = it.rows * it.cols, W = 640, H = 200, P = 34;
+    const ys = [...Array(n).keys()].map(k => +this.fmt(it, this.raw(it, k)));
+    const bs = [...Array(n).keys()].map(k => +this.fmt(it, this.baseRaw(it, k)));
+    const all = ys.concat(bs); let lo = Math.min(...all), hi = Math.max(...all); if (lo === hi) { lo--; hi++; }
+    const X = i => P + (W - 2 * P) * i / Math.max(1, n - 1), Y = v => H - P + 10 - (H - 2 * P) * (v - lo) / (hi - lo);
+    const path = a => a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
+    const xs = ra.map(v => this.axisFmt(it.row_axis || {}, v));
+    return svg(W, H,
+      `<line x1="${P}" y1="${H - P + 10}" x2="${W - P}" y2="${H - P + 10}" stroke="var(--axis)"/>` +
+      (this.modItem(it) ? `<path d="${path(bs)}" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>` : "") +
+      `<path d="${path(ys)}" fill="none" stroke="var(--series)" stroke-width="2"/>` +
+      ys.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="var(--series)"/>`).join("") +
+      `<text x="4" y="${Y(hi) + 4}" font-size="10" fill="var(--muted)">${hi}</text><text x="4" y="${Y(lo) + 4}" font-size="10" fill="var(--muted)">${lo}</text>` +
+      xs.map((v, i) => (n <= 12 || i % 2 === 0) ? `<text x="${X(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--muted)">${v}</text>` : "").join(""));
+  },
+  rowsChart(it) {
+    const [ra, ca] = this.axes(it), W = 640, H = 220, P = 34;
+    let lo = Infinity, hi = -Infinity; const rows = [];
+    for (let r = 0; r < it.rows; r++) { const a = []; for (let c = 0; c < it.cols; c++) { const v = +this.fmt(it, this.raw(it, r * it.cols + c)); a.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); } rows.push(a); }
+    if (lo === hi) { lo--; hi++; }
+    const X = i => P + (W - 2 * P) * i / Math.max(1, it.cols - 1), Y = v => H - P + 10 - (H - 2 * P) * (v - lo) / (hi - lo);
+    const sel = this.selA != null ? this.rc(it, this.selA)[0] : -1;
+    const lines = rows.map((a, r) => `<path d="${a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="hsl(${220 - 220 * r / Math.max(1, it.rows - 1)} 65% 50%)" stroke-width="${r === sel ? 3 : 1.2}" opacity="${sel < 0 || r === sel ? 1 : .35}"><title>row ${this.axisFmt(it.row_axis || {}, ra[r])}</title></path>`).join("");
+    return el("div", {}, el("div", { class: "axisnote" }, "One line per row (row axis " + (it.row_axis?.conv?.unit || "raw") + "), x = columns; the selected row is drawn bold."),
+      svg(W, H,
+        `<line x1="${P}" y1="${H - P + 10}" x2="${W - P}" y2="${H - P + 10}" stroke="var(--axis)"/>` + lines +
+        `<text x="4" y="${Y(hi) + 4}" font-size="10" fill="var(--muted)">${hi}</text><text x="4" y="${Y(lo) + 4}" font-size="10" fill="var(--muted)">${lo}</text>` +
+        ca.map((v, i) => `<text x="${X(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--muted)">${this.axisFmt(it.col_axis || {}, v)}</text>`).join("")));
+  },
+  renderScalars(focus) {
+    const ed = $("#editor"), q = $("#calsearch").value.toLowerCase().trim(), hide = $("#hideunk").checked;
+    const list = S.cat.scalars.filter(s => s === focus || ((!q || [s.name, s.title, s.desc, hex(s.cal)].some(x => x && x.toLowerCase().includes(q))) && !(hide && s.group === "Unnamed")));
+    list.sort((a, b) => (b === focus) - (a === focus) || b.fav - a.fav || a.cal - b.cal);
+    const rows = list.slice(0, 600).map(s => {
+      const v = this.raw(s), cv = this.cmpRaw(s);
+      const inp = el("input", { value: this.fmt(s, v), class: "mono", disabled: !s.editable });
+      inp.onchange = () => { const x = parseFloat(inp.value); if (!isFinite(x)) return; const b = []; this.setRaw(s, 0, this.toRaw(s, x), b); this.commit(b); };
+      const bits = s.word ? null : el("span", { class: "bits" }, [7, 6, 5, 4, 3, 2, 1, 0].map(i => el("span", { class: v >> i & 1 ? "on" : "", title: "bit " + i,
+        onclick: () => { if (!s.editable) return; const b = []; this.setRaw(s, 0, v ^ (1 << i), b); this.commit(b); } }, i)));
+      return el("tr", { class: (s === focus ? "sel" : "") },
+        el("td", {}, el("div", {}, s.title || s.name), s.title ? el("code", { class: "muted" }, s.name) : null, s.desc ? el("div", { class: "muted", style: "font-size:12px;max-width:520px" }, s.desc) : null),
+        el("td", { class: "mono" }, hex(s.cal), el("div", { class: "muted" }, s.word ? "word" : "byte")),
+        el("td", {}, inp, s.conv ? el("span", { class: "muted" }, " " + s.conv.unit) : null, this.isMod(s) ? el("div", { class: "warn", style: "font-size:12px" }, "image: " + this.fmt(s, this.baseRaw(s))) : null),
+        el("td", { class: "mono" }, hex(v, s.word ? 4 : 2), bits ? el("div", {}, bits) : null),
+        el("td", { class: cv != null && cv !== v ? "warn" : "muted" }, cv == null ? "" : this.fmt(s, cv)));
+    });
+    ed.replaceChildren(el("div", { class: "ehead" }, el("h2", {}, "Scalars"), el("span", { class: "muted" }, list.length + " shown" + (list.length > 600 ? " (first 600; refine the search)" : ""))),
+      el("div", { class: "notes" }, "Every constant the code reads directly (re/e2/tables/scalars.csv). Values are raw unless a unit is shown. Bytes that belong to a table are edited in the table."),
+      el("table", { class: "list scal" }, el("thead", {}, el("tr", {}, ["Name", "Cal", "Value", "Hex / bits", this.cmp ? "Compare" : ""].map(h => el("th", {}, h)))), el("tbody", {}, rows)));
+  },
+  async save() {
+    const base = imgById(this.base);
+    const name = el("input", { value: (base ? base.name.replace(/\.bin$/, "") : "tune") + "_edit", style: "width:100%" });
+    const note = el("textarea", { rows: 3, style: "width:100%", placeholder: "What changed and why (stored next to the image)" });
+    const ow = el("input", { type: "checkbox" });
+    const r = await dialog("Save as new image", el("div", { class: "stack", style: "gap:8px" },
+      el("label", { class: "f" }, "Name (saved as dumps/tuner/<name>.bin)", name), el("label", { class: "f" }, "Note", note),
+      el("label", { class: "row ink2" }, ow, "overwrite if it exists"),
+      el("div", { class: "muted" }, this.edits.size + " bytes change on top of " + imgLabel(base) + ". The calibration CRC stamp is recomputed; nothing is written to the ECU.")),
+      [["Cancel", "no"], ["Save", "yes", "primary"]]);
+    if (r !== "yes") return;
+    const edits = [...this.edits.entries()].sort((a, b) => a[0] - b[0]).map(([off, b]) => ({ off, bytes: [b] }));
+    try {
+      const res = await api("/api/cal/save", { base: this.base, name: name.value, note: note.value, edits, overwrite: ow.checked });
+      delete S.vals[res.id];
+      await this.refreshImages();
+      $("#calimg").value = res.id; await this.loadBase(res.id);
+      toast("Saved " + res.id + ": " + res.changes.map(c => c.name + " (" + c.cells + ")").join(", "));
+    } catch (e) { toast(e.message, true); }
+  },
+};
+
+/* ------------------------------------------------------------------ patches */
+const Patch = {
+  async render() {
+    await loadImages();
+    const imgs = S.images.images.filter(i => i.flashable && !i.test);
+    const base = el("select", {}, imgs.map(i => el("option", { value: i.id }, imgLabel(i) + (i.on_car ? " (on car)" : ""))));
+    const ref = imgs.find(i => i.id === S.images.reference); if (ref) base.value = ref.id;
+    const rpm = el("input", { type: "number", min: 1000, max: 6000, step: 50, value: store.get("ts.rpm", 3500), style: "width:100px" });
+    const trig = el("select", {}, el("option", { value: "wot" }, "Wide-open throttle (code patch, no wiring)"), el("option", { value: "p25" }, "Switch on P2.5 (calibration only, needs wiring)"));
+    trig.value = store.get("ts.trig", "wot");
+    const ret = el("input", { type: "number", min: 0, max: 15, step: 0.375, value: store.get("ts.ret", 0), style: "width:90px" });
+    const name = el("input", { style: "width:100%" });
+    const upd = () => { name.value = "two_step_" + trig.value + "_fuel_" + rpm.value + (+ret.value ? "_r" + ret.value : ""); };
+    [rpm, trig, ret].forEach(x => x.oninput = upd); upd();
+    const ts = el("div", { class: "card" },
+      el("h2", {}, "Two-step launch limiter"),
+      el("div", { class: "ink2" }, "Second rev limit while the car is stopped (no valid speed reading) and the trigger is held. Fuel cut, using the stock second-limit path FD50.0 (projects/two_step/README.md)."),
+      el("div", { class: "callout" }, "A speed-sensor fault (FD90.7) also counts as stopped: with the WOT trigger, full throttle is capped at the launch rpm until the fault clears."),
+      el("div", { class: "stack", style: "gap:8px;margin-top:8px" },
+        el("label", { class: "f" }, "Base image", base),
+        el("div", { class: "row" }, el("label", { class: "f" }, "Launch rpm", rpm), el("label", { class: "f" }, "Spark retard while active (deg)", ret)),
+        el("label", { class: "f" }, "Trigger", trig),
+        el("label", { class: "f" }, "Cut", el("select", { disabled: true }, el("option", {}, "Fuel cut (stock limiter)"))),
+        el("label", { class: "f" }, "Output name (dumps/patched/<name>.bin)", name),
+        el("div", { class: "row" }, el("button", { class: "primary", onclick: () => {
+          store.set("ts.rpm", rpm.value); store.set("ts.trig", trig.value); store.set("ts.ret", ret.value);
+          runJob({ kind: "two_step", img: base.value, rpm: +rpm.value, trigger: trig.value, retard: +ret.value, name: name.value }, "build " + name.value);
+        } }, "Build image"), el("span", { class: "muted" }, "Builds only; flashing is on the Flash tab."))));
+    const planned = el("div", { class: "card" }, el("h2", {}, "Planned"),
+      el("table", { class: "list" }, el("tbody", {},
+        el("tr", {}, el("td", {}, el("strong", {}, "Spark cut"), el("div", { class: "muted" }, "Launch limiter that skips sparks instead of cutting fuel. Will appear here once it is built and reviewed.")), el("td", {}, el("span", { class: "tag" }, "not yet"))),
+        el("tr", {}, el("td", {}, el("strong", {}, "Nitrous timing retard"), el("div", { class: "muted" }, "projects/nitrous/: retard on an input while the nitrous is active.")), el("td", {}, el("span", { class: "tag" }, "not in the app yet"))))));
+    const built = el("div", { class: "card" }, el("h2", {}, "Patched images"),
+      el("table", { class: "list" }, el("thead", {}, el("tr", {}, ["Image", "Changes", "Program", ""].map(h => el("th", {}, h)))),
+        el("tbody", {}, S.images.images.filter(i => i.dir === "patched").map(i => el("tr", {},
+          el("td", {}, imgLabel(i), i.on_car ? el("span", { class: "tag good" }, "on car") : null, el("div", { class: "muted" }, i.mtime)),
+          el("td", {}, i.options ? Object.entries(i.options).filter(([, v]) => v != null).map(([k, v]) => el("span", { class: "tag" }, k + " " + v)) : el("span", { class: "muted" }, i.cal_bytes + " cal bytes")),
+          el("td", {}, i.sectors.length ? i.sectors.join(", ") : el("span", { class: "muted" }, "none")),
+          el("td", {}, el("button", { class: "link", onclick: () => { Flash.sel = i.id; show("flash"); } }, "Flash…")))))));
+    $("#patchmain").replaceChildren(ts, el("div", { class: "stack" }, built, planned));
+  },
+};
+
+/* ------------------------------------------------------------------ flash */
+const Flash = {
+  sel: null, gates: null, ticks: {},
+  async render() {
+    await loadImages();
+    if (!this.sel || !imgById(this.sel)) this.sel = store.get("flashsel", null);
+    if (!imgById(this.sel)) this.sel = null;
+    const all = S.images.images.filter(i => !i.test);
+    const imgs = all.filter(i => i.flashable || this.showAll).sort((a, b) => b.flashable - a.flashable);
+    const hidden = all.length - imgs.length;
+    const list = el("div", { class: "imgs" }, imgs.map(i => el("div", { class: "imgcard" + (i.id === this.sel ? " sel" : "") + (i.flashable ? "" : " dis"), onclick: () => { this.sel = i.id; store.set("flashsel", i.id); this.render(); } },
+      el("div", { class: "row" }, el("strong", {}, imgLabel(i)), i.on_car ? el("span", { class: "tag good" }, "on car") : null, i.readonly ? el("span", { class: "tag" }, "read-only") : null,
+        i.flashable ? null : el("span", { class: "tag bad" }, "not flashable"), el("span", { class: "spacer" }), el("span", { class: "muted" }, i.mtime)),
+      el("div", { class: "muted", style: "font-size:12.5px" }, i.flashable ? i.cal_bytes + " cal bytes · program " + (i.sectors.join(", ") || "unchanged") + " vs the car's read" : i.issues[0]))));
+    const left = el("div", { class: "card" }, el("h2", {}, "1 · Image"), el("div", { class: "muted" }, "What is written: the calibration sector always, and only the program sectors that differ from the chip (read from the ECU first). The EEPROM area (adaptations, faults, immobilizer pairing) and the boot block are never written; no programming record is added."), el("div", { style: "height:8px" }), list,
+      hidden || this.showAll ? el("button", { class: "link", style: "margin-top:6px", onclick: () => { this.showAll = !this.showAll; this.render(); } }, this.showAll ? "Hide images that cannot be flashed" : "Show " + hidden + " images that cannot be flashed (partial reads, donor)") : null);
+    const right = el("div", { class: "stack" });
+    const i = imgById(this.sel);
+    if (!i) right.append(el("div", { class: "card muted" }, "Pick an image on the left."));
+    else {
+      this.gates = await api("/api/gates?img=" + encodeURIComponent(i.id));
+      const g = this.gates, busy = S.job?.running;
+      const gate = (key, title, sub, kind) => {
+        const r = g[key];
+        return el("div", { class: "gate" }, el("span", { class: "dot " + (r ? (r.ok ? "ok" : "bad") : "") }),
+          el("div", {}, el("div", {}, title), el("div", { class: "muted", style: "font-size:12px" }, r ? (r.ok ? "passed " : "FAILED ") + r.time + (r.summary ? " · " + r.summary.replace(/^\S+ /, "").slice(0, 150) + (r.summary.length > 150 ? "…" : "") : "") : sub)),
+          el("button", { disabled: busy || !i.flashable, onclick: () => runJob({ kind, img: i.id }, title) }, r ? "Run again" : "Run"));
+      };
+      const cmpBtn = el("button", { class: "link", onclick: () => { show("cal"); Cal.init().then(() => { $("#calimg").value = i.id; $("#calimg").onchange(); }); } }, "open in the calibration editor");
+      right.append(el("div", { class: "card" }, el("h2", {}, imgLabel(i)),
+        el("div", { class: "ink2" }, i.desc), el("div", { class: "row", style: "margin-top:6px" },
+          ...Object.entries(i.stamps).map(([n, s]) => el("span", { class: "tag " + (s.ok ? "good" : "bad") }, n + " " + s.stored + (s.ok ? " ✓" : " ✗"))),
+          el("span", { class: "tag mono" }, i.sha.slice(0, 12)), cmpBtn),
+        i.issues.length ? el("div", { class: "callout" }, i.issues.join("; ")) : null));
+      right.append(el("div", { class: "card steps" }, el("h2", {}, "2 · Checks (required)"),
+        gate("selftest", "Flasher self-test", "boot-code emulator, all paths (~15 min, once per tool version)", "selftest"),
+        gate("dryrun", "Dry run", "image rules against the car's read (seconds)", "dryrun"),
+        gate("emulate", "Emulated session", "the whole write for this exact image in the boot-code emulator (~6 min)", "emulate")));
+      const conf = "FLASH " + i.sha.slice(0, 8);
+      const tick = (k, t) => { const c = el("input", { type: "checkbox", checked: !!this.ticks[k] }); c.onchange = () => { this.ticks[k] = c.checked; this.render(); }; return el("label", { class: "row" }, c, t); };
+      const ticksOk = ["charger", "engine", "stock"].every(k => this.ticks[k]);
+      const inp = el("input", { class: "mono", placeholder: conf, style: "width:180px" });
+      const go = el("button", { class: "danger", disabled: true }, S.app.sim ? "Write (simulated)" : "Write to ECU");
+      const can = () => g.ready && ticksOk && i.flashable && !S.job?.running && inp.value.trim() === conf;
+      inp.oninput = () => go.disabled = !can();
+      go.onclick = () => runJob({ kind: "flash", img: i.id, confirm: inp.value.trim() }, (S.app.sim ? "SIMULATED " : "") + "write " + imgLabel(i));
+      right.append(el("div", { class: "card stack", style: "gap:8px" }, el("h2", {}, "3 · Write"),
+        g.ready ? null : el("div", { class: "callout" }, "Enabled once all three checks have passed for this image and the current tool files."),
+        tick("charger", "Battery charger connected (the write keeps the ignition on for several minutes)"),
+        tick("engine", "Engine off, ignition on, cable on " + $("#port").value),
+        tick("stock", "The way back is ready: the car's read (" + S.images.reference + ") passes its checks too"),
+        el("div", { class: "row" }, el("span", { class: "ink2" }, "Type ", el("code", {}, conf), " to confirm"), inp, go),
+        el("div", { class: "muted", style: "font-size:12.5px" }, "If anything fails the tool stops; the ECU then starts in the boot loader and this page can write again (any image). Do not switch the ignition off while writing.")));
+      right.append(el("div", { class: "card stack", style: "gap:8px" }, el("h2", {}, "4 · After the write"),
+        el("div", { class: "ink2" }, "Ignition off ~30 s, then on again and run the check (ident, boot loader reachable), then ignition off again and start the engine. Read the faults in Live (preset faults)."),
+        el("div", {}, el("button", { disabled: S.app.sim || S.job?.running, onclick: () => runJob({ kind: "check", img: i.id }, "post-flash check") }, "Run check"))));
+    }
+    const hist = el("div", { class: "card" }, el("h2", {}, "Flash history (this laptop)"),
+      S.images.history.length ? el("table", { class: "list" }, el("thead", {}, el("tr", {}, ["Time", "Image", "Mode", "Program sectors", "Stamps"].map(h => el("th", {}, h)))),
+        el("tbody", {}, S.images.history.slice().reverse().map(h => el("tr", {}, el("td", {}, h.time), el("td", {}, h.image.replace(/^projects\/dumper_flasher\/dumps\//, "")), el("td", {}, h.mode), el("td", {}, h.program_sectors.join(", ") || "none"), el("td", { class: "mono" }, h.stamps.program + " / " + h.stamps.calibration)))))
+        : el("div", { class: "muted" }, "No writes recorded yet (dumps/flash_history.jsonl). The stock write of 2026-12-10 predates it."));
+    $("#flashmain").replaceChildren(el("div", { class: "grid2" }, left, right), hist);
+  },
+};
+
+/* ------------------------------------------------------------------ backup */
+const Backup = {
+  async render() {
+    await loadImages();
+    const reads = S.images.images.filter(i => i.dir === "backups" || (i.dir === "dumps" && /full/.test(i.name)));
+    const run = el("div", { class: "card stack", style: "gap:8px" }, el("h2", {}, "Full backup (read the whole 256 KB)"),
+      el("div", { class: "ink2" }, "Level-2 key, RAM reader, every byte read and checked (l2_dump.py). Saved read-only as dumps/backups/car_full_<date>.bin. Ignition on, engine off; the ECU restarts by itself when done."),
+      el("div", { class: "callout info" }, "Copy each new backup to your Google Drive too (second copy, as for the 2026-12-08 backup). The file holds the immobilizer data and the VIN: keep it private."),
+      el("div", {}, el("button", { class: "primary", disabled: S.job?.running, onclick: () => runJob({ kind: "backup" }, S.app.sim ? "SIMULATED full read" : "full backup") }, S.app.sim ? "Read (simulated ECU)" : "Read the ECU now")));
+    const tbl = el("div", { class: "card" }, el("h2", {}, "Reads and backups"),
+      el("table", { class: "list" }, el("thead", {}, el("tr", {}, ["Image", "Stamps", "vs the car's read", ""].map(h => el("th", {}, h)))),
+        el("tbody", {}, reads.map(i => el("tr", {},
+          el("td", {}, imgLabel(i), i.readonly ? el("span", { class: "tag" }, "read-only") : null, i.on_car ? el("span", { class: "tag good" }, "on car") : null, el("div", { class: "muted" }, i.mtime + " · " + i.sha.slice(0, 12))),
+          el("td", {}, Object.entries(i.stamps).map(([n, s]) => el("span", { class: "tag " + (s.ok ? "good" : "bad") }, n[0].toUpperCase() + " " + (s.ok ? "✓" : "✗")))),
+          el("td", {}, i.boot_blank ? el("span", { class: "muted" }, "no boot/EEPROM (level-1 read)") : (i.cal_bytes ? i.cal_bytes + " cal bytes" : "same calibration") + (i.sectors.length ? ", program " + i.sectors.join(", ") : "")),
+          el("td", { style: "white-space:nowrap" },
+            el("button", { class: "link", disabled: i.boot_blank || S.job?.running, onclick: () => runJob({ kind: "nvm", img: i.id }, "EEPROM fields of " + i.name), title: "Adaptations, counters, faults (never the immobilizer bytes)" }, "EEPROM fields"),
+            " · ", el("button", { class: "link", disabled: !i.flashable, onclick: () => { Flash.sel = i.id; store.set("flashsel", i.id); show("flash"); } }, "Restore…")))))));
+    const note = el("div", { class: "card" }, el("h2", {}, "Restore"),
+      el("div", { class: "ink2" }, "Restoring writes the calibration and program of a backup with the normal flasher (Flash tab, same checks). The EEPROM area of the car is never written, so adaptations and the immobilizer pairing stay as they are on the car."));
+    $("#backupmain").replaceChildren(el("div", { class: "grid2" }, run, note), tbl);
+  },
+};
+
+/* ------------------------------------------------------------------ start */
+(async function start() {
+  S.app = await api("/api/app");
+  $("#simpill").hidden = !S.app.sim;
+  if (S.app.sim && $("#port").value === "kkl:/dev/ttyUSB0") $("#port").value = "kkl:sim";
+  await loadImages();
+  events();
+  if (S.app.job.job) { Con.update(S.app.job.job); S.app.job.lines.forEach(l => Con.line(l)); if (S.app.job.job.running) Con.open(S.app.job.job.title); }
+  show(store.get("view", "live"));
+})();
+</script>
+</body>
+</html>

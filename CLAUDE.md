@@ -38,6 +38,8 @@ Do not re-derive the analysis: read, query, extend.
    reads the seed constant from `21 F1` first and sends a key at most once; the ECU accepts one seed request per
    power-on, and any accepted seed request leaves it in the boot loader (ignition off ~30 s afterwards). Check boot
    behaviour offline first with `projects/security_verifier/emu_boot.py`, which runs the boot loader's own code.
+   `projects/tuner/` is the owner's app over these tools (live, logs, calibration editor, patches, flash, backup);
+   `--sim` runs it without the car.
 
 ## Rules
 - **Flashing.** Agents never write to an ECU on their own initiative: every write is the owner's decision, run by the
