@@ -24,11 +24,20 @@ EDIT_LO, EDIT_HI = 0x8000, 0xFFE0          # editable file range [lo, hi); the c
 SPARK = {"scale": 0.375, "offset": -23.0, "unit": "deg BTDC", "dp": 2}
 SIGNED = {"scale": 1.0, "offset": -128.0, "unit": "signed", "dp": 0}
 RPM = {"scale": 1.0, "offset": 0.0, "unit": "rpm", "dp": 0}
+MAP_KPA = {"scale": 92 / 256, "offset": 10.0, "unit": "kPa", "dp": 0}
+DEG_C = {"scale": 0.625, "offset": -40.0, "unit": "°C", "dp": 0}
 AXIS_CONV = {
     "0xe43e": {"scale": 0.125, "offset": 0.0, "unit": "rpm", "dp": 0},
     "0xe438": RPM,
     "0xe169": {"scale": 32.0, "offset": 0.0, "unit": "rpm", "dp": 0},
     "0xe16a": {"scale": 16.0, "offset": 800.0, "unit": "rpm", "dp": 0},
+    "0xe232": {"scale": 32 / 3, "offset": 640.0, "unit": "rpm", "dp": 0},       # clamp(3 rpm/32 - 60)
+    # MAP: raw ADC/4 bytes; kPa = raw*92/256 + 10 is the ECU's own OBD PID 0x0B conversion (FIRMWARE §8.2: high that
+    # the ECU reports this, physical sensor accuracy is §18 item 1)
+    "0xe26c": MAP_KPA, "0xf76d": MAP_KPA, "0xe164": MAP_KPA,
+    # coolant / IAT: °C = 0.625 raw - 40 (FIRMWARE §8.2, med-high: OBD PIDs 0x05/0x0F use it)
+    "0xe225": DEG_C, "0xe224": DEG_C, "0xe1e3": DEG_C,
+    "0xe2bf": {"scale": 0.3125, "offset": -20.0, "unit": "°C", "dp": 0},        # clamp(2 E1E3 - 64)
 }
 GROUPS = [  # (name prefix, group)
     ("ign_base", "Spark: base maps"), ("ign_", "Spark: corrections"), ("dwell", "Spark: dwell"),

@@ -241,6 +241,7 @@ const hex = (v, n = 4) => "0x" + v.toString(16).toUpperCase().padStart(n, "0");
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("tuner." + k)) ?? d; } catch { return d; } },
                 set(k, v) { try { localStorage.setItem("tuner." + k, JSON.stringify(v)); } catch {} } };
 
+const RPM_INPUTS = new Set(["0xe43e", "0xe438", "0xe169", "0xe16a", "0xe232"]);   // RPM forms (TABLES.md inputs)
 const S = { app: null, images: null, cat: null, vals: {}, job: null, view: "live" };
 
 /* ------------------------------------------------------------------ shell */
@@ -494,7 +495,7 @@ const Cal = {
   conv(it) { return this.phys && it.conv ? it.conv : null; },
   fmt(it, raw) { const c = this.conv(it); return c ? (raw * c.scale + c.offset).toFixed(c.dp) : String(raw); },
   toRaw(it, phys) { const c = this.conv(it); return c ? (phys - c.offset) / c.scale : phys; },
-  axisFmt(ax, v) { return ax.conv ? Math.round(v * ax.conv.scale + ax.conv.offset) : v; },
+  axisFmt(ax, v) { return ax.conv ? +(v * ax.conv.scale + ax.conv.offset).toFixed(ax.conv.dp) : v; },
   /* list */
   list() {
     const q = $("#calsearch").value.toLowerCase().trim(), hide = $("#hideunk").checked, box = $("#calitems");
@@ -575,30 +576,39 @@ const Cal = {
       el("button", { onclick: () => this.copy(it) }, "Copy"),
       el("button", { onclick: () => this.paste(it), disabled: !it.editable }, "Paste"),
       el("span", { class: "muted", style: "font-size:12px" }, "Click / shift-click / drag to select · type a number + Enter to set · +/− one raw step · arrows move · Ctrl-Z undo"));
-    const grid = this.grid(it);
+    const grid = this.grid(it), V = this.view(it);
+    const axl = a => a ? a.ax.label + (a.ax.input ? " (" + a.ax.input + ")" : "") + (a.ax.conv ? ", in " + a.ax.conv.unit : ", raw") : null;
     const ax = [];
-    if (it.row_axis) ax.push("Rows: " + it.row_axis.label + (it.row_axis.input ? " (" + it.row_axis.input + ")" : "") + (it.row_axis.conv ? ", shown in " + it.row_axis.conv.unit : ""));
-    if (it.col_axis) ax.push("Columns: " + it.col_axis.label + (it.col_axis.input ? " (" + it.col_axis.input + ")" : ""));
+    if (V.x) ax.push("Columns (x): " + axl(V.x));
+    if (V.y) ax.push("Rows: " + axl(V.y));
+    if (V.flip) ax.push("RPM is drawn across; the table is stored with RPM as rows.");
     ax.push("Breakpoint axes are read from the image and shown read-only.");
-    ed.replaceChildren(head, notes, ops, grid, el("div", { class: "axisnote" }, ax.join(" · ")), it.cols === 1 || it.rows === 1 ? this.curve(it) : this.rowsChart(it));
+    ed.replaceChildren(head, notes, ops, grid, el("div", { class: "axisnote" }, ax.join(" · ")), V.nR === 1 ? this.curve(it) : this.rowsChart(it));
   },
   axes(it) { const v = this.bv.tables[it.id]; return [v.row || [0], v.col || [0]]; },
-  grid(it) {
+  /* display view: x (columns) = the RPM axis when the table has one, 1D curves horizontal */
+  view(it) {
     const [ra, ca] = this.axes(it), R = it.rows, C = it.cols;
-    const oneRow = C === 1 && R > 1;           // 1D: show horizontally
-    const nR = oneRow ? 1 : R, nC = oneRow ? R : C;
-    const idx = (r, c) => oneRow ? c : r * C + c;
+    const rpm = a => !!a && RPM_INPUTS.has(a.input);
+    const row = it.row_axis ? { ax: it.row_axis, vals: ra } : null, col = it.col_axis ? { ax: it.col_axis, vals: ca } : null;
+    const flip = C === 1 || (rpm(it.row_axis) && !rpm(it.col_axis));   // stored rows become display columns
+    if (flip) return { flip: C > 1, nR: C, nC: R, x: row, y: col, k: (r, c) => c * C + r, rc: k => [k % C, Math.floor(k / C)] };
+    return { flip: false, nR: R, nC: C, x: col, y: row, k: (r, c) => r * C + c, rc: k => [Math.floor(k / C), k % C] };
+  },
+  grid(it) {
+    const V = this.view(it), n = it.rows * it.cols;
     let lo = Infinity, hi = -Infinity;
-    for (let k = 0; k < R * C; k++) { const v = this.raw(it, k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    for (let k = 0; k < n; k++) { const v = this.raw(it, k); lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const color = v => { const f = hi > lo ? (v - lo) / (hi - lo) : .5; const h = 220 - 220 * f; return "hsl(" + h + " 70% " + (82 - 10 * Math.abs(f - .5)) + "%)"; };
     const selset = new Set(this.selection(it));
-    const thead = el("thead", {}, el("tr", {}, el("th", { class: "corner" }, oneRow ? (it.row_axis?.conv?.unit || "") : (it.row_axis?.conv?.unit || "↓") + " / →"),
-      ...[...Array(nC).keys()].map(c => el("th", {}, oneRow ? this.axisFmt(it.row_axis || {}, ra[c]) : this.axisFmt(it.col_axis || {}, ca[c])))));
+    const unit = a => a ? (a.ax.conv ? a.ax.conv.unit : "raw") : "";
+    const thead = el("thead", {}, el("tr", {}, el("th", { class: "corner" }, V.y ? unit(V.y) + " ↓ · " + unit(V.x) + " →" : unit(V.x)),
+      ...[...Array(V.nC).keys()].map(c => el("th", {}, V.x ? this.axisFmt(V.x.ax, V.x.vals[c]) : ""))));
     const tbody = el("tbody");
-    for (let r = 0; r < nR; r++) {
-      const tr = el("tr", {}, el("th", {}, oneRow ? "" : this.axisFmt(it.row_axis || {}, ra[r])));
-      for (let c = 0; c < nC; c++) {
-        const k = idx(r, c), v = this.raw(it, k), cv = this.cmpRaw(it, k);
+    for (let r = 0; r < V.nR; r++) {
+      const tr = el("tr", {}, el("th", {}, V.y ? this.axisFmt(V.y.ax, V.y.vals[r]) : ""));
+      for (let c = 0; c < V.nC; c++) {
+        const k = V.k(r, c), v = this.raw(it, k), cv = this.cmpRaw(it, k);
         const td = el("td", { "data-k": k, class: (selset.has(k) ? "sel " : "") + (this.isMod(it, k) ? "mod " : "") + (cv != null && cv !== v ? "cmp" : ""),
           style: "background:" + color(v), title: "raw " + v + (it.word ? "" : " (" + hex(v, 2) + ")") + (this.isMod(it, k) ? " · image " + this.baseRaw(it, k) : "") + (cv != null ? " · compare " + this.fmt(it, cv) : "") }, this.fmt(it, v));
         tr.append(td);
@@ -614,35 +624,35 @@ const Cal = {
     return el("div", { class: "mapwrap" }, t);
   },
   paintSel(it, t) { const s = new Set(this.selection(it)); t.querySelectorAll("td").forEach(td => td.classList.toggle("sel", s.has(+td.dataset.k))); },
-  rc(it, k) { return it.cols === 1 ? [0, k] : [Math.floor(k / it.cols), k % it.cols]; },
+  rc(it, k) { return this.view(it).rc(k); },
   selection(it) {
     if (this.selA == null) return [];
-    const [r0, c0] = this.rc(it, this.selA), [r1, c1] = this.rc(it, this.selB ?? this.selA), out = [];
-    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(it.cols === 1 ? c : r * it.cols + c);
+    const V = this.view(it), [r0, c0] = V.rc(this.selA), [r1, c1] = V.rc(this.selB ?? this.selA), out = [];
+    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(V.k(r, c));
     return out;
   },
   interp(it, dir) {
     if (!it.editable) return;
     const s = this.selection(it); if (s.length < 3) return;
-    const rcs = s.map(k => this.rc(it, k)), rows = [...new Set(rcs.map(x => x[0]))], cols = [...new Set(rcs.map(x => x[1]))];
-    const K = (r, c) => it.cols === 1 ? c : r * it.cols + c, b = [];
+    const V = this.view(it), rcs = s.map(k => V.rc(k)), rows = [...new Set(rcs.map(x => x[0]))].sort((a, b) => a - b), cols = [...new Set(rcs.map(x => x[1]))].sort((a, b) => a - b);
+    const K = V.k, b = [];
     if (dir === "h") for (const r of rows) { const a = this.raw(it, K(r, cols[0])), z = this.raw(it, K(r, cols[cols.length - 1])); cols.forEach((c, i) => this.setRaw(it, K(r, c), a + (z - a) * i / (cols.length - 1), b)); }
     else for (const c of cols) { const a = this.raw(it, K(rows[0], c)), z = this.raw(it, K(rows[rows.length - 1], c)); rows.forEach((r, i) => this.setRaw(it, K(r, c), a + (z - a) * i / (rows.length - 1), b)); }
     this.commit(b);
   },
   copy(it) {
     const s = this.selection(it); if (!s.length) return;
-    const rcs = s.map(k => this.rc(it, k)), rows = [...new Set(rcs.map(x => x[0]))];
-    const txt = rows.map(r => s.filter(k => this.rc(it, k)[0] === r).map(k => this.fmt(it, this.raw(it, k))).join("\t")).join("\n");
+    const V = this.view(it), rows = [...new Set(s.map(k => V.rc(k)[0]))];
+    const txt = rows.map(r => s.filter(k => V.rc(k)[0] === r).sort((a, b) => V.rc(a)[1] - V.rc(b)[1]).map(k => this.fmt(it, this.raw(it, k))).join("\t")).join("\n");
     navigator.clipboard?.writeText(txt);
   },
   async paste(it) {
     if (this.selA == null) return toast("Select the top-left cell first", true);
     let txt; try { txt = await navigator.clipboard.readText(); } catch { return toast("Clipboard not readable here: allow clipboard access", true); }
     if (!txt) return;
-    const [r0, c0] = this.rc(it, Math.min(this.selA, this.selB ?? this.selA)), b = [];
+    const V = this.view(it), [ra, ca] = V.rc(this.selA), [rb, cb] = V.rc(this.selB ?? this.selA), r0 = Math.min(ra, rb), c0 = Math.min(ca, cb), b = [];
     txt.trim().split(/\r?\n/).forEach((line, i) => line.split(/\t|,|;/).forEach((v, j) => {
-      const r = r0 + i, c = c0 + j; if (isFinite(+v) && c < (it.cols === 1 ? it.rows : it.cols) && (it.cols === 1 ? r === 0 : r < it.rows)) this.setRaw(it, it.cols === 1 ? c : r * it.cols + c, this.toRaw(it, +v), b);
+      const r = r0 + i, c = c0 + j; if (isFinite(+v) && r < V.nR && c < V.nC) this.setRaw(it, V.k(r, c), this.toRaw(it, +v), b);
     }));
     this.commit(b);
   },
@@ -650,12 +660,12 @@ const Cal = {
     if (S.view !== "cal") return;
     if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); return this.undo(); }
     const it = this.byId[this.cur]; if (!it || it.rows === undefined || this.selA == null || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-    const R = it.cols === 1 ? 1 : it.rows, C = it.cols === 1 ? it.rows : it.cols;
-    let [r, c] = this.rc(it, this.selB ?? this.selA);
+    const V = this.view(it);
+    let [r, c] = V.rc(this.selB ?? this.selA);
     const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (mv) {
-      e.preventDefault(); r = Math.max(0, Math.min(R - 1, r + mv[0])); c = Math.max(0, Math.min(C - 1, c + mv[1]));
-      const k = it.cols === 1 ? c : r * it.cols + c; if (e.shiftKey) this.selB = k; else this.selA = this.selB = k; return this.renderCur();
+      e.preventDefault(); r = Math.max(0, Math.min(V.nR - 1, r + mv[0])); c = Math.max(0, Math.min(V.nC - 1, c + mv[1]));
+      const k = V.k(r, c); if (e.shiftKey) this.selB = k; else this.selA = this.selB = k; return this.renderCur();
     }
     if (e.key === "+" || e.key === "-") {
       e.preventDefault(); if (!it.editable) return; const b = [], d = e.key === "+" ? 1 : -1;
@@ -667,13 +677,13 @@ const Cal = {
     }
   },
   curve(it) {
-    const [ra] = this.axes(it), n = it.rows * it.cols, W = 640, H = 200, P = 34;
+    const V = this.view(it), n = it.rows * it.cols, W = 640, H = 200, P = 34;
     const ys = [...Array(n).keys()].map(k => +this.fmt(it, this.raw(it, k)));
     const bs = [...Array(n).keys()].map(k => +this.fmt(it, this.baseRaw(it, k)));
     const all = ys.concat(bs); let lo = Math.min(...all), hi = Math.max(...all); if (lo === hi) { lo--; hi++; }
     const X = i => P + (W - 2 * P) * i / Math.max(1, n - 1), Y = v => H - P + 10 - (H - 2 * P) * (v - lo) / (hi - lo);
     const path = a => a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
-    const xs = ra.map(v => this.axisFmt(it.row_axis || {}, v));
+    const xs = V.x ? V.x.vals.map(v => this.axisFmt(V.x.ax, v)) : [];
     return svg(W, H,
       `<line x1="${P}" y1="${H - P + 10}" x2="${W - P}" y2="${H - P + 10}" stroke="var(--axis)"/>` +
       (this.modItem(it) ? `<path d="${path(bs)}" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>` : "") +
@@ -683,18 +693,19 @@ const Cal = {
       xs.map((v, i) => (n <= 12 || i % 2 === 0) ? `<text x="${X(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--muted)">${v}</text>` : "").join(""));
   },
   rowsChart(it) {
-    const [ra, ca] = this.axes(it), W = 640, H = 220, P = 34;
+    const V = this.view(it), W = 640, H = 220, P = 34;
     let lo = Infinity, hi = -Infinity; const rows = [];
-    for (let r = 0; r < it.rows; r++) { const a = []; for (let c = 0; c < it.cols; c++) { const v = +this.fmt(it, this.raw(it, r * it.cols + c)); a.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); } rows.push(a); }
+    for (let r = 0; r < V.nR; r++) { const a = []; for (let c = 0; c < V.nC; c++) { const v = +this.fmt(it, this.raw(it, V.k(r, c))); a.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); } rows.push(a); }
     if (lo === hi) { lo--; hi++; }
-    const X = i => P + (W - 2 * P) * i / Math.max(1, it.cols - 1), Y = v => H - P + 10 - (H - 2 * P) * (v - lo) / (hi - lo);
-    const sel = this.selA != null ? this.rc(it, this.selA)[0] : -1;
-    const lines = rows.map((a, r) => `<path d="${a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="hsl(${220 - 220 * r / Math.max(1, it.rows - 1)} 65% 50%)" stroke-width="${r === sel ? 3 : 1.2}" opacity="${sel < 0 || r === sel ? 1 : .35}"><title>row ${this.axisFmt(it.row_axis || {}, ra[r])}</title></path>`).join("");
-    return el("div", {}, el("div", { class: "axisnote" }, "One line per row (row axis " + (it.row_axis?.conv?.unit || "raw") + "), x = columns; the selected row is drawn bold."),
+    const X = i => P + (W - 2 * P) * i / Math.max(1, V.nC - 1), Y = v => H - P + 10 - (H - 2 * P) * (v - lo) / (hi - lo);
+    const sel = this.selA != null ? V.rc(this.selA)[0] : -1;
+    const yl = r => V.y ? this.axisFmt(V.y.ax, V.y.vals[r]) : r;
+    const lines = rows.map((a, r) => `<path d="${a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="hsl(${220 - 220 * r / Math.max(1, V.nR - 1)} 65% 50%)" stroke-width="${r === sel ? 3 : 1.2}" opacity="${sel < 0 || r === sel ? 1 : .35}"><title>${yl(r)}</title></path>`).join("");
+    return el("div", {}, el("div", { class: "axisnote" }, "One line per row (" + (V.y?.ax.conv?.unit || "raw") + "), x = " + (V.x?.ax.conv?.unit || "columns") + "; the selected row is drawn bold."),
       svg(W, H,
         `<line x1="${P}" y1="${H - P + 10}" x2="${W - P}" y2="${H - P + 10}" stroke="var(--axis)"/>` + lines +
         `<text x="4" y="${Y(hi) + 4}" font-size="10" fill="var(--muted)">${hi}</text><text x="4" y="${Y(lo) + 4}" font-size="10" fill="var(--muted)">${lo}</text>` +
-        ca.map((v, i) => `<text x="${X(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--muted)">${this.axisFmt(it.col_axis || {}, v)}</text>`).join("")));
+        (V.x ? V.x.vals.map((v, i) => `<text x="${X(i)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--muted)">${this.axisFmt(V.x.ax, v)}</text>`).join("") : "")));
   },
   renderScalars(focus) {
     const ed = $("#editor"), q = $("#calsearch").value.toLowerCase().trim(), hide = $("#hideunk").checked;
