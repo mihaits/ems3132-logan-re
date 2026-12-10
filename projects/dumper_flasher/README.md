@@ -10,8 +10,9 @@
 the image), `l1_read.py` (2026-12-07, level-1 boot read: the calibration tail and the program header) and **`l2_dump.py`
 (2026-12-08, level 2 + RAM loader: the complete 256 KB, boot block and EEPROM area included)**. A full,
 CRC-consistent backup of the car's ECU exists (git-ignored).
-**Flasher:** `flash_write.py` (calibration only, keeps the EEPROM area) passes its self-test in the boot-code emulator
-and has flashed the car's own stock calibration once (2026-12-10, results below).
+**Flasher:** `flash_write.py` (keeps the EEPROM area) passes its self-test in the boot-code emulator and has flashed
+the car's own stock calibration once (2026-12-10, results below). `--program` also erases and writes the three
+program sectors, for program patches at reviewed sites only; emulator-tested, not yet run on the car.
 
 | File | Contents |
 | --- | --- |
@@ -21,8 +22,9 @@ and has flashed the car's own stock calibration once (2026-12-10, results below)
 | [l2_dump.py](l2_dump.py) | **full 256 KB backup** (boot block and EEPROM area included): seed-constant check via `21 F1`, level-2 key `27 FD`/`27 FE` sent **once**, RAM loader (`3D` ×4 + `31 FA 00`), then raw block reads with per-block sums and re-reads; checks all three CRC stamps and cal + program against the level-1 dump. `--selftest` = emulated boot handlers. Read-only |
 | [l2_payload.py](l2_payload.py) + [l2_payload_ghidra.s](l2_payload_ghidra.s) | the 188-byte RAM payload (interactive flash reader at 0xE014) and its 'MT'/CRC header; `--selftest` runs unlock + download + payload in `../security_verifier/emu_boot.py`; the `.s` file is Ghidra's decode of the bytes (`--ghidra-fixture` regenerates it) |
 | [nvm_decode.py](nvm_decode.py) | offline: decodes the non-immobilizer NVM fields of a full read (run time, resets, freeze frame, catalyst-monitor result, knock/lambda adaptives, crank-phase counters); never reads the immobilizer cells or prints raw EEPROM bytes. Car results: `CAR_VS_E2.md` |
-| [flash_write.py](flash_write.py) | **calibration-only flasher that keeps the EEPROM area** (history, adaptations, immobilizer pairing): seed-constant check, level-2 key once, `l2_cal_erase` payload, `34 81` writes of every non-blank 48-byte block, `31 82` boot CRC check, `35 80` read-back, `34 83` record. Image rules: program and boot = the reference read, calibration stamp recomputes. `--dry-run` = image checks only; `--emulate` = the whole session for `--image` in the boot-code emulator; `--stage check` = reachability after the write; `--selftest [--fast]` = the whole session through the boot's own dispatcher, erase job pieces, CRC checker and record handler in `../security_verifier/emu_boot.py` with an AM29F200 model |
+| [flash_write.py](flash_write.py) | **flasher that keeps the EEPROM area** (history, adaptations, immobilizer pairing): seed-constant check, level-2 key once, `l2_cal_erase` payload, `34 81` writes of every non-blank 48-byte block, `31 82` boot CRC check, `35 80` read-back, `34 83` record. Image rules: boot and EEPROM area = the reference read, stamps recompute, program = the reference read unless `--program`. `--program`: the `l2_prog_erase` payload (calibration, then program 0x10000-0x3FFFF), `34 82` writes and read-back of the program too; program bytes may differ only inside `PROGRAM_SITES` (program stamp, two-step trigger, two-step spark-cut blocks); ~16 min on the car. `--dry-run` = image checks only; `--emulate` = the whole session for `--image` in the boot-code emulator; `--stage check` = reachability after the write; `--selftest [--fast]` = the whole session through the boot's own dispatcher, erase job pieces, CRC checker and record handler in `../security_verifier/emu_boot.py` with an AM29F200 model |
 | [l2_cal_erase.py](l2_cal_erase.py) + [l2_cal_erase_ghidra.s](l2_cal_erase_ghidra.s) | the 384-byte RAM payload: the boot erase job's own steps for the calibration sector only, code at 0xE140 (the flash primitives wipe 0xE000-0xE137), returns to the boot loop; the `.s` file is Ghidra's decode the self-test runs |
+| [l2_prog_erase_ghidra.s](l2_prog_erase_ghidra.s) | `l2_cal_erase.py --program`: the 418-byte program variant, the boot erase job without its EEPROM step (group 0, then group 2 = program 0x10000-0x3FFFF, FD0A.3, status 8 on a program failure); Ghidra's decode the self-test runs |
 | [l1_read.py](l1_read.py) | level-1 boot-loader reader: watches for the ignition-on seed window, sends the car-proven level-1 key **once**, checks a block already in the DDLI dump, then reads with `35 80` (≤ 48 B, ~CRC-16/X.25 per frame). `--missing` = only what the DDLI dump lacks; `--selftest` = simulated ECU. Read-only |
 
 **Key facts from the E3 RE** (the DDLI windows, service formats and boot loader are the same in E2; addresses, CRC
@@ -132,4 +134,7 @@ same day. (high)
    `../../re/e2/FIRMWARE.md` §13.2) ~~and its first car run with the stock calibration~~ (2026-12-10, above). Program writes (`34 82`, ~170 KB, ~8-10 min)
    need the standard erase, which clears the EEPROM area, or a program-sector payload: not built.
 3. Optional: a spare EMS3132 with E2 code, for tests the car cannot give safely (spark cut on a crank simulator).
-4. Program-sector flasher (needed by `two_step --trigger wot` / `--cut spark` and the nitrous patch): not built.
+4. ~~Program-sector flasher~~ (`--program`, 2026-12-10): self-test (program path: erase order, EEPROM area untouched,
+   interrupted session lands in the boot loader, corrupted program block → `31 82` status 8, patched session passes
+   the emulated CRC checker) and `--emulate` on the two-step WOT image pass. First car run: the two-step WOT image
+   (`../two_step/README.md` §3a). The nitrous patch needs its sites added to `PROGRAM_SITES` after review.

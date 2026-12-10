@@ -86,9 +86,11 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 - **Flasher:** calibration only, keeps the EEPROM area (`flash_write.py`: level 2, a RAM payload that erases only the
   calibration sector, then the boot loader's own `34 81` write, `31 82` check, `35 80` read-back and `34 83` record).
   Emulator self-test passes; first car run 2026-12-10 with the stock calibration: 1 min 31 s, read-back equal,
-  engine runs with no faults and its adaptations kept.
+  engine runs with no faults and its adaptations kept. `--program` adds the three program sectors for program patches
+  at reviewed sites (the boot erase job without its EEPROM step); emulator-tested, not yet run on the car.
 - **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
   script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
-  `projects/two_step/build_two_step.py` builds from the car's own read; the calibration-only variant (P2.5 trigger,
-  fuel cut) is flashable with the car's flasher (dry run and emulated session pass). Nothing flashed.
+  `projects/two_step/build_two_step.py` builds from the car's own read. The car's P2.5 input reads 0 unwired, so the
+  usable build is the wide-open-throttle trigger (4 program bytes): flashable with `flash_write.py --program`, dry run
+  and emulated session pass. Nothing flashed.

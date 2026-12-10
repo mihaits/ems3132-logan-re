@@ -15,7 +15,16 @@ Session (one ignition cycle, KKL cable, ignition on, engine OFF; re/e2/FIRMWARE.
      Only after this does the ECU start the application again.
 Any stop before step 7 leaves cal 0x7FF2 = 0: the ECU powers up in the boot loader and can be flashed again over the
 K-line (this tool again, or the boot's standard 31 81 81 path). Program sectors and the EEPROM area are never erased
-or written (34 82 stays refused: FD0A.3 is never set).
+or written. Note: the boot accepts 34 82 to program addresses once the calibration is erased (FD0A.2), even with the
+program not erased (handler 0x0EDA), so only this tool's block plan keeps a calibration run off the program.
+
+--program (program patches): step 3 uses the l2_prog_erase payload (l2_cal_erase.py --program), which erases the
+calibration sector first (cal 0x7FF2 invalid before any program byte is touched) and then the three program sectors
+0x10000-0x3FFFF with the boot's own group-2 step; step 4 also writes every non-blank program block with 34 82 and
+step 6 reads them back. ~165 KB of program: ~8 min writing + ~8 min read-back. Program bytes may differ from the
+reference read only inside PROGRAM_SITES (reviewed patch sites + the program CRC stamp): start-up, task 11, the K-line
+path and the seed gates stay as they are, so the boot loader stays reachable (re/e2/FIRMWARE.md 13.3). The EEPROM
+area and the boot block are still never erased or written.
 
 After the run: ignition OFF ~30 s, then `--stage check` (5-baud init, 21 80 = image, 27 FD answered, no key), then
 ignition off again and start the engine. Image rules: 256 KB, program + boot identical to the reference full read,
@@ -24,6 +33,7 @@ calibration CRC stamp recomputes, only cal 0x0000-0x7FEF may differ (0x7FF0-0x7F
   python3 -I projects/dumper_flasher/flash_write.py --selftest                       # offline, boot code emulated
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0 --dry-run   # checks only
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --emulate      # the whole session for IMG, offline
+  add --program to each of these for an image with program patches (PROGRAM_SITES)
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0             # write
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0 --stage check
 """
@@ -49,6 +59,14 @@ SECTORS = ((0x0000, 0x4000), (0x4000, 0x6000), (0x6000, 0x8000), (0x8000, 0x1000
            (0x10000, 0x20000), (0x20000, 0x30000), (0x30000, 0x40000))      # AM29F200 bottom-boot
 SITE = b"DIY-K-LINE"                  # 10 ASCII bytes in the programming record (bytes 29-38)
 ALLOWED_SIDS = {0x10, 0x21, 0x27, 0x31, 0x34, 0x35, 0x3D, 0x82}
+PROG_LO = 0x10000                     # 34 82 / 35 80 window for program: [PROG_LO, SIZE)
+# The only program bytes --program lets differ from the car's read: [start, end) file offsets, each reviewed.
+PROGRAM_SITES = [
+    (0x10010, 0x10012, "program CRC stamp 0x110010"),
+    (0x3BA1C, 0x3BA20, "two_step --trigger wot: bmov FD6C.1 source in vss_pulse_monitor 0x13BA1C"),
+    (0x14EF0, 0x14F48, "two_step --cut spark: coil A factory spark-cut test block 0x114EF0"),
+    (0x1549C, 0x154F4, "two_step --cut spark: coil B factory spark-cut test block 0x11549C"),
+]
 log = LOG = ld.log
 
 
@@ -68,29 +86,43 @@ def with_crc(frame):
 
 
 def write_frame(addr, data):
-    return with_crc(bytes([0x34, 0x81, addr >> 16, addr >> 8 & 0xFF, addr & 0xFF, len(data)]) + data)
+    """34 81 for calibration, 34 82 for program (needs FD0A.3, set only by the program-erase payload)."""
+    return with_crc(bytes([0x34, 0x82 if addr >= PROG_LO else 0x81, addr >> 16, addr >> 8 & 0xFF, addr & 0xFF,
+                           len(data)]) + data)
 
 
-def blocks_to_write(img):
-    """(address, 48 bytes) for every block of [CAL_LO, CAL_HI) that is not blank after the erase."""
+def blocks_to_write(img, program=False):
+    """(address, <= 48 bytes) for every block of [CAL_LO, CAL_HI), and with program of [PROG_LO, SIZE), that is not
+    blank after the erase."""
     out = []
-    for a in range(CAL_LO, CAL_HI, BLOCK):
-        d = bytes(img[a:min(a + BLOCK, CAL_HI)])
-        if d != b"\xff" * len(d):
-            out.append((a, d))
+    for lo, hi in ((CAL_LO, CAL_HI),) + (((PROG_LO, SIZE),) if program else ()):
+        for a in range(lo, hi, BLOCK):
+            d = bytes(img[a:min(a + BLOCK, hi)])
+            if d != b"\xff" * len(d):
+                out.append((a, d))
     return out
 
 
-def check_image(img, ref):
+def program_diff(img, ref):
+    return [a for a in range(PROG_LO, SIZE) if img[a] != ref[a]]
+
+
+def check_image(img, ref, program=False):
     """Offline rules; returns a list of problems (empty = OK) and a one-line description."""
     bad = []
     if len(img) != SIZE:
         return ["image is %d bytes, not 256 KB" % len(img)], ""
     if img[:0x4000] != ref[:0x4000]:
-        bad.append("boot block differs from the reference read (this tool writes calibration only)")
-    if img[0x10000:] != ref[0x10000:]:
-        n = sum(1 for a, b in zip(img[0x10000:], ref[0x10000:]) if a != b)
-        bad.append("program differs from the reference read in %d bytes (calibration-only tool)" % n)
+        bad.append("boot block differs from the reference read (this tool never writes it)")
+    if img[0x4000:0x8000] != ref[0x4000:0x8000]:
+        bad.append("EEPROM area 0x4000-0x7FFF differs from the reference read (this tool never writes it)")
+    pd = program_diff(img, ref)
+    if pd and not program:
+        bad.append("program differs from the reference read in %d bytes (calibration-only run: add --program)" % len(pd))
+    outside = [a for a in pd if not any(s <= a < e for s, e, _ in PROGRAM_SITES)]
+    if program and outside:
+        bad.append("program differs outside the reviewed patch sites at %s (PROGRAM_SITES)"
+                   % ", ".join("0x%X" % (0x100000 + a) for a in outside[:8]))
     if img[0xFFF0:0x10000] != ref[0xFFF0:0x10000]:
         bad.append("cal 0x7FF0-0x7FFF differ from the reference (the boot owns them)")
     st, cs = ld.stamps(img)[2]
@@ -101,6 +133,9 @@ def check_image(img, ref):
             bad.append("%s CRC stamp 0x%04X stored, 0x%04X computed" % (name, s, c))
     diff = sum(1 for a in range(CAL_LO, CAL_HI) if img[a] != ref[a])
     desc = "stock mirror (calibration = the car's read)" if diff == 0 else "%d calibration bytes differ from the car's read" % diff
+    if pd:
+        sites = sorted({n for a in pd for s, e, n in PROGRAM_SITES if s <= a < e})
+        desc += "; %d program bytes differ (%s)" % (len(pd), "; ".join(sites))
     return bad, desc
 
 
@@ -142,7 +177,7 @@ class FlashSim:
     at the boot's two hardware primitives: 0x269C sector erase and 0x24CC program (both check the unlock and write
     keys, program only clears bits, both zero RAM 0xE000-0xE137 like the real ones). The payload runs from Ghidra's
     independent decode of its RAM image (l2_cal_erase_ghidra.s)."""
-    def __init__(self, image, fast_check=False):
+    def __init__(self, image, fast_check=False, program=False):
         import emu_boot as eb
         self.eb = eb
         prog, nxt = eb.load_listing()
@@ -155,7 +190,7 @@ class FlashSim:
         e.hooks[0x24CC] = self.hw_program
         self.erased, self.programmed, self.fast_check = [], 0, fast_check
         self.payload = {}
-        for l in open(ce.FIXTURE):
+        for l in open(ce.fixture(program)):
             m = re.match(r"([0-9a-f]{6}):\s+(\S+)\s*(.*)$", l.strip())
             if m:
                 self.payload[int(m.group(1), 16)] = (m.group(2), m.group(3).strip())
@@ -256,8 +291,9 @@ class FlashSim:
         """--fast selftest: the three stamps computed in Python, then the boot's own result routine is skipped
         and the documented outcome written (FCB1 = 2 and FD0A.5 on a pass)."""
         e = self.e
-        ok = all(s == c for s, c in ld.stamps(self.flash()) if c is not None)
-        e.mem[0xFCB1] = 2 if ok else 4
+        st = ld.stamps(self.flash())
+        ok = all(s == c for s, c in st if c is not None)
+        e.mem[0xFCB1] = 2 if ok else 8 if st[1][0] != st[1][1] else 4                 # 8 program, 4 calibration
         if ok:
             e.w16(0xFD0A, e.r16(0xFD0A) | 0x20)
 
@@ -287,8 +323,8 @@ def poll(link, req, what, timeout, done=(2,)):
     raise IOError("%s: no result after %.0f s (last %r)" % (what, timeout, last))
 
 
-def erase_cal(link):
-    for f in ce.frames()[:-1]:
+def erase_cal(link, program=False):
+    for f in ce.frames(program=program)[:-1]:
         for _ in range(3):
             r = link.send(list(f), timeout=1.5)
             if r[:1] == b"\x7d":
@@ -297,13 +333,18 @@ def erase_cal(link):
             raise IOError("3D %02X%02X refused: %s" % (f[3], f[4], r.hex(" ")))
     r = link.send([0x31, 0xFA, 0x00], timeout=1.5)
     expect(r, b"\x71\xfa\x01", "31 FA 00")
-    log("cal-erase payload running")
-    poll(link, [0x31, 0x81, 0x01], "calibration erase", 30)
-    log("calibration sector erased (31 81 01 -> 02); EEPROM and program untouched")
+    if program:
+        log("program-erase payload running (calibration, then program 0x10000-0x3FFFF)")
+        poll(link, [0x31, 0x81, 0x01], "calibration + program erase (4 = calibration failed, 8 = program failed)", 120)
+        log("calibration and program sectors erased (31 81 01 -> 02); EEPROM area and boot block untouched")
+    else:
+        log("cal-erase payload running")
+        poll(link, [0x31, 0x81, 0x01], "calibration erase", 30)
+        log("calibration sector erased (31 81 01 -> 02); EEPROM and program untouched")
 
 
-def write_cal(link, img):
-    todo = blocks_to_write(img)
+def write_cal(link, img, program=False):
+    todo = blocks_to_write(img, program)
     t0 = time.monotonic()
     for i, (a, d) in enumerate(todo):
         f = list(write_frame(a, d))
@@ -315,11 +356,11 @@ def write_cal(link, img):
             if r[:2] == b"\x74\x02":
                 break
             if r[:2] == b"\x74\x04":
-                raise IOError("34 81 at %05X: flash write failed (74 04)" % a)
+                raise IOError("34 %02X at %05X: flash write failed (74 04)" % (f[1], a))
             time.sleep(0.05)                          # 74 0A (frame CRC) or no answer: same data again is safe
         else:
-            raise IOError("34 81 at %05X: %s" % (a, r.hex(" ") if isinstance(r, bytes) else r))
-        if i % 50 == 0 or i == len(todo) - 1:
+            raise IOError("34 %02X at %05X: %s" % (f[1], a, r.hex(" ") if isinstance(r, bytes) else r))
+        if i % (500 if program else 50) == 0 or i == len(todo) - 1:
             el = time.monotonic() - t0
             log("written %d/%d blocks (%.0f B/s)" % (i + 1, len(todo), (i + 1) * BLOCK / el if el else 0))
     return todo
@@ -333,7 +374,7 @@ def crc_check(link):
 
 
 def read_back(link, todo, img):
-    for a, d in todo:
+    for i, (a, d) in enumerate(todo):
         for attempt in range(4):
             req = [0x35, 0x80, a >> 16, a >> 8 & 0xFF, a & 0xFF, len(d)]
             try:
@@ -347,6 +388,8 @@ def read_back(link, todo, img):
             raise IOError("35 80 at %05X: no clean answer" % a)
         if r[6:6 + len(d)] != d:
             raise IOError("read-back mismatch at %05X" % a)
+        if len(todo) > 1000 and i % 1000 == 999:
+            log("read back %d/%d blocks" % (i + 1, len(todo)))
     log("read-back: %d blocks equal the image" % len(todo))
 
 
@@ -359,12 +402,12 @@ def write_record(link, img):
         % (r.hex(" "), "written" if r[1] == 2 else "slots full (not written)"))
 
 
-def session(link, img, deadline):
+def session(link, img, deadline, program=False):
     ok, seed, rec = ld.unlock(link, deadline)
     if not ok:
         raise IOError("level 2 not granted; nothing was erased")
-    erase_cal(link)
-    todo = write_cal(link, img)
+    erase_cal(link, program)
+    todo = write_cal(link, img, program)
     crc_check(link)
     read_back(link, todo, img)
     write_record(link, img)
@@ -373,7 +416,7 @@ def session(link, img, deadline):
 
 # ---------------------------------------------------------------- self-test
 
-def emulate(img):
+def emulate(img, program=False):
     """The whole session for this image in the boot-code emulator, offline: the chip starts with the car's read, then
     unlock, calibration erase, write, the boot's own CRC checker 0x2810, read-back and record. True when the boot
     accepts the image and the final chip equals it apart from the new record (and cal 0x7FF2)."""
@@ -381,22 +424,25 @@ def emulate(img):
     ref[0x3D74:0x3DA4] = kg.CAR_PROGREC0                        # factory record incl. the car's seed constant
     img = bytearray(img)
     img[0x3D74:0x3DA4] = kg.CAR_PROGREC0
-    sim = FlashSim(ref, False)
+    sim = FlashSim(ref, False, program)
     granted, _, _ = ld.unlock(sim, time.monotonic() + 5)
     if not granted:
         log("[-] level 2 not granted in the emulator")
         return False
-    erase_cal(sim)
-    todo = write_cal(sim, img)
+    erase_cal(sim, program)
+    todo = write_cal(sim, img, program)
     crc_check(sim)                                              # raises unless 31 82 01 -> 02
     read_back(sim, todo, img)
     write_record(sim, img)
     fl = sim.flash()
     slot = 0x3D74 + 0x30 * (len(records(fl)) - 1)
     diff = [i for i in range(SIZE) if fl[i] != img[i] and not slot <= i < slot + 0x30 and i != 0xFFF2]
-    same = fl[0x4000:0x8000] == bytes(ref[0x4000:0x8000]) and fl[0x10000:] == bytes(ref[0x10000:])
-    log("[%s] final chip = the image apart from the new record; program and EEPROM area unchanged"
-        % ("+" if not diff and same and fl[0xFFF2] == 0xF0 else "-"))
+    same = fl[0x4000:0x8000] == bytes(ref[0x4000:0x8000]) and (program or fl[0x10000:] == bytes(ref[0x10000:]))
+    erased = [(0x8000, 0x10000)] + ([(0x10000, 0x20000), (0x20000, 0x30000), (0x30000, 0x40000)] if program else [])
+    log("[%s] final chip = the image apart from the new record; EEPROM area%s unchanged; erased %s"
+        % ("+" if not diff and same and fl[0xFFF2] == 0xF0 and sim.erased == erased else "-",
+           "" if program else " and program", ", ".join("%05X-%05X" % s for s in sim.erased)))
+    same &= sim.erased == erased
     return not diff and same and fl[0xFFF2] == 0xF0
 
 
@@ -454,9 +500,12 @@ def selftest(fast):
     check(all(a not in sim.e.prog for a in range(*ce.WIPED)), "payload RAM 0xE000-0xE137 wiped by the erase "
           "primitive; code at 0xE140 returned to the boot loop")
     prog_before = sim.flash()[0x10000:]
-    r = sim.send(list(with_crc(bytes([0x34, 0x82, 0x01, 0x00, 0x00, 1, 0]))))
-    check(r[:2] == b"\x7f\x34" and sim.flash()[0x10000:] == prog_before,
-          "34 82 (program write) refused: %s, program unchanged" % r.hex(" "))
+    r = sim.send(list(with_crc(bytes([0x34, 0x82, 0x01, 0x00, 0x00, 1, 0xFF]))))   # FF: AND-only, changes nothing
+    check(r[:2] in (b"\x74\x02", b"\x74\x04") and sim.flash()[0x10000:] == prog_before,
+          "the boot accepts 34 82 once the calibration is erased (%s: programmed, then compared; FF changes nothing): "
+          "only the block plan keeps a calibration run off the program" % r.hex(" "))
+    check(all(CAL_LO <= a < CAL_HI for a, _ in blocks_to_write(ref)), "calibration-run block plan: calibration "
+          "addresses only, no 34 82")
     f = bytearray(with_crc(bytes([0x34, 0x81, 0x00, 0x80, 0x00, 1, 0])))
     f[-1] ^= 0xFF
     r = sim.send(list(f))
@@ -515,6 +564,70 @@ def selftest(fast):
           fl[0x10000:] == bytes(ref[0x10000:]),
           "final flash: boot (except the new record), EEPROM, calibration and program = before")
     check(sim.erased == [(0x8000, 0x10000)], "sectors erased in the whole session: %s" % sim.erased)
+
+    # 3. --program: the two_step wot trigger (4 bytes at 0x13BA1C) + the recomputed program stamp
+    log("--program path")
+    pimg = bytearray(ref)
+    pimg[0x3BA1C:0x3BA20] = bytes.fromhex("4a 36 36 61")
+    pimg[0x10010:0x10012] = ld.stamps(pimg)[1][1].to_bytes(2, "little")
+    check(not check_image(pimg, ref, True)[0], "program-patched image passes the --program rules: %s"
+          % check_image(pimg, ref, True)[1])
+    check(check_image(pimg, ref)[0], "... and is refused without --program")
+    bad = bytearray(pimg)
+    bad[0x18576] ^= 1                                           # init_main: start-up must never change
+    check(check_image(bad, ref, True)[0], "a program byte outside PROGRAM_SITES (init_main 0x118576) is refused")
+    pfix = [int(l[:6], 16) for l in open(ce.FIXTURE_PROG) if l.startswith("00e")]
+    check(pfix == ce.code_addrs(True), "Ghidra fixture matches the program payload layout (%d instructions)" % len(pfix))
+
+    sim = FlashSim(ref, fast, True)
+    ld.log = lambda m: None
+    try:
+        ld.unlock(sim, time.monotonic() + 5)
+    finally:
+        ld.log = log
+    before = sim.flash()
+    erase_cal(sim, True)
+    fl = sim.flash()
+    allp = [(0x8000, 0x10000), (0x10000, 0x20000), (0x20000, 0x30000), (0x30000, 0x40000)]
+    check(sim.erased == allp, "program payload erased %s: calibration first, then program"
+          % ", ".join("%05X-%05X" % x for x in sim.erased))
+    check(fl[:0x8000] == before[:0x8000], "boot block and EEPROM area 0x4000-0x7FFF unchanged")
+    check(sim.e.r16(0xFD0A) & 0x0E == 0x0E, "FD0A = %04X: level-1 grant, calibration and program erased"
+          % sim.e.r16(0xFD0A))
+    check(not 0xF0 <= fl[0xFFF2] <= 0xFE, "interrupted here: cal 0x7FF2 = %02X, so the next power-up stays in the "
+          "boot loader (reflashable over the K-line)" % fl[0xFFF2])
+    todo = write_cal(sim, pimg, True)
+    check(sim.flash()[0x8000:0xFFF0] == bytes(pimg[0x8000:0xFFF0]) and sim.flash()[0x10000:] == bytes(pimg[0x10000:]),
+          "34 81 + 34 82: %d blocks written, calibration and program = image" % len(todo))
+    inside = next(a for a, d in todo if a >= 0x20000 and any(d))
+    sim.send(list(write_frame(inside, bytes(BLOCK))))
+    try:
+        crc_check(sim)
+        check(False, "31 82 passed a corrupted program")
+    except IOError as x:
+        check("status 8" in str(x), "corrupted program block %05X: %s" % (inside, x))
+
+    sim = FlashSim(ref, fast, True)
+    ld.log = lambda m: None
+    try:
+        ld.unlock(sim, time.monotonic() + 5)
+    finally:
+        ld.log = log
+    erase_cal(sim, True)
+    todo = write_cal(sim, pimg, True)
+    t = time.monotonic()
+    crc_check(sim)
+    check(sim.e.r16(0xFD0A) & 0x20, "31 82 passed on the program-patched image (%s, %.0f s)"
+          % ("python stamps" if fast else "boot checker 0x2810 emulated", time.monotonic() - t))
+    read_back(sim, todo, pimg)
+    write_record(sim, pimg)
+    fl = sim.flash()
+    recs = records(fl)
+    slot = 0x3D74 + 0x30 * (len(recs) - 1)
+    check(fl[0xFFF2] == 0xF0 and kg.progrec_ok(recs[-1]), "record written, cal 0x7FF2 = F0")
+    check(fl[:slot] == bytes(pimg[:slot]) and fl[slot + 0x30:0xFFF0] == bytes(pimg[slot + 0x30:0xFFF0]) and
+          fl[0x10000:] == bytes(pimg[0x10000:]),
+          "final flash = the patched image apart from the new record; EEPROM area unchanged")
     return ok
 
 
@@ -528,7 +641,9 @@ def main():
     ap.add_argument("--wait", type=float, default=120, help="seconds to watch for the ignition-on window")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--emulate", action="store_true", help="run the whole session for --image in the boot-code "
-                    "emulator (offline, ~3 min)")
+                    "emulator (offline, ~3 min; ~6 min with --program)")
+    ap.add_argument("--program", action="store_true", help="the image has program patches (PROGRAM_SITES): erase and "
+                    "write the program sectors too")
     ap.add_argument("--fast", action="store_true", help="selftest: python CRC stamps instead of the emulated checker")
     a = ap.parse_args()
     if a.selftest:
@@ -536,15 +651,15 @@ def main():
     if not a.image:
         ap.error("--image is required")
     img, ref = bytearray(open(a.image, "rb").read()), bytearray(open(a.reference, "rb").read())
-    bad, desc = check_image(img, ref)
+    bad, desc = check_image(img, ref, a.program)
     for b in bad:
         log("[-] %s" % b)
     if bad:
         sys.exit(1)
-    log("[+] image OK: %s; %d blocks to write" % (desc, len(blocks_to_write(img))))
+    log("[+] image OK: %s; %d blocks to write" % (desc, len(blocks_to_write(img, a.program))))
     if a.emulate:
         try:
-            ok = emulate(img)
+            ok = emulate(img, a.program)
         except IOError as x:
             log("[-] %s" % x)
             ok = False
@@ -558,7 +673,7 @@ def main():
         if a.stage == "check":
             reachability(link, img, time.monotonic() + a.wait)
         else:
-            session(link, img, time.monotonic() + a.wait)
+            session(link, img, time.monotonic() + a.wait, a.program)
     finally:
         link.close()
 

@@ -15,12 +15,18 @@ What it does (each step is the boot erase job 0x1368's own instruction, same enc
   ret -> boot_post_response_action 0x0624 -> boot loop (31 81 01 reads FCB0)
 Never touched: EEPROM sectors (group 1), program sectors (group 2: FD0A.3 stays 0, so 34 82 is refused), boot block.
 
+--program builds the program variant (l2_prog_erase): after group 0, the boot job's own group-2 step
+(0x13A0-0x13B2 for `31 81 82`, without its FD0A.7 condition): boot_flash_erase_group(2) erases the three program
+sectors 0x10000-0x3FFFF, then FD0A.3 = 1 (34 82 may write); on failure cal 0x7FF2 := 0, FCB0 = 8 (as 0x13B4-0x13C8).
+The calibration is always erased first, so cal 0x7FF2 is invalid before any program byte is touched: an interrupted
+session powers up in the boot loader. Still never touched: EEPROM sectors and the boot block.
+
 Layout: the boot's flash primitives (0x269C erase, 0x24CC program) copy their own RAM routine to 0xE000-0xE137 and
 zero it afterwards, so the payload's code lives at 0xE140 and only a jump sits at the 31 FA entry 0xE014.
 RAM image: E000 CRC | E004 start, E006 seg 0 | E008 end | E012 'MT' | E014 jmps 0,E140 | zero pad | E140 code.
 
-  python3 -I l2_cal_erase.py                    # listing, RAM image, 3D frames
-  python3 -I l2_cal_erase.py --ghidra-fixture   # regenerate l2_cal_erase_ghidra.s (independent decode)
+  python3 -I l2_cal_erase.py [--program]                    # listing, RAM image, 3D frames
+  python3 -I l2_cal_erase.py [--program] --ghidra-fixture   # regenerate l2_cal_erase_ghidra.s / l2_prog_erase_ghidra.s
 """
 import os
 import struct
@@ -33,6 +39,11 @@ import l2_payload as pl              # noqa: E402
 BASE, ENTRY, MAIN, LIMIT = 0xE000, 0xE014, 0xE140, 0xE200
 WIPED = (0xE000, 0xE138)             # [start, end) zeroed by the boot flash primitives
 FIXTURE = os.path.join(HERE, "l2_cal_erase_ghidra.s")
+FIXTURE_PROG = os.path.join(HERE, "l2_prog_erase_ghidra.s")
+
+
+def fixture(program=False):
+    return FIXTURE_PROG if program else FIXTURE
 RL4, RL5 = 8, 10                     # byte register numbers
 FD0A_BO = 0x05                       # bit offset of 0xFD0A in the bit-addressable area
 
@@ -75,7 +86,7 @@ class Asm(pl.Asm):
         return bytes(out), listing
 
 
-def build():
+def build(program=False):
     a = Asm(ENTRY)
     a.jmps(0x00, "main")                 # the 31 FA entry; everything below 0xE138 is wiped by the erase
     a.pad_to(MAIN)
@@ -86,6 +97,10 @@ def build():
     a.mov_ri4(12, 0); a.calla(0x07E0)                  # boot_flash_erase_group(0): calibration sector only
     a.cmpb_i(RL4, 0); a.jmpr("EQ", "fail")
     a.bset(FD0A_BO, 2)                                 # calibration erased: 34 81 may write
+    if program:                                        # the boot job's group-2 step (0x13A0-0x13AA)
+        a.mov_ri4(12, 2); a.calla(0x07E0)              # boot_flash_erase_group(2): program 0x10000-0x3FFFF
+        a.cmpb_i(RL4, 0); a.jmpr("EQ", "pfail")
+        a.bset(FD0A_BO, 3)                             # program erased: 34 82 may write
     a.bset(FD0A_BO, 1)                                 # level-1 grant for 34 81 / 31 82 / 35 80 / 34 83
     a.movb_ri(RL4, 2); a.movb_mr(0xFCB0, RL4)
     a.ret()
@@ -93,11 +108,16 @@ def build():
     a.mov_ri(12, 0xFFF2); a.mov_ri(13, 0x10); a.mov_ri4(14, 0); a.calla(0x0732)   # cal 0x7FF2 := 0
     a.movb_ri(RL4, 4); a.movb_mr(0xFCB0, RL4)
     a.ret()
+    if program:                                        # as 0x13B4-0x13C8: program erase failed
+        a.label("pfail")
+        a.mov_ri(12, 0xFFF2); a.mov_ri(13, 0x10); a.mov_ri4(14, 0); a.calla(0x0732)
+        a.movb_ri(RL4, 8); a.movb_mr(0xFCB0, RL4)
+        a.ret()
     return a.assemble()
 
 
-def ram_image():
-    code, listing = build()
+def ram_image(program=False):
+    code, listing = build(program)
     end = ENTRY + len(code) - 1
     assert end < LIMIT, "payload too large"
     hdr = bytearray(0x14)
@@ -107,8 +127,8 @@ def ram_image():
     return bytes(hdr) + code, listing
 
 
-def frames(chunk=48):
-    img, _ = ram_image()
+def frames(chunk=48, program=False):
+    img, _ = ram_image(program)
     out = []
     for off in range(0, len(img), chunk):
         part, addr = img[off:off + chunk], BASE + off
@@ -116,15 +136,15 @@ def frames(chunk=48):
     return out + [bytes([0x31, 0xFA, 0x00])]
 
 
-def code_addrs():
-    return [int(l.split(":")[0], 16) for l in build()[1] if l.startswith("  ")]
+def code_addrs(program=False):
+    return [int(l.split(":")[0], 16) for l in build(program)[1] if l.startswith("  ")]
 
 
-def ghidra_fixture():
-    """Disassemble the RAM image with Ghidra (base 0xE000) at the entry and at MAIN; write FIXTURE."""
+def ghidra_fixture(program=False):
+    """Disassemble the RAM image with Ghidra (base 0xE000) at the entry and at MAIN; write the fixture."""
     import subprocess, tempfile
-    img, _ = ram_image()
-    n_main = sum(1 for x in code_addrs() if x >= MAIN)
+    img, _ = ram_image(program)
+    n_main = sum(1 for x in code_addrs(program) if x >= MAIN)
     with tempfile.TemporaryDirectory() as tmp:
         binf = os.path.join(tmp, "payload_ram")
         open(binf, "wb").write(img)
@@ -141,19 +161,22 @@ def ghidra_fixture():
                              env=env, capture_output=True, text=True).stdout
     lines = [l.split("Disasm.java> ", 1)[1].replace(" (GhidraScript)", "").rstrip()
              for l in out.splitlines() if "Disasm.java> 00e" in l]
-    with open(FIXTURE, "w") as f:
-        f.write("# Ghidra (C166 module) disassembly of the l2_cal_erase.py RAM image, base 0xE000 - the independent decode\n"
-                "# the flasher self-test runs. Regenerate after any payload change: python3 -I l2_cal_erase.py --ghidra-fixture\n")
+    flag = " --program" if program else ""
+    with open(fixture(program), "w") as f:
+        f.write("# Ghidra (C166 module) disassembly of the l2_cal_erase.py%s RAM image, base 0xE000 - the independent decode\n"
+                "# the flasher self-test runs. Regenerate after any payload change: python3 -I l2_cal_erase.py%s --ghidra-fixture\n"
+                % (flag, flag))
         f.write("\n".join(l for l in lines if "??" not in l) + "\n")
-    print("wrote %s (%d instructions)" % (FIXTURE, len(lines)))
+    print("wrote %s (%d instructions)" % (fixture(program), len(lines)))
 
 
 if __name__ == "__main__":
+    prog = "--program" in sys.argv
     if "--ghidra-fixture" in sys.argv:
-        ghidra_fixture()
+        ghidra_fixture(prog)
     else:
-        img, listing = ram_image()
+        img, listing = ram_image(prog)
         print("\n".join(listing))
         print("RAM image %d bytes (E000-%04X), CRC word %s" % (len(img), BASE + len(img) - 1, img[:2].hex(" ")))
-        for f in frames():
+        for f in frames(program=prog):
             print(f.hex(" "))

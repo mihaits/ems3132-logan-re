@@ -184,6 +184,33 @@ stopped, any throttle); if it reads 0, nothing changes until a switch pulls P2.5
 engine running, read-only): `python3 -I projects/logger/logger.py --port kkl:/dev/ttyUSB0 --session 80 --probe --lids 93`
 (`fdb6_p2_5`).
 
+**Measured 2026-12-10 (engine idling, high): P2.5 reads 0** (LID 0x93 all zero three times; the FDB6 word read through
+DDLI = 0x0000, with FD6C / FD6E / FD7A in the same read equal to LID 0xA2). So this image changes nothing on the car
+until a switch pulls P2.5 high, and P2.5 has no pin in the service manual's connector table (`re/e2/FIRMWARE.md` §9.6).
+Not flashed.
+
+### WOT trigger with the program flasher (2026-12-10)
+
+`flash_write.py --program` (program sectors too, `../dumper_flasher/README.md`) flashes the `--trigger wot` build. Its
+program changes are the 4 bytes at 0x13BA1C and the program stamp, both in the flasher's reviewed `PROGRAM_SITES`.
+
+```bash
+python3 -I projects/two_step/build_two_step.py --in projects/dumper_flasher/dumps/car_8200483739_full.bin --out projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --rpm 3500 --trigger wot --cut fuel
+python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --program --dry-run
+python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --program --emulate
+```
+
+| Check (offline) | Result |
+| --- | --- |
+| Build | 10 runs, 233 bytes listed (231 differ: 2 of the 4 trigger bytes are unchanged); output stamps program 0xE014, calibration 0xDAF4 |
+| Byte diff against the full read | 227 calibration bytes + 4 program bytes (0x110010-11, 0x13BA1D, 0x13BA1F) |
+| `--program --dry-run` | image OK, 3756 blocks (calibration + the three program sectors) |
+| `--program --emulate` | calibration then program sectors erased, EEPROM area untouched; **boot CRC checker 0x2810 passes the new program and calibration stamps**; 3756 blocks read back equal; record `74 02`; final chip = the image apart from the record |
+
+On the car the session takes ~16 min with the ignition on and the engine off (3756 blocks written at ~364 B/s, then
+read back): battery charger on. Behaviour: limit at 3500 rpm while stopped **and** at wide-open throttle (FD6C.6,
+relative TPS > 164 counts, off at ≤ 158); a free rev at standstill below WOT is unlimited.
+
 ## 4. Trigger: choose one
 
 | | `p25`: switch on input P2.5 | `wot`: wide-open throttle, no wiring |

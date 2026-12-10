@@ -9,8 +9,10 @@ kwp_security_send_key 0x0BF8 before it goes near the car.
 
 The interpreter covers the instructions these routines use (mov/movb/movbz, add/sub/cmp families with
 C166 flags incl. the chained Z of addc/subc, logic, shifts, mulu/divu/divl, bit ops, jumps/calls, extp/exts).
-GPRs live in RAM at CP, as on the chip. Two routines missing from the export (kwp_get_seed 0x13F2,
-lib_near_to_far 0x33F0) are embedded below, disassembled with re/tools/ghidra/Disasm.java on the E2 program.
+GPRs live in RAM at CP, as on the chip. Code missing from the export is embedded below, disassembled with
+re/tools/ghidra/Disasm.java on the E2 image: kwp_get_seed 0x13F2, lib_near_to_far 0x33F0, and the program-class
+end check of boot_addr_range_valid 0x2E14-0x2E2A (end <= 0x3FFFF; without it every 34 82 / 35 80 program address
+fell through to "invalid").
 Stubs: far_call_trampoline 0x33DC (app hook, returns 1), boot_flash_write_byte 0x0732 (records the write),
 boot_main_loop 0x323E (not reached in boot mode). Per instance, `Emu.stubs` can drop a stub and `Emu.hooks` maps an
 address to a Python routine run in its place (../dumper_flasher/flash_write.py models the flash chip this way).
@@ -84,6 +86,17 @@ EXTRA = """
 001470: mov r9,[r0+]
 001472: add r0,#0x2
 001474: rets
+002e14: add r4,r10
+002e16: addc r5,r11
+002e18: sub r4,#0x1
+002e1a: subc r5,#0x0
+002e1c: mov r10,#0xffff
+002e20: mov r11,#0x3
+002e22: sub r4,r10
+002e24: subc r5,r11
+002e26: jmpr cc_UGT,0x002e2c
+002e28: movb RL4,#0x1
+002e2a: ret
 0033f0: mov r5,r4
 0033f2: shr r5,#0xe
 0033f4: shl r5,#0x1
