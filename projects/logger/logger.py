@@ -1213,6 +1213,7 @@ class Links:
         for i in range(0, len(DDLI_ADDRS), 4):
             e.send_kwp([0x2C, 0xE1] + sum((ddli_item(i + j + 1, a) for j, a in enumerate(DDLI_ADDRS[i:i + 4])), []))
         data = self._ddli_read()
+        self.ddli_stop()                                   # callers read other LIDs (ident, A9) before the first row
         if len(data) != DDLI_E1[0]:
             raise LinkError("E1 returned %d bytes, expected %d" % (len(data), DDLI_E1[0]))
 
