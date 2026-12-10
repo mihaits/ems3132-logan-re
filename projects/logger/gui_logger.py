@@ -28,10 +28,10 @@ lg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lg)
 
 PRESETS = {                                    # name: LIDs polled round-robin
-    "block": ["E1"],                           # custom E1 block (A2 + A4 values in one read), raw cable only
+    "block": ["E1"],                           # custom E1 block (A2 + A4 values), 22 Hz on the car, raw cable only
     "block+uch": ["E1", "26DC", "26DD", "26DE"],
     "block+all": ["E1", "26DC", "26DD", "26DE", "01C0", "01C2"],
-    "fast": ["A2"],                            # ~3.7 Hz on the KW901; raw KKL cable ~24 Hz (simulated, P3 5 ms)
+    "fast": ["A2"],                            # ~3.7 Hz on the KW901; raw KKL cable 25 Hz (car, P3 5 ms)
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],
     "idle": ["A2", "A7", "AB"],

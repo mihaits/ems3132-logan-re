@@ -31,8 +31,8 @@ battery readings agree (14.06 / 14.12 V).
 **ABS, 2026-12-10.** Keys `01C0` (wheel speeds FL FR RL RR + vehicle, and `abs_dev` = the largest gap of one wheel
 from the median of the other three) and `01C2` (supply, brake pedal, ABS OK, REF OK); layouts and the car's answers
 in `../abs_probe/README.md`. The ABS refuses `10 C0`, so its link is a fast init only. Treated like the UCH at every
-switch (whether it keeps its session while others are addressed is not measured). Not yet run through the logger on
-the car.
+switch (whether it keeps its session while others are addressed is not measured). Run through the logger on the
+car 2026-12-10: alone and between engine rows, no failures (`logs/run7_abs.csv`, `run7_e1_all.csv`).
 
 **Update rate (2026-12-10).** Where the time went on the car (raw cable, measured 2026-12-09):
 
@@ -47,19 +47,22 @@ the car.
 Changes: P3 to the ECU 5 ms (`P3_ECU_S`); the UCH / ABS first try P3 10 ms and 60 ms idle before a fast init, and
 fall back to the ISO 60 / 300 ms for the rest of the run after a failure; with engine LIDs in the poll the other
 nodes are read once per `--node-period` (default 1 s), all of a node's LIDs in one visit, so the engine rows keep
-their rate (rows in between have blank node columns; the dashboard holds the last value). Measured on the simulated
-line (`kline_sim.py`), which reproduces the car's old figures (10.4 req/s for A2+A4, 1.15 rows/s for A2+A4+UCH ×3):
+their rate (rows in between have blank node columns; the dashboard holds the last value). The simulated line
+(`kline_sim.py`) reproduces the car's old figures (10.4 req/s for A2+A4, 1.15 rows/s for A2+A4+UCH ×3).
 
-| Poll | Car before | Simulated now |
+Car, 2026-12-10 (engine idling, raw cable, logs `logs/run7_*.csv`; high): the ECU takes the 5 ms gap, and the UCH
+and the ABS take 10 ms / 60 ms (no fallback in any run).
+
+| Poll | Before (car) | Now (car) |
 | --- | --- | --- |
-| A2 | ~10 rows/s | 23.6 rows/s |
-| A2 A4 | 5.2 rows/s | 12.1 rows/s |
-| A2 A4 + 26DC 26DD 26DE | 1.1 rows/s | 8.1 rows/s (engine every row, UCH once a second) |
-| A2 A4 + UCH ×3 + 01C0 01C2 | – | 5.0 rows/s |
-| 01C0 01C2 (ABS alone) | – | 9.5 rows/s |
+| A2 | ~10 rows/s | 25.0 rows/s |
+| A2 A4 | 5.2 | 12.5 |
+| A2 A4 + 26DC 26DD 26DE | 1.1 | 8.5 (UCH once a second) |
+| 01C0 01C2 (ABS alone) | – | 9.3 |
+| **E1** (custom block, below) | – | **22.2** |
+| E1 + 26DC 26DD 26DE | – | 13.0 |
+| E1 + UCH ×3 + 01C0 01C2 | – | 7.7 |
 
-The remaining limit is the wire: 10.4 kBd and one request per answer. To confirm on the car: the ECU at 5 ms (expected,
-the dumper already runs at 2 ms), and whether the UCH and ABS accept 10 ms / 60 ms (the fallback note says if not).
 **Custom block E1 (2026-12-10).** `--lids E1` (dashboard presets "block", "block+uch", "block+all") reads the A2 + A4
 values the dashboard uses, plus vehicle speed, in one 24-byte answer instead of two. After the ECU connect the logger
 sends `2C E1 04` (clear) and three `2C E1` requests of four items `03 <pos> 02 <addr24>`: twelve aligned RAM words
@@ -67,19 +70,16 @@ sends `2C E1 04` (clear) and three `2C E1` requests of four items `03 <pos> 02 <
 windows, no immobilizer or EEPROM cells. This fills only the ECU's diagnostic list for E1 in RAM (read only by the
 `21 E1` answer, gone at power-down); nothing else in the ECU changes. The whitelist allows `2C` only as exactly these
 requests (`ddli_request_ok()`; block E0, other addresses or positions are refused) and only on the raw cable. Same
-sequence as `../dumper_flasher/ddli_dump.py` (car, 2026-12-06). The logger first tries a plain `21 E1`; if the ECU
-refuses it, it reads with `21 E1 04` and stops the periodic repeat at once with `21 E1 05` (the dumper's way).
+sequence as `../dumper_flasher/ddli_dump.py` (car, 2026-12-06).
 
-| Poll (simulated) | Rows/s |
-| --- | --- |
-| A2 A4 | 12.1 |
-| E1 | 20.7 (14.2 if the ECU refuses a plain `21 E1`) |
-| E1 + 26DC 26DD 26DE | 13.8 |
-| E1 + UCH ×3 + 01C0 01C2 | 8.6 |
-
-On the simulated ECU (its E1 RAM is what its own A2 / A3 / A4 answers put there) every E1 field equals the A2 / A3 / A4
-value. To check on the car: whether a plain `21 E1` answers once (the note "plain 21 E1 refused" says if not), and E1
-against A2 + A4 side by side: `--probe --lids A2,A3,A4,E1`.
+Reading, car 2026-12-10 (high): the ECU refuses a plain `21 E1` (NRC 12) and `21 E1 01` / `02` / `03` (NRC 11);
+only `21 E1 04` works, which repeats the block every ~45 ms until `21 E1 05`. So the logger starts the repeat once
+and reads the frames as they come (no request per row: 22.2 rows/s); before any other request, and at the end, it
+stops the repeat with `21 E1 05` sent in a gap it sees on the line (>4 ms of silence; repeats already buffered say
+nothing about where the line is). The line was quiet after every run. `--probe --lids A2,A3,A4,E1` on the car gave
+the same values in E1 as in A2 / A3 / A4 (rpm, MAP, TPS, temperatures, flags, injection identical; O2, battery,
+advance within live jitter). No security access is involved: `2C` and `21 E1` are application services (access
+0x0F), the ECU stays in the application and the engine keeps running.
 For hunting ABS sensor dropouts poll the ABS alone (preset "abs" or `../abs_probe/abs_probe.py --watch`): at one
 visit a second the mixed presets miss a 0.3 s dropout.
 

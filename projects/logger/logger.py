@@ -1164,7 +1164,7 @@ class Links:
         self.ecu = ecu
         self.need_ecu = any(k <= 0xFF for k in keys)
         self.ddli = DDLI_KEY in keys
-        self.ddli_mode = None                              # "single": `21 E1`; "stream": `21 E1 04` + `21 E1 05`
+        self.streaming = False                             # the ECU is repeating E1 now
         if self.ddli and not isinstance(ecu, KLineKwp):
             raise LinkError("LID E1 (custom block) needs the raw KKL cable: --port kkl:/dev/ttyUSB0 (or kkl:sim)")
         self.node_period = node_period
@@ -1204,38 +1204,67 @@ class Links:
                 self.ddli_define()
 
     def ddli_define(self):
-        """Fill the ECU's E1 list with DDLI_ADDRS, then find out how E1 is read: a plain `21 E1` (one answer) if the
-        ECU takes it, else `21 E1 04` with the periodic repeat stopped at once (as ddli_dump.py does)."""
+        """Fill the ECU's E1 list with DDLI_ADDRS and start its periodic repeat. The car (2026-12-10) refuses a plain
+        `21 E1` (NRC 12) and `21 E1 01/02/03` (NRC 11): only `21 E1 04` works, which repeats the block every ~45 ms
+        until `21 E1 05`. The logger reads the repeats and stops them only when another request needs the line."""
         e = self.ecu
+        self.streaming = False
         e.send_kwp([0x2C, 0xE1, 0x04])
         for i in range(0, len(DDLI_ADDRS), 4):
             e.send_kwp([0x2C, 0xE1] + sum((ddli_item(i + j + 1, a) for j, a in enumerate(DDLI_ADDRS[i:i + 4])), []))
-        self.ddli_mode = "single"
-        try:
-            data = self._ddli_read()
-        except LinkError as ex:
-            self.note("plain 21 E1 refused (%s): reading E1 with 21 E1 04 + stop" % ex)
-            self.ddli_mode = "stream"
-            data = self._ddli_read()
+        data = self._ddli_read()
         if len(data) != DDLI_E1[0]:
             raise LinkError("E1 returned %d bytes, expected %d" % (len(data), DDLI_E1[0]))
 
     def _ddli_read(self):
         e = self.ecu
-        if self.ddli_mode == "single":
-            r = e.send_kwp([0x21, 0xE1])
+        if self.streaming:                                 # the newest repeat (one every ~45 ms)
+            r = None
+            end = time.monotonic() + 0.3
+            while time.monotonic() < end and (r is None or e.ser.in_waiting >= 30):   # a whole newer repeat waits
+                fr = e._frame(end - time.monotonic())
+                if fr is None:
+                    break
+                if fr[0] == ECU_ADDR and fr[1][:2] == b"\x61\xE1":
+                    r = fr[1]
+            e.t_last = time.monotonic()
+            if r is None:
+                self.streaming = False
+                raise LinkError("E1 repeat stopped")
         else:
             r = e.send_kwp([0x21, 0xE1, 0x04])
-            try:                                           # the stop, sent inside the gap after the answer
-                st = e.send_kwp([0x21, 0xE1, 0x05], timeout=0.2, p3=0)
-                if len(st) != 2:
-                    raise LinkError("stream frame instead of the stop answer")
-            except LinkError:
-                if not e.stop_periodic():
-                    raise LinkError("could not stop the periodic E1 stream")
+            self.streaming = True
         if len(r) < 2 or r[1] != 0xE1:
             raise LinkError("LID mismatch: asked E1 got %s" % bytes(r[:2]).hex(" "))
         return r[2:]
+
+    def ddli_stop(self):
+        """Stop the E1 repeat: `21 E1 05` in the gap after a repeat (P3 = 0), as ddli_dump.py does. Repeats already
+        in the input buffer say nothing about where the line is now, so drop them and watch the line: bytes of a
+        frame come ~1 ms apart, the gap between repeats is ~17 ms; send in the first gap longer than 4 ms."""
+        if not self.streaming:
+            return
+        self.streaming = False
+        e = self.ecu
+        try:
+            e.ser.reset_input_buffer()
+            seen, last, end = False, time.monotonic(), time.monotonic() + 0.3
+            while time.monotonic() < end:
+                n = e.ser.in_waiting
+                if n:
+                    e.ser.read(n)
+                    seen, last = True, time.monotonic()
+                elif seen and time.monotonic() - last > 0.004:
+                    st = e.send_kwp([0x21, 0xE1, 0x05], timeout=0.2, p3=0)
+                    if len(st) == 2:
+                        return
+                    break
+                else:
+                    time.sleep(0.0005)
+        except LinkError:
+            pass
+        if not e.stop_periodic():
+            raise LinkError("could not stop the periodic E1 stream")
 
     def _node_read(self, link, lid):
         if self.last is not link:                          # another node was addressed: this one's session is gone
@@ -1247,6 +1276,7 @@ class Links:
         if key == DDLI_KEY:
             self.last = self.ecu
             return self._ddli_read()
+        self.ddli_stop()                                   # any other request needs a quiet line
         if key <= 0xFF:
             self.last = self.ecu
             return self.ecu.read_lid(key)
@@ -1288,6 +1318,10 @@ class Links:
         return out
 
     def reconnect(self, key):
+        try:
+            self.ddli_stop()
+        except LinkError:
+            self.streaming = False
         link = self.nodes[key >> 8] if key > 0xFF else self.ecu
         link.connect()
         self.last = link
@@ -1295,6 +1329,10 @@ class Links:
             self.ddli_define()
 
     def close(self):
+        try:
+            self.ddli_stop()
+        except LinkError:
+            pass
         for link in list(self.nodes.values()) + ([self.ecu] if self.need_ecu else []):
             link.close()
 
