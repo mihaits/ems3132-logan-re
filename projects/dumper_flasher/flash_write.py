@@ -23,6 +23,7 @@ calibration CRC stamp recomputes, only cal 0x0000-0x7FEF may differ (0x7FF0-0x7F
 
   python3 -I projects/dumper_flasher/flash_write.py --selftest                       # offline, boot code emulated
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0 --dry-run   # checks only
+  python3 -I projects/dumper_flasher/flash_write.py --image IMG --emulate      # the whole session for IMG, offline
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0             # write
   python3 -I projects/dumper_flasher/flash_write.py --image IMG --port kkl:/dev/ttyUSB0 --stage check
 """
@@ -372,6 +373,33 @@ def session(link, img, deadline):
 
 # ---------------------------------------------------------------- self-test
 
+def emulate(img):
+    """The whole session for this image in the boot-code emulator, offline: the chip starts with the car's read, then
+    unlock, calibration erase, write, the boot's own CRC checker 0x2810, read-back and record. True when the boot
+    accepts the image and the final chip equals it apart from the new record (and cal 0x7FF2)."""
+    ref = bytearray(open(REFERENCE, "rb").read())
+    ref[0x3D74:0x3DA4] = kg.CAR_PROGREC0                        # factory record incl. the car's seed constant
+    img = bytearray(img)
+    img[0x3D74:0x3DA4] = kg.CAR_PROGREC0
+    sim = FlashSim(ref, False)
+    granted, _, _ = ld.unlock(sim, time.monotonic() + 5)
+    if not granted:
+        log("[-] level 2 not granted in the emulator")
+        return False
+    erase_cal(sim)
+    todo = write_cal(sim, img)
+    crc_check(sim)                                              # raises unless 31 82 01 -> 02
+    read_back(sim, todo, img)
+    write_record(sim, img)
+    fl = sim.flash()
+    slot = 0x3D74 + 0x30 * (len(records(fl)) - 1)
+    diff = [i for i in range(SIZE) if fl[i] != img[i] and not slot <= i < slot + 0x30 and i != 0xFFF2]
+    same = fl[0x4000:0x8000] == bytes(ref[0x4000:0x8000]) and fl[0x10000:] == bytes(ref[0x10000:])
+    log("[%s] final chip = the image apart from the new record; program and EEPROM area unchanged"
+        % ("+" if not diff and same and fl[0xFFF2] == 0xF0 else "-"))
+    return not diff and same and fl[0xFFF2] == 0xF0
+
+
 def write_cal_plan(img):
     return blocks_to_write(img)
 
@@ -499,6 +527,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="image checks only, nothing sent")
     ap.add_argument("--wait", type=float, default=120, help="seconds to watch for the ignition-on window")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--emulate", action="store_true", help="run the whole session for --image in the boot-code "
+                    "emulator (offline, ~3 min)")
     ap.add_argument("--fast", action="store_true", help="selftest: python CRC stamps instead of the emulated checker")
     a = ap.parse_args()
     if a.selftest:
@@ -512,6 +542,14 @@ def main():
     if bad:
         sys.exit(1)
     log("[+] image OK: %s; %d blocks to write" % (desc, len(blocks_to_write(img))))
+    if a.emulate:
+        try:
+            ok = emulate(img)
+        except IOError as x:
+            log("[-] %s" % x)
+            ok = False
+        log("[%s] emulated session for %s" % ("+" if ok else "-", os.path.basename(a.image)))
+        sys.exit(0 if ok else 1)
     if a.dry_run or not a.port:
         return
     ld.ALLOWED_SIDS = ALLOWED_SIDS

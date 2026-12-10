@@ -53,6 +53,7 @@ advance 0x12B8B4), §2.5 (knock control); `../../re/e2/subsys/sensors_idle_ac.md
 2. Pick the arming input; build with `build_nitrous.py` from that read; disassemble the result
    (`python3 -I re/tools/q.py --ver e2 fn 12b8b4 asm` against an export of the patched image, or a C166
    disassembler) and compare with the listing the script prints.
-3. Bench-test on a spare ECU with the same software (E2 code); verify the retard with the logger (`adv` = E0FB,
+3. Needs a program-sector flasher (the patch changes program code; `../dumper_flasher/flash_write.py` writes the
+   calibration only). Then flash (no bench test, owner decision 2026-12-10); verify the retard with the logger (`adv` = E0FB,
    LID 0xA4 byte 15, `--ver e2`, `../logger/`) and that no self-test fault appears (LID 0xA0 byte 6 = FD70,
    LID 0x92 bytes 14/15 = FDE2/FD98).

@@ -383,6 +383,13 @@ DECODE_E2 = {
 # 0xFF = knock-sensor fault). The battery byte is the same batt_volt_norm cell (E3 E2AE).
 DECODE_E3 = dict(DECODE_E2)
 DECODE_E3[0xAA] = (13, DECODE_E2[0xAA][1] + [("knock_oct_hi", "raw", (12,), _raw)])
+# E2 only: LID 0x93 (session 0x80) = FDB7 FDB6, the debounced P2 inputs (io_debounce_p2_inputs 0x117F58: FDB6
+# follows P2 XOR 0x180 on the bits of mask 0x3A8, so bits 7 and 8 read inverted). Bit = FDB6 as the code uses it.
+DECODE_E2[0x93] = (24, [
+    ("fdb6_p2_3", "flag", (1,), _bbit(3)), ("fdb6_p2_5", "flag", (1,), _bbit(5)),   # P2.5: reverse / two-step input
+    ("fdb6_p2_7", "flag", (1,), _bbit(7)), ("fdb6_p2_8", "flag", (0,), _bbit(0)),   # P2.8: power-steering switch
+    ("fdb6_p2_9", "flag", (0,), _bbit(1)),
+])
 
 DECODE_BY_VER = {"e2": DECODE_E2, "e3": DECODE_E3}
 DECODE = DECODE_E2     # replaced in main() by --ver
@@ -567,7 +574,7 @@ def ddli_request_ok(p):
 def kname(key):
     """A2 for engine LIDs, 26DC / 01C0 for the other nodes."""
     return "%02X" % key if key <= 0xFF else "%04X" % key
-SESSION80_LIDS = {0x94, 0x95, 0x96}
+SESSION80_LIDS = {0x93, 0x94, 0x95, 0x96}
 
 
 # ---------------------------------------------------------------- transport
@@ -1452,7 +1459,7 @@ def main():
                     ",".join(kname(k) for k in DECODE_E2) + " (default %s; --probe default: all engine LIDs;"
                     " 26xx = the UCH body computer, 01xx = the ABS, raw KKL cable only)" % ",".join(LIDS))
     ap.add_argument("--session", default=SESSION, choices=["C0", "B0", "A0", "80"],
-                    help="80 is needed for LIDs 94/95/96")
+                    help="80 is needed for LIDs 93/94/95/96")
     ap.add_argument("--out", default=None, help="CSV path (default logan_<time>.csv)")
     ap.add_argument("--raw", action="store_true", help="also log raw hex of every LID")
     ap.add_argument("--probe", action="store_true", help="read ID + each LID once, print, exit")
@@ -1478,7 +1485,7 @@ def main():
     if bad:
         sys.exit("no decode table for LID(s) %s" % [kname(l) for l in bad])
     if args.session != "80" and any(l in SESSION80_LIDS for l in lids):
-        print("note: LIDs 94/95/96 need --session 80 (expect NRC 22 otherwise)", file=sys.stderr)
+        print("note: LIDs 93/94/95/96 need --session 80 (expect NRC 22 otherwise)", file=sys.stderr)
 
     if args.port.startswith("kkl:"):                      # raw K-line cable, no ELM
         kwp = KLineKwp(args.port[4:], args.session)

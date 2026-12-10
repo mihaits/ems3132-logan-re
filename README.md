@@ -90,4 +90,5 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 - **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
   script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
-  `projects/two_step/build_two_step.py` builds from the car's own read. Nothing flashed; both need a bench test first.
+  `projects/two_step/build_two_step.py` builds from the car's own read; the calibration-only variant (P2.5 trigger,
+  fuel cut) is flashable with the car's flasher (dry run and emulated session pass). Nothing flashed.

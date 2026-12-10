@@ -11,8 +11,9 @@ the car. The E3 → E2 mapping is in §9.
 **Status.** Design and a build script, ported to E2 on 2026-12-06. Since 2026-12-07 the script builds by default from
 the car's **level-1 boot read** (`../dumper_flasher/dumps/car_8200483739_l1full.bin`: calibration and program complete,
 both stamps verify), so its outputs are stamp-consistent car images. They are for the calibration and program regions
-only (boot block and EEPROM emulation are not in that read, see §3). Nothing is flashed. Untested on a bench or car:
-**next step is a bench test on a spare ECU (§7).**
+only (boot block and EEPROM emulation are not in that read, see §3). Nothing is flashed. A flashable image for the
+car's calibration flasher exists since 2026-12-10 (§3a); patched images go to the car without a bench test (owner
+decision 2026-12-10, `CLAUDE.md`). **Next step: read P2.5's open level, then flash and test stopped (§7).**
 
 | File | Contents |
 | --- | --- |
@@ -69,9 +70,9 @@ All eight readers of FD50.0 in the E2 code (grep of the E2 disassembly, each che
 After the copies, the engine runs as stock while the launch limit is active, apart from the limit itself and the
 three small effects marked "none" above.
 
-Open point (med): the normal base map is 0x039C only while FD26.6 = 0 (FD26.6 = FD6C.0, the ch12 input, copied at
-0x12B6A0); with FD26.6 = 1 it is 0x0504, which differs strongly from 0x039C in the car. The copy assumes FD6C.0 = 0
-on the car; check it in a LID 0xA2 log (§7).
+The normal base map is 0x039C only while FD26.6 = 0 (FD26.6 = FD6C.0, the ch12 input, copied at 0x12B6A0); with
+FD26.6 = 1 it is 0x0504, which differs strongly from 0x039C in the car. **FD6C.0 = 0 on the car** (high): LID 0xA2
+byte 0 was 0xA0 in every probe of 2026-12-09/10, idle and after the flash, so 0x039C is the map being copied.
 
 ## 3. Changes made by `build_two_step.py`
 
@@ -153,6 +154,35 @@ Run on the level-1 read, 2026-12-07: input stamps 0x2FBA / 0x0816 verify. Defaul
 stamp unchanged 0x2FBA, calibration stamp 0xDAF4. `--trigger wot --cut spark`: 13 runs, 411 bytes, program 0x7AA1,
 calibration 0xF02A. In both outputs only the listed bytes differ from the input, the boot/EEPROM area is untouched, and
 both stamps recompute.
+
+## 3a. Flash image for the car (2026-12-10)
+
+The car's flasher (`../dumper_flasher/flash_write.py`, first car run 2026-12-10) writes the **calibration only** and
+refuses an image whose boot or program differs from the car's full read. So today only the calibration-only build is
+flashable: **`--trigger p25 --cut fuel`**. `--trigger wot` (4 program bytes) and `--cut spark` (2 × 88 program bytes)
+need a program-sector flasher, which is not built. The image must be built from the **full level-2 read** (the
+level-1 read has a blank boot block, which the flasher refuses):
+
+```bash
+python3 -I projects/two_step/build_two_step.py --in projects/dumper_flasher/dumps/car_8200483739_full.bin --out projects/dumper_flasher/dumps/patched/two_step_p25_fuel_3500.bin --rpm 3500 --trigger p25 --cut fuel
+python3 -I projects/dumper_flasher/flash_write.py --image projects/dumper_flasher/dumps/patched/two_step_p25_fuel_3500.bin --dry-run
+```
+
+The output holds the car's boot block and EEPROM area (immobilizer data, VIN): keep it under the git-ignored
+`projects/dumper_flasher/dumps/`, never in the repository.
+
+| Check (offline) | Result |
+| --- | --- |
+| Build | 8 runs, 227 bytes; 445 patched / source bytes checked against the K-line dump; input stamps 0x2FBA / 0x0816 verify; output calibration stamp 0xDAF4, program unchanged |
+| Byte diff against the full read | exactly the 227 listed bytes, all in cal 0x033A-0x7FE1 |
+| `flash_write.py --dry-run` | image OK: 227 calibration bytes differ, 253 blocks to write |
+| Whole flash session in the boot-code emulator (stock chip → this image) | level 2, calibration-only erase, write, **boot CRC checker 0x2810 passes the new stamp** (166 s), read-back equal, record `74 02`, cal 0x7FF2 = F0; final chip = the image apart from the new record; program and EEPROM area unchanged |
+
+What it does on the car depends on P2.5, which nothing is wired to (§4): the limit is active while stopped **and**
+FDB6.5 = 1. If the open pin reads 1, this image is a standstill limiter with no wiring (3500 rpm whenever the car is
+stopped, any throttle); if it reads 0, nothing changes until a switch pulls P2.5 high. Read the level first (key on,
+engine running, read-only): `python3 -I projects/logger/logger.py --port kkl:/dev/ttyUSB0 --session 80 --probe --lids 93`
+(`fdb6_p2_5`).
 
 ## 4. Trigger: choose one
 
@@ -240,11 +270,10 @@ path, which suggests it is tolerated. Check on the bench (§7).
 2. **`p25` only:** find what, if anything, is wired to P2.5 and its connector pin (continuity, ECU unplugged,
    [FIRMWARE §18](../../re/e2/FIRMWARE.md) item 6), and its idle level with the key on. Use a switch that drives the pin to
    the level that sets FDB6.5 = 1 while the clutch is pressed. FDB6.5 is visible in LID 0x93.
-3. **FD26.6 / FD6C.0** (ch12 input) = 0 at standstill (LID 0xA2 or 0xA3, FD6C bit 0), so that 0x039C is the map being
-   copied (§2).
-4. **Bench test on a spare ECU** with the built image: no fault 0x36/0x37 (Mode 03, LID 0xAF). With `--cut spark`, use
-   a crank simulator and two coils (or the coil outputs on a scope): sparks drop out above the limit with FD50.0 set,
-   and no coil fault appears.
+3. ~~**FD26.6 / FD6C.0** (ch12 input) = 0 at standstill~~: 0 in every car probe (§2).
+4. **After the flash, before any test:** no fault 0x36/0x37 (Mode 03, LID 0xAF). `--cut spark` (not flashable today):
+   a spare ECU on a crank simulator with two coils (or the coil outputs on a scope) is still the safe first test:
+   sparks drop out above the limit with FD50.0 set, and no coil fault appears.
 5. **Car test, stopped:** log LID 0xA3 with `../logger/` (FD6C.1 trigger, FD7A.1 latched, RPM). FD6C.1 follows the
    trigger only when cal 0x033A bit 7 = 1.
 6. **Rolling release:** pull away slowly with the trigger held; check the RPM passes the launch limit at walking pace.
@@ -287,7 +316,8 @@ E3 function identical to the E2 one after address translation.
 ## 10. Next steps
 
 1. ~~Read the whole ECU~~: cal + program read 2026-12-07 (§7 item 1); builds from it are stamp-consistent.
-2. Decide the trigger and launch RPM; for `p25`, find the pin.
-3. Build from the full read, bench test, then car test as in §7.
+2. Decide the trigger and launch RPM; for `p25`, find the pin. Read P2.5's open level (§3a).
+3. ~~Build from the full read~~ (§3a: `p25` / fuel / 3500, flasher dry run and emulated session pass); flash, then
+   car test as in §7.
 4. Optional: combine with the nitrous retard patch (`../nitrous/`) once that is ported to E2. Both change the
    calibration: build them in sequence and recompute the stamps once at the end.

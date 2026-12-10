@@ -21,7 +21,7 @@ and has flashed the car's own stock calibration once (2026-12-10, results below)
 | [l2_dump.py](l2_dump.py) | **full 256 KB backup** (boot block and EEPROM area included): seed-constant check via `21 F1`, level-2 key `27 FD`/`27 FE` sent **once**, RAM loader (`3D` ×4 + `31 FA 00`), then raw block reads with per-block sums and re-reads; checks all three CRC stamps and cal + program against the level-1 dump. `--selftest` = emulated boot handlers. Read-only |
 | [l2_payload.py](l2_payload.py) + [l2_payload_ghidra.s](l2_payload_ghidra.s) | the 188-byte RAM payload (interactive flash reader at 0xE014) and its 'MT'/CRC header; `--selftest` runs unlock + download + payload in `../security_verifier/emu_boot.py`; the `.s` file is Ghidra's decode of the bytes (`--ghidra-fixture` regenerates it) |
 | [nvm_decode.py](nvm_decode.py) | offline: decodes the non-immobilizer NVM fields of a full read (run time, resets, freeze frame, catalyst-monitor result, knock/lambda adaptives, crank-phase counters); never reads the immobilizer cells or prints raw EEPROM bytes. Car results: `CAR_VS_E2.md` |
-| [flash_write.py](flash_write.py) | **calibration-only flasher that keeps the EEPROM area** (history, adaptations, immobilizer pairing): seed-constant check, level-2 key once, `l2_cal_erase` payload, `34 81` writes of every non-blank 48-byte block, `31 82` boot CRC check, `35 80` read-back, `34 83` record. Image rules: program and boot = the reference read, calibration stamp recomputes. `--dry-run` = image checks only; `--stage check` = reachability after the write; `--selftest [--fast]` = the whole session through the boot's own dispatcher, erase job pieces, CRC checker and record handler in `../security_verifier/emu_boot.py` with an AM29F200 model |
+| [flash_write.py](flash_write.py) | **calibration-only flasher that keeps the EEPROM area** (history, adaptations, immobilizer pairing): seed-constant check, level-2 key once, `l2_cal_erase` payload, `34 81` writes of every non-blank 48-byte block, `31 82` boot CRC check, `35 80` read-back, `34 83` record. Image rules: program and boot = the reference read, calibration stamp recomputes. `--dry-run` = image checks only; `--emulate` = the whole session for `--image` in the boot-code emulator; `--stage check` = reachability after the write; `--selftest [--fast]` = the whole session through the boot's own dispatcher, erase job pieces, CRC checker and record handler in `../security_verifier/emu_boot.py` with an AM29F200 model |
 | [l2_cal_erase.py](l2_cal_erase.py) + [l2_cal_erase_ghidra.s](l2_cal_erase_ghidra.s) | the 384-byte RAM payload: the boot erase job's own steps for the calibration sector only, code at 0xE140 (the flash primitives wipe 0xE000-0xE137), returns to the boot loop; the `.s` file is Ghidra's decode the self-test runs |
 | [l1_read.py](l1_read.py) | level-1 boot-loader reader: watches for the ignition-on seed window, sends the car-proven level-1 key **once**, checks a block already in the DDLI dump, then reads with `35 80` (≤ 48 B, ~CRC-16/X.25 per frame). `--missing` = only what the DDLI dump lacks; `--selftest` = simulated ECU. Read-only |
 
@@ -45,8 +45,9 @@ layout and the E3-only CCP/CAN2 differ — the E2 values are in the car results 
 
 **Rules.** Wired connection only for any write (never Bluetooth). Full backup read first, verified twice, kept in
 several places. Never write the boot block (0x0000–0x3FFF) or the EEPROM-emulation area (0x4000–0x7FFF) except to
-restore the car's own backup. The car's own stock image may go straight to the car with an emulator-validated tool
-(owner decision 2026-12-08); bench-test every patched image on a spare ECU before the car.
+restore the car's own backup. Images go straight to the car, no bench test (owner decisions 2026-12-08 for the
+stock image, 2026-12-10 for patched images), when built from the full read and `--selftest`, `--dry-run` and
+`--emulate` (the whole session for that image in the boot-code emulator) pass; the stock image is the way back.
 
 **Needs the car.** Generic OBD (address 0x33) answers; LID 0x80 / DDLI identity against the E3 image; board variant
 (RP0H strap) and whether CAN2 is wired.
@@ -130,4 +131,5 @@ same day. (high)
 2. ~~Flasher, calibration only~~ (`flash_write.py`, emulator self-test passes; wire formats in
    `../../re/e2/FIRMWARE.md` §13.2) ~~and its first car run with the stock calibration~~ (2026-12-10, above). Program writes (`34 82`, ~170 KB, ~8-10 min)
    need the standard erase, which clears the EEPROM area, or a program-sector payload: not built.
-3. Get a spare EMS3132 with E2 code for the bench test that every patched image needs before the car.
+3. Optional: a spare EMS3132 with E2 code, for tests the car cannot give safely (spark cut on a crank simulator).
+4. Program-sector flasher (needed by `two_step --trigger wot` / `--cut spark` and the nitrous patch): not built.
