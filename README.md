@@ -2,7 +2,8 @@
 
 Static reverse-engineering of a Siemens/Continental **EMS3132** engine ECU (Infineon C167, 16 MHz) for two software
 versions. Every byte of each 256 KB image is accounted for (byte ledger at 0 unexplained), every function is
-decompiled, named and documented. Read-only: nothing has been flashed to any car.
+decompiled, named and documented. The car's ECU has been reflashed once, with its own stock calibration
+(2026-12-10); no modified image has been flashed.
 
 **Purpose.** A hobby project by the owner of one 2005 Dacia Logan 1.6, about that car: understanding its engine
 software, live-data logging, a verified backup of its ECU, donor-ECU repair, and documented, bench-tested tuning
@@ -41,7 +42,7 @@ the EEPROM area, all three CRC stamps verified; its boot and program code are E2
 | `re/e2/` | the E2 analysis (the car's code), same layout; `ERRATA.md` lists corrections to the E2 documents |
 | `re/tools/` | `q.py` (query the export), `ledger.py`, `merge_names.py`, `gen_names_md.py`, `check_refs.py` — all take `--ver e2\|e3` (default e3); E2→E3 porting: `port_match.py`, `port_names.py`, `port_doc.py`, `port_addr.py`, `port_ledger.py`, `fdiff.py`; `tables/` table extraction; `ghidra/` scripts and runners (`run.sh` Linux, `run.ps1` Windows) |
 | `projects/logger/` | **subproject**: OBD2 / K-line live-data logger + live dashboard for the car (E2 table; E3 with `--ver e3`), run on the car |
-| `projects/dumper_flasher/` | **subproject**: ECU backup over K-line (DDLI, level-1 `35 80`, **level-2 RAM loader: full 256 KB**), car-vs-E2 comparison; flasher designed, not built |
+| `projects/dumper_flasher/` | **subproject**: ECU backup over K-line (DDLI, level-1 `35 80`, **level-2 RAM loader: full 256 KB**), car-vs-E2 comparison; calibration flasher (stock image flashed on the car 2026-12-10) |
 | `projects/security_verifier/` | **subproject**: SecurityAccess keygens (level 1 and 2, both proven on the car), the keyless seed-constant read (`21 F1`) and `emu_boot.py`, which runs the boot loader's own code offline |
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch with its image builder (not flashed) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut, with its image builder (not flashed) |
@@ -81,10 +82,11 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
 - **Security access:** level 1 (`27 81/82`) and level 2 (`27 FD/FE`) keygens proven on the car; the per-unit seed
   constant is readable without a key (`21 F1`). `projects/security_verifier/`.
 - **Dumper:** complete 256 KB backup of the car's ECU over K-line (`l2_dump.py`, ~1 KB/s), verified (boot, program
-  and calibration stamps; cross-check with the level-1 read). No flasher yet: the boot-loader write sequence
-  (`31 81` erase, `34 81/82` write, `31 82` check, `34 83` record) is documented in `re/e2/FIRMWARE.md` and
-  `projects/dumper_flasher/TOOLING_FEASIBILITY.md`; a boot-loader erase also clears the EEPROM area (the immobilizer
-  relearns by itself on the next key cycle; traced, not yet tested).
+  and calibration stamps; cross-check with the level-1 read).
+- **Flasher:** calibration only, keeps the EEPROM area (`flash_write.py`: level 2, a RAM payload that erases only the
+  calibration sector, then the boot loader's own `34 81` write, `31 82` check, `35 80` read-back and `34 83` record).
+  Emulator self-test passes; first car run 2026-12-10 with the stock calibration: 1 min 31 s, read-back equal,
+  engine runs with no faults and its adaptations kept.
 - **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
   script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);

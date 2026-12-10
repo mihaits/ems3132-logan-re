@@ -9,9 +9,9 @@
 **Status.** Three readers built and run on the car (read-only): `ddli_dump.py` (2026-12-06, no security access, 79 % of
 the image), `l1_read.py` (2026-12-07, level-1 boot read: the calibration tail and the program header) and **`l2_dump.py`
 (2026-12-08, level 2 + RAM loader: the complete 256 KB, boot block and EEPROM area included)**. A full,
-CRC-consistent backup of the car's ECU exists (git-ignored). Nothing has been written to any ECU flash.
-**Flasher:** `flash_write.py` (calibration only, keeps the EEPROM area) is built and passes its self-test in the
-boot-code emulator; not run on the car yet.
+CRC-consistent backup of the car's ECU exists (git-ignored).
+**Flasher:** `flash_write.py` (calibration only, keeps the EEPROM area) passes its self-test in the boot-code emulator
+and has flashed the car's own stock calibration once (2026-12-10, results below).
 
 | File | Contents |
 | --- | --- |
@@ -106,12 +106,28 @@ Staged procedure and details: [LEVEL2_VALIDATION.md](LEVEL2_VALIDATION.md).
 
 After the run the ECU stays in the boot loader: ignition OFF ~30 s before starting the engine.
 
+## First flash on the car (2026-12-10, `flash_write.py`, stock calibration mirror)
+
+Run by the owner's decision with the engine off, ignition on, raw KKL cable; the full emulator self-test passed the
+same day. (high)
+
+| Step | Car result |
+| --- | --- |
+| Seed constant (`21 F1`) | 0x9DD8 confirmed |
+| Level 2 | seed `4b a1 65 9b` → key `6b f6 2c 41`, sent once → `67 FE` |
+| Erase (`l2_cal_erase` payload) | calibration sector only, `31 81 01 → 02` in ~2 s; EEPROM and program untouched |
+| Write (`34 81`) | 253 blocks, 364 B/s, 33 s |
+| Boot CRC check (`31 82`) | passed, 9 s (the emulator takes 155 s for the same job) |
+| Read-back (`35 80`) | 253 blocks equal the image |
+| Record (`34 83`) | `74 02`: third programming record (site DIY-K-LINE), cal 0x7FF2 = F0 |
+| Whole session | 14:12:36 → 14:14:07, 1 min 31 s |
+| `--stage check` after 30 s off | `21 80` = the car's known ident; `27 FD` answered (no key). The check printed `[-]` for `21 80`: bytes 9-13 of the answer come from programming record 0, not the calibration (zeros there); fixed to skip them |
+| Engine start after 30 s off | runs, idles at the 752 rpm target; no live, stored or MIL faults (LIDs AF, AD); adaptations kept (lambda, idle, crank, TPS closed learn: not reset) |
+
 **Next steps.**
 1. ~~Identify the software~~ (E2, 2026-12-06) and ~~read the whole ECU~~ (`l2_dump.py`, 2026-12-08). Keep the dated
    read-only copy and an off-machine copy of the backup.
 2. ~~Flasher, calibration only~~ (`flash_write.py`, emulator self-test passes; wire formats in
-   `../../re/e2/FIRMWARE.md` §13.2). First car run: the stock calibration mirror (`--image dumps/car_8200483739_full.bin`),
-   then `--stage check`. Expected time: ~250 blocks at the measured `35 80` rate (~350 B/s) ≈ 35-40 s writing + the
-   same for the read-back + the boot CRC check; about 2 minutes in all. Program writes (`34 82`, ~170 KB, ~8-10 min)
+   `../../re/e2/FIRMWARE.md` §13.2) ~~and its first car run with the stock calibration~~ (2026-12-10, above). Program writes (`34 82`, ~170 KB, ~8-10 min)
    need the standard erase, which clears the EEPROM area, or a program-sector payload: not built.
 3. Get a spare EMS3132 with E2 code for the bench test that every patched image needs before the car.

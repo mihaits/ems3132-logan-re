@@ -538,7 +538,10 @@ def reachability(link, img, deadline):
         raise IOError("no 5-baud answer")
     r = link.send([0x21, 0x80])
     want = bytes(img[0x8000 + 0x235C:0x8000 + 0x2372])
-    log("[%s] 21 80 -> %s" % ("+" if r[2:24] == want else "-", r.hex(" ")))
+    # bytes 9-13 of the answer come from programming record 0 (the factory record), not the calibration (zeros
+    # there): car 2026-12-10, `82 00 32 63 80` in the answer over `00 00 00 00 00` in the calibration
+    same = len(r) >= 24 and all(r[2 + i] == want[i] for i in range(22) if not 9 <= i <= 13)
+    log("[%s] 21 80 -> %s" % ("+" if same else "-", r.hex(" ")))
     r = link.send([0x27, 0xFD])
     log("[%s] 27 FD -> %s (no key sent)" % ("+" if r[:2] == b"\x67\xfd" else "-", r.hex(" ")))
     log("ignition OFF ~30 s before starting the engine")
