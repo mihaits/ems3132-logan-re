@@ -1,0 +1,549 @@
+{
+ "cal": {
+  "0x0c2e": {
+   "name": "extmod_base_map",
+   "desc": "[low/units] RPM x MAP base map of the CAN frame-7 engine value E0EB (torque-like structure: map x density + baro term, minus loss/pumping/A-C terms for E0EC); all zero in this calibration, so the output is constant.",
+   "conf": "low"
+  },
+  "0x0ce2": {
+   "name": "extmod_loss_curve",
+   "desc": "[low/units] RPM curve subtracted (with the pumping term (255-E26B)*cal 0xD0A/256) from E0EB+100 to form the CAN frame-7 byte E0EC/F689; all zero in this calibration.",
+   "conf": "low"
+  },
+  "0x0cf6": {
+   "name": "extmod_baro_curve",
+   "desc": "[low/units] RPM curve multiplied by load_baro_inv (E7F8) and added to E0EB (barometric correction of the CAN frame-7 engine value); all zero in this calibration.",
+   "conf": "low"
+  },
+  "0x0f71": {
+   "name": "ign_idle_spd_gain_ig_ph2",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set (in gear, AT), after-start phase FD46.3 (class 0x20).",
+   "conf": "med"
+  },
+  "0x0f7a": {
+   "name": "ign_idle_spd_gain_ig_ph3",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.4 (class 0x30).",
+   "conf": "med"
+  },
+  "0x0f83": {
+   "name": "ign_idle_spd_gain_ig_ph4",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.1 (class 0x40).",
+   "conf": "med"
+  },
+  "0x0f8c": {
+   "name": "ign_idle_spd_gain_ig_ph5",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.2 (class 0x50).",
+   "conf": "med"
+  },
+  "0x0f95": {
+   "name": "ign_idle_spd_gain_ig_base",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, no after-start phase bit (settled/class 0x10/0x60).",
+   "conf": "med"
+  },
+  "0x0f9e": {
+   "name": "ign_idle_spd_gain_ph2",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear (neutral/manual), phase FD46.3 (class 0x20).",
+   "conf": "med"
+  },
+  "0x0fa7": {
+   "name": "ign_idle_spd_gain_ph3",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.4 (class 0x30).",
+   "conf": "med"
+  },
+  "0x0fb0": {
+   "name": "ign_idle_spd_gain_ph4",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.1 (class 0x40).",
+   "conf": "med"
+  },
+  "0x0fb9": {
+   "name": "ign_idle_spd_gain_ph5",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.2 (class 0x50).",
+   "conf": "med"
+  },
+  "0x0fc2": {
+   "name": "ign_idle_spd_gain_base",
+   "desc": "[med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, no after-start phase bit (the table the manual car uses once the after-start phases have ended).",
+   "conf": "med"
+  },
+  "0x0fd6": {
+   "name": "ign_antijerk_dev_thr",
+   "desc": "[med/units] Anti-jerk deadband: minimum |slow - fast| RPM-oscillation deviation (E38A-E388) before the anti-jerk spark correction acts, vs engine speed.",
+   "conf": "med"
+  },
+  "0x0fe6": {
+   "name": "ign_antijerk_gain_map",
+   "desc": "[med/units] Anti-jerk spark gain vs RPM and MAP, multiplied by the per-gear factor cal 0x0FDF[gear]/64, applied to the RPM-oscillation deviation to give the anti-jerk correction E10A.",
+   "conf": "med"
+  },
+  "0x109a": {
+   "name": "ign_antijerk_adv_max",
+   "desc": "[med/units] Upper limit of the positive (advance) anti-jerk spark correction E10A vs baro-corrected MAP.",
+   "conf": "med"
+  },
+  "0x10a3": {
+   "name": "ign_antijerk_ret_max",
+   "desc": "[med/units] Upper limit of the negative (retard) anti-jerk spark correction E10A vs baro-corrected MAP (further limited to cal 0x0FD5 when coolant <= cal 0x0FCE).",
+   "conf": "med"
+  },
+  "0x10ac": {
+   "name": "ign_overrun_arm_retard",
+   "desc": "[med/units] Initial one-shot spark retard E112 vs MAP when the overrun-cut entry conditions arm (FD1E.15) at low rpm/MAP, decayed by ramp E113; all zero here and the gate cal 0x10B6 = 0 disables it.",
+   "conf": "med"
+  },
+  "0x10b9": {
+   "name": "ign_ct_retard_rpm",
+   "desc": "[med/units] Closed-throttle (coasting) spark retard magnitude vs RPM, scaled by the load factor 0x10D1 and the closed-throttle ramp E114.",
+   "conf": "med"
+  },
+  "0x10d1": {
+   "name": "ign_retard_load_fac",
+   "desc": "[med/units] Load factor vs baro-corrected MAP applied to both the closed-throttle retard E110 and the throttle-reopen retard E10D (smaller retard at higher load).",
+   "conf": "med"
+  },
+  "0x10da": {
+   "name": "ign_cut_exit_retard",
+   "desc": "[med/units] Initial spark retard applied when the throttle reopens out of overrun fuel cut (FD20.6), vs engine speed; petrol variant (FD6C.0 clear).",
+   "conf": "med"
+  },
+  "0x10e3": {
+   "name": "ign_cut_exit_retard_lpg",
+   "desc": "[med/units] Same as 0x10DA, used when FD6C.0 (LPG-ECU information input) is set; all zero here.",
+   "conf": "med"
+  },
+  "0x10f9": {
+   "name": "ign_tipin_retard_rpm",
+   "desc": "[med/units] Tip-in spark retard magnitude vs RPM (low gears only), scaled by the MAP-rise factor 0x1121 and capped by 0x110D.",
+   "conf": "med"
+  },
+  "0x110d": {
+   "name": "ign_tipin_retard_max",
+   "desc": "[med/units] Cap of the tip-in spark retard E111 vs RPM (zero above the sixth RPM point, so the term is active only near idle speeds).",
+   "conf": "med"
+  },
+  "0x1121": {
+   "name": "ign_tipin_retard_fac",
+   "desc": "[med/units] Tip-in retard factor vs the rise of predicted MAP above its filtered value (E2AA).",
+   "conf": "med"
+  },
+  "0x1145": {
+   "name": "idle_ff_air_clt",
+   "desc": "[med/units] Idle-air feed-forward base vs coolant temperature (FD24.2 clear: neutral / manual gearbox).",
+   "conf": "med"
+  },
+  "0x1150": {
+   "name": "idle_ff_air_clt_in_gear",
+   "desc": "[med/units] Idle-air feed-forward base vs coolant temperature when FD24.2 (in gear, auto-gearbox frame) is set.",
+   "conf": "med"
+  },
+  "0x115b": {
+   "name": "idle_ff_baro_gain_clt",
+   "desc": "[med/units] Altitude gain of the idle-air feed-forward vs coolant: E392 is multiplied by 1 + curve*load_baro_inv/8192.",
+   "conf": "med"
+  },
+  "0x1166": {
+   "name": "idle_ff_air_iat",
+   "desc": "[med/units] Idle-air feed-forward addition vs intake-air temperature.",
+   "conf": "med"
+  },
+  "0x116f": {
+   "name": "idle_ac_kick_duration",
+   "desc": "[med/units] Duration of the A/C pre-engage idle-air kick vs compressor torque estimate E078: preset of counter E11E while the A/C idle-up request FD10.10 is off.",
+   "conf": "med"
+  },
+  "0x1178": {
+   "name": "idle_ac_air",
+   "desc": "[med/units] A/C compressor idle-air addition vs compressor torque estimate E078 (FD24.2 clear), multiplied by the RPM factor 0x119C.",
+   "conf": "med"
+  },
+  "0x1181": {
+   "name": "idle_ac_air_kick",
+   "desc": "[med/units] A/C pre-engage idle-air kick E120 vs compressor torque estimate E078 (FD24.2 clear), held for 0x116F calls then decayed.",
+   "conf": "med"
+  },
+  "0x118a": {
+   "name": "idle_ac_air_in_gear",
+   "desc": "[med/units] A/C idle-air addition vs E078 when FD24.2 (in gear, auto gearbox) is set; all zero here.",
+   "conf": "med"
+  },
+  "0x1193": {
+   "name": "idle_ac_air_kick_in_gear",
+   "desc": "[med/units] A/C pre-engage kick vs E078 when FD24.2 (in gear) is set; all zero here.",
+   "conf": "med"
+  },
+  "0x119c": {
+   "name": "idle_ac_air_rpm_fac",
+   "desc": "[med/units] RPM factor applied to the A/C idle-air addition (0x1178 + kick).",
+   "conf": "med"
+  },
+  "0x11a5": {
+   "name": "idle_offidle_air_clt_fac",
+   "desc": "[med/units] Coolant factor on the off-idle (above-target RPM) idle-air term E396.",
+   "conf": "med"
+  },
+  "0x11ae": {
+   "name": "idle_offidle_air_rpm",
+   "desc": "[med/units] Off-idle (dashpot-like) idle-air vs engine speed above the idle target, when not in overrun fuel cut; scaled by MAP factor 0x11D0 and coolant factor 0x11A5.",
+   "conf": "med"
+  },
+  "0x11bf": {
+   "name": "idle_offidle_air_rpm_cut",
+   "desc": "[med/units] Off-idle idle-air vs engine speed above the idle target during overrun fuel cut (FD20.0).",
+   "conf": "med"
+  },
+  "0x11d0": {
+   "name": "idle_offidle_air_map_fac",
+   "desc": "[med/units] MAP factor on the off-idle idle-air term (outside overrun cut), vs fast-filtered predicted MAP.",
+   "conf": "med"
+  },
+  "0x11de": {
+   "name": "idle_cl_integ_seed_clt",
+   "desc": "[med/units] Idle closed-loop integrator seed (stall reset) and upper limit in hold/reset mode, vs coolant temperature.",
+   "conf": "med"
+  },
+  "0x11e7": {
+   "name": "idle_cl_ac_air_baro",
+   "desc": "[low/units] A/C-related idle-air addition vs barometric pressure: raises the closed-loop integrator limit (ac_option_bits.2 set, FD10.9 clear) and is added to the integrator on FD2C.4.",
+   "conf": "low"
+  },
+  "0x11f0": {
+   "name": "idle_cl_dec_map_thr_baro",
+   "desc": "[med/units] MAP threshold vs barometric pressure below which the idle integrator is not decreased while the vehicle moves (FD4E.15) with engine speed at or above target.",
+   "conf": "med"
+  },
+  "0x11ff": {
+   "name": "idle_cl_setpoint_seed_clt",
+   "desc": "[med/units] Idle-air setpoint (E39A) seed vs coolant temperature on stall reset.",
+   "conf": "med"
+  },
+  "0x1208": {
+   "name": "idle_cl_setpoint_baro",
+   "desc": "[med/units] Idle-air setpoint E39A vs barometric pressure (no-A/C case) and base of the A/C ramp reference E3A2.",
+   "conf": "med"
+  },
+  "0x121b": {
+   "name": "idle_tipout_air_rpm",
+   "desc": "[med/units] Driving (throttle open, vehicle moving) idle-air term vs engine speed above idle target, kept as a ramped-down air reserve after the throttle closes (anti-stall dashpot).",
+   "conf": "med"
+  },
+  "0x122c": {
+   "name": "idle_tipout_air_clt_fac",
+   "desc": "[med/units] Coolant factor on the driving/tip-out idle-air term E398 (zero below about 0 °C).",
+   "conf": "med"
+  },
+  "0x1237": {
+   "name": "idle_tipout_air_map_fac",
+   "desc": "[med/units] MAP factor on the driving/tip-out idle-air term E398 vs fast-filtered predicted MAP (zero at high MAP).",
+   "conf": "med"
+  },
+  "0x12b3": {
+   "name": "ign_idle_adv_ac",
+   "desc": "[med/units] Idle spark advance added while the A/C clutch is engaged (FD72.10), vs compressor torque estimate E078 (FD24.2 clear); all zero here.",
+   "conf": "med"
+  },
+  "0x12bc": {
+   "name": "ign_idle_adv_ac_in_gear",
+   "desc": "[med/units] Idle spark advance added with the A/C clutch engaged when FD24.2 (in gear, auto gearbox) is set; constant 11 (4.1°) here.",
+   "conf": "med"
+  },
+  "0x154a": {
+   "name": "knk_diag_ok_cnt_thr",
+   "desc": "[med/units] Number of plausible-noise knock-window events (reference cylinder) needed within the diagnostic timer to clear the pending knock-sensor fault FD2E.7, vs engine speed.",
+   "conf": "med"
+  },
+  "0x1815": {
+   "name": "diag_cat_temp_ss_map",
+   "desc": "[med/units] Steady-state modeled exhaust/catalyst temperature vs RPM and MAP, the target of the catalyst-temperature model E490 used to enable catalyst monitoring.",
+   "conf": "med"
+  },
+  "0x18c9": {
+   "name": "diag_cat_temp_vss_cool",
+   "desc": "[med/units] Vehicle-speed (airflow) cooling subtracted from the steady-state catalyst temperature; all zero here.",
+   "conf": "med"
+  },
+  "0x18d2": {
+   "name": "diag_cat_temp_heat_coef",
+   "desc": "[med/units] Heating time constant of the catalyst-temperature model (filter coefficient when the target exceeds the model) vs modeled load E18D.",
+   "conf": "med"
+  },
+  "0x18e3": {
+   "name": "diag_cat_temp_cool_coef",
+   "desc": "[med/units] Cooling time constant of the catalyst-temperature model (target below the model, not in overrun arming FD1E.15) vs modeled load E18D.",
+   "conf": "med"
+  },
+  "0x1999": {
+   "name": "diag_mon_c_rear_trim_max",
+   "desc": "[med/units] Mode 06 TID 0x01 upper limit (CID 0x01) for the rear-O2 trim offset byte E1C2 versus the upstream-O2 switch-interval result E1C5; monitor C passes only if E1C2 <= this.",
+   "conf": "med"
+  },
+  "0x19a2": {
+   "name": "diag_mon_c_rear_trim_min",
+   "desc": "[med/units] Mode 06 TID 0x01 lower limit (CID 0x81) for the rear-O2 trim offset byte E1C2 versus the switch-interval result E1C5; monitor C passes only if E1C2 >= this.",
+   "conf": "med"
+  },
+  "0x19ab": {
+   "name": "diag_mon_c_switch_interval_max",
+   "desc": "[med/units] Monitor C (upstream O2 response / switching-interval monitor, report id 0x1E) fault limit: maximum mean interval between upstream-O2 switch events versus modeled air flow.",
+   "conf": "med"
+  },
+  "0x19d0": {
+   "name": "diag_mon_c_map_min_rpm",
+   "desc": "[high/units] Monitor C enable window: minimum MAP versus engine speed (normal mode; test mode FD74.3 uses scalar cal 0x19C5).",
+   "conf": "high"
+  },
+  "0x19dd": {
+   "name": "diag_misfire_map_min_clt_add",
+   "desc": "[high/units] Misfire monitor enable: coolant-dependent addition to the minimum-MAP threshold (summed with curve 0x19E6).",
+   "conf": "high"
+  },
+  "0x19e6": {
+   "name": "diag_misfire_map_min_rpm",
+   "desc": "[high/units] Misfire monitor enable: minimum MAP versus engine speed (base part; coolant term 0x19DD added).",
+   "conf": "high"
+  },
+  "0x19f7": {
+   "name": "diag_misfire_idle_spark_dev_max",
+   "desc": "[med/units] Misfire evaluation gate: maximum |idle-spark deviation| (idle advance target minus applied, delayed 2 TDC) versus coolant; above it the TDC sample is not evaluated.",
+   "conf": "med"
+  },
+  "0x1a02": {
+   "name": "diag_misfire_torque_spark_dev_max",
+   "desc": "[med/units] Misfire evaluation gate: maximum |spark reduction from base advance| (base+offset minus applied, delayed 2 TDC) versus rpm and MAP.",
+   "conf": "med"
+  },
+  "0x1ab6": {
+   "name": "diag_misfire_weight",
+   "desc": "[med/units] Misfire monitor: weight added to the emissions-window misfire sum E4B6 for each detected misfire, by rpm and MAP.",
+   "conf": "med"
+  },
+  "0x1b07": {
+   "name": "diag_misfire_map_transient_max",
+   "desc": "[high/units] Misfire monitor: maximum MAP change across the TDC MAP history (F76B vs F76F) versus MAP; above it FD44.2 marks a load transient and the samples are not evaluated.",
+   "conf": "high"
+  },
+  "0x1b15": {
+   "name": "diag_misfire_accel_ref_filter_k",
+   "desc": "[high/units] Misfire monitor: low-pass gain of the crank-acceleration reference E4C0 versus MAP.",
+   "conf": "high"
+  },
+  "0x1b2d": {
+   "name": "diag_mon_e_fuel_target_curve",
+   "desc": "[med/units] Monitor E (report id 0x1F): base-fuel correction byte substituted into E0CB/E352 during the intrusive test, versus scaled filtered air flow.",
+   "conf": "med"
+  },
+  "0x1b48": {
+   "name": "fuel_afterstart_idle_air_clt",
+   "desc": "[med/units] After-start idle-air addition over coolant E225, variant FD24.2 clear, not (start phase 0x30 FD46.4 with lambda loop FD6E.7 clear), fuel_options.7 = 0.",
+   "conf": "med"
+  },
+  "0x1b59": {
+   "name": "fuel_afterstart_idle_air_t16",
+   "desc": "[med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 clear, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1b6a": {
+   "name": "fuel_afterstart_idle_air_t32",
+   "desc": "[med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 clear, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1b7b": {
+   "name": "fuel_afterstart_idle_air_clt_atg",
+   "desc": "[med/units] After-start idle-air addition over coolant E225, variant FD24.2 set (auto gearbox in gear), not (FD46.4 and FD6E.7 clear), fuel_options.7 = 0.",
+   "conf": "med"
+  },
+  "0x1b8c": {
+   "name": "fuel_afterstart_idle_air_t16_atg",
+   "desc": "[med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 set, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1b9d": {
+   "name": "fuel_afterstart_idle_air_t32_atg",
+   "desc": "[med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 set, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1bae": {
+   "name": "fuel_afterstart_idle_air_clt_ph3",
+   "desc": "[med/units] After-start idle-air addition over coolant E225, variant FD24.2 clear, start phase 0x30 (FD46.4) and lambda loop not active (FD6E.7 clear), fuel_options.7 = 0.",
+   "conf": "med"
+  },
+  "0x1bbf": {
+   "name": "fuel_afterstart_idle_air_t16_ph3",
+   "desc": "[med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 clear, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1bd0": {
+   "name": "fuel_afterstart_idle_air_t32_ph3",
+   "desc": "[med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 clear, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1be1": {
+   "name": "fuel_afterstart_idle_air_clt_ph3_atg",
+   "desc": "[med/units] After-start idle-air addition over coolant E225, variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 0.",
+   "conf": "med"
+  },
+  "0x1bf2": {
+   "name": "fuel_afterstart_idle_air_t16_ph3_atg",
+   "desc": "[med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c03": {
+   "name": "fuel_afterstart_idle_air_t32_ph3_atg",
+   "desc": "[med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c18": {
+   "name": "idle_afterstart_target_t16",
+   "desc": "[med/units] After-start idle-target raise over time since start, variant FD24.2 clear, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c29": {
+   "name": "idle_afterstart_target_t16_atg",
+   "desc": "[med/units] After-start idle-target raise over time since start, variant FD24.2 set (auto gearbox in gear), E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c3c": {
+   "name": "idle_afterstart_target_t32",
+   "desc": "[med/units] After-start idle-target raise over time since start, variant FD24.2 clear, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c4d": {
+   "name": "idle_afterstart_target_t32_atg",
+   "desc": "[med/units] After-start idle-target raise over time since start, variant FD24.2 set, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c64": {
+   "name": "ign_afterstart_idle_retard_t16",
+   "desc": "[med/units] After-start idle spark retard over time since start, variant FD24.2 clear, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c75": {
+   "name": "ign_afterstart_idle_retard_t16_atg",
+   "desc": "[med/units] After-start idle spark retard over time since start, variant FD24.2 set, E1E3 > cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c86": {
+   "name": "ign_afterstart_idle_retard_t32",
+   "desc": "[med/units] After-start idle spark retard over time since start, variant FD24.2 clear, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1c97": {
+   "name": "ign_afterstart_idle_retard_t32_atg",
+   "desc": "[med/units] After-start idle spark retard over time since start, variant FD24.2 set, E1E3 <= cal 0x0345.",
+   "conf": "med"
+  },
+  "0x1cb8": {
+   "name": "ign_idle_retard_pwrsteer_clt",
+   "desc": "[med/units] Closed-throttle spark retard target while the power-steering pressure switch (P2.8) is active, versus coolant.",
+   "conf": "med"
+  },
+  "0x1cd4": {
+   "name": "fuel_restart_factor_init_clt",
+   "desc": "[med/units] Initial restart (quick re-start) fuel factor versus coolant; the factor E1FB then ramps back to 255 over curve 0x1CC6.",
+   "conf": "med"
+  },
+  "0x1ce4": {
+   "name": "aux_mode_duration_clt",
+   "desc": "[low/units] Auxiliary cold-start mode (cal 0x033E.4; extra idle air, spark retard 0x1CF4, alt warm-up curve, output FDB0.3): active-phase duration versus coolant.",
+   "conf": "low"
+  },
+  "0x1cf4": {
+   "name": "ign_aux_mode_retard_map",
+   "desc": "[high/units] Spark retard E1FC versus MAP while the auxiliary cold-start mode is active (FD70.11).",
+   "conf": "high"
+  },
+  "0x1d1c": {
+   "name": "out_heater_clt_thr_iat",
+   "desc": "[low/units] Staged-heater model: coolant temperature below which the engine counts as cold (heater allowed), versus the lowest intake-air temperature seen.",
+   "conf": "low"
+  },
+  "0x1d25": {
+   "name": "out_heater_batt_thr_rpm",
+   "desc": "[low/units] Staged-heater model: battery voltage threshold versus engine speed; above it the step-up integrator runs, below it the step-down integrator.",
+   "conf": "low"
+  },
+  "0x1d38": {
+   "name": "out_heater_idle_air_rpm",
+   "desc": "[low/units] Staged-heater model: idle-air feed-forward addition per heater stage versus engine speed.",
+   "conf": "low"
+  },
+  "0x1d41": {
+   "name": "idle_target_heater_clt",
+   "desc": "[low/units] Staged-heater model: idle-target floor versus coolant while the heater is active (flag inj_cyl_flags_a.2).",
+   "conf": "low"
+  },
+  "0x1dc5": {
+   "name": "inj_extra_pulse_gain_clt",
+   "desc": "[med/units] Tip-in extra (asynchronous) injection: pulse gain per MAP count of predicted-minus-cylinder load, versus coolant.",
+   "conf": "med"
+  },
+  "0x1fc1": {
+   "name": "fuel_film_gain_accel",
+   "desc": "[high/units] Wall-film transient gain E25A when the film grows (acceleration), versus coolant; counterpart of fuel_film_gain_decel 0x1FD2.",
+   "conf": "high"
+  },
+  "0x223a": {
+   "name": "sens_map_model_frac",
+   "desc": "[med/units] MAP plausibility model: expected MAP as a fraction of barometric pressure versus the modeled manifold-vacuum index.",
+   "conf": "med"
+  },
+  "0x296c": {
+   "name": "diag_mon_a_lam_drop_max",
+   "desc": "[med/units] Monitor A (report id 0x21): maximum allowed fall of the mean lambda factor between the two snapshots taken around the forced FD1E.9 test mode, versus air charge.",
+   "conf": "med"
+  },
+  "0x298e": {
+   "name": "diag_mon_a_lam_rise_max",
+   "desc": "[med/units] Monitor A (report id 0x21): maximum allowed rise of the mean lambda factor between the two snapshots, versus air charge.",
+   "conf": "med"
+  },
+  "0x29e6": {
+   "name": "diag_misfire_accel_thr",
+   "desc": "[med/units] Misfire detection threshold E4D2 for crank-acceleration drop versus rpm and MAP (manual-gearbox / normal map).",
+   "conf": "med"
+  },
+  "0x2ba0": {
+   "name": "diag_misfire_accel_thr_atgbx",
+   "desc": "[med/units] Misfire detection threshold E4D2 variant used with the automatic-gearbox option (cal 0x033E.3 = 1 and FD24.7 clear).",
+   "conf": "med"
+  },
+  "0x2d68": {
+   "name": "start_phase2_end",
+   "desc": "[med/units] End of after-start phase 0x20 (FD46.3): elapsed TDC count versus rescaled coolant-at-start.",
+   "conf": "med"
+  },
+  "0x2d8a": {
+   "name": "start_phase3_end",
+   "desc": "[med/units] End of after-start phase 0x30 (FD46.4): elapsed TDC count versus rescaled coolant-at-start.",
+   "conf": "med"
+  },
+  "0x2dac": {
+   "name": "start_phase4_end",
+   "desc": "[med/units] End of after-start phase 0x40 (FD46.1; needs lambda loop FD6E.7, sets FD46.0 inside an rpm/MAP window): elapsed TDC count versus rescaled coolant-at-start.",
+   "conf": "med"
+  },
+  "0x2dce": {
+   "name": "start_phase5_end",
+   "desc": "[med/units] End of after-start phase 0x50 (FD46.2): elapsed TDC count versus coolant at start (not rescaled).",
+   "conf": "med"
+  },
+  "0x2df0": {
+   "name": "start_phase1_end",
+   "desc": "[med/units] End of after-start phase 0x10 (FD46.5): elapsed TDC count versus rescaled coolant-at-start.",
+   "conf": "med"
+  },
+  "0x2f40": {
+   "name": "vss_rough_road_var_thr",
+   "desc": "[med/units] Rough-road detection: threshold of the filtered relative period variation of the auxiliary speed signal versus vehicle speed; above it FD50.12 is set (blocks the misfire monitor).",
+   "conf": "med"
+  },
+  "0x5fa0": {
+   "name": "sens_iat_curve_a",
+   "desc": "[high/units] IAT thermistor linearisation curve A (descriptor 0x5FE2, used when cal 0x0340 bit 1 = 0).",
+   "conf": "high"
+  },
+  "0x5ff4": {
+   "name": "sens_iat_curve_b",
+   "desc": "[high/units] IAT thermistor linearisation curve B (descriptor 0x6036, cal 0x0340 bit 1 = 1): the curve the car uses.",
+   "conf": "high"
+  }
+ }
+}

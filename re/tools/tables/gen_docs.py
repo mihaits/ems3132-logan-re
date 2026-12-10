@@ -11,6 +11,19 @@ NOTES = json.load(open('doc_notes.json', encoding='utf-8'))
 J = json.load(open('tables.json'))
 T = J['tables']
 SC = json.load(open('scalars.json'))
+# units.json (optional): value scaling and computed axis inputs traced from the reading code
+UNITS = json.load(open('units.json', encoding='utf-8'))['tables'] if os.path.exists('units.json') else {}
+
+def rule(u):
+    """'raw × 0.375 − 23 deg BTDC' style text of a units.json scaling"""
+    if not u:
+        return ''
+    x = {'u': 'raw', 's8': 'signed raw', 's128': '(raw − 128)'}.get(u.get('kind', 'u'), 'raw')
+    sc, of = u.get('scale', 1), u.get('offset', 0)
+    t = x if sc == 1 else f'{x} × {sc:.6g}'
+    if of:
+        t += f" {'+' if of > 0 else '−'} {abs(of):.6g}"
+    return f"{t} {u.get('unit', '')}".strip()
 img = open(IMG, 'rb').read()
 
 # ---- RAM variables (inputs) -------------------------------------------------
@@ -111,8 +124,8 @@ P(NOTES['body_md'].replace('{RPM_POINTS}', ', '.join(f'{p/8:.0f}' for p in _rpm)
 P('')
 P('## Table index')
 P('')
-P('| Cal addr | File offset | Type | Size | Cell | Rows (input) | Columns (input) | Group | Notes |')
-P('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+P('| Cal addr | File offset | Type | Size | Cell | Rows (input) | Columns (input) | Group | Notes | Values |')
+P('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
 for k, t in rows_sorted:
     g = group_of(t)
     vals = flat(t)
@@ -122,7 +135,7 @@ for k, t in rows_sorted:
     loc = f"0x{t['addr16']:04X}" if t['addr16'] < 0x4000 else f"prog 0x{t['addr16']:04X}"
     P(f"| [{loc}](#t{k}) | 0x{t['flash']:05X} | {t['type']} | {dims(t)} | {t['cell']} | "
       f"{vdesc(t['row_axis']['input'])} | {vdesc(t['col_axis']['input']) if t['col_axis'] else ''} | "
-      f"{g[0]}{' ('+g[1]+')' if g[1] not in ('-',) else ''} | {note} |")
+      f"{g[0]}{' ('+g[1]+')' if g[1] not in ('-',) else ''} | {note} | {rule((UNITS.get(k) or {}).get('value'))} |")
 P('')
 P('## Table data')
 P('')
@@ -139,6 +152,16 @@ for k, t in rows_sorted:
         P(f"- Columns: {axis_text(t['col_axis'])}")
     if k in SPECIAL:
         P(f"- {SPECIAL[k]}")
+    u = UNITS.get(k)
+    if u:
+        if u.get('desc'):
+            P(f"- What it is: {u['desc']}")
+        P(f"- Values ({u.get('conf', '-')}): {rule(u.get('value')) or 'no physical unit established'}. {u.get('value_note', '')}")
+        for ax, nm in (('row_input', 'Row'), ('col_input', 'Column')):
+            if u.get(ax):
+                a = u[ax]
+                P(f"- {nm} input: {a.get('desc', '')}{' (' + a['ram'] + ')' if a.get('ram') else ''}; {rule(a)}")
+        P(f"- Evidence: {u.get('evidence', '')}")
     P('')
     ra = fmt_axis_points(t['row_axis'])
     if t['type'] == '2D':

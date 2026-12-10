@@ -80,7 +80,7 @@ PEC0 auto-scan every 1 ms, **channel n lands at RAM 0xF998 − 2n** (high). 10-b
 | 8 | 0xF988 | battery / ECU supply | 4-sample avg 0xF99A; desc 0x60B2 → 0xE56C = V·2048 → 0xE564/0xE280 | — | high |
 | 9 | 0xF986 / injected → 0xF910 | **MAP** | desc 0x6094 → 0xE560 = raw·64 → 0xE26C (filtered byte), **0xE26F** (byte) | 0 | high |
 | 10 | 0xF984 | **A/C refrigerant pressure (pin 18)** | 0x120CCA, desc 0x53CE → 0xE2CC (only after A/C was on once, §9.3) | 0x13 (report id) | high (func) / med (pin) |
-| 11 | 0xF982 | **intake air temperature** | desc 0x5FE2 (curve 0x5FA0) → 0xE227 → **0xE224** | 3 | high |
+| 11 | 0xF982 | **intake air temperature** | desc 0x6036 (curve 0x5FF4; cal 0x340.1 = 1 in E2 and the car; 0x5FE2/0x5FA0 otherwise) → 0xE227 → **0xE224** | 3 | high |
 | 12 | 0xF980 | thresholded (2.25 V, hysteresis) pulse-coded input, option cal 0x338.2 = 1: **information from an LPG ECU** (DDT2000 name of FD6C.0; bi-fuel variants), selects the alternate spark map 0x0504 via FD26.6. LPG link not connected on the car (FD7A.0 = 0) | 0x12B43E | — | high (behaviour) / high (signal name) |
 | 13 | 0xF97E | ignition-key line | debounced in CC26 ISR → FD62.4 = key off (< raw 0x8E ≈ 4.0 V); avg 0xF99C → 0xE568 | — | high |
 | 14, 15 | 0xF97C, 0xF97A | unused | never read | — | high |
@@ -415,6 +415,22 @@ offset, gain, optional curve, min/max limits → status 1/2 for the DTC logic. (
 | Lambda trims | 0xE7E0 / 0xE7E1, 0xE07E/0xE07F | 128 = neutral | med |
 | Idle target | 0xE124 / 0xE3AC | rpm = raw·16 / rpm = raw | high |
 | Load (OBD PID 0x04) | 0xE09E | % = raw·100/255 | high |
+| Battery (bytes) | 0xE564 / 0xE50E high byte; 0xE27D | V = 8 + raw/32 (q12 step in 0x13B730); E27D: V = 5 + raw/32 (constant prog 0x1120D2 = 0x2800) | high / med |
+| Coolant at start, rescaled | 0xE2BF | °C = 0.3125·raw − 20 (clamp(2·E1E3 − 64)) | high |
+| Catalyst temperature model | 0xE490 | °C = 4·raw − 40 (E490 = IAT·… with the engine stopped); enable window cal 0x18F5/0x18F6 → FD3C.7 for the catalyst monitor | med |
+| MAP relative to baro | 0xE2A3, 0xE2CA | 256·E26C/(255 − E7F8): 256 = ambient | high |
+| Baro index | 2·E7F8 | kPa = 101.64 − 0.1797·raw | med |
+| Idle air | E38C / E3A4 high byte | 0.75 stepper step per count (0x119034: steps = F874·cal 0x2F86 (192)/65536) | med |
+
+**Timer rates** (counter-aging task 0x138E5E, slot tables prog 0x112230/0x112256; high): E064..E069 every 8 ms,
+E042..E04A 32 ms, E030..E03D 64 ms, E000..E01C 128 ms, E03E..E041 256 ms, E06B..E075 512 ms, E01D..E02F 1.024 s,
+E04B..E054 4.096 s. E3F0, E3F8, E410 count TDC events (180° crank), E27B counts seconds.
+
+**Table values.** The scaling of every calibration table's values and of its computed axis inputs, traced from the
+reading code, is in `tables/units.json` and shown in `tables/TABLES.md` ("Values" column and per-table lines):
+259 of 266 tables have one; confidence over all 266: 89 high, 164 med, 13 low. The 7 without are the all-zero CAN
+torque tables 0x0C2E/0x0CE2/0x0CF6, the switched-off film option curves 0x2021/0x202A and the misfire thresholds
+0x29E6/0x2BA0 (crank-acceleration units nothing scales).
 
 The first-pass and q_units.md statement "MAP kPa is not in the firmware" is superseded: the control code works in raw
 units, but the OBD reporting path encodes the transfer above (0 V → 10 kPa, 5 V → ≈ 101.6 kPa). (high for the

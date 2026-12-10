@@ -104,6 +104,9 @@ table.map thead th.corner { left: 0; z-index: 2; font-size: 10.5px; text-align: 
 table.map td { padding: 3px 6px; text-align: right; min-width: 46px; border-right: 1px solid var(--ring); border-bottom: 1px solid var(--ring); cursor: cell; color: #111; }
 table.map td.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
 table.map td.mod { box-shadow: inset 0 0 0 2px var(--hi); font-weight: 700; }
+table.map td.live { outline: 3px solid var(--hi); outline-offset: -3px; }
+table.map th.live { background: var(--hi); color: #fff; }
+.livebadge { font-size: 12.5px; color: var(--hi); font-weight: 600; }
 table.map td.cmp { box-shadow: inset 0 -3px 0 0 #7d3cc8; }
 .axisnote { font-size: 12px; color: var(--muted); margin: 6px 0; }
 svg.curve { display: block; margin-top: 12px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; }
@@ -237,11 +240,18 @@ const api = async (path, body) => {
   return j;
 };
 const svg = (W, H, inner) => { const d = document.createElement("div"); d.innerHTML = `<svg class="curve" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${inner}</svg>`; return d.firstChild; };
+// units.json scaling: phys = (raw per kind: u, s8 two's complement, s128 raw - 128) * scale + offset
+const conv = (c, raw, word) => { let x = raw; if (c.kind === "s128") x = raw - 128; else if (c.kind === "s8") x = raw >= (word ? 32768 : 128) ? raw - (word ? 65536 : 256) : raw; return x * c.scale + c.offset; };
+const unconv = (c, phys, word) => { let x = (phys - c.offset) / c.scale; if (c.kind === "s128") x += 128; else if (c.kind === "s8" && x < 0) x += word ? 65536 : 256; return x; };
 const hex = (v, n = 4) => "0x" + v.toString(16).toUpperCase().padStart(n, "0");
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("tuner." + k)) ?? d; } catch { return d; } },
                 set(k, v) { try { localStorage.setItem("tuner." + k, JSON.stringify(v)); } catch {} } };
 
 const RPM_INPUTS = new Set(["0xe43e", "0xe438", "0xe169", "0xe16a", "0xe232"]);   // RPM forms (TABLES.md inputs)
+// axis input -> live dashboard value in the same physical unit (MAP: E26F has the scale of E26C; coolant/IAT LID bytes
+// E226/E227 are copies of E225/E224)
+const LIVE_OF = { "0xe43e": "rpm", "0xe438": "rpm", "0xe169": "rpm", "0xe16a": "rpm", "0xe232": "rpm",
+  "0xe26c": "map", "0xf76d": "map", "0xe164": "map", "0xe225": "ect", "0xe1e3": "ect", "0xe224": "iat" };
 const S = { app: null, images: null, cat: null, vals: {}, job: null, view: "live" };
 
 /* ------------------------------------------------------------------ shell */
@@ -311,6 +321,12 @@ async function runJob(body, title) {
 
 function events() {
   const es = new EventSource("/events");
+  let lastPaint = 0;
+  es.addEventListener("sample", e => {
+    const d = JSON.parse(e.data);
+    S.live = Object.assign(S.live || {}, d.v, { t: Date.now() });
+    if (S.view === "cal" && Date.now() - lastPaint > 200) { lastPaint = Date.now(); Cal.paintLive(); }
+  });
   es.addEventListener("job", e => {
     const d = JSON.parse(e.data);
     Con.line(d.line); Con.update(d.job);
@@ -493,9 +509,9 @@ const Cal = {
     this.list(); this.renderCur();
   },
   conv(it) { return this.phys && it.conv ? it.conv : null; },
-  fmt(it, raw) { const c = this.conv(it); return c ? (raw * c.scale + c.offset).toFixed(c.dp) : String(raw); },
-  toRaw(it, phys) { const c = this.conv(it); return c ? (phys - c.offset) / c.scale : phys; },
-  axisFmt(ax, v) { return ax.conv ? +(v * ax.conv.scale + ax.conv.offset).toFixed(ax.conv.dp) : v; },
+  fmt(it, raw) { const c = this.conv(it); return c ? conv(c, raw, it.word).toFixed(c.dp) : String(raw); },
+  toRaw(it, phys) { const c = this.conv(it); return c ? unconv(c, phys, it.word) : phys; },
+  axisFmt(ax, v) { return ax.conv ? +conv(ax.conv, v, v > 255).toFixed(ax.conv.dp) : v; },
   /* list */
   list() {
     const q = $("#calsearch").value.toLowerCase().trim(), hide = $("#hideunk").checked, box = $("#calitems");
@@ -552,8 +568,16 @@ const Cal = {
       el("span", { class: "tag" }, it.type + " " + (it.cols > 1 ? it.rows + "×" + it.cols : it.rows) + " " + (it.word ? "word" : "byte")),
       el("span", { class: "tag " + (it.conf === "high" ? "good" : it.conf === "low" ? "warn" : "") }, it.conf + " confidence"),
       el("span", { class: "muted mono" }, "cal " + hex(it.cal) + " · file " + hex(it.off, 5) + (it.functions.length ? " · read by " + it.functions.map(f => "0x" + f.toUpperCase()).join(", ") : "")),
-      it.editable ? null : el("span", { class: "tag bad" }, "read-only (outside the calibration)"));
-    const notes = el("div", { class: "notes" }, it.notes || "");
+      it.editable ? null : el("span", { class: "tag bad" }, "read-only (outside the calibration)"),
+      el("span", { class: "livebadge", id: "livebadge" }));
+    const rule = c => { if (!c) return "raw (no physical unit established)"; const x = { s128: "(raw − 128)", s8: "signed raw" }[c.kind] || "raw";
+      return (c.scale === 1 ? x : x + " × " + +c.scale.toPrecision(6)) + (c.offset ? (c.offset > 0 ? " + " : " − ") + Math.abs(c.offset) : "") + " " + c.unit; };
+    const notes = el("div", { class: "notes" },
+      it.what ? el("div", {}, it.what) : null,
+      it.notes && it.notes !== it.what ? el("div", { class: "muted" }, it.notes) : null,
+      el("div", {}, el("strong", {}, "Values: "), rule(it.conv), " ", it.unit_conf ? el("span", { class: "tag " + (it.unit_conf === "high" ? "good" : it.unit_conf === "low" ? "warn" : "") }, it.unit_conf) : null),
+      it.value_note || it.evidence ? el("details", {}, el("summary", { class: "muted" }, "How the code uses it"),
+        el("div", { class: "muted", style: "font-size:12.5px" }, it.value_note), el("div", { class: "muted mono", style: "font-size:12px" }, it.evidence)) : null);
     const ops = el("div", { class: "ops" });
     if (it.conv) ops.append(el("div", { class: "seg" },
       el("button", { class: this.phys ? "on" : "", onclick: () => { this.phys = true; this.renderCur(); } }, it.conv.unit),
@@ -603,13 +627,13 @@ const Cal = {
     const selset = new Set(this.selection(it));
     const unit = a => a ? (a.ax.conv ? a.ax.conv.unit : "raw") : "";
     const thead = el("thead", {}, el("tr", {}, el("th", { class: "corner" }, V.y ? unit(V.y) + " ↓ · " + unit(V.x) + " →" : unit(V.x)),
-      ...[...Array(V.nC).keys()].map(c => el("th", {}, V.x ? this.axisFmt(V.x.ax, V.x.vals[c]) : ""))));
+      ...[...Array(V.nC).keys()].map(c => el("th", { "data-c": c }, V.x ? this.axisFmt(V.x.ax, V.x.vals[c]) : ""))));
     const tbody = el("tbody");
     for (let r = 0; r < V.nR; r++) {
-      const tr = el("tr", {}, el("th", {}, V.y ? this.axisFmt(V.y.ax, V.y.vals[r]) : ""));
+      const tr = el("tr", {}, el("th", { "data-r": r }, V.y ? this.axisFmt(V.y.ax, V.y.vals[r]) : ""));
       for (let c = 0; c < V.nC; c++) {
         const k = V.k(r, c), v = this.raw(it, k), cv = this.cmpRaw(it, k);
-        const td = el("td", { "data-k": k, class: (selset.has(k) ? "sel " : "") + (this.isMod(it, k) ? "mod " : "") + (cv != null && cv !== v ? "cmp" : ""),
+        const td = el("td", { "data-k": k, "data-r": r, "data-c": c, class: (selset.has(k) ? "sel " : "") + (this.isMod(it, k) ? "mod " : "") + (cv != null && cv !== v ? "cmp" : ""),
           style: "background:" + color(v), title: "raw " + v + (it.word ? "" : " (" + hex(v, 2) + ")") + (this.isMod(it, k) ? " · image " + this.baseRaw(it, k) : "") + (cv != null ? " · compare " + this.fmt(it, cv) : "") }, this.fmt(it, v));
         tr.append(td);
       }
@@ -621,7 +645,27 @@ const Cal = {
     t.onpointerdown = e => { const k = cellK(e); if (k == null) return; if (e.shiftKey && this.selA != null) this.selB = k; else { this.selA = this.selB = k; } drag = true; this.paintSel(it, t); };
     t.onpointerover = e => { if (!drag) return; const k = cellK(e); if (k != null) { this.selB = k; this.paintSel(it, t); } };
     window.onpointerup = () => drag = false;
+    setTimeout(() => this.paintLive(), 0);
     return el("div", { class: "mapwrap" }, t);
+  },
+  /* live operating point: nearest breakpoint on each axis that has a live counterpart (Live tab connected) */
+  paintLive() {
+    const it = this.byId[this.cur], t = document.querySelector("#editor table.map"), badge = $("#livebadge");
+    if (!it || it.rows === undefined || !t) return;
+    t.querySelectorAll(".live").forEach(x => x.classList.remove("live"));
+    const L = S.live && Date.now() - S.live.t < 3000 ? S.live : null;
+    const V = this.view(it), near = a => {
+      if (!a || !L) return null;
+      const key = LIVE_OF[a.ax.input], v = key && L[key];
+      if (typeof v !== "number") return null;
+      let best = 0; a.vals.forEach((x, i) => { if (Math.abs(this.axisFmt(a.ax, x) - v) < Math.abs(this.axisFmt(a.ax, a.vals[best]) - v)) best = i; });
+      return { i: best, txt: Math.round(v) + " " + a.ax.conv.unit };
+    };
+    const x = near(V.x), y = V.nR === 1 ? { i: 0, txt: "" } : near(V.y);
+    if (x) t.querySelector(`thead th[data-c="${x.i}"]`)?.classList.add("live");
+    if (y && V.nR > 1) t.querySelector(`tbody th[data-r="${y.i}"]`)?.classList.add("live");
+    if (x && y) t.querySelector(`td[data-r="${y.i}"][data-c="${x.i}"]`)?.classList.add("live");
+    if (badge) badge.textContent = (x || (y && y.txt)) ? "● live " + [x?.txt, y?.txt].filter(Boolean).join(" · ") : "";
   },
   paintSel(it, t) { const s = new Set(this.selection(it)); t.querySelectorAll("td").forEach(td => td.classList.toggle("sel", s.has(+td.dataset.k))); },
   rc(it, k) { return this.view(it).rc(k); },

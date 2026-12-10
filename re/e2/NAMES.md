@@ -3019,7 +3019,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x02EA | `diag_m09_infotype00_support` | [med/b18] Mode09 supported INFOTYPE bitmask 0x30000000 |
 | 0x02EE | `obd_pid04_baro_curve` | [low/b17] interp1d_u8_equidistant curve for PID04 load baro correction (input ~load_baro_inv) |
 | 0x02EF | `vss_nv_ratio_scale` | [low/b35] RPMx8 scale multiplier for network N/V ratio, =0xFF |
-| 0x02F7 | `obd_pid04_load_divisor` | [low/b17] interp1d divisor curve for PID04 load normalization |
+| 0x02F7 | `obd_pid04_fullload_flow_curve` | [final/zz_resolved] [med/units] Modeled air flow (E484 high byte) that corresponds to 100 % OBD PID 0x04 load, vs RPM; PID04 divisor. (was obd_pid04_load_divisor; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x030B | `crank_phase_cond_min_coolant` | [med/b19] min coolant for part-load steady (96=20C) |
 | 0x030C | `crank_phase_idle_coolant_lo` | [med/b19] idle coolant window low (255=disabled here) |
 | 0x030D | `crank_phase_idle_coolant_hi` | [med/b19] idle coolant window high (255) |
@@ -3052,7 +3052,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0328 | `crank_phase_min_map` | [med/b19] min MAP to allow phase flip (72) |
 | 0x0329 | `crank_phase_ramp_step_num` | [low/b19] injection ramp step numerator (3 teeth) |
 | 0x032A | `crank_phase_ramp_step_den` | [low/b19] injection ramp step denominator (3) |
-| 0x032B | `crank_phase_dmap_curve` | [med/b19] max /delta MAP/ vs MAP curve |
+| 0x032B | `crank_phase_dmap_max` | [final/zz_resolved] [high/units] Maximum MAP deviation from the snapshot E0A9 allowed for the crank-phase steady-state condition FD18.4, vs baro-compensated MAP. (was crank_phase_dmap_curve; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0335 | `fuel_options` | [med/fuel] bit1 double fuel, bit2 cut below min pulse |
 | 0x0336 | `ign_mode2_opt_byte` | [low/b23] mode-2 idle-corr option bits (bit3 selects table branch) |
 | 0x0337 | `immo_option2` | [med/immo_full] secondary immo option 0xC504, bit2 used in finalize |
@@ -3108,7 +3108,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x037C | `lam_purge_conc_scale` | [low/b20] purge conc scale in 126cf6 |
 | 0x037D | `lam_purge_flow_scale` | [low/b20] purge flow scale factor (byte, <<8 in muldiv) |
 | 0x037E | `lam_purge_partload_load_max` | [med/b19] max load (E164+E7F8) for part-load purge (255) |
-| 0x037F | `lam_purge_ramp_rpm` | [med/fuel] purge fuel factor ramp rate vs RPM zoom |
+| 0x037F | `lam_purge_factor_rate_rpm` | [final/zz_resolved] [high/units] Per-call filter coefficient with which the purge fuel factor E0B2 follows its target E0B8, vs RPM. (was lam_purge_ramp_rpm; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0388 | `lam_purge_duty_tab` | [low/b20] purge duty/flow limit table selected by FD1C bits (126b1a) |
 | 0x038D | `lam_purge_learn_step_gain` | [med/b19] learn step gain x RPM/32 (8) |
 | 0x038E | `lam_purge_learn_step_max` | [med/b19] learn step clamp max (100) |
@@ -3121,13 +3121,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x039B | `lam_purge_idle_air_gain` | [med/b19] idle-air E316 gain (69) /256 |
 | 0x039C | `ign_base_map` | [high/ignition] base advance RPM x load (normal) |
 | 0x0450 | `ign_base_map_alt` | [high/ignition] base advance when FD50.8 (dormant), 63 = about TDC |
-| 0x0504 | `ign_base_map_fd26` | [high/ignition] base advance when FD26.6 (A/D ch0 input) |
-| 0x05B8 | `ign_base_map_alt_fd26` | [high/ignition] base advance FD50.8 && FD26.6 (dormant) |
-| 0x066C | `ign_rpm_add_curve` | [high/ignition] additive advance over RPM (FD6C.6 && FD2E.B) |
+| 0x0504 | `ign_base_map_lpg` | [final/zz_resolved] [high/units] Base spark advance when FD26.6 (LPG-ECU information input, A/D ch0 0xF980, enabled by cal 0x338.2) is set; replaces 0x039C. (was ign_base_map_fd26; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x05B8 | `ign_base_map_alt_lpg` | [final/zz_resolved] [high/units] Alternate base spark map for FD50.8 and FD26.6 both set (dormant); flat 63 = about TDC. (was ign_base_map_alt_fd26; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x066C | `ign_wot_add_curve` | [final/zz_resolved] [high/units] Extra spark advance over RPM added to the base map at wide-open throttle once open-loop full-load enrichment is established. (was ign_rpm_add_curve; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0680 | `ign_afterstart_corr_map` | [med/ignition] after-start correction (value-128), coolant-at-start > 0x345 |
 | 0x06D1 | `ign_afterstart_corr_map_cold` | [med/ignition] after-start correction, coolant-at-start <= 0x345 |
-| 0x0722 | `ign_coolant_corr_map` | [high/ignition] coolant x load correction (value-128) |
-| 0x07BB | `ign_base_map_fd50_0` | [high/ignition] base advance when FD50.0 (dormant, option 0x33A.7) |
+| 0x0722 | `ign_warmup_corr_map` | [final/zz_resolved] [high/units] Coolant (warm-up) spark correction over coolant x MAP, the steady-state term of the after-start blend (weight 255-E1E5); 0 when FD50.0. (was ign_coolant_corr_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x07BB | `ign_base_map_gear` | [final/zz_resolved] [high/units] Base spark advance used instead of all others when FD50.0 (dormant gear-dependent mode: reverse switch P2.5 / RPM-speed ratio E282, option cal 0x33A.7 = 0 in E2 and car). (was ign_base_map_fd50_0; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x086F | `fuel_ve_map` | [high/fuel] VE map RPM x MAP, factor (256+2v)/256 on base fuel |
 | 0x0923 | `fuel_ve_map_alt` | [med/fuel] VE map used when FD50.9 |
 | 0x09E1 | `dtc_reaction_hold` | [med/b21] [med/diag] limp-code 0x24 debounce reload for 0xE044 |
@@ -3147,7 +3147,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0A98 | `ign_altmode_iat_thr` | [low/b21] [low/ignition] IAT threshold for alt-mode enable |
 | 0x0A99 | `ign_altmode_iat_hyst` | [low/b21] [low/ignition] IAT hysteresis for alt-mode enable |
 | 0x0A9A | `ign_altmode_baro_limit` | [low/b21] [low/ignition] baro(inv) limit for alt-mode enable |
-| 0x0A9B | `ign_altmode_rpm_curve` | [low/b21] [low/ignition] 1-D rpm-zoom curve (TPS gate) for alt-mode enable |
+| 0x0A9B | `ign_pictl_tps_max_curve` | [final/zz_resolved] [med/units] Throttle limit over RPM-zoom for the dormant FD1E.9 feature: the feature is only allowed while relative throttle E26E <= curve (exit above curve - cal 0x0AA4). All 0. (was ign_altmode_rpm_curve; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0AA4 | `ign_altmode_tps_offset` | [low/b21] [low/ignition] TPS offset for alt-mode enable |
 | 0x0AA5 | `ign_altmode_batt_thr` | [low/b21] [low/ignition] battery-voltage threshold for alt-mode enable |
 | 0x0AA6 | `ign_altmode_batt_hyst` | [low/b21] [low/ignition] battery hysteresis for alt-mode enable |
@@ -3157,13 +3157,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0AAA | `ign_altmode_load_thr` | [low/b21] [low/ignition] load threshold for alt-mode enable |
 | 0x0AAB | `ign_altmode_load_hyst` | [low/b21] [low/ignition] load hysteresis for alt-mode enable |
 | 0x0AAC | `ign_altmode_load_map` | [low/b21] [low/ignition] 2-D rpm-zoom x air-charge alt-mode load map |
-| 0x0AFD | `ign_antijerk_gain_curve` | [med/b21] [med/ignition] 1-D gain curve over E0C6 for anti-jerk (E0C8) |
+| 0x0AFD | `ign_pictl_ff_curve` | [final/zz_resolved] [med/units] Feed-forward (high byte of E354) over setpoint E0C6 for the dormant FD1E.9 PI controller 0x128F94; output reaches only an empty hook. All 0. (was ign_antijerk_gain_curve; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0B06 | `ign_antijerk_db_up` | [med/b21] [med/ignition] /E35A/ deadband for up integrator |
 | 0x0B07 | `ign_antijerk_db_dn` | [med/b21] [med/ignition] /E35A/ deadband for down integrator |
-| 0x0B08 | `ign_antijerk_rate_up_pos` | [med/b21] [med/ignition] up integrator gain curve over MAP (delta>0) |
-| 0x0B11 | `ign_antijerk_rate_up_neg` | [med/b21] [med/ignition] up integrator gain curve over MAP (delta<0) |
-| 0x0B1A | `ign_antijerk_rate_dn_pos` | [med/b21] [med/ignition] down integrator gain curve over MAP (delta>0) |
-| 0x0B23 | `ign_antijerk_rate_dn_neg` | [med/b21] [med/ignition] down integrator gain curve over MAP (delta<0) |
+| 0x0B08 | `ign_pictl_p_gain_pos` | [final/zz_resolved] [med/units] Proportional gain over MAP for positive error of the dormant FD1E.9 PI controller (0x128F94); all 0. (was ign_antijerk_rate_up_pos; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x0B11 | `ign_pictl_p_gain_neg` | [final/zz_resolved] [med/units] Proportional gain over MAP for negative error of the dormant FD1E.9 PI controller (0x128F94); all 0. (was ign_antijerk_rate_up_neg; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x0B1A | `ign_pictl_i_gain_pos` | [final/zz_resolved] [med/units] Integral gain over MAP for positive error of the dormant FD1E.9 PI controller (0x128F94); all 0. (was ign_antijerk_rate_dn_pos; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x0B23 | `ign_pictl_i_gain_neg` | [final/zz_resolved] [med/units] Integral gain over MAP for negative error of the dormant FD1E.9 PI controller (0x128F94); all 0. (was ign_antijerk_rate_dn_neg; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0B2C | `ign_antijerk_fault_cnt_thr` | [med/b21] [med/ignition] consecutive-sample threshold raising DTC 0x26 |
 | 0x0B2D | `ign_antijerk_fault_mag_thr` | [med/b21] [med/ignition] /E35A/ magnitude threshold for the fault |
 | 0x0B2E | `ign_antijerk_dtc_delay` | [low/b21] [low/ignition] reload for DTC re-arm delay 0xE0C4 |
@@ -3198,7 +3198,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0B5B | `fuel_coldstart_clt_thr` | [med/b22] [med/fuel] coolant threshold enabling cold-start rev-limit/FD52.15 logic |
 | 0x0B5C | `fuel_revlim_cold_timer` | [low/fuel] timer vs coolant-at-start for rev-limit set selection |
 | 0x0B65 | `fuel_flood_clt_thr` | [high/b22] [high/fuel] coolant threshold above which flood-clear FD20.8 is cleared |
-| 0x0B66 | `fuel_fullload_thresh_corr` | [low/fuel] full-load threshold correction vs RPM |
+| 0x0B66 | `fuel_fullload_thresh_spark_gain` | [final/zz_resolved] [high/units] Shift of the full-load MAP threshold E0CE per degree of net spark correction (IAT correction E223 minus knock retard E12B/cal 0x34F). (was fuel_fullload_thresh_corr; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0B7A | `fuel_fullload_thresh` | [med/fuel] full-load MAP threshold vs RPM |
 | 0x0B8E | `fuel_fullload_thresh_alt` | [med/fuel] full-load threshold when FD50.0 (all 0) |
 | 0x0BA2 | `fuel_fullload_hyst` | [med/fuel] full-load detection hysteresis |
@@ -3223,6 +3223,9 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0C2B | `inst_speedstate_val` | [low/b23] value stored to inst_speedstate E05B (=6) |
 | 0x0C2C | `gbx_torqred_min_vss` | [high/torqred] minimum vss_speed for the torque reduction to act (8) |
 | 0x0C2D | `gbx_torqred_delay` | [med/torqred] delay loaded into E00D before the torque reduction acts (2) |
+| 0x0C2E | `extmod_base_map` | [low/tables_units] [low/units] RPM x MAP base map of the CAN frame-7 engine value E0EB (torque-like structure: map x density + baro term, minus loss/pumping/A-C terms for E0EC); all zero in this calibration, so the output is constant. |
+| 0x0CE2 | `extmod_loss_curve` | [low/tables_units] [low/units] RPM curve subtracted (with the pumping term (255-E26B)*cal 0xD0A/256) from E0EB+100 to form the CAN frame-7 byte E0EC/F689; all zero in this calibration. |
+| 0x0CF6 | `extmod_baro_curve` | [low/tables_units] [low/units] RPM curve multiplied by load_baro_inv (E7F8) and added to E0EB (barometric correction of the CAN frame-7 engine value); all zero in this calibration. |
 | 0x0D0D | `cond_vss_thr2` | [low/b23] vss_speed threshold for FD24.12 window (=128) |
 | 0x0D0E | `cond_rpm32_thr` | [low/b23] E169 (rpm/32) threshold for FD24.12 window (=128) |
 | 0x0D0F | `inst_fuelrate_lerp_w` | [low/b23] lerp weight for fuel-rate filter E36E (=0x10) |
@@ -3242,15 +3245,37 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x0D1F | `ign_spare_cyl_offsets` | [med/ignition] 0x0D1F..0x0D22 per-cyl offsets used only with 0x350.3/.2; spare (unused in this software) |
 | 0x0D23 | `ign_fixed_adv` | [med/ignition] fixed advance 63 (0x350.3 path, dead) |
 | 0x0D24 | `ign_mode_thresholds` | [med/ignition] 0x0D24..0x0D2E ignition-mode state-machine thresholds/ramps |
-| 0x0D2F | `ign_torqred_map_abrupt` | [high/torqred] spark advance map during a type-8 torque-reduction request, RPM x MAP 20x9 like 0x039C; car = 0x0DE3, not a retard (more advanced than 0x039C in 170 of 180 cells) |
-| 0x0DE3 | `ign_torqred_map_blend` | [high/torqred] spark advance map during a type-4 torque-reduction request (blended out over E108), RPM x MAP 20x9; car = 0x0D2F |
+| 0x0D2F | `ign_torqred_map_type8` | [final/zz_resolved] [high/units] Absolute spark advance over RPM x MAP used while the CAN automatic-gearbox torque-reduction request is active with type bit FD24.5 = 0 (request code 8). (was ign_torqred_map_abrupt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x0DE3 | `ign_torqred_map_type4` | [final/zz_resolved] [high/units] Absolute spark advance over RPM x MAP used while the gearbox torque-reduction request type 4 is active (FD24.4 && FD24.5), then blended back to the normal sum over E108. (was ign_torqred_map_blend; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0E97 | `ign_out_f755` | [low/ignition] copied to F755 at output latch |
 | 0x0E98 | `dwell_rpm_factor` | [high/ignition] dwell factor over RPM (x/128), axis 0x2770 |
 | 0x0E9C | `dwell_ubatt_curve` | [high/ignition] dwell over battery voltage (x16 T1 ticks), axis 0x277A |
-| 0x0EA4 | `ign_dwell_map` | [med/crank_isr] dwell map (battery x RPM/32), 64 us/bit |
-| 0x0EF5 | `ign_dwell_map_alt` | [med/crank_isr] alternate dwell map |
+| 0x0EA4 | `ign_dwell_map_alt_path` | [final/zz_resolved] [high/units] Dwell time over supply voltage x RPM for the alternative dwell path (cal 0x340.2 = 1; unused: 0x340 = 0x02 in E2 and car), normal case. (was ign_dwell_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x0EF5 | `ign_dwell_map_alt_path_crank` | [final/zz_resolved] [high/units] Dwell time over supply voltage x RPM for the alternative dwell path (unused) when FD28.9 (TPS step, timer E109) or FD28.5 (ignition crank mode) is set. (was ign_dwell_map_alt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x0F54 | `ign_antijerk_rpm_off` | [low/b23] offset above idle_target_rpm32 to arm anti-jerk (FD28.14) |
 | 0x0F55 | `ign_antijerk_rpm_hi` | [low/b23] upper E169 bound; clamp E386 to this<<8 |
+| 0x0F71 | `ign_idle_spd_gain_ig_ph2` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set (in gear, AT), after-start phase FD46.3 (class 0x20). |
+| 0x0F7A | `ign_idle_spd_gain_ig_ph3` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.4 (class 0x30). |
+| 0x0F83 | `ign_idle_spd_gain_ig_ph4` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.1 (class 0x40). |
+| 0x0F8C | `ign_idle_spd_gain_ig_ph5` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, phase FD46.2 (class 0x50). |
+| 0x0F95 | `ign_idle_spd_gain_ig_base` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 set, no after-start phase bit (settled/class 0x10/0x60). |
+| 0x0F9E | `ign_idle_spd_gain_ph2` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear (neutral/manual), phase FD46.3 (class 0x20). |
+| 0x0FA7 | `ign_idle_spd_gain_ph3` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.4 (class 0x30). |
+| 0x0FB0 | `ign_idle_spd_gain_ph4` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.1 (class 0x40). |
+| 0x0FB9 | `ign_idle_spd_gain_ph5` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, phase FD46.2 (class 0x50). |
+| 0x0FC2 | `ign_idle_spd_gain_base` | [med/tables_units] [med/units] Idle-speed spark-feedback gain vs engine-speed deviation from the reference E386; variant selected when FD24.2 clear, no after-start phase bit (the table the manual car uses once the after-start phases have ended). |
+| 0x0FD6 | `ign_antijerk_dev_thr` | [med/tables_units] [med/units] Anti-jerk deadband: minimum /slow - fast/ RPM-oscillation deviation (E38A-E388) before the anti-jerk spark correction acts, vs engine speed. |
+| 0x0FE6 | `ign_antijerk_gain_map` | [med/tables_units] [med/units] Anti-jerk spark gain vs RPM and MAP, multiplied by the per-gear factor cal 0x0FDF[gear]/64, applied to the RPM-oscillation deviation to give the anti-jerk correction E10A. |
+| 0x109A | `ign_antijerk_adv_max` | [med/tables_units] [med/units] Upper limit of the positive (advance) anti-jerk spark correction E10A vs baro-corrected MAP. |
+| 0x10A3 | `ign_antijerk_ret_max` | [med/tables_units] [med/units] Upper limit of the negative (retard) anti-jerk spark correction E10A vs baro-corrected MAP (further limited to cal 0x0FD5 when coolant <= cal 0x0FCE). |
+| 0x10AC | `ign_overrun_arm_retard` | [med/tables_units] [med/units] Initial one-shot spark retard E112 vs MAP when the overrun-cut entry conditions arm (FD1E.15) at low rpm/MAP, decayed by ramp E113; all zero here and the gate cal 0x10B6 = 0 disables it. |
+| 0x10B9 | `ign_ct_retard_rpm` | [med/tables_units] [med/units] Closed-throttle (coasting) spark retard magnitude vs RPM, scaled by the load factor 0x10D1 and the closed-throttle ramp E114. |
+| 0x10D1 | `ign_retard_load_fac` | [med/tables_units] [med/units] Load factor vs baro-corrected MAP applied to both the closed-throttle retard E110 and the throttle-reopen retard E10D (smaller retard at higher load). |
+| 0x10DA | `ign_cut_exit_retard` | [med/tables_units] [med/units] Initial spark retard applied when the throttle reopens out of overrun fuel cut (FD20.6), vs engine speed; petrol variant (FD6C.0 clear). |
+| 0x10E3 | `ign_cut_exit_retard_lpg` | [med/tables_units] [med/units] Same as 0x10DA, used when FD6C.0 (LPG-ECU information input) is set; all zero here. |
+| 0x10F9 | `ign_tipin_retard_rpm` | [med/tables_units] [med/units] Tip-in spark retard magnitude vs RPM (low gears only), scaled by the MAP-rise factor 0x1121 and capped by 0x110D. |
+| 0x110D | `ign_tipin_retard_max` | [med/tables_units] [med/units] Cap of the tip-in spark retard E111 vs RPM (zero above the sixth RPM point, so the term is active only near idle speeds). |
+| 0x1121 | `ign_tipin_retard_fac` | [med/tables_units] [med/units] Tip-in retard factor vs the rise of predicted MAP above its filtered value (E2AA). |
 | 0x1132 | `idle_coolant_thr2` | [low/b24] [low/sensors_idle_ac] coolant threshold (state machine) |
 | 0x1133 | `idle_step_cnt_thr` | [low/b24] [low/sensors_idle_ac] step-counter threshold for FD2A bit2 |
 | 0x1134 | `idle_step_init_cmd` | [low/b24] [low/sensors_idle_ac] initial stepper command high byte (E38C) |
@@ -3270,14 +3295,33 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1142 | `idle_ff_tgt_gain_alt` | [med/b24] [med/sensors_idle_ac] feed-forward target-error gain (FD24.2 set) |
 | 0x1143 | `idle_ac_air_decay` | [low/b24] [low/sensors_idle_ac] A/C air ramp decay step |
 | 0x1144 | `idle_ac_air_reload` | [low/b24] [low/sensors_idle_ac] A/C air ramp counter reload |
+| 0x1145 | `idle_ff_air_clt` | [med/tables_units] [med/units] Idle-air feed-forward base vs coolant temperature (FD24.2 clear: neutral / manual gearbox). |
+| 0x1150 | `idle_ff_air_clt_in_gear` | [med/tables_units] [med/units] Idle-air feed-forward base vs coolant temperature when FD24.2 (in gear, auto-gearbox frame) is set. |
+| 0x115B | `idle_ff_baro_gain_clt` | [med/tables_units] [med/units] Altitude gain of the idle-air feed-forward vs coolant: E392 is multiplied by 1 + curve*load_baro_inv/8192. |
+| 0x1166 | `idle_ff_air_iat` | [med/tables_units] [med/units] Idle-air feed-forward addition vs intake-air temperature. |
+| 0x116F | `idle_ac_kick_duration` | [med/tables_units] [med/units] Duration of the A/C pre-engage idle-air kick vs compressor torque estimate E078: preset of counter E11E while the A/C idle-up request FD10.10 is off. |
+| 0x1178 | `idle_ac_air` | [med/tables_units] [med/units] A/C compressor idle-air addition vs compressor torque estimate E078 (FD24.2 clear), multiplied by the RPM factor 0x119C. |
+| 0x1181 | `idle_ac_air_kick` | [med/tables_units] [med/units] A/C pre-engage idle-air kick E120 vs compressor torque estimate E078 (FD24.2 clear), held for 0x116F calls then decayed. |
+| 0x118A | `idle_ac_air_in_gear` | [med/tables_units] [med/units] A/C idle-air addition vs E078 when FD24.2 (in gear, auto gearbox) is set; all zero here. |
+| 0x1193 | `idle_ac_air_kick_in_gear` | [med/tables_units] [med/units] A/C pre-engage kick vs E078 when FD24.2 (in gear) is set; all zero here. |
+| 0x119C | `idle_ac_air_rpm_fac` | [med/tables_units] [med/units] RPM factor applied to the A/C idle-air addition (0x1178 + kick). |
+| 0x11A5 | `idle_offidle_air_clt_fac` | [med/tables_units] [med/units] Coolant factor on the off-idle (above-target RPM) idle-air term E396. |
+| 0x11AE | `idle_offidle_air_rpm` | [med/tables_units] [med/units] Off-idle (dashpot-like) idle-air vs engine speed above the idle target, when not in overrun fuel cut; scaled by MAP factor 0x11D0 and coolant factor 0x11A5. |
+| 0x11BF | `idle_offidle_air_rpm_cut` | [med/tables_units] [med/units] Off-idle idle-air vs engine speed above the idle target during overrun fuel cut (FD20.0). |
+| 0x11D0 | `idle_offidle_air_map_fac` | [med/tables_units] [med/units] MAP factor on the off-idle idle-air term (outside overrun cut), vs fast-filtered predicted MAP. |
 | 0x11D9 | `idle_cl_gain_up` | [med/b24] [med/sensors_idle_ac] closed-loop integrator up gain (rpm below target) |
 | 0x11DA | `idle_cl_gain_dn` | [med/b24] [med/sensors_idle_ac] closed-loop integrator down gain (rpm above target) |
+| 0x11DE | `idle_cl_integ_seed_clt` | [med/tables_units] [med/units] Idle closed-loop integrator seed (stall reset) and upper limit in hold/reset mode, vs coolant temperature. |
+| 0x11E7 | `idle_cl_ac_air_baro` | [low/tables_units] [low/units] A/C-related idle-air addition vs barometric pressure: raises the closed-loop integrator limit (ac_option_bits.2 set, FD10.9 clear) and is added to the integrator on FD2C.4. |
+| 0x11F0 | `idle_cl_dec_map_thr_baro` | [med/tables_units] [med/units] MAP threshold vs barometric pressure below which the idle integrator is not decreased while the vehicle moves (FD4E.15) with engine speed at or above target. |
 | 0x11F9 | `idle_ac_lerp_a` | [low/b24] [low/sensors_idle_ac] A/C setpoint lerp rate |
 | 0x11FA | `idle_ac_lerp_b` | [low/b24] [low/sensors_idle_ac] A/C setpoint lerp rate |
 | 0x11FB | `idle_ac_lerp_c` | [low/b24] [low/sensors_idle_ac] A/C setpoint lerp rate |
 | 0x11FC | `idle_ac_lerp_d` | [low/b24] [low/sensors_idle_ac] A/C setpoint lerp rate |
 | 0x11FD | `idle_setpoint_lerp` | [low/b24] [low/sensors_idle_ac] setpoint lerp rate toward cal 0xA7A6 |
 | 0x11FE | `idle_baro_add_gain` | [med/b24] [med/sensors_idle_ac] baro (load_baro_inv) air-add gain in stall-reset |
+| 0x11FF | `idle_cl_setpoint_seed_clt` | [med/tables_units] [med/units] Idle-air setpoint (E39A) seed vs coolant temperature on stall reset. |
+| 0x1208 | `idle_cl_setpoint_baro` | [med/tables_units] [med/units] Idle-air setpoint E39A vs barometric pressure (no-A/C case) and base of the A/C ramp reference E3A2. |
 | 0x1211 | `idle_ac_latch_val` | [low/b24] [low/sensors_idle_ac] value latched to E051 on A/C ramp |
 | 0x1212 | `idle_ac_ref_rate` | [med/b24] [med/sensors_idle_ac] A/C air-reference E3A2 ramp rate |
 | 0x1213 | `idle_dashpot_dn_m0` | [low/b24] [low/sensors_idle_ac] dashpot step, rpm-low, mode0 |
@@ -3288,6 +3332,9 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1218 | `idle_adapt_coolant_thr` | [med/b24] [med/sensors_idle_ac] coolant threshold to allow idle adaptation |
 | 0x1219 | `idle_adapt_gain` | [med/b24] [med/sensors_idle_ac] adaptation gain (FD24.2 clear) |
 | 0x121A | `idle_adapt_gain_alt` | [med/b24] [med/sensors_idle_ac] adaptation gain (FD24.2 set) |
+| 0x121B | `idle_tipout_air_rpm` | [med/tables_units] [med/units] Driving (throttle open, vehicle moving) idle-air term vs engine speed above idle target, kept as a ramped-down air reserve after the throttle closes (anti-stall dashpot). |
+| 0x122C | `idle_tipout_air_clt_fac` | [med/tables_units] [med/units] Coolant factor on the driving/tip-out idle-air term E398 (zero below about 0 °C). |
+| 0x1237 | `idle_tipout_air_map_fac` | [med/tables_units] [med/units] MAP factor on the driving/tip-out idle-air term E398 vs fast-filtered predicted MAP (zero at high MAP). |
 | 0x1240 | `idle_offidle_rpm_off1` | [low/b24] [low/sensors_idle_ac] off-idle rpm offset above target (enable) |
 | 0x1241 | `idle_offidle_rpm_off2` | [low/b24] [low/sensors_idle_ac] off-idle rpm offset (decay gate) |
 | 0x1242 | `idle_offidle_tps_thr` | [low/b24] [low/sensors_idle_ac] off-idle TPS threshold |
@@ -3322,7 +3369,9 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x127B | `idle_target_curve` | [high/sensors_idle_ac] idle rpm/16 vs coolant (17 pts, step 16) |
 | 0x128C | `idle_target_curve_alt` | [med/sensors_idle_ac] idle target when FD24.2 |
 | 0x129D | `ign_idle_adv_ect` | [med/ignition] idle advance over coolant |
-| 0x12A8 | `ign_idle_adv_ect_alt` | [low/b25] closed-throttle advance extra coolant curve (FD24.2) |
+| 0x12A8 | `ign_idle_adv_ect_ingear` | [final/zz_resolved] [high/units] Extra closed-throttle spark advance over coolant added when the automatic gearbox reports in gear (FD24.2, CAN); all 0. (was ign_idle_adv_ect_alt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x12B3 | `ign_idle_adv_ac` | [med/tables_units] [med/units] Idle spark advance added while the A/C clutch is engaged (FD72.10), vs compressor torque estimate E078 (FD24.2 clear); all zero here. |
+| 0x12BC | `ign_idle_adv_ac_in_gear` | [med/tables_units] [med/units] Idle spark advance added with the A/C clutch engaged when FD24.2 (in gear, auto gearbox) is set; constant 11 (4.1°) here. |
 | 0x12C5 | `ign_idle_adv_tgt_max` | [med/b25] max of the target-rise term in closed-throttle advance |
 | 0x12C6 | `ign_idle_adv_tgt_gain` | [med/b25] gain on (idle_target - idle_target_base) in advance (>>8) |
 | 0x12C7 | `idle_batt_up_base` | [med/b25] battery idle-up base (term = cal 0x12C7 - E685) |
@@ -3398,6 +3447,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1542 | `knk_fs_dwell` | [low/b25] freq self-search: dwell/settle count (E14C reload) |
 | 0x1547 | `knk_diag_acc_init` | [low/b25] init value for knock sensor-diag accumulators E06B..E06E |
 | 0x1549 | `knk_signal_fault_default` | [med/b25] knk_signal default when sensor fault FD90.9 (E133) |
+| 0x154A | `knk_diag_ok_cnt_thr` | [med/tables_units] [med/units] Number of plausible-noise knock-window events (reference cylinder) needed within the diagnostic timer to clear the pending knock-sensor fault FD2E.7, vs engine speed. |
 | 0x1555 | `lam_ol_default` | [med/fuel] open-loop lambda factor (0x99) |
 | 0x1556 | `lam_cl_delay_a` | [med/b26] closed-loop entry delay value A (E154) |
 | 0x1557 | `lam_cl_delay_b` | [med/b26] closed-loop entry delay value B (E154) |
@@ -3406,7 +3456,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1560 | `lam_cl_guard_cal` | [low/b26] closed-loop arm guard counter seed (E012) |
 | 0x1562 | `lam_mean_rate_cal` | [med/b26] mean-factor PT1 filter rate seed (E157) |
 | 0x1564 | `lam_bias_load` | [med/fuel] lambda bias vs load |
-| 0x156D | `lam_bias_load_hot` | [med/fuel] lambda bias vs load when E281 high |
+| 0x156D | `lam_bias_load_highspeed` | [final/zz_resolved] [med/units] Lambda controller rich/lean asymmetry (bias) per O2 switch vs load, vehicle speed E281 >= cal 0x1563 (55 km/h). (was lam_bias_load_hot; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1577 | `lam_bias_halve_cal` | [low/b27] loaded into lam_bias_halve_flag E155 |
 | 0x1578 | `lam_switch_detect_thr` | [med/b27] /lam_factor hi - prev/ threshold to detect integrator-slow latch |
 | 0x1579 | `lam_ramp_rpm_gain` | [low/b27] RPM slope used for the integrator ramp in lam_integrate |
@@ -3416,8 +3466,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x158F | `lam_pjump_rpm` | [high/fuel] P jump vs RPM zoom |
 | 0x1598 | `lam_int_map_dev_pos` | [low/b27] pred-MAP deviation deadband (positive) |
 | 0x1599 | `lam_int_map_dev_neg` | [low/b27] pred-MAP deviation deadband (negative) |
-| 0x159A | `lam_pjump_trans_a` | [med/fuel] P jump during transient (0) |
-| 0x15A3 | `lam_pjump_trans_b` | [med/fuel] P jump during transient (0) |
+| 0x159A | `lam_pjump_decel` | [final/zz_resolved] [high/units] Lambda proportional jump vs RPM while predicted MAP is falling (E164 - (E42A>>8) <= -cal 0x1599); all 0. (was lam_pjump_trans_a; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x15A3 | `lam_pjump_accel` | [final/zz_resolved] [high/units] Lambda proportional jump vs RPM while predicted MAP is rising (E164 - (E42A>>8) >= cal 0x1598); all 0. (was lam_pjump_trans_b; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x15AC | `lam_int_boost_out` | [low/b27] integrator-step boost factor (>>5) outside deadband |
 | 0x15AD | `lam_int_boost_in` | [low/b27] integrator-step boost factor (>>5) at deadband edge |
 | 0x15AE | `lam_fullload_target` | [med/fuel] full-load lambda factor vs RPM (128 = 1) |
@@ -3467,8 +3517,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x16B7 | `load_flow_gain_rpm_alt` | [low/fuel] same, FD72.13 |
 | 0x16C0 | `load_pred_map_max` | [low/fuel] predicted MAP limit vs RPM |
 | 0x16C9 | `load_lead_gain_load` | [low/fuel] MAP lead gain vs load |
-| 0x16D2 | `load_lead_gain_decel` | [low/fuel] MAP lead gain vs RPM (falling) |
-| 0x16DB | `load_lead_gain_accel` | [low/fuel] MAP lead gain vs RPM (rising) |
+| 0x16D2 | `load_lead_gain_accel` | [final/zz_resolved] [med/units] RPM-dependent gain of the MAP lead term when the manifold model is rising (accel, positive lead). (was load_lead_gain_decel; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x16DB | `load_lead_gain_decel` | [final/zz_resolved] [med/units] RPM-dependent gain of the MAP lead term when the manifold model is falling (decel, negative lead). (was load_lead_gain_accel; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x16E4 | `load_pred_filt_coef_fast` | [med/b27] fast predicted-load filter coefficient |
 | 0x16E5 | `load_pred_blend_coef` | [med/b27] blend coef E42E/E430 -> pred MAP |
 | 0x16E6 | `load_vacuum_div` | [med/b27] divisor turning MAP vacuum into pred-curve index |
@@ -3476,7 +3526,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1730 | `load_map_pred_filt_coef` | [med/b27] filter coef for E432 filtered pred MAP |
 | 0x1731 | `fuel_vacuum_corr_gain` | [low/fuel] E166 gain |
 | 0x1732 | `ign_altmode_arm_count` | [med/b26] alt-ignition-mode request arm count (E015/E016) |
-| 0x1733 | `crank_crank_rpm_vs_clt` | [med/crank_isr] substitute RPM vs coolant when not running |
+| 0x1733 | `crank_rpm_subst_clt` | [final/zz_resolved] [high/units] Substitute engine speed vs coolant written into the RPM variables while the engine is not running (FD1E.12 = 0). (was crank_crank_rpm_vs_clt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x173C | `crank_rpm_blend_thr` | [med/b27] RPM below which filtered RPM E444 blends |
 | 0x173D | `crank_rpm_blend_coef` | [med/b27] blend coefficient for filtered RPM E444 |
 | 0x173E | `ign_crank_ect_thr` | [high/ignition] coolant threshold warm/cold cranking curve |
@@ -3534,12 +3584,16 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x17ED | `diag_catmon_tol_hot` | [low/b28] catalyst-monitor stability tolerance (hot) |
 | 0x17EE | `diag_catmon_setpoint_default` | [low/b28] catalyst-monitor default setpoint when OBD path |
 | 0x17EF | `diag_ss_counter_limit` | [low/b29] upper limit for steady-state stability counter 0xE18C |
-| 0x17F0 | `diag_catmon_setpoint_tbl` | [low/b28] 1D equidistant u8 table: lambda setpoint vs level (axis flash 0x5ac3) |
+| 0x17F0 | `diag_catmon_settle_delay_tbl` | [final/zz_resolved] [med/units] Catalyst monitor: settle delay before each measurement cycle vs modeled air flow. (was diag_catmon_setpoint_tbl; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1801 | `diag_catmon_threshold_tbl` | [low/b28] 1D equidistant u8 table: pass threshold vs level (axis flash 0x5ac3) |
 | 0x1812 | `diag_model_load_rpm_min` | [med/b29] min engine speed (E169) to compute modeled load |
 | 0x1813 | `diag_model_load_gain` | [med/b29] scaling gain applied to modeled load byte |
 | 0x1814 | `diag_model_load_filt_k` | [med/b29] low-pass filter constant for 0xE484 |
+| 0x1815 | `diag_cat_temp_ss_map` | [med/tables_units] [med/units] Steady-state modeled exhaust/catalyst temperature vs RPM and MAP, the target of the catalyst-temperature model E490 used to enable catalyst monitoring. |
 | 0x1840 | `kwp_rdli_access_tbl` | [low/b16] per-record session-access mask array (stride 6) parallel to the 32-entry ReadDataByLocalId record table |
+| 0x18C9 | `diag_cat_temp_vss_cool` | [med/tables_units] [med/units] Vehicle-speed (airflow) cooling subtracted from the steady-state catalyst temperature; all zero here. |
+| 0x18D2 | `diag_cat_temp_heat_coef` | [med/tables_units] [med/units] Heating time constant of the catalyst-temperature model (filter coefficient when the target exceeds the model) vs modeled load E18D. |
+| 0x18E3 | `diag_cat_temp_cool_coef` | [med/tables_units] [med/units] Cooling time constant of the catalyst-temperature model (target below the model, not in overrun arming FD1E.15) vs modeled load E18D. |
 | 0x18F4 | `diag_model_exh_corr_default` | [low/b29] default for 0xE18F exhaust-model correction |
 | 0x18F5 | `diag_model_exh_window_lo` | [med/b29] exhaust-model plausibility window low (FD3C.7) |
 | 0x18F6 | `diag_model_exh_window_hi` | [med/b29] exhaust-model plausibility window high (FD3C.7) |
@@ -3592,8 +3646,19 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1996 | `diag_mon_c_count_limit_a` | [low/b30] monitor-C count limit, FD74.3=0 |
 | 0x1997 | `diag_mon_c_count_limit_b` | [low/b30] monitor-C count limit, FD74.3=1 |
 | 0x1998 | `diag_mon_c_activation_max` | [low/b30] monitor-C activation-count ceiling (e1c9) |
+| 0x1999 | `diag_mon_c_rear_trim_max` | [med/tables_units] [med/units] Mode 06 TID 0x01 upper limit (CID 0x01) for the rear-O2 trim offset byte E1C2 versus the upstream-O2 switch-interval result E1C5; monitor C passes only if E1C2 <= this. |
+| 0x19A2 | `diag_mon_c_rear_trim_min` | [med/tables_units] [med/units] Mode 06 TID 0x01 lower limit (CID 0x81) for the rear-O2 trim offset byte E1C2 versus the switch-interval result E1C5; monitor C passes only if E1C2 >= this. |
+| 0x19AB | `diag_mon_c_switch_interval_max` | [med/tables_units] [med/units] Monitor C (upstream O2 response / switching-interval monitor, report id 0x1E) fault limit: maximum mean interval between upstream-O2 switch events versus modeled air flow. |
+| 0x19D0 | `diag_mon_c_map_min_rpm` | [high/tables_units] [high/units] Monitor C enable window: minimum MAP versus engine speed (normal mode; test mode FD74.3 uses scalar cal 0x19C5). |
+| 0x19DD | `diag_misfire_map_min_clt_add` | [high/tables_units] [high/units] Misfire monitor enable: coolant-dependent addition to the minimum-MAP threshold (summed with curve 0x19E6). |
+| 0x19E6 | `diag_misfire_map_min_rpm` | [high/tables_units] [high/units] Misfire monitor enable: minimum MAP versus engine speed (base part; coolant term 0x19DD added). |
+| 0x19F7 | `diag_misfire_idle_spark_dev_max` | [med/tables_units] [med/units] Misfire evaluation gate: maximum /idle-spark deviation/ (idle advance target minus applied, delayed 2 TDC) versus coolant; above it the TDC sample is not evaluated. |
+| 0x1A02 | `diag_misfire_torque_spark_dev_max` | [med/tables_units] [med/units] Misfire evaluation gate: maximum /spark reduction from base advance/ (base+offset minus applied, delayed 2 TDC) versus rpm and MAP. |
+| 0x1AB6 | `diag_misfire_weight` | [med/tables_units] [med/units] Misfire monitor: weight added to the emissions-window misfire sum E4B6 for each detected misfire, by rpm and MAP. |
 | 0x1AEA | `diag_misfire_ratio_threshold` | [med/b30] per-cylinder misfire ratio flag threshold (q8) |
 | 0x1AFB | `ign_crank_adv_axis` | [med/g_cal] [med/ignition] 12-point monotonic breakpoint axis (22..FF) for the map at cal 0x1b07 |
+| 0x1B07 | `diag_misfire_map_transient_max` | [high/tables_units] [high/units] Misfire monitor: maximum MAP change across the TDC MAP history (F76B vs F76F) versus MAP; above it FD44.2 marks a load transient and the samples are not evaluated. |
+| 0x1B15 | `diag_misfire_accel_ref_filter_k` | [high/tables_units] [high/units] Misfire monitor: low-pass gain of the crank-acceleration reference E4C0 versus MAP. |
 | 0x1B22 | `diag_mon_e_flag0_init` | [low/b30] monitor-E flag0 preload (e03c) |
 | 0x1B23 | `diag_mon_e_flag1_init` | [low/b30] monitor-E flag1 preload (e03d) |
 | 0x1B24 | `diag_mon_e_e56a_min` | [low/b30] monitor-E min for e56a high byte |
@@ -3605,6 +3670,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1B2A | `diag_mon_e_throttle_hi` | [low/b30] monitor-E max throttle (e18d) |
 | 0x1B2B | `diag_mon_e_coolant_min` | [low/b30] monitor-E min coolant |
 | 0x1B2C | `diag_mon_e_threshold_off` | [low/b30] monitor-E threshold offset (e1dd) |
+| 0x1B2D | `diag_mon_e_fuel_target_curve` | [med/tables_units] [med/units] Monitor E (report id 0x1F): base-fuel correction byte substituted into E0CB/E352 during the intrusive test, versus scaled filtered air flow. |
 | 0x1B3E | `inj_seq_param_b` | [low/b31] [low/inj] E1E2 value when cal 0x33D.0 clear |
 | 0x1B3F | `inj_seq_param_a` | [low/b31] [low/inj] E1E2 value when cal 0x33D.0 set |
 | 0x1B40 | `fuel_start_cond_map_lo` | [med/b31] [med/fuel] MAP lower bound for start class 0x40 FD46.0 arm |
@@ -3612,13 +3678,34 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1B42 | `fuel_start_cond_rpm_lo` | [med/b31] [med/fuel] RPM/32 lower bound for start class 0x40 |
 | 0x1B43 | `fuel_start_cond_rpm_hi` | [med/b31] [med/fuel] RPM/32 upper bound for start class 0x40 |
 | 0x1B44 | `ign_cyl_trim` | [med/ignition] per-cylinder trims [4] (disabled by 0x338.6) |
+| 0x1B48 | `fuel_afterstart_idle_air_clt` | [med/tables_units] [med/units] After-start idle-air addition over coolant E225, variant FD24.2 clear, not (start phase 0x30 FD46.4 with lambda loop FD6E.7 clear), fuel_options.7 = 0. |
+| 0x1B59 | `fuel_afterstart_idle_air_t16` | [med/tables_units] [med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 clear, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 > cal 0x0345. |
+| 0x1B6A | `fuel_afterstart_idle_air_t32` | [med/tables_units] [med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 clear, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 <= cal 0x0345. |
+| 0x1B7B | `fuel_afterstart_idle_air_clt_atg` | [med/tables_units] [med/units] After-start idle-air addition over coolant E225, variant FD24.2 set (auto gearbox in gear), not (FD46.4 and FD6E.7 clear), fuel_options.7 = 0. |
+| 0x1B8C | `fuel_afterstart_idle_air_t16_atg` | [med/tables_units] [med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 set, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 > cal 0x0345. |
+| 0x1B9D | `fuel_afterstart_idle_air_t32_atg` | [med/tables_units] [med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 set, not (FD46.4 and FD6E.7 clear), fuel_options.7 = 1, E1E3 <= cal 0x0345. |
+| 0x1BAE | `fuel_afterstart_idle_air_clt_ph3` | [med/tables_units] [med/units] After-start idle-air addition over coolant E225, variant FD24.2 clear, start phase 0x30 (FD46.4) and lambda loop not active (FD6E.7 clear), fuel_options.7 = 0. |
+| 0x1BBF | `fuel_afterstart_idle_air_t16_ph3` | [med/tables_units] [med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 clear, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 > cal 0x0345. |
+| 0x1BD0 | `fuel_afterstart_idle_air_t32_ph3` | [med/tables_units] [med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 clear, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 <= cal 0x0345. |
+| 0x1BE1 | `fuel_afterstart_idle_air_clt_ph3_atg` | [med/tables_units] [med/units] After-start idle-air addition over coolant E225, variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 0. |
+| 0x1BF2 | `fuel_afterstart_idle_air_t16_ph3_atg` | [med/tables_units] [med/units] After-start idle-air addition over E1EA (time since start /16), variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 > cal 0x0345. |
+| 0x1C03 | `fuel_afterstart_idle_air_t32_ph3_atg` | [med/tables_units] [med/units] After-start idle-air addition over E1EB (time since start /32), variant FD24.2 set, FD46.4 set and FD6E.7 clear, fuel_options.7 = 1, E1E3 <= cal 0x0345. |
+| 0x1C18 | `idle_afterstart_target_t16` | [med/tables_units] [med/units] After-start idle-target raise over time since start, variant FD24.2 clear, E1E3 > cal 0x0345. |
+| 0x1C29 | `idle_afterstart_target_t16_atg` | [med/tables_units] [med/units] After-start idle-target raise over time since start, variant FD24.2 set (auto gearbox in gear), E1E3 > cal 0x0345. |
+| 0x1C3C | `idle_afterstart_target_t32` | [med/tables_units] [med/units] After-start idle-target raise over time since start, variant FD24.2 clear, E1E3 <= cal 0x0345. |
+| 0x1C4D | `idle_afterstart_target_t32_atg` | [med/tables_units] [med/units] After-start idle-target raise over time since start, variant FD24.2 set, E1E3 <= cal 0x0345. |
 | 0x1C60 | `ign_afterstart_decay` | [med/ignition] E1E5 decay step |
 | 0x1C61 | `ign_afterstart_recover_step` | [low/b31] [low/ign] E1E5 recover (+) step |
 | 0x1C62 | `fuel_afterstart_spark_step` | [low/b31] [low/fuel] E1EC decay/recover step |
 | 0x1C63 | `fuel_fullload_blend_step` | [low/b31] [low/fuel] E1E6 blend up/down step |
+| 0x1C64 | `ign_afterstart_idle_retard_t16` | [med/tables_units] [med/units] After-start idle spark retard over time since start, variant FD24.2 clear, E1E3 > cal 0x0345. |
+| 0x1C75 | `ign_afterstart_idle_retard_t16_atg` | [med/tables_units] [med/units] After-start idle spark retard over time since start, variant FD24.2 set, E1E3 > cal 0x0345. |
+| 0x1C86 | `ign_afterstart_idle_retard_t32` | [med/tables_units] [med/units] After-start idle spark retard over time since start, variant FD24.2 clear, E1E3 <= cal 0x0345. |
+| 0x1C97 | `ign_afterstart_idle_retard_t32_atg` | [med/tables_units] [med/units] After-start idle spark retard over time since start, variant FD24.2 set, E1E3 <= cal 0x0345. |
 | 0x1CA8 | `fuel_afterstart_air_dn_step` | [low/b31] [low/fuel] E1F0 down step |
 | 0x1CA9 | `fuel_afterstart_air_up_step` | [low/b31] [low/fuel] E1F0 up step |
 | 0x1CB7 | `cool_sm_coolant_thr` | [low/b31] [low/out] coolant threshold gating FD46.7 in cool_output_ramp_sm |
+| 0x1CB8 | `ign_idle_retard_pwrsteer_clt` | [med/tables_units] [med/units] Closed-throttle spark retard target while the power-steering pressure switch (P2.8) is active, versus coolant. |
 | 0x1CC1 | `cool_ramp_tick_reload` | [low/b31] [low/out] E1F6 ramp tick reload |
 | 0x1CC2 | `restart_tick_reload_lo` | [low/b31] [low/fuel] restart tick reload (E6BF<=0x80) |
 | 0x1CC3 | `restart_tick_reload_hi` | [low/b31] [low/fuel] restart tick reload (E6BF>0x80) |
@@ -3630,10 +3717,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1CD1 | `restart_coolant_win_hi` | [low/b31] [low/fuel] upper delta vs E6BE for FD46.9 |
 | 0x1CD2 | `restart_lerp_f1` | [low/b31] [low/fuel] lerp factor (first entry, 0x1378A2) |
 | 0x1CD3 | `restart_lerp_f2` | [low/b31] [low/fuel] lerp factor (subsequent, 0x1378A2) |
+| 0x1CD4 | `fuel_restart_factor_init_clt` | [med/tables_units] [med/units] Initial restart (quick re-start) fuel factor versus coolant; the factor E1FB then ramps back to 255 over curve 0x1CC6. |
 | 0x1CDD | `restart_factor_scale` | [low/b31] [low/fuel] E1F9 scale when FDD4.14 set and FDD2.6 clear |
 | 0x1CDE | `aux_mode_coolant_hi` | [low/b31] [low/out] aux-mode coolant window upper bound |
 | 0x1CDF | `aux_mode_coolant_lo` | [low/b31] [low/out] aux-mode coolant window lower bound |
 | 0x1CE0 | `aux_mode_vss_thr` | [low/b31] [low/out] aux-mode vehicle-speed threshold |
+| 0x1CE4 | `aux_mode_duration_clt` | [low/tables_units] [low/units] Auxiliary cold-start mode (cal 0x033E.4; extra idle air, spark retard 0x1CF4, alt warm-up curve, output FDB0.3): active-phase duration versus coolant. |
+| 0x1CF4 | `ign_aux_mode_retard_map` | [high/tables_units] [high/units] Spark retard E1FC versus MAP while the auxiliary cold-start mode is active (FD70.11). |
 | 0x1CFD | `nvm_save_pending_delay_init` | [med/b32] reload value (=16) for nvm_save_pending_delay 0xE1FD |
 | 0x1CFE | `ign_iat_corr_curve` | [med/ignition] IAT correction (value-128) |
 | 0x1D0F | `ign_iat_corr_load_min` | [med/ignition] load threshold for IAT correction |
@@ -3645,6 +3735,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1D19 | `crank_stall_coolant_thr2` | [med/b33] coolant threshold: below -> use timeout 0x2eac else 0x2eae |
 | 0x1D1A | `coolant_hi_fd6a7` | [med/b33] coolant upper bound of window for FD6A.7 |
 | 0x1D1B | `coolant_lo_fd6a7` | [med/b33] coolant lower bound of window for FD6A.7 |
+| 0x1D1C | `out_heater_clt_thr_iat` | [low/tables_units] [low/units] Staged-heater model: coolant temperature below which the engine counts as cold (heater allowed), versus the lowest intake-air temperature seen. |
+| 0x1D25 | `out_heater_batt_thr_rpm` | [low/tables_units] [low/units] Staged-heater model: battery voltage threshold versus engine speed; above it the step-up integrator runs, below it the step-down integrator. |
 | 0x1D2E | `gauge_integ_up_gain` | [low/b33] gauge up-integrator gain (128) |
 | 0x1D2F | `gauge_integ_dn_gain` | [low/b33] gauge down-integrator gain (13) |
 | 0x1D30 | `gauge_batt_lerp` | [low/b33] gauge battery filter lerp factor (76) |
@@ -3655,6 +3747,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1D35 | `gauge_level_factor_1` | [low/b33] level-1 factor (10) |
 | 0x1D36 | `gauge_level_factor_2` | [low/b33] level-2 factor (20) |
 | 0x1D37 | `gauge_level_factor_3` | [low/b33] level-3 factor (30) |
+| 0x1D38 | `out_heater_idle_air_rpm` | [low/tables_units] [low/units] Staged-heater model: idle-air feed-forward addition per heater stage versus engine speed. |
+| 0x1D41 | `idle_target_heater_clt` | [low/tables_units] [low/units] Staged-heater model: idle-target floor versus coolant while the heater is active (flag inj_cyl_flags_a.2). |
 | 0x1D4A | `inj_prime_default` | [low/fuel] priming pulse on sensor fault |
 | 0x1D4B | `fuel_crank_baro_gain` | [med/fuel] cranking/prime altitude reduction |
 | 0x1D4C | `inj_prime_const_1d4c` | [low/b34] priming constant mirrored to E235 (=13) |
@@ -3666,15 +3760,16 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1D7C | `fuel_crank_decay` | [med/fuel] cranking fuel decay after start vs coolant |
 | 0x1D8D | `fuel_crank_batt` | [med/fuel] cranking battery correction |
 | 0x1D96 | `inj_prime_batt_clt_thresh` | [med/b34] CLT/IAT threshold to apply prime battery correction (=0) |
-| 0x1D97 | `inj_eoi_angle_b` | [med/fuel] end-of-injection angle vs RPM (E237 = 255) |
-| 0x1DAB | `inj_eoi_angle_a` | [med/fuel] end-of-injection angle vs RPM (E237 = 0) |
+| 0x1D97 | `inj_eoi_angle_wot` | [final/zz_resolved] [med/units] End-of-injection angle vs RPM used at full throttle (blend weight E237 ramps up when FD6C.6 and CLT > cal 0x1DC1). (was inj_eoi_angle_b; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1DAB | `inj_eoi_angle_part` | [final/zz_resolved] [med/units] End-of-injection angle vs RPM for normal (part-throttle) operation (E237 = 0). (was inj_eoi_angle_a; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1DBF | `inj_eoi_blend_up_rate` | [high/b34] EOI blend E237 ramp-up step at full throttle (=4) |
 | 0x1DC0 | `inj_eoi_blend_dn_rate` | [high/b34] EOI blend E237 ramp-down step (=2) |
 | 0x1DC1 | `inj_eoi_blend_clt_thresh` | [high/b34] CLT threshold for EOI blend ramp-up (=176) |
 | 0x1DC2 | `inj_eoi_angle_fixed` | [high/b34] fixed EOI angle when option 0x350.7 set (=28, 3deg) |
 | 0x1DC3 | `inj_extra_load_diff_thresh` | [med/b34] predicted-vs-cyl load diff to trigger extra injection (=28) |
 | 0x1DC4 | `inj_extra_load_ratio` | [low/b34] load ratio gate for extra injection (=205/256) |
-| 0x1DCE | `fuel_cut_resume_step` | [med/fuel] cylinder re-enable delay after overrun cut vs RPM/32 |
+| 0x1DC5 | `inj_extra_pulse_gain_clt` | [med/tables_units] [med/units] Tip-in extra (asynchronous) injection: pulse gain per MAP count of predicted-minus-cylinder load, versus coolant. |
+| 0x1DCE | `fuel_cut_cyl_step_delay` | [final/zz_resolved] [med/units] Interval between cutting successive injectors when the overrun cut FD20.0 begins (state 0x60), vs RPM; 0 = all four at once. (was fuel_cut_resume_step; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1DD8 | `inj_start_events` | [low/fuel] start-phase event count vs coolant |
 | 0x1DE1 | `inj_start_cyl_delay` | [med/b34] start-sequence per-cylinder enable delay (=0) |
 | 0x1DE2 | `inj_pw_early_factor` | [med/b34] early/reference pulse factor E538 = eff*cal/256 (=64=0.25) |
@@ -3684,17 +3779,17 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1DE6 | `inj_cyl_trim1` | [med/b34] fixed per-cylinder trim, cyl1 (FD46.0 path, =128) |
 | 0x1DE7 | `inj_cyl_trim2` | [med/b34] fixed per-cylinder trim, cyl2 (=128) |
 | 0x1DE8 | `inj_cyl_trim3` | [med/b34] fixed per-cylinder trim, cyl3 (=144) |
-| 0x1DE9 | `inj_pair_split_b_map` | [low/fuel] pair split factor B (load x RPM) |
-| 0x1E3A | `inj_pair_split_a_map` | [low/fuel] pair split factor A (load x RPM) |
+| 0x1DE9 | `inj_pair_split_p01_map` | [final/zz_resolved] [med/units] Pair-split fuel factor (MAP x RPM) for injector slots 0/1 (E53C/E540) in FD16.10 mode, FD18.0 = 0. (was inj_pair_split_b_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1E3A | `inj_pair_split_p23_map` | [final/zz_resolved] [med/units] Pair-split fuel factor (MAP x RPM) for injector slots 2/3 (E544/E548) in FD16.10 mode, FD18.0 = 0. (was inj_pair_split_a_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1E8B | `inj_pair_split_fixed_b` | [low/b34] fixed pair-split factor B (FD16.10, =108) |
 | 0x1E8C | `inj_pair_split_fixed_a` | [low/b34] fixed pair-split factor A (FD16.10, =140) |
 | 0x1E8D | `inj_pair_split_purge_gain` | [med/b34] purge-split scale applied with E0B3 (=128) |
-| 0x1E8E | `inj_pair_split_a_clt2` | [low/fuel] pair split A vs coolant (FD6E.7) |
-| 0x1E97 | `inj_pair_split_b_clt2` | [low/fuel] pair split B vs coolant (FD6E.7) |
-| 0x1EA0 | `inj_pair_split_a_clt` | [low/fuel] pair split A vs coolant |
-| 0x1EA9 | `inj_pair_split_b_clt` | [low/fuel] pair split B vs coolant |
-| 0x1EB2 | `inj_pair_split_b_cold` | [low/fuel] pair split B vs enrichment (cold) |
-| 0x1EBB | `inj_pair_split_a_cold` | [low/fuel] pair split A vs enrichment (cold) |
+| 0x1E8E | `inj_pair_split_p23_clt2` | [final/zz_resolved] [med/units] Pair-split fuel factor vs coolant for slots 2/3, FD18.0 = 1 and FD6E.7 = 1. (was inj_pair_split_a_clt2; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1E97 | `inj_pair_split_p01_clt2` | [final/zz_resolved] [med/units] Pair-split fuel factor vs coolant for slots 0/1, FD18.0 = 1 and FD6E.7 = 1. (was inj_pair_split_b_clt2; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1EA0 | `inj_pair_split_p23_clt` | [final/zz_resolved] [med/units] Pair-split fuel factor vs coolant for slots 2/3, FD18.0 = 1 and FD6E.7 = 0. (was inj_pair_split_a_clt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1EA9 | `inj_pair_split_p01_clt` | [final/zz_resolved] [med/units] Pair-split fuel factor vs coolant for slots 0/1, FD18.0 = 1 and FD6E.7 = 0. (was inj_pair_split_b_clt; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1EB2 | `inj_pair_split_p23_cold` | [final/zz_resolved] [med/units] Pair-split fuel factor for slots 2/3 vs enrichment E262, cold path (FD6E.7 = 0 and CLT < cal 0x1EC4). (was inj_pair_split_b_cold; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1EBB | `inj_pair_split_p01_cold` | [final/zz_resolved] [med/units] Pair-split fuel factor for slots 0/1 vs enrichment E262, cold path; flat 128 here. (was inj_pair_split_a_cold; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1EC4 | `inj_pair_split_clt_thresh` | [low/b34] CLT threshold for cold pair-split path (=128) |
 | 0x1EC5 | `fuel_pw_common_filt_k` | [low/b34] filter coefficient for E54A (=0 -> inert) |
 | 0x1EC6 | `inj_test_rpm_thresh` | [low/b34] RPM/32 threshold for test injection override (=0) |
@@ -3703,13 +3798,14 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x1EF9 | `fuel_film_mass_map_3` | [med/fuel] wall-film mass map, band 3 |
 | 0x1F12 | `fuel_film_mass_map_4` | [med/fuel] wall-film mass map, band 4 |
 | 0x1F2B | `fuel_film_mass_map_5` | [med/fuel] wall-film mass map, band 5 |
-| 0x1F44 | `fuel_film_tau_map_1` | [med/fuel] wall-film time constant map, band 1 |
-| 0x1F5D | `fuel_film_tau_map_2` | [med/fuel] wall-film time constant map, band 2 |
-| 0x1F76 | `fuel_film_tau_map_3` | [med/fuel] wall-film time constant map, band 3 |
-| 0x1F8F | `fuel_film_tau_map_4` | [med/fuel] wall-film time constant map, band 4 |
-| 0x1FA8 | `fuel_film_tau_map_5` | [med/fuel] wall-film time constant map, band 5 |
+| 0x1F44 | `fuel_film_rate_map_1` | [final/zz_resolved] [high/units] Wall-film approach rate E259 (RPM x predicted MAP E164) for the coolant band at CLT raw 64 (0 degC); larger = faster film settling. (was fuel_film_tau_map_1; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1F5D | `fuel_film_rate_map_2` | [final/zz_resolved] [high/units] Wall-film approach rate E259 (RPM x predicted MAP E164) for the coolant band at CLT raw 96 (20 degC); larger = faster film settling. (was fuel_film_tau_map_2; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1F76 | `fuel_film_rate_map_3` | [final/zz_resolved] [high/units] Wall-film approach rate E259 (RPM x predicted MAP E164) for the coolant band at CLT raw 128 (40 degC); larger = faster film settling. (was fuel_film_tau_map_3; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1F8F | `fuel_film_rate_map_4` | [final/zz_resolved] [high/units] Wall-film approach rate E259 (RPM x predicted MAP E164) for the coolant band at CLT raw 160 (60 degC); larger = faster film settling. (was fuel_film_tau_map_4; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1FA8 | `fuel_film_rate_map_5` | [final/zz_resolved] [high/units] Wall-film approach rate E259 (RPM x predicted MAP E164) for the coolant band at CLT raw 192 (80 degC); larger = faster film settling. (was fuel_film_tau_map_5; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x1FC1 | `fuel_film_gain_accel` | [high/tables_units] [high/units] Wall-film transient gain E25A when the film grows (acceleration), versus coolant; counterpart of fuel_film_gain_decel 0x1FD2. |
 | 0x1FD2 | `fuel_film_gain_decel` | [med/fuel] film gain when film shrinks vs coolant |
-| 0x1FE3 | `fuel_film_tau_decel` | [med/fuel] film time constant when film shrinks |
+| 0x1FE3 | `fuel_film_rate_decel` | [final/zz_resolved] [high/units] Wall-film approach rate E259 vs coolant used while the film shrinks (replaces the map rate). (was fuel_film_tau_decel; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x1FF4 | `fuel_film_crank_window` | [low/fuel] crank deadband window E02C vs coolant |
 | 0x1FFD | `fuel_film_tipin_extra` | [low/fuel] E261 vs coolant after big tip-in |
 | 0x200E | `fuel_film_tipin_init` | [med/b34] wall-film tip-in hold counter init (=235) |
@@ -3748,12 +3844,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x214E | `fuel_fullload_enrich_map` | [med/fuel] full-load enrichment RPM x rel. MAP (32 neutral) |
 | 0x2201 | `dtc_enable_mask` | [low/b32] per-fault enable/gate bytes (30) controlling DTC latch in dtc_scan_and_latch |
 | 0x2202 | `fuel_fullload_enrich_clt` | [med/fuel] full-load enrichment coolant term (128 neutral) |
-| 0x2213 | `fuel_chargetemp_rpm` | [med/fuel] charge temp blend vs RPM |
-| 0x2224 | `fuel_chargetemp_map` | [med/fuel] charge temp blend vs MAP |
+| 0x2213 | `fuel_chargetemp_wt_rpm` | [final/zz_resolved] [high/units] RPM part of the weight that pulls the charge temperature E2C6 from IAT toward coolant. (was fuel_chargetemp_rpm; table-unit trace 2026-12-10, re/e2/tables/units.json) |
+| 0x2224 | `fuel_chargetemp_wt_map` | [final/zz_resolved] [med/units] MAP-dependent reduction of the charge-temperature weight (weight -= (raw-128)/128 * MAP/256). (was fuel_chargetemp_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x222D | `fuel_chargetemp_offset` | [med/fuel] charge temp blend offset |
 | 0x222E | `fuel_density_corr` | [med/fuel] density correction vs charge temp |
 | 0x2237 | `load_map_diag_min` | [low/b35] MAP high-byte min for rate diag (DTC 2), =5 |
 | 0x2239 | `load_map_diag_maxdiff` | [low/b35] max MAP step before DTC 2, =2 |
+| 0x223A | `sens_map_model_frac` | [med/tables_units] [med/units] MAP plausibility model: expected MAP as a fraction of barometric pressure versus the modeled manifold-vacuum index. |
 | 0x2243 | `sens_tps_map_div` | [low/b35] divisor for TPS->MAP table index (E42C/div), =71 |
 | 0x2244 | `sens_tps_map_rel_min` | [low/b35] min sens_tps_rel for TPS-MAP recovery, =3 |
 | 0x2245 | `sens_tps_map_rpm_min` | [low/b35] min engine_rpm_div32 for TPS-MAP recovery, =19 |
@@ -3782,13 +3879,13 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x2264 | `load_baro_subst` | [med/b35] baro substitute value when MAP faulted (FDDA.13), =8 |
 | 0x2265 | `load_baro_rpm32_max` | [low/b35] max engine_rpm_div32 for idle baro learn, =172 |
 | 0x2266 | `load_map_baro_maxdiff` | [low/b35] max /ref-map/ for standstill baro learn, =2 |
-| 0x2267 | `load_baro_idle_offset` | [low/fuel] MAP-to-baro offset at idle vs RPM |
+| 0x2267 | `load_baro_wot_offset` | [final/zz_resolved] [med/units] Manifold-to-ambient pressure drop at wide-open throttle vs RPM, used to learn baro from MAP at WOT. (was load_baro_idle_offset; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x2270 | `load_baro_learn_delay` | [med/b35] idle baro-learn arming delay (init of E278), =23 |
 | 0x2271 | `sens_tps_subst_curve` | [med/sensors_idle_ac] TPS substitute vs RPM |
 | 0x227A | `fuel_alt_offset_gain` | [low/b35] altitude fuel offset gain (E26A = gain*baro_inv/256) |
 | 0x227B | `coolant_warm_thr` | [med/b35] coolant-warm latch threshold (FD4E.13); =0xFF (dormant) |
 | 0x227C | `coolant_warm_hyst` | [med/b35] coolant-warm latch hysteresis; =0 |
-| 0x227D | `load_map_plaus` | [low/fuel] MAP plausibility limit |
+| 0x227D | `diag_map_plaus_drop_limit` | [final/zz_resolved] [med/units] MAP plausibility: maximum allowed MAP drop below the stored reference vs time since the reference (DTC 0x15). (was load_map_plaus; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x2286 | `map_plaus_ramp_reset` | [low/b35] E27B value at which MAP-plaus ramp resets, =30 |
 | 0x2287 | `batt_filt_coeff` | [med/b35] fast battery filter (adc_batt_filt) lerp coefficient, =96 |
 | 0x2288 | `batt_filt_init` | [low/b35] adc_batt_filt init value on key voltage lost, =191 |
@@ -3797,7 +3894,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x228B | `batt_adapt_thr` | [low/b35] E56A high-byte setpoint for E6C2 adaptation, =150 |
 | 0x228C | `batt_adapt_rate_dn` | [low/b35] E6C2 down-adaptation rate (q8 mul), =128 |
 | 0x228D | `batt_adapt_rate_up` | [low/b35] E6C2 up-adaptation rate (q8 mul), =192 |
-| 0x228E | `batt_adapt_out_curve` | [low/b35] curve E6C2 -> E27F (equidistant axis 0x5AC2) |
+| 0x228E | `idle_target_batt_curve` | [final/zz_resolved] [high/units] Minimum idle speed target vs the slow battery-adaptation state (raises idle when the battery runs low). (was batt_adapt_out_curve; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x2297 | `inj_deadtime_batt` | [high/fuel] dead time vs battery (x2 counts) |
 | 0x22A0 | `load_lowflag_thr_hi_curve` | [med/b35] load upper threshold vs RPM to clear FD72.11 (axis 0x5AC3) |
 | 0x22B1 | `load_lowflag_thr_lo_curve` | [med/b35] load lower threshold vs RPM to set FD72.11 (axis 0x5AC3) |
@@ -3825,7 +3922,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x22ED | `vss_nv_gear_thr` | [med/b35] E282 threshold for FD50.0 gear-map flag (existing name) |
 | 0x22EE | `vss_nv_gear_off_thr` | [low/b35] N/V ratio at/below which FD50.0 gear-map flag clears |
 | 0x22F0 | `ign_altmode_params` | [med/ignition] 0x22F0..0x22FA thresholds/delays of alt-map switch |
-| 0x22FB | `ign_altmode_enable_map` | [med/ignition] RPM x load enable map of alt-map switch (all 0) |
+| 0x22FB | `ign_altmode_request_map` | [final/zz_resolved] [med/units] Request index over RPM x MAP/baro for the dormant alt spark/fuel map switch 0x13C03E (cal 0x33E.0): request FD50.B when value > cal 0x22F7 (128), drop when < cal 0x22F8 (96). All 0. (was ign_altmode_enable_map; table-unit trace 2026-12-10, re/e2/tables/units.json) |
 | 0x234C | `vss_aux_speed_lo_invalid` | [med/b36] vehicle speed <= this disables aux detection (0xff here = always, dormant) |
 | 0x234D | `vss_aux_speed_hi_invalid` | [med/b36] vehicle speed >= this disables aux detection |
 | 0x234E | `vss_aux_nvratio_max` | [med/b36] max N/V ratio for aux detection |
@@ -3982,19 +4079,28 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x2964 | `dtc_code_o2_3` | [low/b29] O2 fault DTC code variant 3 (0x1350CE) |
 | 0x2966 | `dtc_code_o2_4` | [low/b29] O2 fault DTC code variant 4 (0x1350CE) |
 | 0x2968 | `dtc_code_o2_default` | [low/b29] O2 fault DTC code default (0x1350CE) |
+| 0x296C | `diag_mon_a_lam_drop_max` | [med/tables_units] [med/units] Monitor A (report id 0x21): maximum allowed fall of the mean lambda factor between the two snapshots taken around the forced FD1E.9 test mode, versus air charge. |
+| 0x298E | `diag_mon_a_lam_rise_max` | [med/tables_units] [med/units] Monitor A (report id 0x21): maximum allowed rise of the mean lambda factor between the two snapshots, versus air charge. |
 | 0x29D6 | `diag_mon_d_rpm_min` | [low/b30] monitor-D min RPM (e438) |
 | 0x29D8 | `diag_mon_d_rpm_max` | [low/b30] monitor-D max RPM (e438) |
 | 0x29E4 | `diag_mon_d_rpm_delta_max` | [low/b30] monitor-D max /e438-e43c/ RPM delta |
+| 0x29E6 | `diag_misfire_accel_thr` | [med/tables_units] [med/units] Misfire detection threshold E4D2 for crank-acceleration drop versus rpm and MAP (manual-gearbox / normal map). |
 | 0x2AAC | `load_air_mass_max` | [med/b27] air-charge clamp / full-scale reference |
 | 0x2AAE | `load_lead_thr_alt` | [low/b27] pred-MAP lead deadband (alt mode) |
 | 0x2AB0 | `load_lead_thr` | [low/b27] pred-MAP lead deadband (normal mode) |
 | 0x2AB2 | `load_pred_filt_coef_slow` | [low/b27] slow predicted-load filter coefficient |
 | 0x2AB4 | `load_map_full_scale` | [med/b27] baro/full-scale MAP reference word for the load model |
+| 0x2BA0 | `diag_misfire_accel_thr_atgbx` | [med/tables_units] [med/units] Misfire detection threshold E4D2 variant used with the automatic-gearbox option (cal 0x033E.3 = 1 and FD24.7 clear). |
 | 0x2CE1 | `aux_mode_map_thr` | [low/b31] [low/out] aux-mode MAP threshold (FD48.1) |
 | 0x2CE2 | `aux_mode_map_hyst` | [low/b31] [low/out] aux-mode MAP hysteresis |
 | 0x2D5A | `diag_mon_e_count_target` | [med/b30] monitor-E dwell count target (e4d6) |
 | 0x2D5C | `diag_mon_e_rpm_min` | [low/b30] monitor-E strict min RPM (e438) |
 | 0x2D5E | `diag_mon_e_rpm_max` | [low/b30] monitor-E strict max RPM (e438) |
+| 0x2D68 | `start_phase2_end` | [med/tables_units] [med/units] End of after-start phase 0x20 (FD46.3): elapsed TDC count versus rescaled coolant-at-start. |
+| 0x2D8A | `start_phase3_end` | [med/tables_units] [med/units] End of after-start phase 0x30 (FD46.4): elapsed TDC count versus rescaled coolant-at-start. |
+| 0x2DAC | `start_phase4_end` | [med/tables_units] [med/units] End of after-start phase 0x40 (FD46.1; needs lambda loop FD6E.7, sets FD46.0 inside an rpm/MAP window): elapsed TDC count versus rescaled coolant-at-start. |
+| 0x2DCE | `start_phase5_end` | [med/tables_units] [med/units] End of after-start phase 0x50 (FD46.2): elapsed TDC count versus coolant at start (not rescaled). |
+| 0x2DF0 | `start_phase1_end` | [med/tables_units] [med/units] End of after-start phase 0x10 (FD46.5): elapsed TDC count versus rescaled coolant-at-start. |
 | 0x2E12 | `fuel_start_time_limit` | [med/b31] [med/fuel] max start-time counter E4E2 before forcing class 0x60 (word) |
 | 0x2E18 | `crank_accel_adapt_block_default_sel` | [low/b20] FDA4 default-select source (=0) |
 | 0x2E68 | `sens_coolant_curve` | [high/sensors_idle_ac] coolant NTC curve (axis 0x2E24) |
@@ -4025,6 +4131,7 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x2F28 | `ign_altmode_batt_min` | [med/b35] min adc_batt_filt to enter alt-map switch (word, runtime 0x10AF28) |
 | 0x2F2A | `ign_altmode_rpm_axis` | [low/b35] RPMx8 (E43E) axis for alt-map enable map 0x22FB |
 | 0x2F3E | `vss_aux_period_max` | [med/b36] max aux-input period before DTC 0xB (word 0x57e4) |
+| 0x2F40 | `vss_rough_road_var_thr` | [med/tables_units] [med/units] Rough-road detection: threshold of the filtered relative period variation of the auxiliary speed signal versus vehicle speed; above it FD50.12 is set (blocks the misfire monitor). |
 | 0x2F62 | `vss_aux_var_enable` | [med/b36] period threshold enabling variation calc (0 here = disabled) |
 | 0x2F64 | `sync_gap_ratio_max` | [med/crank_isr] word, max gap ratio /256 at low speed (0x200) |
 | 0x2F66 | `sync_tooth_ratio_max` | [med/crank_isr] word, max tooth ratio /256 at low speed (0x126) |
@@ -4078,6 +4185,8 @@ Generated from `re/e2/names/merged.tsv` (merge of `re/e2/names/*.json` by `re/to
 | 0x5A70 | `kwp_rd_addr_windows` | [med/b16] ReadMemory/DDLI-by-address permitted address windows, 4 x {base u32, size u32}; all 0xFF here = none permitted |
 | 0x5E4A | `adc_desc_o2_up` | [high/q_io] ADC descriptor for upstream O2 ch7 (raw*128) |
 | 0x5E5C | `adc_desc_o2_down` | [high/q_io] ADC descriptor for downstream O2 ch5 (raw*128) |
+| 0x5FA0 | `sens_iat_curve_a` | [high/tables_units] [high/units] IAT thermistor linearisation curve A (descriptor 0x5FE2, used when cal 0x0340 bit 1 = 0). |
+| 0x5FF4 | `sens_iat_curve_b` | [high/tables_units] [high/units] IAT thermistor linearisation curve B (descriptor 0x6036, cal 0x0340 bit 1 = 1): the curve the car uses. |
 | 0x607C | `sens_tps_conv_desc` | [med/b35] ADC conversion descriptor for throttle ch4 |
 | 0x60B2 | `adc_batt_conv_desc` | [med/b35] ADC conversion descriptor for battery ch8 |
 | 0x60C2 | `adc_key_conv_desc` | [med/b35] ADC conversion descriptor for key/second supply ch13 |

@@ -6,6 +6,7 @@ Sources (nothing is guessed here):
   re/e2/tables/TABLES.md     index rows: group name, confidence, notes
   re/e2/tables/scalars.json  1388 scalar constants the code reads directly (cal offset, width)
   re/e2/tables/doc_notes.json  input variables (RAM) and their meaning
+  re/e2/tables/units.json    value scaling, computed axis inputs and purpose of every table, traced from the code
   re/e2/names/merged.tsv     names and descriptions of calibration addresses
 Addresses are E2 (the car's code). File offset = 0x8000 + cal offset. Only bytes inside cal 0x0000-0x7FEF can be
 edited (0x7FE0-0x7FE1 is the CRC stamp, recomputed on save; 0x7FF0-0x7FFF belongs to the boot loader).
@@ -22,7 +23,7 @@ EDIT_LO, EDIT_HI = 0x8000, 0xFFE0          # editable file range [lo, hi); the c
 # physical scaling: phys = raw * scale + offset (signed: raw - 128 first). Sources: re/e2/FIRMWARE.md §6
 # (deg BTDC = 0.375 raw - 23, high step / med offset), TABLES.md input table (RPM forms, high).
 SPARK = {"scale": 0.375, "offset": -23.0, "unit": "deg BTDC", "dp": 2}
-SIGNED = {"scale": 1.0, "offset": -128.0, "unit": "signed", "dp": 0}
+SIGNED = {"kind": "s128", "scale": 1.0, "offset": 0.0, "unit": "signed", "dp": 0}
 RPM = {"scale": 1.0, "offset": 0.0, "unit": "rpm", "dp": 0}
 MAP_KPA = {"scale": 92 / 256, "offset": 10.0, "unit": "kPa", "dp": 0}
 DEG_C = {"scale": 0.625, "offset": -40.0, "unit": "°C", "dp": 0}
@@ -44,7 +45,8 @@ GROUPS = [  # (name prefix, group)
     ("knock", "Knock"), ("fuel_cut", "Limiters and fuel cut"), ("fuel_revlim", "Limiters and fuel cut"),
     ("fuel_", "Fuel"), ("inj", "Fuel"), ("lam", "Lambda"), ("o2", "Lambda"), ("idle", "Idle"), ("isc", "Idle"),
     ("stepper", "Idle"), ("crank", "Start and crank"), ("start", "Start and crank"), ("vss", "Vehicle speed"),
-    ("ac_", "A/C"), ("fan", "Cooling fan"), ("cool", "Temperatures"), ("iat", "Temperatures"),
+    ("sens_", "Sensors"), ("extmod", "Torque (CAN)"), ("out_heater", "Heater / aux"), ("aux_", "Heater / aux"),
+    ("knk", "Knock"), ("misf", "Diagnostics"), ("monitor", "Diagnostics"), ("cat", "Catalyst"), ("ac_", "A/C"), ("fan", "Cooling fan"), ("cool", "Temperatures"), ("iat", "Temperatures"),
     ("tps", "Throttle"), ("thr", "Throttle"), ("obd", "Diagnostics"), ("diag", "Diagnostics"), ("dtc", "Diagnostics"),
     ("cks", "Checksums"), ("immo", "Immobilizer"), ("can", "CAN"), ("kline", "K-line"), ("canister", "Purge"),
     ("purge", "Purge"), ("cat", "Catalyst"), ("torq", "Torque"), ("airflow", "Air model"), ("air", "Air model"),
@@ -93,13 +95,25 @@ def _index_rows():
     return out
 
 
-def _axis(ax, vars_):
+def _conv(u):
+    """units.json scaling -> app conversion {kind, scale, offset, unit, dp}"""
+    if not u or u.get("scale") is None:
+        return None
+    return {"kind": u.get("kind", "u"), "scale": float(u["scale"]), "offset": float(u.get("offset") or 0),
+            "unit": u.get("unit") or "", "dp": int(u.get("dp") if u.get("dp") is not None else 2)}
+
+
+def _axis(ax, vars_, traced=None):
     if not ax:
         return None
     kind = ax.get("kind", "equidistant")
     inp = ax.get("input", "")
     label = vars_.get(inp, [inp])[0] if inp in vars_ else ("computed (%s)" % inp if inp else "")
-    a = {"len": len(ax["points"]), "input": inp, "label": label, "conv": AXIS_CONV.get(inp)}
+    conv = AXIS_CONV.get(inp)
+    if traced:                                      # computed / unnamed input resolved in units.json
+        label = traced.get("desc") or label
+        conv = _conv(traced) or conv
+    a = {"len": len(ax["points"]), "input": inp, "label": label, "conv": conv}
     if kind in ("w", "b"):
         a.update(kind="bp_" + kind, off=ax["flash"])
     else:
@@ -115,21 +129,27 @@ def catalog():
     notes = json.load(open(os.path.join(TABLES, "doc_notes.json")))
     vars_ = notes["vars"]
     names, idx = _names(), _index_rows()
+    up = os.path.join(TABLES, "units.json")
+    units = json.load(open(up, encoding="utf-8"))["tables"] if os.path.exists(up) else {}
     tables, in_table = [], set()
     for key, t in sorted(tj.items()):
         cal = int(key, 16)
-        nm, conf, note = idx.get(cal, ("", "low", ""))
-        nm = nm or names.get(cal, ("", ""))[0] or "unidentified_%04x" % cal
-        row, col = _axis(t["row_axis"], vars_), _axis(t["col_axis"], vars_)
+        inm, conf, note = idx.get(cal, ("", "low", ""))
+        nm = names.get(cal, ("", ""))[0] or inm or "unidentified_%04x" % cal     # names list first: TABLES.md lags
+        u = units.get(key) or {}
+        row, col = _axis(t["row_axis"], vars_, u.get("row_input")), _axis(t["col_axis"], vars_, u.get("col_input"))
         rows, cols = (row["len"] if row else 1), (col["len"] if col else 1)
         w = 2 if t["cell"] == "word" else 1
         off = t["flash"]
         n = rows * cols * w
-        conv = SPARK if nm.startswith("ign_base_map") else SIGNED if "value-128" in note or "(value - 128)" in note else None
+        conv = _conv(u.get("value")) or (SPARK if nm.startswith("ign_base_map") else
+                                         SIGNED if "value-128" in note or "(value - 128)" in note else None)
         tables.append({"id": key, "cal": cal, "off": off, "name": nm, "title": FAV_TABLES.get(key, ""),
                        "group": group_of(nm), "fav": key in FAV_TABLES, "conf": conf, "notes": note,
                        "type": t["type"], "word": w == 2, "rows": rows, "cols": cols, "row_axis": row,
                        "col_axis": col, "conv": conv, "editable": EDIT_LO <= off and off + n <= EDIT_HI,
+                       "what": u.get("desc", ""), "value_note": u.get("value_note", ""),
+                       "unit_conf": u.get("conf", ""), "evidence": u.get("evidence", ""),
                        "functions": t.get("functions", [])})
         in_table.update(range(off, off + n))
     scalars = []

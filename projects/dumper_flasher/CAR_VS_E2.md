@@ -30,7 +30,7 @@ untouched). It is the first reference with an **intact boot block**, so it reads
 `0x9DD8`).
 
 **It is NOT stock despite the "ORI" name — it is a tune.** The 243 cal diffs vs the car are not adaptives: they are
-concentrated in `fuel_ve_map` cells (119/180), `fuel_ve_map_alt` (119), `ign_base_map`/`ign_base_map_fd26` (129/56) and
+concentrated in `fuel_ve_map` cells (119/180), `fuel_ve_map_alt` (119), `ign_base_map`/`ign_base_map_lpg` (129/56) and
 `fuel_revlim` (**6300 rpm vs the car/E2 stock 6000**). Three-way: the car's VE map is near the E2 stock baseline (28
 diffs) while the donor's is far (129) — so the donor is the modified one. Same displacement/engine as the car
 (**1.6 / K7M**, not 1.4); the modifications are a performance tune on the same 8200483739 cal (axes preserved, cell
@@ -97,7 +97,7 @@ stock backup. Security-access detail: `re/e2/FIRMWARE.md` §18 item 13.
 | 0x1672 | 7 | `lam_rear_target_default` +0x9 |
 | 0x1681 | 3 | `lam_o2_down_filt_coeff` +0xA |
 | 0x16D2 | 5 | `load_lead_gain_decel` +0x0 |
-| 0x16E2 | 2 | `load_lead_gain_accel` +0x7 |
+| 0x16E2 | 2 | `load_lead_gain_decel` +0x7 |
 | 0x1905 | 22 | `dtc_debounce_cfg` +0x0 |
 | 0x1920 | 7 | `ign_crank_step_records` +0x1A |
 | 0x192C | 19 | `ign_crank_step_records` +0x26 |
@@ -116,8 +116,8 @@ stock backup. Security-access detail: `re/e2/FIRMWARE.md` §18 item 13.
 | 0x1EFA | 14 | `fuel_film_mass_map_3` +0x1 |
 | 0x1F13 | 19 | `fuel_film_mass_map_4` +0x1 |
 | 0x1F2C | 19 | `fuel_film_mass_map_5` +0x1 |
-| 0x1F44 | 155 | `fuel_film_tau_map_1` +0x0 |
-| 0x1FED | 7 | `fuel_film_tau_decel` +0xA |
+| 0x1F44 | 155 | `fuel_film_rate_map_1` +0x0 |
+| 0x1FED | 7 | `fuel_film_rate_decel` +0xA |
 | 0x2038 | 16 | `fuel_afterstart_clt` +0x1 |
 | 0x205D | 4 | `fuel_afterstart_decay_period` +0x0 |
 | 0x206A | 1 | `fuel_as_restart_gain` +0x0 |

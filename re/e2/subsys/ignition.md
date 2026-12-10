@@ -76,7 +76,7 @@ mode 2: E127 + E10B + E1E4 - E10E   (or ramp from E380 by +5 (0x0D2C) every 1 (0
 | E127 | 0x12E5DC | idle advance: K*(E124-E126) (cal 0x12C5/0x12C6) + curve 0x129D(coolant) [+0x12A8 if FD24.2] [+0x12B3/0x12BC(E078) if FD72.A] - E1F2 - f(0x1372E0) | M |
 | E10A | 0x12BF68(2) | anti-jerk (surge damping) correction from RPM oscillation E38A-E388, gear-dependent (E283, cal 0x0FD6.., 0x0FDF..) | M |
 | E10B | 0x12BF68(1) | idle-speed spark PID: (E386 target - E43E)/8 through tables 0x0F71..0x0FC2 selected by FD46/FD24 load bits | M |
-| E223 | 0x138B78 | IAT correction = E228 = EQ1D 0x1CFE(IAT E224)-128 (+16..-5 raw), only when load > cal 0x1D0F and not idle | M |
+| E223 | 0x138B78 | IAT correction = E228 = EQ1D 0x1CFE(IAT E224)-128 (+16..-15 raw = +6.0..-5.6°; curve 144..113), only when load > cal 0x1D0F and not idle | M |
 | E350 | 0x12949A | filtered advance offset from map 0x09E6 (RPM-zoom x E163) when FD72.7; map all 0 here | L |
 | E1E4 | 0x136CE0 | per-cylinder trim cal 0x1B44..0x1B47 by E0CD; disabled (cal 0x338.6 = 1) | M |
 | E10F | 0x12C4EC | one-shot retard from 0x10AC(load) on FD1E.F, low RPM/load, decays by 0x10B8 | L |
@@ -112,7 +112,7 @@ CURVE_0E98 = 128,128,128,128 (no RPM effect). CURVE_0E9C = 157,115,93,77,58,36,2
 A/D 0xF99A/0xF99C via 0x13B730, scale unconfirmed, likely 0.5 mV/bit -> 6..24 V). T1 runs at fCPU/64 (T01CON 0x43xx);
 at 20 MHz 1 tick = 3.2 us, so 58*16 ticks = 3.0 ms at the 5th breakpoint. In 0x114FFA the dwell is limited to 30 teeth
 (F934 = min(F912, 0x1E00*toothperiod/256)). Alternative (disabled) path: 2D maps 0x0EA4 / 0x0EF5 (battery x RPM/32),
-switch by FD28.9 (load-step boost, cal 0x0F46..0x0F48).
+switch by FD28.9 (load-step boost, cal 0x0F46..0x0F48) or FD28.5 (crank mode, set in mode 0 by 0x12BAA0). Dwell map values: raw × 16 T1 ticks = 0.064 ms per count; rows E2A8 = (E566 − 0x3000) >> 7 = V·16 − 96 (units.json).
 
 ### 2.5 Knock control (H for structure)
 **Hardware.** One sensor into a TPIC8101/HIP9011-type knock chip:

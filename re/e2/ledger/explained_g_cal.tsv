@@ -15,9 +15,9 @@
 8bad	8bf3	data_table	Full-load/enrichment parameter array (after fuel_fullload_hyst 0x0BA2) read by FUN_1296AA (fuel); bit/level pattern 55 40 40 18 10 04...
 8bf6	8c07	data_table	Fuel parameter bytes (after fuel_fullload_hyst) read by FUN_128F94 (0x128F94, fuel).
 8d22	8d22	data_table	Per-cylinder spare offset byte, body of ign_spare_cyl_offsets (0x0D1F) read by ign_final_advance (0x12B8B4).
-8f4a	8f4f	data_table	Body cells of ign_dwell_map_alt (0x0EF5) read by dwell_calc (0x12BDF4); constant 0x10 column.
-8f58	8f5d	data_table	ign_dwell_map_alt (0x0EF5) region cells read by ign_antijerk_idle_corr (0x12BF68).
-8fdf	8fe5	data_table	ign_dwell_map_alt (0x0EF5) tail cells, referenced in dwell code (0x108FDF appears in decomp); dwell_calc (0x12BDF4).
+8f4a	8f4f	data_table	Body cells of ign_dwell_map_alt_path_crank (0x0EF5) read by dwell_calc (0x12BDF4); constant 0x10 column.
+8f58	8f5d	data_table	ign_dwell_map_alt_path_crank (0x0EF5) region cells read by ign_antijerk_idle_corr (0x12BF68).
+8fdf	8fe5	data_table	ign_dwell_map_alt_path_crank (0x0EF5) tail cells, referenced in dwell code (0x108FDF appears in decomp); dwell_calc (0x12BDF4).
 9272	9272	data_table	Idle-speed target table cell near idle_target_min (0x1271) read by FUN_12E084 (idle).
 92db	9301	data_table	Knock per-RPM-index arrays knk_ratio_offset[20] (0x12DA) and knk_ratio_gain[20] (0x12EE) bodies, read by knk_eval_cylinder (0x12E90C).
 940c	9419	data_table	Body of knk_hiload_thr[20] (0x1406) load-threshold-per-RPM array (knock adaptive-zone select); used by knock retard logic (0x12F292).
@@ -31,7 +31,7 @@
 9906	9973	descriptor	Table of 3-byte records (mostly '03 NN 00') after ign_crank_adv_fixed, read by FUN_134382 (ignition); index/step descriptor sequence.
 9afb	9b06	data_table	12-point monotonic breakpoint axis (22 2A 32 3A 42 4A 55 60 6B 86 BC FF) preceding table 0x1B07; axis for an ignition/crank map.
 a2e0	a2e3	data_table	Tail of inj_deadtime_batt curve (0x2297, dead time vs battery, descending 75 4F 3A 2D 10 07) read by FUN_13BEC4 (fuel) before table 0x22E4.
-a35d	a371	descriptor	Configuration/ID record (contains ASCII '001', words and 0xE000-range pointers) after ign_altmode_enable_map (0x22FB), read by FUN_13C668 (ignition alt-mode).
+a35d	a371	descriptor	Configuration/ID record (contains ASCII '001', words and 0xE000-range pointers) after ign_altmode_request_map (0x22FB), read by FUN_13C668 (ignition alt-mode).
 a378	a37b	descriptor	Second configuration record field in the FUN_13C668 (0x13C668) block (48 37 32 ...).
 a524	a527	data_table	A/C pressure diagnostic limit words around ac_press_diag_min (0x2524) read by ac_torque_estimate (0x120B60).
 a52c	a53d	data_table	A/C / torque parameter word array (0x252A base) read by FUN_120DA0 (0x120DA0); 0x10A52C referenced in decomp.

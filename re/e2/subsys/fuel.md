@@ -55,14 +55,14 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
   F76D = unfiltered adc/4. `13ad82` (init / key-on) and `13af90` (cyclic) do this. Sensor transfer (kPa/V) is not in
   the code; E26C is used raw everywhere.
 * **Baro** (med): **E7F8 = 255 - baro(E26C units)**, EEPROM-backed. Learned in `13af90` (engine stopped/key-on:
-  E7F8 = ~E26C) and `13ae66` (at idle-like state FD4E.4, baro = MAP + curve 0x2267(RPM) lead). E26B = E26C + E7F8
+  E7F8 = ~E26C) and `13ae66` (at wide-open throttle, FD4E.4 needs the WOT flag FD4E.12 from 0x13B560: baro = MAP + curve 0x2267(RPM), the WOT manifold drop; units.json, med). E26B = E26C + E7F8
   (MAP relative to baro, 255 = ambient). On MAP-sensor fault (FD90.13/FDDA.13) E55E := baro and E7F8 := cal 0x2264.
   Curve 0x227D(E27B) is a MAP plausibility limit (diag 0x15).
 * **Throttle-model / transient load** (`131bb6`, med): E436 = curve 0x28B6(E26E throttle) + curve 0x28D8(E38C idle
   valve)/16 (effective open area); E434 = E440*E436 * curve 0x16AE/0x16B7(RPM) (predicted air per cycle, capped cal
   0x28AC); E163 = E434/cal 0x16AB (air charge byte); E430 = min(E167*E434, curve 0x16C0(RPM)) (predicted MAP);
   E42E (from `131e9e`, curve 0x16E7) = second estimate. When they differ by more than cal 0x28B0/0x28AE the difference
-  times gain (0x16DB accel / 0x16D2 decel vs RPM, 0x16C9 vs load, scaled by baro) is **E426** (signed MAP lead added
+  times gain (0x16D2 when E430 >= E42E, sign +1 / 0x16DB when falling, sign −1, vs RPM; corrected 2026-12-10, `0x131D22`/`0x131CE6`, 0x16C9 vs load, scaled by baro) is **E426** (signed MAP lead added
   to the base fuel) and **E164** = predicted load (used by fuel-cut, lambda, wall-film maps).
   E166 = (baro - E164)*cal 0x1731/256 (fuel reduction proportional to manifold vacuum, option 0x338.7 = 1) (low).
 * **Charge temperature / density** (`13aa00` tail, med): if IAT < coolant, E2C6 = IAT + (CLT-IAT)*k/256 with
@@ -92,8 +92,10 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
   outputs P2.13/.14/.11/.12, compare = T1 + F972[i] (or F96A[i] in the first 61 teeth window) + F762).
   F762 is written only by indirect code (unknown, small per-event extension) (low).
 * **Start sequencing** (`13992a`, `1397e4`, state E534): 0x20 -> 0x30 counts start events (curve 0x1DD8(CLT)),
-  0x40..0x47 enables cylinders one by one (cal 0x1DE1), 0x10 = priming, 0x50 = run, 0x60 = overrun cut with
-  re-enable cylinder by cylinder (delay curve 0x1DCE(RPM/32), FD4A.11..14).
+  0x40..0x47 enables cylinders one by one (cal 0x1DE1), 0x10 = priming, 0x50 = run, 0x60 = overrun cut: the
+  injectors are **cut** one at a time, curve 0x1DCE(RPM/32) × 8 ms apart (0 = all four at once, `0x1398B6`-`0x1398DE`
+  sets FD4A.11..14 together), FD4A.11..14 → skip mask FDBC (0x12E776); leaving the cut (state 0x50) restores all four
+  at once (units.json, med).
 * **Priming pulse** (`1392ee`, med): E234 = curve 0x1D4E(CLT) * restart factor E1F9 * baro corr (cal 0x1D4B), or cal
   0x1D4A on sensor fault; * curve 0x1D59(battery) if option 0x340.7 and cold; -> F960 by `12e746`.
 
@@ -122,8 +124,8 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
   Open-loop entry delay curve 0x15DE(RPM) after FD20.9 (`130812`).
 * **Acceleration / deceleration - wall film** (`13a2b8`, `13a586`, `13a82c`, med): target film E552 = E54C*E258*16/256,
   film E550/E554 tracked with rate E259; transient fuel **E54E = (E552 - E550 -/+ deadband E556)*E25A*E259** (signed).
-  E258 (film mass) and E259 (time constant) come from coolant-banded 5x5 maps (RPM x E164) chosen through pointer
-  tables prog 0x605A/0x6068: film mass 0x1EC7/0x1EE0/0x1EF9/0x1F12/0x1F2B, time constant 0x1F44/0x1F5D/0x1F76/
+  E258 (film mass) and E259 (approach **rate**: fraction of the film gap closed per TDC, raw/1024; larger = faster; units.json) come from coolant-banded 5x5 maps (RPM x E164) chosen through pointer
+  tables prog 0x605A/0x6068: film mass 0x1EC7/0x1EE0/0x1EF9/0x1F12/0x1F2B, rate 0x1F44/0x1F5D/0x1F76/
   0x1F8F/0x1FA8, interpolated over CLT 64..193. When the film shrinks (E552 < E550): E25A = curve 0x1FD2(CLT),
   E259 = curve 0x1FE3(CLT). Deadband E556 = curve 0x2EF0 / 0x2EDE (CLT; by direction) or 0x2ECC during the crank
   window E02C = curve 0x1FF4(CLT) with closed throttle. Big tip-in flag FD4C.15 from curve 0x2F02(CLT); E261 =
@@ -151,7 +153,7 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
   (FD30.15 = previous). Range diagnostics with cal 0x166A..0x1686 (fault codes 0x10/0x11).
   E15D is compared with cal 0x15FE/0x15FF (downstream / cat-monitor use) - a downstream sensor is supported.
 * **Heaters** (`1315ac`, med): two heater channels. Heater 1 on while MAP < curve 0x1687(RPM) (minus cal 0x1690
-  hysteresis) and E281 (exhaust temperature model?) < cal 0x1691 (`1319a2`); heater 2 (option 0x33E.1) after delay
+  hysteresis) and E281 (vehicle speed, km/h) < cal 0x1691 (`1319a2`); heater 2 (option 0x33E.1) after delay
   E410 = curve 0x288C(CLT), with curve 0x1693(RPM) / cal 0x169C..0x169E (`131af0`). Heater resistance E420 from
   F908/F90A/F90C, fault 0x29/0x2B. E160 = heater-on time -> sensor-ready FD32.7 (> cal 0x1679/0x167A).
 * **Enable** (`130026` -> FD30.4, high): RPM/32 < cal 0x1559 (160 = 5120 rpm), FD2E.13 sensor ready, no fuel cut,
@@ -162,7 +164,7 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
 * **PI controller** (`1302e4` dispatcher, high): factor **E3D6** (0x8000 = 1.0), limits in `131002` (cal
   0x1607/0x1608 when FD92.15). On each sensor switch (`13094c`) a proportional jump **E158** = curve **0x158F**(RPM
   zoom) (0x159A/0x15A3 during load transients, cal 0x158D at very low load) plus the asymmetry/bias E3EC = curve
-  **0x1564**(E26B) (0x156D when E281 >= cal 0x1563) -128, *16; between switches the integrator `130b0e` adds/subtracts
+  **0x1564**(E26B) (0x156D when vehicle speed E281 >= cal 0x1563 = 55 km/h) -128, *16; between switches the integrator `130b0e` adds/subtracts
   E2B9 per call: **curve 0x157B(RPM zoom) * curve 0x1584(load) /256** (default cal 0x157A; boosted by cal
   0x15AC/0x15AD inside a time window given by word curves 0x2812/0x2834 over coolant-at-start; purge-learning value
   E0B4 when FD1A.13). Long time without switch -> E3DA accumulates (cal 0x280E cap), FD2E.10 fault-ramp with
@@ -215,6 +217,6 @@ VE byte v -> fuel*(128+v)/256 (v=128 -> 1.0).
 * Exact T1 tick (4 us assumed from the angle conversion) and MAP sensor kPa/V.
 * E282 (overrun thresholds and rev-limit selector) - A/C pressure or another analogue input?
 * F762 source (written indirectly), meaning of the early pulse E522 (start/prime double injection?).
-* FD16.10 pair-split mode and maps 0x1E3A/0x1DE9/0x1E8E.. purpose.
+* ~~FD16.10 pair-split maps~~: 0x1DE9/0x1EA9/0x1E97 (+ fixed 0x1E8C, cold 0x1EBB) feed injector slots 0/1 (E53C/E540), 0x1E3A/0x1EA0/0x1E8E (+ 0x1E8B, 0x1EB2) slots 2/3 (`0x139BA0`, units.json; renamed `inj_pair_split_p01_*` / `p23_*`).
 * E166 vacuum correction and E352/map 0x0A3A meaning; E1F9 hot-restart factor inputs (E6BE/E6BF).
-* Wall-film model parameter scaling (E259/E25A units) not derived.
+* ~~Wall-film scaling~~: E259 = rate raw/1024 per TDC, E25A = gain raw/8, film mass maps raw/16 × E54C (`0x13A82C`, units.json).

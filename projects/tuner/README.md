@@ -21,8 +21,7 @@ Standard library only; the page has no external assets.
 | --- | --- | --- |
 | Live | the live dashboard (presets, recording to `projects/logger/logs/`) | `../logger/gui_logger.py` engine, same page |
 | Logs | recorded CSVs as stacked charts on one time axis, hover to read every channel | — |
-| Calibration | every table (266) and scalar (1388) of the E2 catalog, read from any image: heat-map grid with RPM always across (tables stored with RPM as rows are shown turned), axes in rpm, kPa (MAP:
-the ECU's own OBD conversion) and °C where the input is known, spark maps in deg BTDC (0.375·raw − 23), curves and row charts; set / add / scale / interpolate / copy / paste on a selection, undo, compare with another image; saves a new image under dumps/tuner/ with the calibration CRC stamp recomputed and a change list next to it | `calmodel.py` over `re/e2/tables/` and `re/e2/names/merged.tsv` |
+| Calibration | every table (266) and scalar (1388) of the E2 catalog, read from any image: heat-map grid with RPM always across (tables stored with RPM as rows are shown turned), every table named, values and axes in physical units from `re/e2/tables/units.json` (259 of 266 tables; spark in deg, dwell and dead time in ms, factors as 1.0 = neutral, MAP kPa, °C, V, timers in s or TDC events) with the confidence and the code evidence per table, a live operating-point marker (cell under the current rpm/MAP/coolant while Live is connected), curves and row charts; set / add / scale / interpolate / copy / paste on a selection, undo, compare with another image; saves a new image under dumps/tuner/ with the calibration CRC stamp recomputed and a change list next to it | `calmodel.py` over `re/e2/tables/` and `re/e2/names/merged.tsv` |
 | Patches | two-step launch limiter (rpm, WOT or P2.5 trigger, retard) built from any flashable image; list of patched images | `../two_step/build_two_step.py` |
 | Flash | pick an image (shows calibration bytes and program sectors that change), run the three checks, tick the preconditions, type the confirmation, write; post-write check; flash history | `../dumper_flasher/flash_write.py` (minimal session) |
 | Backup | full 256 KB read saved read-only under dumps/backups/, list of reads with stamps, EEPROM fields of a read (non-immobilizer only), restore through the Flash tab | `../dumper_flasher/l2_dump.py --compare none`, `nvm_decode.py` |
@@ -57,10 +56,10 @@ and 4 (VSS pulses/km). No other unit needs the car.
 
 **Next steps.**
 1. At the car: a backup from the Backup tab, then the next write from the Flash tab.
-2. Live operating point on the map: mark the cell the engine is in from the live RPM and MAP (E26F has the same raw
-   scale as the load axis E26C, so this needs no measurement).
-3. Units of table values (research, no car): most tables hold intermediate factors whose unit follows from the code
-   that reads them (fuel model, lambda targets, dwell, idle). Trace each consumer and add the scaling to `calmodel.py`;
-   109 tables also have a computed or unnamed axis input (`TABLES.md` "computed in function").
+2. ~~Live operating point~~ and ~~table units~~ (2026-12-10). Still open, no car needed: units of the scalars
+   (1388; only the favourites are scaled) by the same code trace; the 7 tables without a unit (FIRMWARE §8.2).
+3. Live marker on more axes: it covers the rpm forms (E43E, E438, E169, E16A, E232), MAP (E26C) and coolant/IAT;
+   axes computed in the reading function (RLx, e.g. E2A2 = 2·E16A) and inputs the dashboard does not stream (air
+   charge E163, after-start timers, E282) have no marker yet.
 4. Spark cut and the nitrous retard in the Patches tab once they are reviewed (`../two_step/`, `../nitrous/`).
 5. Axis editing for axes that belong to one table only.

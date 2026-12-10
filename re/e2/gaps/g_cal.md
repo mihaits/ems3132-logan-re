@@ -105,9 +105,9 @@ reads the anchor; many maps are reached through `lib_interp2d_u8`. Grouped by su
 | Run | Object | Reader | Conf |
 | --- | --- | --- | --- |
 | 0x8D22 | per-cyl spare offset, ign_spare_cyl_offsets (0x0D1F) | ign_final_advance 0x12B8B4 | med |
-| 0x8F4A–0x8F4F | ign_dwell_map_alt (0x0EF5) cells (const 0x10 column) | dwell_calc 0x12BDF4 | med |
-| 0x8F58–0x8F5D | ign_dwell_map_alt cells | ign_antijerk_idle_corr 0x12BF68 | med |
-| 0x8FDF–0x8FE5 | ign_dwell_map_alt tail (0x108FDF appears in decomp) | dwell_calc 0x12BDF4 | high |
+| 0x8F4A–0x8F4F | ign_dwell_map_alt_path_crank (0x0EF5) cells (const 0x10 column) | dwell_calc 0x12BDF4 | med |
+| 0x8F58–0x8F5D | ign_dwell_map_alt_path_crank cells | ign_antijerk_idle_corr 0x12BF68 | med |
+| 0x8FDF–0x8FE5 | ign_dwell_map_alt_path_crank tail (0x108FDF appears in decomp) | dwell_calc 0x12BDF4 | high |
 | 0x92DB–0x9301 | knk_ratio_offset[20] (0x12DA) + knk_ratio_gain[20] (0x12EE) | knk_eval_cylinder 0x12E90C | high |
 | 0x940C–0x9419 | knk_hiload_thr[20] (0x1406) body | knock retard 0x12F292 | high |
 | 0x941D–0x9420 | knk_recovery_delays[5] (0x141C) tail + transient delay | knk_recovery_delay_set 0x12F266 | high |
@@ -141,7 +141,7 @@ reads the anchor; many maps are reached through `lib_interp2d_u8`. Grouped by su
 | --- | --- | --- | --- |
 | 0x9787–0x97C3 | cranking/ignition parameter record block, mixed byte/word fields (after ign_crank_adv_fixed 0x175B) | FUN_134382 | med |
 | 0x9906–0x9973 | table of 3-byte records, mostly `03 NN 00` (index/step descriptor sequence) | FUN_134382 | med |
-| 0xA35D–0xA371, 0xA378–0xA37B | config/ID records: ASCII `001`, words, and 0xE000-range pointers (after ign_altmode_enable_map 0x22FB) | FUN_13C668 | med |
+| 0xA35D–0xA371, 0xA378–0xA37B | config/ID records: ASCII `001`, words, and 0xE000-range pointers (after ign_altmode_request_map 0x22FB) | FUN_13C668 | med |
 | 0xA912–0xA939, 0xA940–0xA947, 0xA94C–0xA955, 0xA95A–0xA95B, 0xA95E–0xA963 | idle/load state-sequence table: word records separated by `FF FF` terminators (after load_iac_area 0x28D8) | FUN_1333D2, FUN_133D2C, FUN_1350CE | med |
 
 The 0xA912+ table is the richest: contiguous word records (`05 01 20 01 15 01 10 01 25 03 00 05 35 03

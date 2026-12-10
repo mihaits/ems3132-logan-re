@@ -46,7 +46,7 @@ slots of ch14/15 (0xF97C/0xF97A) are never read. Results are 10-bit (`& 0x3FF`; 
 | 8 | 0xF988 | **Battery / ECU supply voltage** | CC26 ISR: 4-sample average → 0xF99A, undervoltage history 0xF8FE..0xF904 (thresholds raw 0xD5 = 6.0 V, 0x163 = 10.0 V); 0x117FC0 waits at power-up until ≥ 6 V; 0x13B730 desc 0x60B2 → 0xE56C (V·2048) → 0xE564/0xE280 | high |
 | 9 | 0xF986 / inj 0xF910 | **MAP (load)** | 0x117984/0x1179CC (3-sample sum), desc 0x6094 → 0xE560 → 0xE26C / 0xE26F; DTC 2 | high |
 | 10 | 0xF984 | **A/C refrigerant pressure sensor (pin 18)** | 0x120CCA, desc 0x53CE → 0xE2CC; DTC 0x13 | high (function) / med (pin) |
-| 11 | 0xF982 | **Intake air temperature** | 0x138BF4, desc 0x5FE2 (curve 0x5FA0) or 0x6036 (cal 0x340.1) → 0xE227 → 0xE224; DTC 5 | high |
+| 11 | 0xF982 | **Intake air temperature** | 0x138BF4, desc 0x5FE2 (curve 0x5FA0) or 0x6036 (curve 0x5FF4, cal 0x340.1: **set in E2 and the car**, so 0x5FF4 is the one used) → 0xE227 → 0xE224; °C = 0.003125·curve − 55; DTC 5 | high |
 | 12 | 0xF980 | thresholded analog input (2.25 V, hysteretic), high/low time counters 0xE0F7..0xE0FA: information from an LPG ECU (DDT2000) | 0x12B43E (gated by cal 0x338.2 = 1) → FD62.3, FD26.9/.B/.D/.E/.F | high (name) |
 | 13 | 0xF97E | **Ignition-switch (key) voltage** | CC26 ISR: FD62.4 = key on (≥ raw 0x8E = 4.0 V, debounce 8/6 ticks); 4-sample avg 0xF99C → 0x13B730 → 0xE568 | med |
 | 14 | 0xF97C | unused | — | high |
