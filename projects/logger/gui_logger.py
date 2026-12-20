@@ -31,6 +31,7 @@ PRESETS = {                                    # name: LIDs polled round-robin
     "block": ["E1"],                           # custom E1 block (A2 + A4 values), 22 Hz on the car, raw cable only
     "block+uch": ["E1", "26DC", "26DD", "26DE"],
     "block+all": ["E1", "26DC", "26DD", "26DE", "01C0", "01C2"],
+    "launch": ["EB"],                          # launch block: E1 stream with the two-step cells, 22 Hz, raw cable
     "fast": ["A2"],                            # ~3.7 Hz on the KW901; raw KKL cable 25 Hz (car, P3 5 ms)
     "engine": ["A2", "A4"],
     "drive": ["A2", "A3", "A4", "AA"],

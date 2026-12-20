@@ -146,6 +146,7 @@ const TILES = [
   ["uch_batt", "UCH battery", "V", 2], ["uch_speed", "UCH speed", "km/h", 0],
   ["abs_fl", "ABS front left", "km/h", 1], ["abs_fr", "ABS front right", "km/h", 1], ["abs_rl", "ABS rear left", "km/h", 1],
   ["abs_rr", "ABS rear right", "km/h", 1], ["abs_dev", "ABS wheel gap", "km/h", 1], ["abs_batt", "ABS battery", "V", 2],
+  ["nv_ratio", "N/V ratio (255 = stopped)", "raw", 0],
 ];
 // [key, title, unit, decimals, base range (grows with the data)]
 const CHARTS = [
@@ -156,7 +157,8 @@ const CHARTS = [
   ["abs_vehicle", "ABS vehicle speed", "km/h", 1, [0, 60]],
   ["abs_dev", "ABS: one wheel apart from the other three", "km/h", 1, [0, 5]],
 ];
-const FLAGS = [["key_on", "Ignition on"], ["closed_loop", "Closed loop"], ["idle_reg", "Idle regulation"], ["rear_trim", "Rear O2 trim"], ["ps_switch", "Power steering"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"], ["ac_on", "A/C on"], ["run_latch", "Run latch"],
+const FLAGS = [["twostep_trig", "Two-step trigger"], ["twostep_active", "Two-step limit active"], ["limiter_cut", "Rev-limit cut"], ["twostep_used", "Two-step used (latched)"], ["vss_present", "Speed pulses"], ["overrun_cut", "Overrun cut"],
+               ["key_on", "Ignition on"], ["closed_loop", "Closed loop"], ["idle_reg", "Idle regulation"], ["rear_trim", "Rear O2 trim"], ["ps_switch", "Power steering"], ["closed_thr", "Throttle closed"], ["full_thr", "Full load"], ["ac_on", "A/C on"], ["run_latch", "Run latch"],
                ["uch_defrost_req", "UCH: defrost button"], ["uch_defrost_relay", "UCH: defrost relay"], ["uch_engine_running", "UCH: engine running"],
                ["uch_front_doors_open", "UCH: front doors"], ["uch_rear_doors_open", "UCH: rear doors"], ["uch_side_lights", "UCH: side lights"],
                ["uch_headlights", "UCH: headlights"], ["uch_belt_unbuckled", "UCH: belt unbuckled"],

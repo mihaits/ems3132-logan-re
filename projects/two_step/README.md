@@ -320,6 +320,9 @@ path, which suggests it is tolerated. Check on the bench (§7).
    | Part throttle blips | up to ~2400 rpm, no flags, no cut |
    | Faults | none before the test (LIDs AF, AD) |
 6. **Rolling release:** pull away slowly with the trigger held; check the RPM passes the launch limit at walking pace.
+   2026-12-20: a launch on the road felt right (no limiting after the clutch was let out); not logged yet. Log it with
+   the logger's launch block (`--lids EB`, tuner preset "launch", ~22 rows/s): FD6C.1, FD50.0, E282, speed, rpm,
+   FD20.7 against time give the release point (§6) and any wheelspin (rpm/speed).
 
 ## 8. Relies on (E2)
 

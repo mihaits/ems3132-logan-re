@@ -15,8 +15,8 @@ Anything else is refused by send_kwp() (whitelist). There is no write, no
 security access, no IO control, no routine, no DTC clear, no DDLI, no flashing.
 The other nodes on the line (raw KKL cable only) get the same services, from their own LID whitelists:
 the UCH body computer (keys 26xx) and the ABS unit (keys 01xx).
-One exception, only when LID E1 is polled (raw cable): 0x2C DynamicallyDefineLocalIdentifier for identifier E1,
-with the fixed list of 12 engine RAM words in DDLI_ADDRS (ddli_request_ok()). It fills the ECU's diagnostic
+One exception, only when LID E1 (or the launch block EB) is polled (raw cable): 0x2C DynamicallyDefineLocalIdentifier
+for identifier E1, with one of the fixed lists of 12 engine RAM words in DDLI_SETS (ddli_request_ok()). It fills the ECU's diagnostic
 "what to send for E1" table in RAM, which only the 21 E1 answer reads; it is gone at the next power-down.
 
 --probe prints LID 0x80 (calibration ident, compared with the car's), LID 0x81 (the VIN stored in the ECU),
@@ -551,24 +551,51 @@ DDLI_E1 = (24, [                                          # byte i = DDLI_ADDRS[
 DDLI_KEY = 0xE1
 DECODE_E2[DDLI_KEY] = DECODE_E3[DDLI_KEY] = DDLI_E1
 
+# Launch block: the same `21 E1` stream with the two-step cells instead of the warm-up ones (E2 only). Polled as key
+# "EB" (not an ECU LID: the ECU still sees identifier E1). Cells: projects/two_step/README.md §2 (FD6C.1 trigger,
+# FD50.0 second limit active, E282 N/V ratio, 0xFF = no speed = "stopped", FD7A.1 latched "used"), fuel.md §4
+# (FD20.0 overrun cut, FD20.7 rev-limit cut).
+DDLI_LAUNCH_KEY = 0xEB
+DDLI_LAUNCH_ADDRS = [0xFD6C, 0xFD50, 0xE444, 0xE280, 0xE282, 0xE26E, 0xE270, 0xE0FA, 0xE532, 0xFD20, 0xFD7A, 0xE3D8]
+DDLI_LAUNCH = (24, [                                      # byte i = DDLI_LAUNCH_ADDRS[i // 2] + i % 2
+    ("closed_thr", "flag", (0, 1), _bit(5)), ("full_thr", "flag", (0, 1), _bit(6)),     # FD6C
+    ("twostep_trig", "flag", (0, 1), _bit(1)),            # FD6C.1 = trigger (WOT build: FD6C.6)
+    ("twostep_active", "flag", (2, 3), _bit(0)),          # FD50.0 = second rev limit selected
+    ("vss_present", "flag", (2, 3), _bit(7)),             # FD50.7 = speed pulses present
+    ("rpm", "rpm", (5, 4), RPM),                          # E445:E444
+    ("batt", "V", (6,), _batt),                           # E280
+    ("speed", "km/h", (7,), _raw),                        # E281
+    ("nv_ratio", "raw", (8,), _raw),                      # E282: rpm/speed ratio, 255 = no speed ("stopped")
+    ("map", "kPa", (11,), _map_kpa),                      # E26F
+    ("tps_v", "V", (12,), _tps_v), ("tps", "%", (12,), _tps),                              # E270
+    ("adv", "degBTDC", (15,), _adv),                      # E0FB
+    ("inj_ms", "ms", (17, 16), _injms),                   # E533:E532
+    ("overrun_cut", "flag", (18, 19), _bit(0)),           # FD20.0
+    ("limiter_cut", "flag", (18, 19), _bit(7)),           # FD20.7 = rev-limit fuel cut
+    ("twostep_used", "flag", (20, 21), _bit(1)),          # FD7A.1 (latched)
+    ("lam_factor", "ratio", (23,), _ratio128),            # E3D9
+])
+DECODE_E2[DDLI_LAUNCH_KEY] = DDLI_LAUNCH
+DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS}
+assert all(a % 2 == 0 and any(lo <= a and a + 1 <= hi for lo, hi in DDLI_RAM_WINDOWS)
+           for addrs in DDLI_SETS.values() for a in addrs)
+
 
 def ddli_item(pos, addr):
     return [0x03, pos, 0x02, addr >> 16 & 0xFF, addr >> 8 & 0xFF, addr & 0xFF]
 
 
 def ddli_request_ok(p):
-    """The only 0x2C requests the logger sends: clear E1, or four items of the fixed list at their positions."""
+    """The only 0x2C requests the logger sends: clear E1, or four items of one fixed list (DDLI_SETS) at their
+    positions."""
     p = list(p)
     if p == [0x2C, 0xE1, 0x04]:
         return True
     if len(p) != 2 + 4 * 6 or p[:2] != [0x2C, 0xE1]:
         return False
-    for j in range(4):
-        it = p[2 + 6 * j:8 + 6 * j]
-        pos = it[1]
-        if not 1 <= pos <= len(DDLI_ADDRS) or it != ddli_item(pos, DDLI_ADDRS[pos - 1]):
-            return False
-    return True
+    items = [p[2 + 6 * j:8 + 6 * j] for j in range(4)]
+    return any(all(1 <= it[1] <= len(addrs) and it == ddli_item(it[1], addrs[it[1] - 1]) for it in items)
+               for addrs in DDLI_SETS.values())
 
 
 def kname(key):
@@ -837,6 +864,7 @@ def _mock_ram(ver, t0):
     for lid in (0xA4, 0xA3, 0xA2):                         # A2 last: its flag bytes win
         for a, v in zip(LID_SRC_E2[lid], mock_ecu_data(ver, [0x21, lid], t0)[2:]):
             ram[a] = v
+    ram[0xE282] = 0xFF if not ram.get(0xE281) else 40      # launch block: N/V ratio, 0xFF = no speed
     return ram
 
 
@@ -1170,10 +1198,14 @@ class Links:
     def __init__(self, ecu, keys, node_period=NODE_PERIOD_S, note=None):
         self.ecu = ecu
         self.need_ecu = any(k <= 0xFF for k in keys)
-        self.ddli = DDLI_KEY in keys
+        blocks = [k for k in keys if k in DDLI_SETS]
+        if len(blocks) > 1:
+            raise ValueError("poll one custom block at a time (E1 or EB)")
+        self.ddli_key = blocks[0] if blocks else None
+        self.ddli = self.ddli_key is not None
         self.streaming = False                             # the ECU is repeating E1 now
         if self.ddli and not isinstance(ecu, KLineKwp):
-            raise LinkError("LID E1 (custom block) needs the raw KKL cable: --port kkl:/dev/ttyUSB0 (or kkl:sim)")
+            raise LinkError("custom block E1/EB needs the raw KKL cable: --port kkl:/dev/ttyUSB0 (or kkl:sim)")
         self.node_period = node_period
         self.note = note or (lambda t: print(t, file=sys.stderr))
         self.last = None                                   # link of the previous request
@@ -1211,18 +1243,19 @@ class Links:
                 self.ddli_define()
 
     def ddli_define(self):
-        """Fill the ECU's E1 list with DDLI_ADDRS and start its periodic repeat. The car (2026-12-10) refuses a plain
+        """Fill the ECU's E1 list with the polled block's addresses (DDLI_SETS) and start its periodic repeat. The car (2026-12-10) refuses a plain
         `21 E1` (NRC 12) and `21 E1 01/02/03` (NRC 11): only `21 E1 04` works, which repeats the block every ~45 ms
         until `21 E1 05`. The logger reads the repeats and stops them only when another request needs the line."""
         e = self.ecu
         self.streaming = False
         e.send_kwp([0x2C, 0xE1, 0x04])
-        for i in range(0, len(DDLI_ADDRS), 4):
-            e.send_kwp([0x2C, 0xE1] + sum((ddli_item(i + j + 1, a) for j, a in enumerate(DDLI_ADDRS[i:i + 4])), []))
+        addrs = DDLI_SETS[self.ddli_key]
+        for i in range(0, len(addrs), 4):
+            e.send_kwp([0x2C, 0xE1] + sum((ddli_item(i + j + 1, a) for j, a in enumerate(addrs[i:i + 4])), []))
         data = self._ddli_read()
         self.ddli_stop()                                   # callers read other LIDs (ident, A9) before the first row
-        if len(data) != DDLI_E1[0]:
-            raise LinkError("E1 returned %d bytes, expected %d" % (len(data), DDLI_E1[0]))
+        if len(data) != 2 * len(addrs):
+            raise LinkError("E1 returned %d bytes, expected %d" % (len(data), 2 * len(addrs)))
 
     def _ddli_read(self):
         e = self.ecu
@@ -1281,7 +1314,7 @@ class Links:
         return link.read_lid(lid)
 
     def read(self, key):
-        if key == DDLI_KEY:
+        if key in DDLI_SETS:
             self.last = self.ecu
             return self._ddli_read()
         self.ddli_stop()                                   # any other request needs a quiet line
@@ -1478,7 +1511,7 @@ def main():
     if args.lids:
         lids = [int(x, 16) for x in args.lids.split(",") if x.strip()]
     elif args.probe:
-        lids = [l for l in DECODE if l <= 0xFF and l != DDLI_KEY and (l not in SESSION80_LIDS or args.session == "80")]
+        lids = [l for l in DECODE if l <= 0xFF and l not in DDLI_SETS and (l not in SESSION80_LIDS or args.session == "80")]
     else:
         lids = [int(x, 16) for x in LIDS]
     bad = [l for l in lids if l not in DECODE]
