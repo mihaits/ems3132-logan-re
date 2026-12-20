@@ -80,8 +80,10 @@ no speed = "stopped"), E26E (MAP E26F), E270 (TPS), E0FA (advance E0FB), E532 (i
 FD20.7 rev-limit cut), FD7A (FD7A.1 two-step used, latched), E3D8 (lambda factor). `ddli_request_ok()` accepts a
 request only when all four items come from one of the two fixed lists at their positions. One block per poll (E1 or
 EB). Cells: `../two_step/README.md` §2 and §6. **Lamp block EC** (`--lids EC`, E2 only): FD70 (lamp/relay requests, FD70.10 MIL request, FD70.9
-coolant lamp), FDB4 (SPI output image), FD72, FD60, FD6C, FD6E, rpm, coolant, FD36, FD62, FD20, FD90 as raw words, for
-FIRMWARE §18 item 18 (car run 2026-12-20: `logs/run10_lamps.csv`). Tested on the simulator; not yet on the car.
+coolant lamp), FDB4 (SPI output image), FD72, FD60, FD6C, FD6E, rpm, coolant, FD36 (.9 actuator test running), FD62,
+and the pedal-gesture switch state E5B0-E5B3 (`../features/feature_patch.py`: magic A5, two-step off bit, press count,
+timer), for FIRMWARE §18 item 18 and the switch (car run 2026-12-20 with FD20/FD90 instead of E5B0/E5B2:
+`logs/run10_lamps.csv`). Tested on the simulator; not yet on the car.
 
 Reading, car 2026-12-10 (high): the ECU refuses a plain `21 E1` (NRC 12) and `21 E1 01` / `02` / `03` (NRC 11);
 only `21 E1 04` works, which repeats the block every ~45 ms until `21 E1 05`. So the logger starts the repeat once

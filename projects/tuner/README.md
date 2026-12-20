@@ -28,7 +28,7 @@ Standard library only; the page has no external assets.
 
 **Safety rules the app enforces** (CLAUDE.md "Flashing"):
 - The write button is enabled only when `flash_write.py --selftest` has passed for the current tool files (hash of
-  the flasher, payloads, fixtures and emulator) and `--dry-run` and `--emulate` have passed for that exact image
+  the flasher, payloads, fixtures and emulator; not of the patch-site list `program_sites.py`, which is data) and `--dry-run` and `--emulate` have passed for that exact image
   (sha256); results are cached under dumps/tuner/. The owner then ticks the preconditions and types
   `FLASH <first 8 hex digits of the image's sha256>`; the server checks the cached results and the confirmation again.
 - A running write cannot be stopped from the page (the tool stops by itself on any error; the ECU then starts in the

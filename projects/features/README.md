@@ -6,8 +6,36 @@ the laptop or the phone over the existing K-line adapters. Plus a gentle burble 
 
 **Target.** The owner's car: E2 code S110140011A with calibration 8200483739. All addresses are E2.
 
-**Status.** Plan only (2026-12-20), nothing built or flashed. Owner's order: switch C (pedal gesture) first, then A
-(narrow `3D` write); the burble after the switch exists, so it can be off by default.
+**Status.** Switch C (pedal gesture, two-step only) **on the car since 2026-12-20** and working: image
+`two_step_wot_fuel_3500_gesture` (the WOT fuel-cut two-step + the switch). Then A (narrow `3D` write) and the burble,
+both still plans.
+
+**Car result 2026-12-20 (high).** Flash: calibration + sector 0x30000, 1507 blocks, CRC check and read-back passed,
+7 min 1 s; `--stage check` passed (engine program and boot loader reachable with the task-7 hook). Gesture, logged with
+the lamp block (`../logger/logs/run11_gesture.csv`): presses counted at 8.9 / 9.6 / 10.2 s, about 2 s after the last
+release two-step OFF with 1 MIL blink (0.23 s); three more presses → ON with 2 blinks (0.23 s on, 0.27 s off); seen on
+the dash as designed. Engine start and two-step behaviour on and off tested by the owner: as designed.
+
+| File | Contents |
+| --- | --- |
+| [feature_patch.py](feature_patch.py) + [feature_ghidra.s](feature_ghidra.s) | the switch: assembles TRIG + HOOK (192 bytes), applies them to a two-step image (`--in/--out/--fill-like/--blink-ms`), `--test` runs both routines in the C166 emulator from Ghidra's decode (13 cases), `--ghidra-fixture` regenerates the decode |
+| [lamp_test.py](lamp_test.py) | the ECU's own lamp blink test over K-line (`30 94` / `30 9E`), used to identify the lamps |
+
+**Using it (once flashed).** Ignition on, engine off, after the dash's lamp check: press the throttle pedal fully three
+times, then leave it; about 2 s later the check-engine lamp answers: **two quick blinks = two-step on, one = off**. Every
+ignition-on starts with the two-step on. With the engine running the pedal is ignored.
+
+**How (E2 addresses, `feature_patch.py` docstring).** The two-step trigger instruction 0x13BA1C (`bmov FD6C.1,FD6C.6`)
+becomes `calls TRIG`: the same copy, cleared while switched off, then `bmov FD6C.1,FD6C.1` so the N flag the next
+`jmpr cc_NN` (0x13BA20) tests is the final trigger. Task 7 phase 3 (8 ms) `calls 0x128F94` at 0x1388AA becomes
+`calls HOOK`, which counts presses (FD6C.6 rising, rpm E444 = 0, ignition FD6C.7) and tail-jumps to 0x128F94. The
+answer starts the ECU's own MIL test `diag_act_start(0x5F1E, n)` (as `30 94 00 n`), with the MIL timing descriptor cal
+0x17B4 shortened to 248 ms on / 248 ms off. State: RAM 0xE5B0-0xE5B4 (magic, feature byte, count, timer, previous
+press; unreferenced, not NVM, inside the DDLI window). All program changes are in sector 0x30000 (with the WOT trigger
+and the CRC fill word), so the flash erases the calibration and that sector only.
+
+Needs the car: the gesture itself (count, timing, the MIL answer), then a stopped two-step test with it on and off,
+and a launch log (`--lids EB`) showing FD6C.1 / FD50.0 stay 0 at WOT when it is off.
 
 ## 1. Feature byte
 
@@ -106,6 +134,7 @@ access bits FIRMWARE §14.1; memory windows FIRMWARE §10.
 1. Identify the MIL / coolant lamp outputs (FIRMWARE §18 item 18): the key-on bulb check is over before the logger can
    read (first try 2026-12-20, lamp block EC). ~~Mapped~~ (IO-control LID 0x94 → FDB4.9 = MIL, LID 0x9E → FDB4.8 =
    coolant lamp, FIRMWARE §14.4) and ~~confirmed at the car~~ (2026-12-20).
-2. Switch C: pick the feature byte; write and emulator-test the gesture patch and the lamp confirmation.
+2. ~~Switch C~~: built and emulator-tested (`feature_patch.py --test`); flash the gesture image (owner decision), then
+   the car checks above.
 3. Burble calibration image, gated by the feature byte; log a few lifts.
 4. Switch A: the narrow `3D` patch, tuner panel, phone macros.

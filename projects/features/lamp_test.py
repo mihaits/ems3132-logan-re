@@ -27,7 +27,7 @@ spec = importlib.util.spec_from_file_location("logger", os.path.join(ROOT, "proj
 lg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lg)
 
-LAMPS = {0x94: "FDB4.9 (MIL candidate)", 0x9E: "FDB4.8 (coolant lamp)"}
+LAMPS = {0x94: "FDB4.9 = MIL (check-engine lamp)", 0x9E: "FDB4.8 = coolant warning lamp"}   # car 2026-12-20
 
 
 def lamp_requests(lid, cycles):
@@ -91,7 +91,8 @@ def main():
               "7F 30 11 = channel refused. Ignition off ~30 s and try again.")
         kwp.close()
         return 1
-    print("watch the dash: %d × (1 s on, 1 s off) on %s" % (cycles, LAMPS[lid]), flush=True)
+    print("watch the dash: %d blinks on %s (stock timing 1 s on, 1 s off; the gesture image sets 248 ms for the MIL)"
+          % (cycles, LAMPS[lid]), flush=True)
     links.last = kwp
     links.ddli_define()
     prev = None

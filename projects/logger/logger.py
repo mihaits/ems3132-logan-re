@@ -580,7 +580,7 @@ DECODE_E2[DDLI_LAUNCH_KEY] = DDLI_LAUNCH
 # Lamp block: the dash-lamp requests FD70 and the SPI output image FDB4 (FIRMWARE §9.2, §18 item 18) with context. Key
 # "EC" (E2 only), same `21 E1` stream.
 DDLI_LAMPS_KEY = 0xEC
-DDLI_LAMPS_ADDRS = [0xFD70, 0xFDB4, 0xFD72, 0xFD60, 0xFD6C, 0xFD6E, 0xE444, 0xE226, 0xFD36, 0xFD62, 0xFD20, 0xFD90]
+DDLI_LAMPS_ADDRS = [0xFD70, 0xFDB4, 0xFD72, 0xFD60, 0xFD6C, 0xFD6E, 0xE444, 0xE226, 0xFD36, 0xFD62, 0xE5B0, 0xE5B2]
 _w16 = lambda lo, hi: "%04X" % (hi << 8 | lo)
 DDLI_LAMPS = (24, [                                       # byte i = DDLI_LAMPS_ADDRS[i // 2] + i % 2
     ("fd70", "hex", (0, 1), _w16), ("mil_req", "flag", (0, 1), _bit(10)), ("ct_lamp_req", "flag", (0, 1), _bit(9)),
@@ -588,8 +588,11 @@ DDLI_LAMPS = (24, [                                       # byte i = DDLI_LAMPS_
     ("fd72", "hex", (4, 5), _w16), ("fd60", "hex", (6, 7), _w16),
     ("key_on", "flag", (8, 9), _bit(7)), ("fd6e", "hex", (10, 11), _w16),
     ("rpm", "rpm", (13, 12), RPM), ("ect", "C", (14,), _temp),
-    ("fd36", "hex", (16, 17), _w16), ("fd62", "hex", (18, 19), _w16), ("fd20", "hex", (20, 21), _w16),
-    ("fd90", "hex", (22, 23), _w16),
+    ("fd36", "hex", (16, 17), _w16), ("act_test", "flag", (16, 17), _bit(9)),                # FD36.9 actuator test
+    ("fd62", "hex", (18, 19), _w16),
+    ("feat_magic", "hex", (20,), lambda x: "%02X" % x), ("twostep_off", "flag", (21,), _bbit(0)),  # E5B0 / E5B1
+    ("gesture_cnt", "raw", (22,), _raw), ("gesture_tmr", "raw", (23,), _raw),                  # E5B2 / E5B3
+    # E5B0-E5B4: projects/features/feature_patch.py (gesture switch state; random RAM without that patch)
 ])
 DECODE_E2[DDLI_LAMPS_KEY] = DDLI_LAMPS
 DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS, DDLI_LAMPS_KEY: DDLI_LAMPS_ADDRS}

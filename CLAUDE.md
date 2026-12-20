@@ -45,9 +45,11 @@ Do not re-derive the analysis: read, query, extend.
 - **Flashing.** Agents never write to an ECU on their own initiative: every write is the owner's decision, run by the
   owner or at the owner's explicit request. Images go to the car's ECU directly, no spare-ECU bench test (owner
   decisions 2026-12-08 for the stock image, 2026-12-10 for patched images), when all of these hold: built from the
-  car's full level-2 read; `projects/dumper_flasher/flash_write.py --selftest` passes; `--dry-run` and `--emulate`
-  (the whole session for that exact image in the boot-code emulator) pass; the stock image stays ready as the way
-  back. A full backup of the car exists (read-only dated copy locally, a second copy on the owner's Google Drive).
+  car's full level-2 read; `projects/dumper_flasher/flash_write.py --selftest` passes for the current flasher code;
+  `--dry-run` and `--emulate` (the whole session for that exact image in the boot-code emulator) pass; the stock image
+  stays ready as the way back. The reviewed patch-site list `projects/dumper_flasher/program_sites.py` is data, not
+  flasher code: adding a site needs `--dry-run` and `--emulate` for the image, not a new self-test (owner decision
+  2026-12-20). A full backup of the car exists (read-only dated copy locally, a second copy on the owner's Google Drive).
 - **Scope.** This is the owner's own car and spare/donor units. Engine security access (seed/key), full-flash read and
   reflash are in scope: derive, implement and verify them (`projects/security_verifier/`, `projects/dumper_flasher/`).
   For the immobilizer the one operation in scope is returning a spare or used ECU to the virgin, ready-to-learn state so

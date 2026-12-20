@@ -64,15 +64,7 @@ SECTORS = ((0x0000, 0x4000), (0x4000, 0x6000), (0x6000, 0x8000), (0x8000, 0x1000
 SITE = b"DIY-K-LINE"                  # 10 ASCII bytes in the programming record (bytes 29-38)
 ALLOWED_SIDS = {0x10, 0x21, 0x27, 0x31, 0x34, 0x35, 0x3D, 0x82}
 PROG_LO = 0x10000                     # 34 82 / 35 80 window for program: [PROG_LO, SIZE)
-# The only program bytes --program lets differ from the car's read: [start, end) file offsets, each reviewed.
-PROGRAM_SITES = [
-    (0x10010, 0x10012, "program CRC stamp 0x110010"),
-    (0x3BA1C, 0x3BA20, "two_step --trigger wot: bmov FD6C.1 source in vss_pulse_monitor 0x13BA1C"),
-    (0x14EF0, 0x14F48, "two_step --cut spark: coil A factory spark-cut test block 0x114EF0"),
-    (0x1549C, 0x154F4, "two_step --cut spark: coil B factory spark-cut test block 0x11549C"),
-    (0x1FFFA, 0x1FFFC, "program CRC fill word, sector 0x10000 (image_tools.keep_program_stamp)"),
-    (0x3FFFA, 0x3FFFC, "program CRC fill word, sector 0x30000 (image_tools.keep_program_stamp)"),
-]
+from program_sites import PROGRAM_SITES     # noqa: E402  (reviewed patch sites: data, see program_sites.py)
 log = LOG = ld.log
 
 

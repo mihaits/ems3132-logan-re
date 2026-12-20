@@ -12,7 +12,9 @@ the car. The E3 → E2 mapping is in §9.
 the car's **level-1 boot read** (`../dumper_flasher/dumps/car_8200483739_l1full.bin`: calibration and program complete,
 both stamps verify), so its outputs are stamp-consistent car images. They are for the calibration and program regions
 only (boot block and EEPROM emulation are not in that read, see §3). **The WOT build (3500 rpm, fuel cut) is on the
-car since 2026-12-20** (§3a, flash result in `../dumper_flasher/README.md`): engine runs, no faults. P2.5 reads 0
+car since 2026-12-20** (§3a, flash result in `../dumper_flasher/README.md`): engine runs, no faults. Since the
+evening of 2026-12-20 with the pedal-gesture switch (`../features/README.md`): three full-throttle presses with the
+engine off toggle it, the check-engine lamp answers (2 blinks on, 1 off); every ignition-on starts with it on. P2.5 reads 0
 unwired, so `wot` is the trigger. **Next step: the stopped test (§7).**
 
 | File | Contents |
