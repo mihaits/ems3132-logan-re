@@ -135,6 +135,25 @@ same day. (high)
 | `--stage check` after 30 s off | `21 80` = the car's known ident; `27 FD` answered (no key). The check printed `[-]` for `21 80`: bytes 9-13 of the answer come from programming record 0, not the calibration (zeros there); fixed to skip them |
 | Engine start after 30 s off | runs, idles at the 752 rpm target; no live, stored or MIL faults (LIDs AF, AD); adaptations kept (lambda, idle, crank, TPS closed learn: not reset) |
 
+## Two-step flash on the car (2026-12-20, minimal session, the WOT two-step image)
+
+First car run of the default session (no record, changed sectors only), at the owner's request; engine off,
+ignition on, charger on, raw KKL cable. Self-test, dry run and emulated session had passed for this image and these
+tool files (tuner check cache). (high)
+
+| Step | Car result |
+| --- | --- |
+| Seed constant, level 2 | 0x9DD8 confirmed; seed `37 e4 e4 ae` → key sent once → `67 FE` |
+| op 00 grant + `35 80` of the patch sites | chip program = the car's read (stamp consistent) |
+| Plan / erase (op 0B) | calibration + program sector 0x30000 only, 3 s; EEPROM area, boot block, sectors 0x10000/0x20000 untouched |
+| Write (`34 81`/`34 82`) | 1503 blocks, 364 B/s, 3 min 18 s |
+| Boot CRC check (`31 82`) | passed, 8 s (program 0x2FBA unchanged with the fill word, calibration 0xDAF4) |
+| Read-back (`35 80`) | 1503 blocks equal the image |
+| Mark (op 10) | cal 0x7FF2 = F0, **no programming record written** |
+| Whole session | 21:07:18 → 21:14:19, 7 min 1 s; history line in `dumps/flash_history.jsonl` |
+| `--stage check` after 30 s off | `21 80` = the image's ident (bytes 9-13 from record 0); `27 FD` answered (no key) |
+| Engine start after 30 s off | runs, idles at 742 rpm (target 752), MAP 33 kPa, 14.0 V; no live, stored or MIL faults, monitor faults none (LIDs AF, AD; `../logger/logs/run8_after_twostep_flash.csv`) |
+
 **Next steps.**
 1. ~~Identify the software~~ (E2, 2026-12-06) and ~~read the whole ECU~~ (`l2_dump.py`, 2026-12-08). Keep the dated
    read-only copy and an off-machine copy of the backup.
@@ -148,4 +167,4 @@ same day. (high)
    (`../two_step/README.md` §3a). The nitrous patch needs its sites added to `PROGRAM_SITES` after review.
 5. Minimal session (no record, changed sectors only; 2026-12-10): self-test cases (grant erases nothing, mark refused
    before `31 82` passed, stock → stock = calibration only, stock ↔ WOT = calibration + 0x30000, an unknown program
-   change → all sectors) and `--emulate` pass. First car run: the next write (stock or the two-step).
+   change → all sectors) and `--emulate` pass. ~~First car run~~: the two-step, 2026-12-20 (above).

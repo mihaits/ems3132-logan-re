@@ -2,8 +2,8 @@
 
 Static reverse-engineering of a Siemens/Continental **EMS3132** engine ECU (Infineon C167, 16 MHz) for two software
 versions. Every byte of each 256 KB image is accounted for (byte ledger at 0 unexplained), every function is
-decompiled, named and documented. The car's ECU has been reflashed once, with its own stock calibration
-(2026-12-10); no modified image has been flashed.
+decompiled, named and documented. The car's ECU has been reflashed twice: its own stock calibration
+(2026-12-10) and the two-step launch limiter (2026-12-20).
 
 **Purpose.** A hobby project by the owner of one 2005 Dacia Logan 1.6, about that car: understanding its engine
 software, live-data logging, a verified backup of its ECU, donor-ECU repair, and documented, bench-tested tuning
@@ -89,11 +89,12 @@ Runs the logger against its built-in fake adapter (needs `pip install pyserial` 
   the stock calibration (old session with a `34 83` record): 1 min 31 s, read-back equal, engine runs with no faults
   and its adaptations kept. The default session now writes no programming record (the same RAM routine sets cal
   0x7FF2 after the CRC check passes) and erases only the program sectors that change (WOT two-step: calibration +
-  sector 0x30000, ~7 min); emulator-tested, not yet run on the car.
+  sector 0x30000): first car run 2026-12-20 with the two-step, 7 min 1 s, CRC check and read-back passed, engine runs
+  with no faults.
 - **Tuner app:** `projects/tuner/` (live, logs, calibration editor, patches, flash, backup); tested on the simulator.
 - **Nitrous retard patch:** ported to the car (E2 code + its calibration, retard re-derived from its spark map); build
   script `projects/nitrous/build_nitrous.py` builds a stamp-consistent image from the car's own read. Nothing flashed.
 - **Two-step launch limiter:** ported to the car (uses the dormant factory second limiter, E2 FD50.0 / cal 0x2742);
   `projects/two_step/build_two_step.py` builds from the car's own read. The car's P2.5 input reads 0 unwired, so the
   usable build is the wide-open-throttle trigger (2 program bytes + a 2-byte CRC fill word, program stamp unchanged):
-  dry run and emulated session pass. Nothing flashed.
+  **on the car since 2026-12-20** (3500 rpm, fuel cut); the stopped test is next.

@@ -11,9 +11,9 @@ the car. The E3 → E2 mapping is in §9.
 **Status.** Design and a build script, ported to E2 on 2026-12-06. Since 2026-12-07 the script builds by default from
 the car's **level-1 boot read** (`../dumper_flasher/dumps/car_8200483739_l1full.bin`: calibration and program complete,
 both stamps verify), so its outputs are stamp-consistent car images. They are for the calibration and program regions
-only (boot block and EEPROM emulation are not in that read, see §3). Nothing is flashed. A flashable image for the
-car's calibration flasher exists since 2026-12-10 (§3a); patched images go to the car without a bench test (owner
-decision 2026-12-10, `CLAUDE.md`). **Next step: read P2.5's open level, then flash and test stopped (§7).**
+only (boot block and EEPROM emulation are not in that read, see §3). **The WOT build (3500 rpm, fuel cut) is on the
+car since 2026-12-20** (§3a, flash result in `../dumper_flasher/README.md`): engine runs, no faults. P2.5 reads 0
+unwired, so `wot` is the trigger. **Next step: the stopped test (§7).**
 
 | File | Contents |
 | --- | --- |
@@ -284,9 +284,14 @@ path, which suggests it is tolerated. Check on the bench (§7).
 
 - Stopped, trigger on (fuel cut): engine holds at the launch RPM ±9 rpm (fuel on/off every 8 ms pass; hysteresis cal
   0x274A is shared with the main limiter, so it is not changed).
-- Car starts to roll: the first valid VSS period sets E282 below 0xFF, and FD50.0 clears within a few 4 ms passes. At
-  very low speed the computed ratio can wrap to a small value (byte cast in `vss_speed_calc`), which also releases the
-  limit early. Early release is the safe direction (med: depends on the VSS time-out and pulses/km, FIRMWARE §18 item 4).
+- Car starts to roll: the first valid VSS period sets E282 below 0xFF, and FD50.0 clears within a few 4 ms passes. A
+  period needs 8 speed pulses (`isr_cc6_speed_capture` 0x11686A; `vss_speed_calc` 0x13BD42 every 100 ms) with no gap
+  longer than the presence hold: `vss_present_timer` E049 = cal 0x22D5 (12, car = E2) × 32 ms (timer slot 0, prog
+  0x112230) = **0.38 s**. So the limit releases after ~9 pulses ≈ 1.7 m of travel, once the car moves faster than one
+  pulse per 0.38 s ≈ 1.8 km/h (at ~5295 pulses/km, FIRMWARE §18 item 4, med); at 5 km/h that is ~1.2 s. A wrapped
+  ratio (byte cast) also releases: early release is the safe direction.
+- Car stops again: 0.38 s after the last speed pulse `vss_plausibility` 0x13BC02 sets E282 = 0xFF and speed 0, so the
+  two-step is armed again at every stop (med: pulse rate and timer slot not measured).
 - Trigger released: FD50.0 clears on the next pass.
 - RPM choice: K7M peak torque is about 3000 rpm; 3000-4000 rpm suits a front-wheel-drive car on street tyres. The
   script accepts 1000 rpm up to the main limit (6000).
@@ -304,8 +309,16 @@ path, which suggests it is tolerated. Check on the bench (§7).
 4. **After the flash, before any test:** no fault 0x36/0x37 (Mode 03, LID 0xAF). `--cut spark` (not flashable today):
    a spare ECU on a crank simulator with two coils (or the coil outputs on a scope) is still the safe first test:
    sparks drop out above the limit with FD50.0 set, and no coil fault appears.
-5. **Car test, stopped:** log LID 0xA3 with `../logger/` (FD6C.1 trigger, FD7A.1 latched, RPM). FD6C.1 follows the
-   trigger only when cal 0x033A bit 7 = 1.
+5. ~~**Car test, stopped**~~ (2026-12-20, WOT build 3500 rpm, neutral, `../logger/logs/run8_twostep_test.csv`, LIDs
+   A2 + A3 at 13 rows/s; high):
+
+   | Event | Result |
+   | --- | --- |
+   | WOT 1.5 s, then 3.6 s (TPS 91 %, speed 0) | rpm held at **3605 / 3601 mean** (3250-3851 and 3393-3816 at 76 ms samples): fuel-cut bounce around the 3500 limit with ~100 rpm overshoot in neutral |
+   | Flags | FD6C byte 0x80 → **0xC2** at WOT (FD6C.6 WOT and FD6C.1 trigger set); FD7A.1 ("used", latched) set from the first WOT and stays |
+   | Throttle released | FD6C.1 clears at once; the limit is off: rpm briefly 4067 with the throttle closing (fuel back on) |
+   | Part throttle blips | up to ~2400 rpm, no flags, no cut |
+   | Faults | none before the test (LIDs AF, AD) |
 6. **Rolling release:** pull away slowly with the trigger held; check the RPM passes the launch limit at walking pace.
 
 ## 8. Relies on (E2)
