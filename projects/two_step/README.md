@@ -320,9 +320,20 @@ path, which suggests it is tolerated. Check on the bench (§7).
    | Part throttle blips | up to ~2400 rpm, no flags, no cut |
    | Faults | none before the test (LIDs AF, AD) |
 6. **Rolling release:** pull away slowly with the trigger held; check the RPM passes the launch limit at walking pace.
-   2026-12-20: a launch on the road felt right (no limiting after the clutch was let out); not logged yet. Log it with
-   the logger's launch block (`--lids EB`, tuner preset "launch", ~22 rows/s): FD6C.1, FD50.0, E282, speed, rpm,
-   FD20.7 against time give the release point (§6) and any wheelspin (rpm/speed).
+   ~~Logged~~ 2026-12-20 (`../logger/logs/run9_launch.csv`, launch block EB, 22.2 rows/s; high):
+
+   | t (s) | What the log shows |
+   | --- | --- |
+   | 2.8-3.3 | throttle ~85 % while stopped: **FD6C.6 stays 0, so no two-step**: free rev to the 6000 limit (FD20.7). The WOT flag came on between 86.5 % and 90.3 % displayed TPS: the pedal must be fully down |
+   | 5.76 | TPS 90 % → FD6C.6, FD6C.1 and FD50.0 set together |
+   | 5.8-7.4 | held at 3400-3870 rpm (rev-limit cut FD20.7 toggling), MAP 92 kPa; advance drops to ~1.4° BTDC on each fuel return |
+   | 7.47 | clutch biting: speed pulses present (FD50.7), rpm dips to 3114, still limited (FD50.0) |
+   | 7.83 | first speed reading **16 km/h**, E282 255 → 205: FD50.0 clears, **0.36 s after the first pulses**; rpm 3532 |
+   | 7.8-9.9 | normal acceleration in 1st (E282 203-206), no further limiting; lift at 5760 rpm, 40 km/h |
+
+   The limit was active only while rpm was below the launch point anyway, so the release delay costs nothing, as felt.
+   E282 cannot show wheelspin: the speed sensor sits on the gearbox, so rpm/speed stays the gear ratio while the
+   driven wheels spin.
 
 ## 8. Relies on (E2)
 
