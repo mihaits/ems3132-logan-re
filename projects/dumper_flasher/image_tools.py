@@ -51,18 +51,28 @@ def fix_program_stamp(img):
     return cs
 
 
-def keep_program_stamp(img, ref):
+def keep_program_stamp(img, ref, like=None):
     """img: bytearray with program patches, ref: the image whose program stamp must stay. Restores the stamp word,
     then solves the CRC fill word of a changed sector (CRC-16 is affine over GF(2), so 16 bits always reach any
-    value). Returns the fill offset used, or None when the program equals ref apart from the stamp."""
+    value). like (optional): the image on the car; a sector whose content equals like apart from its fill word takes
+    like's fill word, so it stays byte for byte as on the chip and the flasher does not rewrite it. Returns the fill
+    offset used, or None when no fill word had to be solved."""
     img[PROG_STAMP:PROG_STAMP + 2] = ref[PROG_STAMP:PROG_STAMP + 2]
     for fo in CRC_FILL.values():                     # start from the stock fill
         img[fo:fo + 2] = ref[fo:fo + 2]
+    fixed = set()
+    if like is not None:
+        for sec, fo in CRC_FILL.items():
+            e = sec + 0x10000
+            if img[sec:fo] + img[fo + 2:e] == like[sec:fo] + like[fo + 2:e]:
+                img[fo:fo + 2] = like[fo:fo + 2]
+                fixed.add(sec)
     want = w16(ref, PROG_STAMP)
     if ld.stamps(img)[1][1] == want:
         return None
     changed = changed_sectors(img, ref)
-    cand = [s for s in changed if s in CRC_FILL] or [0x30000]
+    cand = [s for s in changed if s in CRC_FILL and s not in fixed] or \
+           [s for s in CRC_FILL if s not in fixed] or [0x30000]
     fo = CRC_FILL[cand[0]]
     crc = lambda x: (img.__setitem__(slice(fo, fo + 2), x.to_bytes(2, "little")), ld.stamps(img)[1][1])[1]
     base = crc(0)

@@ -113,7 +113,7 @@ the PI controller); ch5 is read only in the catalyst/second-sensor test branch. 
 | 0x1076E-0x108A1 | 0x11076E | CAN message-object configuration and dispatch tables | §9.4 |
 | 0x11100-0x1122F | 0x111100 | DTC/fault attribute tables, diagnostic jump-table pool | §14.5 |
 | 0x113E0-0x11A1B | 0x1113E0 | KWP RDLI source-address pool, session codes, service/LID/routine/IO tables | §14 |
-| 0x11A1C-0x11AFD | 0x111A1C | LID range table, memory-window tables (all 0xFF here), OBD service table, scaling curves | §14 |
+| 0x11A1C-0x11AFD | 0x111A1C | LID range table, memory-window tables (9 RAM + 4 flash windows, ERRATA), OBD service table, scaling curves | §14 |
 | 0x11B42-0x11E3F | 0x111B42 | output-stage / fault-reaction descriptor table (22 × 34 B) walked by task 0 | §4.5 |
 | 0x11E48-0x11FF3 | 0x111E48 | sensor linearisation descriptors, IO-control descriptor pool, NVM block descriptors 0x111F4E/0x111F72 | §8.1, §11 |
 | 0x12036-0x1227B | 0x112036 | interpolation-map descriptors (wall film), immobilizer lookup tables (16+16 B), fault-clear tables, aging-counter block tables | §7.4, §12 |
@@ -485,8 +485,8 @@ Sent as four tagged nibbles (`0x2n 0x3n 0x4n 0x5n` + 0xBF) over SSC. Only bits 8
 
 | Bit | Request | Load | Conf |
 | --- | --- | --- | --- |
-| 8 | FD70.9 | coolant over-temperature lamp | med |
-| 9 | FD70.10 | lamp driver with steady / blink / bulb-check states (0x12FE4A), most likely the **MIL** (ERRATA). Gated by cal 0x33E bit 6: **off in the E2 image (0x84), on in the car's calibration (0xC6)** | med (MIL) / high (car enables it) |
+| 8 | FD70.9 | **coolant over-temperature lamp** (car: IO-control `30 9E` blinked it, 2026-12-20) | high |
+| 9 | FD70.10 | lamp driver with steady / blink / bulb-check states (0x12FE4A), the **MIL** (check-engine lamp; car: IO-control `30 94` blinked it, 2026-12-20; ERRATA). Gated by cal 0x33E bit 6: **off in the E2 image (0x84), on in the car's calibration (0xC6)** | high (MIL, car) / high (car enables it) |
 | 10 | FD72.10 | **A/C compressor clutch relay** | high |
 | 11 | FD70.15 | **main relay / power latch** (on at init) | med |
 | 12 | FD70.14 | **fuel pump relay** | high |
@@ -606,7 +606,7 @@ Every byte of the image is now attributed (§19). The structures that were found
 | prog 0x1104F2-0x1105FF | crank schedule tables | CC24 ISR | high |
 | prog 0x111100-0x11122F | fault attribute tables (chained fault 0x111100, freeze-frame code 0x11113C, status-word index 0x111178, Renault display code 0x11119D, monitor type 0x1111C2, scan list 0x1111E7), jump-table pool 0x111224 | DTC engine | high |
 | prog 0x1113E0-0x1117F3 | RDLI source-address pool (0x53DE = constant-0 pad) | 0x122BD4 | high |
-| prog 0x111A28 / 0x111A70 | memory read/write windows (9 / 4 entries, **all 0xFF in this image → locked**) | 0x124272 | high |
+| prog 0x111A28 / 0x111A70 | memory windows, read through DPP1 (`mov r9,#0x5A28` / `#0x5A70`): 9 RAM windows {E000+5D0, E62E+150, E780+14, E7AC+14, E7C0+40, EF00+100, F686+4F4, FD10+E8, FDFA+4} and 4 flash windows {108000+0E, 10805E+2DA2, 110000+0E, 1104F0+2FB10}; an allow-list (`diag_mem_range_check` returns 0 inside a window) | 0x124272, 0x124138 | high |
 | prog 0x111B42 | output-stage / fault-reaction table (22 × 34 B) | 0x1287A8 | high/med |
 | prog 0x1120F6-0x11227B | fault → adaptive-clear tables; aging-counter block start/end tables (19 pairs) | 0x129FC8, 0x138E5E/0x138ED4 | high |
 | prog 0x1120D6-0x1120F5 | two 16-byte immobilizer lookup tables (function level only, §12) | 0x13C7E4 | med |
@@ -835,7 +835,7 @@ q_kwp_app.md.
 | 0x30 | InputOutputControlByLocalId | 0x70 | 0x1238D0 | 0x4F (immo-gated) | LIDs 0x80-0xA8, 0xB5; ctrl 00 force / 01 return / 11 default |
 | 0x31 / 0x32 | Start / StopRoutineByLocalId | 0x71 / 0x72 | 0x123706 / 0x123816 | 0x0F | RIDs 0xA0-0xA6 (actuator tests, 0xA3 adaptation reset); per-RID access §14.4 |
 | 0x3B | WriteDataByLocalId | 0x7B | 0x123406 | 0x0F | LID 0x81 = ECU-ID staging record (written to flash at power-down) |
-| 0x3D | WriteMemoryByAddress | 0x7D | 0x123324 | 0x4C | windows all 0xFF → effectively locked |
+| 0x3D | WriteMemoryByAddress | 0x7D | 0x123324 | 0x4C | len 1-6; range check `kwp_check_mem_access` 0x124138 with r15 = 1: inside a RAM or a flash window of prog 0x111A28 / 0x111A70 (§10); access 0x4C: **only while the immobilizer has not authorised the engine** (bit 6, the key-on window of §18 item 15). Not tried on the car (med) |
 | 0x3E | TesterPresent | 0x7E | 0x1229DC | 0x8F | no parameter |
 | 0x82 | StopCommunication | 0xC2 | 0x1229B8 | 0x8F | |
 
@@ -976,7 +976,13 @@ No function in the call tree (depth 4) writes the stored code 0xE79A/0xE79C. The
 
 IO control: 42 channels, table 0x111974, primitives
 0x1327E6/0x132834/0x1328A6/0x1328C4; the physical output per channel is med. **These drive actuators — not for a
-logger.**
+logger.** Each table entry points (DPP1) to a descriptor `{class|flags, channel, cal pointer}`; `diag_act_runner`
+0x1325BE (task 7, 8 ms) toggles the output with on / off times and a cycle limit from the cal descriptor
+`{flags, on ticks, off ticks, max cycles}`, and stops when the engine turns. Class 1 = SPI image / port outputs
+(`diag_act_force_on` 0x1328DA): channel 0 FDB4.12, 1 FDB4.13, 2 FDB0.3, 3 FDB0.1 (coil flag), 4 **FDB4.8**, 5 FDB4.14,
+6 FDB4.10, 7 **FDB4.9**, 8 P8.0, 9 P8.5, 10 FD60.15 path. Lamp channels: `30 94 00 <n>` = class 1 channel 7 (FDB4.9),
+`30 9E 00 <n>` = channel 4 (FDB4.8), both with descriptor `00 7D 7D 0A` (1 s on, 1 s off, ≤ 10 cycles); stop
+`30 <LID> 11 00` (high for the mapping, 2026-12-20; the lamp behind each bit: §18 item 18).
 
 ### 14.5 DTC list
 Fault status: four live words **0xFD9C/9E/A0/A2** (index table 0x111178, bit-mask table 0x1121E6), stored (confirmed,
@@ -1349,7 +1355,9 @@ Everything else is settled from the code. These items need the car, a bench, or 
     `7F xx 22` with a bit-6 request that changes nothing permanent, repeated every ~50 ms. Do not use `27 81` (an
     accepted seed request puts the ECU in the boot loader) or `31 A3` (resets the adaptations). The logger cannot do
     it (its whitelist is 10/21/3E/82). Decides whether an adaptation reset or IO control is practical on the car with
-    the key, or only with the immobilizer not answering.
+    the key, or only with the immobilizer not answering. **Lower bound 2026-12-20:** the IO control `30 94 00 06`
+    (bit 6, access 0x4F) was accepted 8.7 s after ignition-on (5-baud connect ~2.5 s + 6.2 s of TesterPresent), twice
+    (`projects/features/lamp_test.py --delay 6`); the window is at least that long.
 16. **Immobilizer status flags: code naming vs DDT2000 (open).** The ECU's DDT2000 definition ("SIRIUS32 - EMS3132 -
     Soft RE1", LID A2 byte 3) names FD6E.11 "code appris" (code learned) and **FD6E.10 "antivol état protégé"
     (anti-theft protected state)**. In all five logger runs FD6E.11 = 1 and FD6E.10 = 0, engine off and running, which
@@ -1367,6 +1375,23 @@ Everything else is settled from the code. These items need the car, a bench, or 
     pulling away or turning at low speed, `projects/logger/logs/run5_drive_warmup.csv`) and overrules the cabin-blower
     reading (E3 `subsys/sensors_idle_ac.md` §4.3.1; a blower on/off check left FD6C.3 at 0). P2.9 / FD6C.2 is the
     heated-windscreen selection (not connected on this car). Bit names: §9.1.
+18. **Dash lamps driven by the engine ECU.** FDB4.9 (request FD70.10, `aux_output_fdb4_9` 0x12FE4A, enabled by cal
+    0x033E bit 6 in the car) is most likely the MIL, FDB4.8 (FD70.9) the coolant over-temperature lamp (§9.2, med).
+    Measure: read FD70 and FDB4 through the logger's DDLI block (window FD10-FDF7) while watching the dash at key-on,
+    after the bulb check and at engine start; note which lamp follows which bit. Needed for a lamp answer to a
+    feature switch (`projects/features/README.md`).
+    **First try 2026-12-20** (`projects/logger/logs/run10_lamps.csv`, lamp block EC, 22 rows/s): both lamps lit at
+    key-on and went out after a few seconds (the coolant lamp a moment earlier), before the 5-baud init (~2.5 s)
+    let the logger read: FDB4.8/.9 and FD70.9/.10 were already 0 in the first row and stayed 0 through engine start
+    and idle. Still open: whether the ECU or the cluster runs that bulb check. Seen in the same log: FD70.14 → FDB4.12
+    (fuel-pump relay) from cranking; FD70.13 → FDB4.13 set for ~6.6 s after the start (output not identified).
+    Mapped offline (§14.4): LID 0x94 drives FDB4.9, LID 0x9E FDB4.8. **Resolved at the car 2026-12-20 (high)** with
+    `projects/features/lamp_test.py` (the lamp block showed each bit toggling 1 s on / 1 s off):
+    `30 9E 00 0A` blinked the **coolant warning lamp** 10 times (FDB4.8); `30 94 00 06` started 8.7 s after key-on blinked
+    the **check-engine lamp (MIL)** 6 times (FDB4.9). Started ~2.9 s after key-on, while the cluster's own key-on lamp
+    check runs, the same MIL test gave only one brief irregular blink during that check and nothing visible afterwards
+    although the bit kept toggling (twice, 3 and 10 cycles); cause open (cluster behaviour, med). Use the MIL only
+    after the key-on lamp check.
 
 ---
 

@@ -131,6 +131,12 @@ If the computed time is already past, the pin is set or cleared by software and 
 - Actuator test (FD62.10): fixed 0x36B ticks (3.5 ms) pulse in 0x115404/0x1159B0.
 - Spark-cut test option: cal 0x23E2..0x23E5 (byte flags/counts) sets FD62.13 and skips sparks.
 - Coil diagnosis: `isr_trap7f_1ms_ign_diag` 0x115B18, called from the 1 ms tick by trap 0x7F. It reads the P2.1/P2.2 state, the dwell/spark times 0xF948/0xF94A/0xF950 and A/D 0xF992 (M).
+  The coil-A check runs only while the coil output is driven: FD64.10/.11 are set from P2.1 (`jnb 0xffc0.1` at
+  0x115B3C) and the evaluation at 0x115B74 needs FD64.11. During the dwell window the feedback r6 (ch3 & 0x3FF) is
+  compared with 0xF91E: above it, counter 0xE63E += 0x7F, otherwise −1 (floor 0); **FD62.8 (coil A inhibit) is set when
+  0xE63E ≥ 0x80**, i.e. two over-threshold dwells in a row (0x115BC8-0x115C0A); coil B the same with FD62.9
+  (0x115E34). A coil cycle that is skipped (no dwell, the factory spark-cut path FD62.13/.14) is never evaluated, so it
+  cannot set the inhibit (high, asm 2026-12-20).
 
 **Data path for advance and dwell into the ISRs:**
 1. `0x126F76` → **0xE0BF** (base advance).

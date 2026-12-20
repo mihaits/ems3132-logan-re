@@ -576,7 +576,23 @@ DDLI_LAUNCH = (24, [                                      # byte i = DDLI_LAUNCH
     ("lam_factor", "ratio", (23,), _ratio128),            # E3D9
 ])
 DECODE_E2[DDLI_LAUNCH_KEY] = DDLI_LAUNCH
-DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS}
+
+# Lamp block: the dash-lamp requests FD70 and the SPI output image FDB4 (FIRMWARE §9.2, §18 item 18) with context. Key
+# "EC" (E2 only), same `21 E1` stream.
+DDLI_LAMPS_KEY = 0xEC
+DDLI_LAMPS_ADDRS = [0xFD70, 0xFDB4, 0xFD72, 0xFD60, 0xFD6C, 0xFD6E, 0xE444, 0xE226, 0xFD36, 0xFD62, 0xFD20, 0xFD90]
+_w16 = lambda lo, hi: "%04X" % (hi << 8 | lo)
+DDLI_LAMPS = (24, [                                       # byte i = DDLI_LAMPS_ADDRS[i // 2] + i % 2
+    ("fd70", "hex", (0, 1), _w16), ("mil_req", "flag", (0, 1), _bit(10)), ("ct_lamp_req", "flag", (0, 1), _bit(9)),
+    ("fdb4", "hex", (2, 3), _w16), ("out_b9", "flag", (2, 3), _bit(9)), ("out_b8", "flag", (2, 3), _bit(8)),
+    ("fd72", "hex", (4, 5), _w16), ("fd60", "hex", (6, 7), _w16),
+    ("key_on", "flag", (8, 9), _bit(7)), ("fd6e", "hex", (10, 11), _w16),
+    ("rpm", "rpm", (13, 12), RPM), ("ect", "C", (14,), _temp),
+    ("fd36", "hex", (16, 17), _w16), ("fd62", "hex", (18, 19), _w16), ("fd20", "hex", (20, 21), _w16),
+    ("fd90", "hex", (22, 23), _w16),
+])
+DECODE_E2[DDLI_LAMPS_KEY] = DDLI_LAMPS
+DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS, DDLI_LAMPS_KEY: DDLI_LAMPS_ADDRS}
 assert all(a % 2 == 0 and any(lo <= a and a + 1 <= hi for lo, hi in DDLI_RAM_WINDOWS)
            for addrs in DDLI_SETS.values() for a in addrs)
 
@@ -920,6 +936,8 @@ def mock_ecu_data(ver, req, t0=_T0):
         data = [0x7F, 0x21, 0x12]
     elif sid in (0x3E, 0x82):
         data = [sid + 0x40]
+    elif sid == 0x30 and len(req) == 4 and req[1] in (0x94, 0x9E) and req[2] in (0x00, 0x11):
+        data = [0x70, req[1], 0x01 if req[2] == 0 else 0x11]   # lamp actuator test (car: 70 94 01)
     else:
         data = [0x7F, sid, 0x11]
     return data
@@ -1200,7 +1218,7 @@ class Links:
         self.need_ecu = any(k <= 0xFF for k in keys)
         blocks = [k for k in keys if k in DDLI_SETS]
         if len(blocks) > 1:
-            raise ValueError("poll one custom block at a time (E1 or EB)")
+            raise ValueError("poll one custom block at a time (E1, EB or EC)")
         self.ddli_key = blocks[0] if blocks else None
         self.ddli = self.ddli_key is not None
         self.streaming = False                             # the ECU is repeating E1 now

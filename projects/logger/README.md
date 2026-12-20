@@ -79,7 +79,9 @@ rev limit active, FD50.7 = speed pulses present), E444 (rpm), E280 (battery + sp
 no speed = "stopped"), E26E (MAP E26F), E270 (TPS), E0FA (advance E0FB), E532 (injection), FD20 (FD20.0 overrun cut,
 FD20.7 rev-limit cut), FD7A (FD7A.1 two-step used, latched), E3D8 (lambda factor). `ddli_request_ok()` accepts a
 request only when all four items come from one of the two fixed lists at their positions. One block per poll (E1 or
-EB). Cells: `../two_step/README.md` §2 and §6. Tested on the simulator; not yet on the car.
+EB). Cells: `../two_step/README.md` §2 and §6. **Lamp block EC** (`--lids EC`, E2 only): FD70 (lamp/relay requests, FD70.10 MIL request, FD70.9
+coolant lamp), FDB4 (SPI output image), FD72, FD60, FD6C, FD6E, rpm, coolant, FD36, FD62, FD20, FD90 as raw words, for
+FIRMWARE §18 item 18 (car run 2026-12-20: `logs/run10_lamps.csv`). Tested on the simulator; not yet on the car.
 
 Reading, car 2026-12-10 (high): the ECU refuses a plain `21 E1` (NRC 12) and `21 E1 01` / `02` / `03` (NRC 11);
 only `21 E1 04` works, which repeats the block every ~45 ms until `21 E1 05`. So the logger starts the repeat once
@@ -96,7 +98,7 @@ visit a second the mixed presets miss a 0.3 s dropout.
 | --- | --- |
 | [LOGGER_DESIGN.md](LOGGER_DESIGN.md) | feasibility, exact frames + ELM327 AT script, decode tables per identifier (E3 RAM sources, E2 column), polling-rate ceiling, risks, first-run checklist |
 | [gui_logger.py](gui_logger.py) + [gui/index.html](gui/index.html) | live dashboard: `python3 -I projects/logger/gui_logger.py` → http://127.0.0.1:8770. Connect / preset (fast A2, engine A2+A4, drive A2+A3+A4+AA, idle A2+A7+AB, faults A2+AF+AD, uch, abs, ecu+uch, ecu+abs, all) / record to `logs/gui_*.csv` from the page; stat tiles, one chart per measure with a shared crosshair (30 s–5 min), status flags, live A2/A3 flag-bit grid with change highlighting (for finding switch inputs like P2.8), fault panel (live / stored / MIL page with meanings). Stdlib only, works offline, `--mock` for no hardware |
-| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4` (UCH blocks: `26DC,26DD,...`), `--session`, `--ver e2/e3`, `--raw`, `--node-period`, `--lids E1` (custom block), `--lids EB` (launch block), `--session 80 --lids 93` (debounced P2 inputs, E2), `--mock` (ELM + engine ECU only), `--port kkl:sim` (simulated line, all three nodes) |
+| [logger.py](logger.py) | the logger (pyserial, `--port kkl:/dev/ttyUSB0` for the raw cable, or `--port bt:<MAC>` for a Bluetooth ELM over RFCOMM on Linux). `--probe` (also prints the decoded faults), `--lids A2,A4` (UCH blocks: `26DC,26DD,...`), `--session`, `--ver e2/e3`, `--raw`, `--node-period`, `--lids E1` (custom block), `--lids EB` (launch block), `--lids EC` (lamp block), `--session 80 --lids 93` (debounced P2 inputs, E2), `--mock` (ELM + engine ECU only), `--port kkl:sim` (simulated line, all three nodes) |
 | [kline_sim.py](kline_sim.py) | simulated K-line for the raw-cable code: engine ECU (5-baud), UCH and ABS (fast init) with byte timing, cable echo and the session behaviour measured on the car; plausible data only, no firmware |
 
 **How it works, in one paragraph.** 5-baud init to address 0x7A (the only init the ECU accepts), `10 C0`

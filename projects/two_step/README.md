@@ -19,6 +19,8 @@ unwired, so `wot` is the trigger. **Next step: the stopped test (§7).**
 | --- | --- |
 | `README.md` | this design |
 | [`build_two_step.py`](build_two_step.py) | applies the changes in §3 to a 256 KB image of the car, checks every changed byte against the car's K-line dump, recomputes the E2 CRC stamps, writes the patch list `<out>_patches` (JSON) |
+| [`test_spark_cut.py`](test_spark_cut.py) + [`spark_cut_ghidra.s`](spark_cut_ghidra.s) | offline test of the `--cut spark` coil blocks: runs both blocks of an image in the C166 emulator from Ghidra's decode, 7 cases per coil (§5) |
+| [`SPARK_CUT_METHODS.md`](SPARK_CUT_METHODS.md) | survey of advanced spark-cut and launch strategies (progressive/rotating cut, retard-then-cut, fuel+spark, anti-lag, flat shift, speed ramp, traction control) and their fit for this ECU |
 
 ## 1. Key finding: the stock code already has a two-step (high)
 
@@ -237,8 +239,11 @@ Move to `p25` with a clutch switch once the pin is found (§7), if a free rev at
 
 **Stock E2 has no spark-cut limiter, but both coil ISRs contain a factory spark-cut test** (high). At the anchor-tooth
 event of each coil cycle (`isr_cc1_ign_coil_a` 0x114E86, block 0x114EF0-0x114F47; `isr_cc2_ign_coil_b` 0x115432,
-block 0x11549C-0x1154F3), if cal 0x23E2 ≠ 0, it skips the cycle by a counter (cal 0x23E3/0x23E4, RAM 0xF75A) or a
-bit pattern (cal 0x23E5 + counter 0xF75B). Skipping jumps to the end-of-cycle state (0x11535C / 0x115908): the coil
+block 0x11549C-0x1154F3), if cal 0x23E2 ≠ 0, it skips the cycle by a counter (cal 0x23E3 ≠ 0: one event in cal 0x23E4, RAM 0xF75A) or a
+**256-entry byte table** (cal 0x23E3 = 0: skip when cal byte 0x23E5 + F75B = 0, counter 0xF75B; 0x114F30-0x114F44;
+corrected 2026-12-20, it is not a bit pattern). Both coil ISRs step the same counters, so they count every 180° event
+in the firing order; the table (cal 0x23E5-0x24E4, all 0xFF in the car, read by nothing else) can express any per-
+cylinder pattern. Neither mode is gated by rpm or a flag. Skipping jumps to the end-of-cycle state (0x11535C / 0x115908): the coil
 is never charged, so there is no dwell and no spark, and FD62.13 / FD62.14 is set (copied to FD62.12 at 0x113960).
 cal 0x23E2-0x23E5 = `00 00 00 FF` in the car and in E2, so it never runs. Nothing else reads cal 0x23E2-0x23E5
 (grep of the E2 disassembly). Same structure as E3 (`fdiff` 0x114E70 / 0x11541E: identical apart from the cal
@@ -276,9 +281,26 @@ coil B: CC2 0xFE84 / 0xF93E, r8 / 0x4628, FD62.14, skip state 0x115908, done 0x1
 **Recommendation: fuel cut for regular use.** Spark cut only for short holds (a few seconds), and expect catalyst
 wear. A spark cut builds no boost on this naturally aspirated engine.
 
-Open point (med): `isr_ign_coil_adc_diag` 0x115B18 checks the coil feedback against the spark times; its fault outputs
-are low-confidence in the RE, so a skipped cycle might be counted as a coil fault. The factory test used the same skip
-path, which suggests it is tolerated. Check on the bench (§7).
+~~Open point~~ (resolved 2026-12-20, high): the coil diagnosis 0x115B18 evaluates the feedback only while the coil
+output is driven (P2.1/P2.2 → FD64.10/.11) and inhibits a coil (FD62.8/.9) only after two over-threshold dwells in a
+row; a skipped cycle has no dwell and is never evaluated ([`crank_isr.md`](../../re/e2/subsys/crank_isr.md), coil
+diagnosis).
+
+**Offline test of the patched blocks** (`test_spark_cut.py`, 2026-12-20): both blocks run in the C166 emulator from
+Ghidra's decode (`spark_cut_ghidra.s`, the bytes it decoded are recorded and checked). 14 cases pass: no skip with
+FD50.0 clear, at or below the limit, at another tooth or in another state (the stock CCx/state checks, which compare
+with the *word at* 0x461A / 0x4628); skip to the stock end-of-cycle state and FD62.13 / FD62.14 set above the limit at
+the anchor tooth. The ISR runs in its own register bank (`scxt CP,#0xFA5A` at 0x114E86), so the full-word load into r0
+is safe (the stock block loads only RL0).
+
+**Spark-cut image for the car** (2026-12-20): `two_step_wot_spark_3500` = WOT trigger + spark cut above 3500 rpm, fuel
+cut above 3750 (`--fill-like` the WOT fuel image, so sector 0x30000 stays as on the car and the flash erases only the
+calibration and sector 0x10000; program stamp 0x2FBA, calibration F02A).
+
+```bash
+python3 -I projects/two_step/build_two_step.py --in projects/dumper_flasher/dumps/car_8200483739_full.bin --trigger wot --cut spark --rpm 3500 --fill-like projects/dumper_flasher/dumps/patched/two_step_wot_fuel_3500.bin --out projects/dumper_flasher/dumps/patched/two_step_wot_spark_3500.bin
+python3 -I projects/two_step/test_spark_cut.py projects/dumper_flasher/dumps/patched/two_step_wot_spark_3500.bin
+```
 
 ## 6. Behaviour to expect
 
@@ -306,9 +328,10 @@ path, which suggests it is tolerated. Check on the bench (§7).
    [FIRMWARE §18](../../re/e2/FIRMWARE.md) item 6), and its idle level with the key on. Use a switch that drives the pin to
    the level that sets FDB6.5 = 1 while the clutch is pressed. FDB6.5 is visible in LID 0x93.
 3. ~~**FD26.6 / FD6C.0** (ch12 input) = 0 at standstill~~: 0 in every car probe (§2).
-4. **After the flash, before any test:** no fault 0x36/0x37 (Mode 03, LID 0xAF). `--cut spark` (not flashable today):
-   a spare ECU on a crank simulator with two coils (or the coil outputs on a scope) is still the safe first test:
-   sparks drop out above the limit with FD50.0 set, and no coil fault appears.
+4. **After the flash, before any test:** no fault 0x36/0x37 (Mode 03, LID 0xAF). `--cut spark`: the patched blocks pass
+   the emulator test and the skipped cycles cannot trip the coil inhibit (§5); patched images go to the car without a
+   bench test (owner decision 2026-12-10). On the car: short holds only, then faults (AF, AD) and the launch block log
+   (FD20.7 should stay off below 3750: the spark cut holds the rpm, the fuel cut is only the backstop).
 5. ~~**Car test, stopped**~~ (2026-12-20, WOT build 3500 rpm, neutral, `../logger/logs/run8_twostep_test.csv`, LIDs
    A2 + A3 at 13 rows/s; high):
 

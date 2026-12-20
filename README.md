@@ -47,6 +47,7 @@ the EEPROM area, all three CRC stamps verified; its boot and program code are E2
 | `projects/nitrous/` | **subproject**: wet-nitrous build plan and the timing-retard patch with its image builder (not flashed) |
 | `projects/two_step/` | **subproject**: two-step launch limiter on the stock second rev limit, fuel or spark cut, with its image builder (not flashed) |
 | `projects/tuner/` | **subproject**: the app (local web page) over all of the above: live data and recording, log viewer, calibration editor for every table and scalar, two-step builder, flashing with the required checks, full backups and restore; `--sim` runs without the car |
+| `projects/features/` | **subproject (plan)**: runtime feature switch (throttle-pedal gesture with a dash-lamp answer, then a narrow `3D` write from laptop or phone) and a mild overrun burble mode |
 | `projects/abs_probe/` | **subproject**: read-only ABS probe (Bosch ABS 8 at 0x01): identification, status, faults and freeze frames, wheel-speed watch for sensor dropouts (mock-tested, not run on the car) |
 | `docs_car/` | local only (git-ignored): workshop-manual pages for the car |
 

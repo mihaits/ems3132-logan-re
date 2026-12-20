@@ -144,6 +144,9 @@ def main():
                     help='fuel = stock fuel-cut limiter (default); spark = skip sparks above --rpm, fuel cut as backstop')
     ap.add_argument('--fuel-margin', type=int, default=250,
                     help='--cut spark: fuel-cut backstop this many rpm above the spark-cut limit (default 250)')
+    ap.add_argument('--fill-like', metavar='IMAGE',
+                    help='the image now on the car: a program sector that ends up identical to it keeps its CRC fill '
+                         'word, so the flasher does not rewrite that sector')
     ap.add_argument('--restamp-program', action='store_true',
                     help='recompute the program CRC stamp instead of keeping it with a CRC fill word (sector 0x10000 '
                          'then changes as well)')
@@ -250,7 +253,8 @@ def main():
     else:                       # keep the stamp: a CRC fill word in the patched sector absorbs the change
         sys.path.insert(0, os.path.join(ROOT, 'projects', 'dumper_flasher'))
         import image_tools
-        fill = image_tools.keep_program_stamp(img, old)
+        like = bytearray(open(a.fill_like, 'rb').read()) if a.fill_like else None
+        fill = image_tools.keep_program_stamp(img, old, like)
     p2, c2 = stamps(img)
     img[CAL_DESC:CAL_DESC + 2] = c2.to_bytes(2, 'little')
     assert stamps(img) == (word(img, PROG_STAMP), word(img, CAL_DESC))
