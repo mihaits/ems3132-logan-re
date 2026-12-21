@@ -18,12 +18,27 @@ the dash as designed. Engine start and two-step behaviour on and off tested by t
 
 | File | Contents |
 | --- | --- |
-| [feature_patch.py](feature_patch.py) + [feature_ghidra.s](feature_ghidra.s) | the switch: assembles TRIG + HOOK (192 bytes), applies them to a two-step image (`--in/--out/--fill-like/--blink-ms`), `--test` runs both routines in the C166 emulator from Ghidra's decode (13 cases), `--ghidra-fixture` regenerates the decode |
+| [feature_patch.py](feature_patch.py) + [feature_ghidra.s](feature_ghidra.s) / [feature3_ghidra.s](feature3_ghidra.s) | the switch: assembles TRIG + HOOK, applies them to a two-step image (`--in/--out/--fill-like/--blink-ms`). `--modes 2` (default, on the car since 2026-12-20): two-step on/off, 192 bytes. `--modes 3`: fuel → spark → off, 194 bytes plus a mode check in both coil-ISR spark-cut blocks (input built with `build_two_step.py --cut spark`). `--test` runs everything in the C166 emulator from Ghidra's decode (13 cases / 28 cases), `--ghidra-fixture` regenerates the decode |
 | [lamp_test.py](lamp_test.py) | the ECU's own lamp blink test over K-line (`30 94` / `30 9E`), used to identify the lamps |
 
 **Using it (once flashed).** Ignition on, engine off, after the dash's lamp check: press the throttle pedal fully three
 times, then leave it; about 2 s later the check-engine lamp answers: **two quick blinks = two-step on, one = off**. Every
 ignition-on starts with the two-step on. With the engine running the pedal is ignored.
+
+**Three modes (`--modes 3`, built 2026-12-21, emulator-tested, not flashed).** Image `two_step_wot_3mode_3400`: built
+from `build_two_step.py --trigger wot --cut spark --rpm 3400 --fuel-margin 100` (spark-cut limit cal 0x23E2 = 3400,
+fuel-cut limit cal 0x2742 = 3500), then the switch. Each gesture steps the mode, the MIL answers with mode + 1 quick
+blinks:
+
+| Mode | Blinks | Launch limit | How |
+| --- | --- | --- | --- |
+| 0 fuel cut (every ignition-on) | 1 | 3500 rpm, fuel cut | coil blocks pass through, the stock second limit cuts fuel |
+| 1 spark cut | 2 | 3400 rpm, spark cut; fuel cut 3500 as backstop | coil blocks skip the coil cycle (`../two_step/README.md` §5) |
+| 2 off | 3 | none (normal 6000 limit) | TRIG clears the trigger FD6C.1 |
+
+The mode check in each coil block (`movb RL0,0xE5B1; cmpb RL0,#1; jmpr cc_NE,done` after the FD50.0 test) uses r0,
+the ISR's own scratch register (register bank 0xFA5A). Flashing it over the current car image erases the calibration
+and program sectors 0x10000 (coil blocks) and 0x30000 (the routine).
 
 **How (E2 addresses, `feature_patch.py` docstring).** The two-step trigger instruction 0x13BA1C (`bmov FD6C.1,FD6C.6`)
 becomes `calls TRIG`: the same copy, cleared while switched off, then `bmov FD6C.1,FD6C.1` so the N flag the next

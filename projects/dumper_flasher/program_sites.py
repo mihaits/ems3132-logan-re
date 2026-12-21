@@ -14,7 +14,7 @@ PROGRAM_SITES = [
     (0x14EF0, 0x14F48, "two_step --cut spark: coil A factory spark-cut test block 0x114EF0"),
     (0x1549C, 0x154F4, "two_step --cut spark: coil B factory spark-cut test block 0x11549C"),
     (0x388AA, 0x388AE, "features: task 7 phase 3 calls the pedal-gesture HOOK instead of 0x128F94 (HOOK jumps on to it)"),
-    (0x3F000, 0x3F0C0, "features: TRIG + HOOK code in erased flash (projects/features/feature_patch.py)"),
+    (0x3F000, 0x3F100, "features: TRIG + HOOK code in erased flash (projects/features/feature_patch.py; 192 B --modes 2, 194 B --modes 3)"),
     (0x1FFFA, 0x1FFFC, "program CRC fill word, sector 0x10000 (image_tools.keep_program_stamp)"),
     (0x3FFFA, 0x3FFFC, "program CRC fill word, sector 0x30000 (image_tools.keep_program_stamp)"),
 ]

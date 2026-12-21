@@ -1,0 +1,97 @@
+# Ghidra (C166 module) disassembly of the feature patch (--modes 3), image base 0x100000 - the independent
+# decode feature_patch.py --test runs. Regenerate after any change: python3 -I feature_patch.py --modes 3 --ghidra-fixture
+# bytes 0x114EF0: 9a282a00f3f0b1e549013d26d7001000f2f0e2a342f038e49d1f424130f93d1c42f71a463d19df31ea005c53cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00
+# bytes 0x11549C: 9a282a00f3f0b1e549013d26d7001000f2f0e2a342f038e49d1f42423ef93d1c42f828463d19ef31ea000859cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00
+# bytes 0x13F000: 4a363661f3f8b1e549823d011e364a363611db00f3f8b0e547f8a5002d0ee108f7f8b1e5f7f8b2e5f7f8b3e5e118f7f8b4e5e7f8a500f7f8b0e5f2f444e43d379a363570f3f8b4e59a360f608af40500f3fab2e509a1f7fab2e5e118f7f8b4e5e7f8fa00f7f8b3e50d2ae108f7f8b4e5f3f8b3e52d242981f7f8b3e53d20f3f8b2e5e10af7fab2e547f803003d18f3f8b1e5098149833d01e108f7f8b1e5f1a809a1e6fc1e5fc0adda1334280d08e108f7f8b2e5f7f8b3e5e118f7f8b4e5fa12948f
+13f000: bmov 0xfd6c.0x1,0xfd6c.0x6
+13f004: movb RL4,0xe5b1
+13f008: cmpb RL4,#0x2
+13f00a: jmpr cc_NE,0x13f00e
+13f00c: bclr 0xfd6c.0x1
+13f00e: bmov 0xfd6c.0x1,0xfd6c.0x1
+13f012: rets
+13f014: movb RL4,0xe5b0
+13f018: cmpb RL4,#0xa5
+13f01c: jmpr cc_EQ,0x13f03a
+13f01e: movb RL4,#0x0
+13f020: movb 0xe5b1,RL4
+13f024: movb 0xe5b2,RL4
+13f028: movb 0xe5b3,RL4
+13f02c: movb RL4,#0x1
+13f02e: movb 0xe5b4,RL4
+13f032: movb RL4,#0xa5
+13f036: movb 0xe5b0,RL4
+13f03a: mov r4,0xe444
+13f03e: jmpr cc_NE,0x13f0ae
+13f040: jnb 0xfd6c.0x7,0x13f0ae
+13f044: movb RL4,0xe5b4
+13f048: jnb 0xfd6c.0x6,0x13f06a
+13f04c: jb r4.0x0,0x13f05a
+13f050: movb RL5,0xe5b2
+13f054: addb RL5,#0x1
+13f056: movb 0xe5b2,RL5
+13f05a: movb RL4,#0x1
+13f05c: movb 0xe5b4,RL4
+13f060: movb RL4,#0xfa
+13f064: movb 0xe5b3,RL4
+13f068: jmpr cc_UC,0x13f0be
+13f06a: movb RL4,#0x0
+13f06c: movb 0xe5b4,RL4
+13f070: movb RL4,0xe5b3
+13f074: jmpr cc_EQ,0x13f0be
+13f076: subb RL4,#0x1
+13f078: movb 0xe5b3,RL4
+13f07c: jmpr cc_NE,0x13f0be
+13f07e: movb RL4,0xe5b2
+13f082: movb RL5,#0x0
+13f084: movb 0xe5b2,RL5
+13f088: cmpb RL4,#0x3
+13f08c: jmpr cc_NE,0x13f0be
+13f08e: movb RL4,0xe5b1
+13f092: addb RL4,#0x1
+13f094: cmpb RL4,#0x3
+13f096: jmpr cc_NE,0x13f09a
+13f098: movb RL4,#0x0
+13f09a: movb 0xe5b1,RL4
+13f09e: movb RL5,RL4
+13f0a0: addb RL5,#0x1
+13f0a2: mov r12,#0x5f1e
+13f0a6: movbz r13,RL5
+13f0a8: calls 0x132834
+13f0ac: jmpr cc_UC,0x13f0be
+13f0ae: movb RL4,#0x0
+13f0b0: movb 0xe5b2,RL4
+13f0b4: movb 0xe5b3,RL4
+13f0b8: movb RL4,#0x1
+13f0ba: movb 0xe5b4,RL4
+13f0be: jmps 0x128f94
+13ba1c: calls 0x13f000
+1388aa: calls 0x13f014
+114ef0: jnb 0xfd50.0x0,0x114f48
+114ef4: movb RL0,0xe5b1
+114ef8: cmpb RL0,#0x1
+114efa: jmpr cc_NE,0x114f48
+114efc: exts 0x10, #0x1
+114f00: mov r0,0xa3e2
+114f04: cmp r0,0xe438
+114f08: jmpr cc_NC,0x114f48
+114f0a: cmp 0xfe82,0xf930
+114f0e: jmpr cc_NE,0x114f48
+114f10: cmp r7,0x461a
+114f14: jmpr cc_NE,0x114f48
+114f16: bset 0xfd62.0xd
+114f18: jmpa cc_UC,0x11535c
+11549c: jnb 0xfd50.0x0,0x1154f4
+1154a0: movb RL0,0xe5b1
+1154a4: cmpb RL0,#0x1
+1154a6: jmpr cc_NE,0x1154f4
+1154a8: exts 0x10, #0x1
+1154ac: mov r0,0xa3e2
+1154b0: cmp r0,0xe438
+1154b4: jmpr cc_NC,0x1154f4
+1154b6: cmp 0xfe84,0xf93e
+1154ba: jmpr cc_NE,0x1154f4
+1154bc: cmp r8,0x4628
+1154c0: jmpr cc_NE,0x1154f4
+1154c2: bset 0xfd62.0xe
+1154c4: jmpa cc_UC,0x115908

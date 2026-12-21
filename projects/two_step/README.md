@@ -67,7 +67,7 @@ All eight readers of FD50.0 in the E2 code (grep of the E2 disassembly, each che
 | `fuel_fullload_detect` 0x129E84 @0x129EF0 | full-load threshold curve 0x0B8E (all 0 → full load always detected) | copy 0x0B7A → 0x0B8E | high |
 | `lam_calc_ol_target` 0x13062A @0x130632 | full-load lambda curve 0x15C2 (all 0), via pointer table prog 0x111E44 = {0x15AE, 0x15C2} | copy 0x15AE → 0x15C2 | high |
 | `lam_fullload_delay` 0x130812 @0x13086E | FD30.6 held clear: open loop at full load starts with no delay (curve 0x15DE skipped) | none. Harmless while stopped. **New in E2 analysis, not in the E3 design** | med |
-| `diag_mon_d_enable_cond` 0x1363D6 @0x136484 | monitor D enable FD76.1 cleared: **misfire-type monitor paused** (fault 0x23) | none. Wanted: the cut does not count as misfire | med (monitor meaning) |
+| `diag_mon_d_enable_cond` 0x1363D6 @0x136484 | monitor D enable FD76.1 cleared: **misfire-type monitor paused** (fault 0x23) | none. Wanted: the cut does not count as misfire | high (2026-12-21, §5) |
 | `ign_altmode_switch` 0x13C03E @0x13C09A/0x13C0CC | blocks entry to the alternate mode | none (dormant: car cal 0x033E = 0xC6, bit 0 = 0) | high |
 | FD7A.1 / FDD6.1 | latched "alternate limit was used" | none. FD7A is in LID 0xA2 and 0xA3, so a logger can see it | high |
 
@@ -270,7 +270,12 @@ coil B: CC2 0xFE84 / 0xF93E, r8 / 0x4628, FD62.14, skip state 0x115908, done 0x1
 - Wasted spark: one skipped coil cycle removes one cylinder's combustion (1+4 or 2+3; the partner is on its exhaust
   stroke).
 - **Fuel keeps flowing**, so the fuel limit is a backstop at rpm + `--fuel-margin`.
-- Monitor D is paused while FD50.0 is set (§2), so the skipped sparks should not count as misfires (med).
+- The misfire monitor (monitor D, fault 0x23) is paused while FD50.0 is set (high, asm 2026-12-21):
+  `diag_mon_d_run` 0x135C52 runs every TDC (`os_task13_tdc` 0x13870C) and re-checks `diag_mon_d_enable_cond`
+  0x1363D6, which clears the enable FD76.1 when FD50.0 is set (0x136484); with FD76.1 clear the running states 0x20 /
+  0x40 fall back to idle 0x10 (0x135CF8, 0x135D1E), and counting starts again only after the settle count cal 0x19DB.
+  FD50.0 is set as soon as the trigger is held while stopped, before rpm reaches the spark-cut limit, and the cut
+  ends with FD50.0, so no skipped spark is ever counted. The same covers the fuel-cut hold.
 
 | | Fuel cut (default) | Spark cut |
 | --- | --- | --- |
