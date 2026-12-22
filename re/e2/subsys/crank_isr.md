@@ -206,7 +206,24 @@ If the computed time is already past, the pin is set or cleared by software and 
 | trap 0x64/0x65/0x66 | 0x11BCCA/0x11BCE4/0x11BCFE | fatal: store code in 0xE7AC/0xE7AE, then SRST | H |
 | 0x48 | 0x11692A | not analysed | – |
 
-**Tachometer:** the service manual gives connector pin 70 "tachometer signal" (FIRMWARE §9.6); its MCU source is not identified (PWM0 P7.0 is the candidate, L). Not CAN: the X90 has no CAN wiring.
+**Tachometer: P8.7 (high: confirmed on the car 2026-12-21, `projects/features/tach_test.py` stepped the needle
+1000-5000 rpm with the engine stopped).** The service manual gives connector pin 70 "tachometer signal" →
+cluster black connector pin 21 (FIRMWARE §9.6). P8.7 is a plain port output (DP8 |= 0xA1 at init) that the tooth
+scheduler sets at teeth 15/45/75/105 (`crank_segment_180` 0x113872, every 180° = each TDC) and clears 11 teeth
+(66°) later at teeth 26/86 (0x113AD0) and 56/116 (0x113E64): **two pulses per crank revolution**, the signal a
+4-cylinder tach expects; skipped while `os_poweroff_flag` 0xF6F6 = 0xA5, forced low by `out_ign_knock_off` 0x13DC08.
+No other use of P8.7. Every other output, for comparison (search over every port write, the PWM module and every
+CAPCOM channel mode; CC24-CC27 compare pins sit on P1H, the external address bus, BUSCON0 = 0x44AF):
+
+| Output | Driven by | Carries | Conf |
+| --- | --- | --- | --- |
+| PWM0 / P7.0 | `out_pwm0_set_freq_duty` 0x126DD4 (frequency F8BC, 250000/f counts), called only from the purge code 0x1263AA / 0x126A9E | canister purge valve | high |
+| CC28 / P7.4 | `isr_cc28_dash_output` 0x1163BC | pulse train (fuel-consumption pulses F6FC, `out_fuel_consumption_pulse_32ms` 0x12B24A) or, with cal 0x338.2 = 1 (car: 0xC5, set), a PWM alternating two frames from `out_dash_gauge_pwm_update` 0x12B6B2: period 5000/5500 with high time coolant E225 × 8 + 128, and period 2500-4500 (coded by FD1E.15 / FD30.0 / FD72.6) with high time E164 × 8 + 128 | med |
+| CC0 / P2.0 | 0x11665E-0x116818, trap 0x63 | knock chip | med |
+| P2.1 / P2.2 | coil ISRs 0x114EF0 / 0x11549C (`bclr` at coil end) | ignition coils A / B | high |
+
+Since P8.7 is an ordinary port pin, a patch can drive the tach with the engine stopped (toggle P8.7 at
+rpm / 30 Hz), which `tach_test.py` did.
 
 ## 9. Key flag words
 - **0xFDCA** (sync status):

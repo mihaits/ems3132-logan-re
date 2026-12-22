@@ -18,6 +18,7 @@ the dash as designed. Engine start and two-step behaviour on and off tested by t
 
 | File | Contents |
 | --- | --- |
+| [tach_test.py](tach_test.py) + [tach_test_ghidra.s](tach_test_ghidra.s) | tach drive test, no flash write: a level-2 RAM routine (136 bytes, `3D` + `31 FA` as `l2_dump.py`) that toggles P8.7 at 1000-2000-3000-4000-5000-1000 rpm (2 pulses per revolution, timed by the boot's free-running T1, 2 s each). `--test`: the whole session in the boot-code emulator from Ghidra's decode (rates within 0.1 %). `--port kkl:/dev/ttyUSB0` at the car, ignition on, engine off; the ECU stays in the boot loader afterwards (ignition off ~30 s). **Car 2026-12-21: the needle stepped 1000-5000-1000 as driven (P8.7 = tach)** |
 | [feature_patch.py](feature_patch.py) + [feature_ghidra.s](feature_ghidra.s) / [feature3_ghidra.s](feature3_ghidra.s) | the switch: assembles TRIG + HOOK, applies them to a two-step image (`--in/--out/--fill-like/--blink-ms`). `--modes 2` (default, on the car since 2026-12-20): two-step on/off, 192 bytes. `--modes 3`: fuel → spark → off, 194 bytes plus a mode check in both coil-ISR spark-cut blocks (input built with `build_two_step.py --cut spark`). `--test` runs everything in the C166 emulator from Ghidra's decode (13 cases / 28 cases), `--ghidra-fixture` regenerates the decode |
 | [lamp_test.py](lamp_test.py) | the ECU's own lamp blink test over K-line (`30 94` / `30 9E`), used to identify the lamps |
 
@@ -39,6 +40,29 @@ blinks:
 The mode check in each coil block (`movb RL0,0xE5B1; cmpb RL0,#1; jmpr cc_NE,done` after the FD50.0 test) uses r0,
 the ISR's own scratch register (register bank 0xFA5A). Flashing it over the current car image erases the calibration
 and program sectors 0x10000 (coil blocks) and 0x30000 (the routine).
+
+**Launch rpm setting (`--modes 4`, built 2026-12-21, emulator-tested; needs P8.7 = tach, confirmed by
+`tach_test.py`).** Image `two_step_wot_3mode_rpmset`: built from `build_two_step.py --trigger wot
+--cut spark --rpm 3500 --fuel-margin 100`, then the switch with the three modes plus:
+
+| Step | What happens |
+| --- | --- |
+| ignition on, engine off, **5** full presses, 2 s quiet | set mode: the tach shows the launch rpm |
+| press the pedal partway | the needle follows: 2500-5000 rpm in 100 rpm steps (≈6 raw counts of E26E per step, ±3 hysteresis); pedal at rest keeps the shown value |
+| hold steady 2 s | saved; the needle stays 2 s, then drops to 0 |
+| 10 s at rest, engine turning or ignition off | set mode left, value unchanged |
+
+The launch rpm lives in RAM 0xE5B6 (default cal 0x23E2 = 3500 at every ignition-on). Spark mode cuts sparks above it
+(coil blocks read 0xE5B6); the fuel-cut limit 0xE5B8 = launch rpm in fuel mode, + 100 in spark mode (backstop):
+`fuel_cut_logic` 0x129CB4 / 0x129CBE read 0xE5B8 instead of cal 0x2742 (the only two readers). Tach drive: CC23
+(pin P8.7) in compare mode 1 on T8 toggles the pin in hardware; its interrupt (vector 0x37, stock JMPS self, ILVL 4
+GLVL 2, a pair no other source uses) only adds the half period 0xE5BA = 3750000 / rpm to CC23, so the edges carry no
+software jitter. State 0xE5B5-0xE5BF. Flashing it over the current car image erases the calibration and all three
+program sectors. Checks: `feature_patch.py --modes 4 --test` 46 cases (Ghidra decode `feature4_ghidra.s`), dry run
+and emulated session pass; the flasher self-test is unchanged since the 3-mode build. **On the car since 2026-12-21**
+(3772 blocks, 17.7 min, read-back equal; `--stage check` skipped, the engine was already running): idle without faults,
+default hold 3380-3840 rpm (`run12_after_rpmset_flash.csv`). Owner's test: spark mode and the rpm setting work; not
+logged yet, repeat with preset "launch+mode" (`../logger/README.md`, block ED).
 
 **How (E2 addresses, `feature_patch.py` docstring).** The two-step trigger instruction 0x13BA1C (`bmov FD6C.1,FD6C.6`)
 becomes `calls TRIG`: the same copy, cleared while switched off, then `bmov FD6C.1,FD6C.1` so the N flag the next

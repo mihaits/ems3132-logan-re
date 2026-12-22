@@ -73,12 +73,19 @@ windows, no immobilizer or EEPROM cells. This fills only the ECU's diagnostic li
 requests (`ddli_request_ok()`; block E0, other addresses or positions are refused) and only on the raw cable. Same
 sequence as `../dumper_flasher/ddli_dump.py` (car, 2026-12-06).
 
+**Feature block ED (2026-12-22, simulator only so far).** `--lids ED` (preset "launch+mode", E2 only): the launch cells
+plus the pedal-gesture patch state: `feat_mode` (0 fuel cut, 1 spark cut, 2 off), `launch_rpm` (RAM E5B6),
+`rpm_set_state` (0 no, 1 selecting, 2 saved value shown), and `skip_a` / `skip_b` (FD62.13 / .14: the coil interrupt sets
+its bit when it skips a cycle, clears it when it fires). It leaves out injection time, lambda factor and FD7A.
+`limiter_cut` with no `skip_*` = fuel cut; `skip_*` = spark cut. At ~22 rows/s it samples the skips, it does not count
+them.
+
 **Launch block EB (2026-12-20).** `--lids EB` (dashboard preset "launch", E2 only) is the same `21 E1` stream with a
 second fixed list of twelve words, for a launch at ~22 rows/s: FD6C (trigger FD6C.1, WOT FD6C.6), FD50 (FD50.0 = second
 rev limit active, FD50.7 = speed pulses present), E444 (rpm), E280 (battery + speed E281), E282 (rpm/speed ratio, 255 =
 no speed = "stopped"), E26E (MAP E26F), E270 (TPS), E0FA (advance E0FB), E532 (injection), FD20 (FD20.0 overrun cut,
 FD20.7 rev-limit cut), FD7A (FD7A.1 two-step used, latched), E3D8 (lambda factor). `ddli_request_ok()` accepts a
-request only when all four items come from one of the two fixed lists at their positions. One block per poll (E1 or
+request only when all four items come from one of the fixed lists at their positions. One block per poll (E1 or
 EB). Cells: `../two_step/README.md` §2 and §6. **Lamp block EC** (`--lids EC`, E2 only): FD70 (lamp/relay requests, FD70.10 MIL request, FD70.9
 coolant lamp), FDB4 (SPI output image), FD72, FD60, FD6C, FD6E, rpm, coolant, FD36 (.9 actuator test running), FD62,
 and the pedal-gesture switch state E5B0-E5B3 (`../features/feature_patch.py`: magic A5, two-step off bit, press count,

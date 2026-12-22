@@ -595,7 +595,30 @@ DDLI_LAMPS = (24, [                                       # byte i = DDLI_LAMPS_
     # E5B0-E5B4: projects/features/feature_patch.py (gesture switch state; random RAM without that patch)
 ])
 DECODE_E2[DDLI_LAMPS_KEY] = DDLI_LAMPS
-DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS, DDLI_LAMPS_KEY: DDLI_LAMPS_ADDRS}
+
+# Feature block: launch cells plus the state of the pedal-gesture patch (projects/features/feature_patch.py --modes 3/4;
+# E5B0-E5B7 mean nothing without it). Key "ED" (E2 only), same `21 E1` stream. FD62.13 / .14: the coil A / B interrupt
+# sets its bit when it skips a coil cycle and clears it when it runs one (0x114F28-0x114F48, 0x1154D4-0x1154F4).
+DDLI_FEAT_KEY = 0xED
+DDLI_FEAT_ADDRS = [0xFD6C, 0xFD50, 0xE444, 0xE280, 0xE282, 0xE26E, 0xFD62, 0xFD20, 0xE0FA, 0xE5B0, 0xE5B4, 0xE5B6]
+DDLI_FEAT = (24, [                                        # byte i = DDLI_FEAT_ADDRS[i // 2] + i % 2
+    ("full_thr", "flag", (0, 1), _bit(6)), ("twostep_trig", "flag", (0, 1), _bit(1)),     # FD6C
+    ("twostep_active", "flag", (2, 3), _bit(0)), ("vss_present", "flag", (2, 3), _bit(7)),  # FD50
+    ("rpm", "rpm", (5, 4), RPM),                          # E445:E444
+    ("batt", "V", (6,), _batt), ("speed", "km/h", (7,), _raw),                            # E280 / E281
+    ("nv_ratio", "raw", (8,), _raw),                      # E282, 255 = "stopped"
+    ("tps_rel", "raw", (10,), _raw), ("map", "kPa", (11,), _map_kpa),                     # E26E / E26F
+    ("skip_a", "flag", (12, 13), _bit(13)), ("skip_b", "flag", (12, 13), _bit(14)),       # FD62: last cycle skipped
+    ("overrun_cut", "flag", (14, 15), _bit(0)), ("limiter_cut", "flag", (14, 15), _bit(7)),  # FD20
+    ("adv", "degBTDC", (17,), _adv),                      # E0FB
+    ("feat_magic", "hex", (18,), lambda x: "%02X" % x),   # E5B0: A5 = patch running
+    ("feat_mode", "raw", (19,), _raw),                    # E5B1: 0 fuel cut, 1 spark cut, 2 off
+    ("rpm_set_state", "raw", (21,), _raw),                # E5B5: 0 no, 1 selecting, 2 saved value shown
+    ("launch_rpm", "rpm", (23, 22), RPM),                 # E5B7:E5B6 (--modes 4)
+])
+DECODE_E2[DDLI_FEAT_KEY] = DDLI_FEAT
+DDLI_SETS = {DDLI_KEY: DDLI_ADDRS, DDLI_LAUNCH_KEY: DDLI_LAUNCH_ADDRS, DDLI_LAMPS_KEY: DDLI_LAMPS_ADDRS,
+             DDLI_FEAT_KEY: DDLI_FEAT_ADDRS}
 assert all(a % 2 == 0 and any(lo <= a and a + 1 <= hi for lo, hi in DDLI_RAM_WINDOWS)
            for addrs in DDLI_SETS.values() for a in addrs)
 
@@ -884,6 +907,8 @@ def _mock_ram(ver, t0):
         for a, v in zip(LID_SRC_E2[lid], mock_ecu_data(ver, [0x21, lid], t0)[2:]):
             ram[a] = v
     ram[0xE282] = 0xFF if not ram.get(0xE281) else 40      # launch block: N/V ratio, 0xFF = no speed
+    ram[0xE5B0], ram[0xE5B1] = 0xA5, 1                     # feature block: spark mode, launch rpm 4000
+    ram[0xE5B6], ram[0xE5B7] = 4000 & 0xFF, 4000 >> 8
     return ram
 
 

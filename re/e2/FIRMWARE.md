@@ -577,16 +577,18 @@ Source: the owner's service manual (Dacia, "Manual Service Logan", 17B "EMS 31-3
 | 45 / 80 | upstream O2 signal / ground | AN7 | high |
 | 46 | A/C cycle (request) | P2.3 | med |
 | 49 / 77 | air-temperature sensor / − | ADC | high |
-| 53 | **vehicle-speed signal** (wired VSS) | P2.6/CC6 | high |
+| 53 | **vehicle-speed signal** (wired VSS) | P2.6/CC6. The gearbox speed sensor (pin B1) also feeds the cluster (black connector pin 22) and the UCH (EH1 pin 6) directly (manual 83A-24, ALP7) | high |
 | 56 | K line | ASC0 P3.10/P3.11 | high |
 | 58 | immobilizer signal (from the UCH) | P2.10 CC27 (§12) | high |
 | 59, 60, 89, 90 | injectors 1, 3, 4, 2 | P2.11-P2.14 | high |
 | 63 / 65 | upstream / downstream O2 heater | heater 1 / P8.5 | med |
 | 66 | + injectors | — | high |
-| 70 | **tachometer signal** (to the cluster) | not identified (PWM0 P7.0 is the candidate) | low |
+| 70 | **tachometer signal** to the cluster black connector pin 21 (manual 83A-14, 83A-19 ALP1) | **P8.7**: high at each TDC (tooth 15/45/75/105), low 66° later, 2 pulses per revolution (`subsys/crank_isr.md` §8); confirmed on the car 2026-12-21 (a RAM routine toggling P8.7 at rpm / 30 Hz moved the needle 1000-5000) | high |
 | 85 | power-steering pressure switch | P2.8 | high |
 
-Not on the connector per this table: reverse switch (P2.5), heated windscreen (P2.9), brake switch, LPG link (ch12),
+Cluster side (manual 83A, L90): black connector (P1, 23 wires) pin 21 tachometer ← ECU pin 70, pin 22 vehicle speed ←
+gearbox sensor, pin 12 coolant bargraph ← its own 3-pin sensor (not the ECU), pin 8 / 24 fuel level; the speedometer is
+not driven by the ECU. Not on the connector per this table: reverse switch (P2.5), heated windscreen (P2.9), brake switch, LPG link (ch12),
 CAN. Earlier forum pinouts (mhhauto, auto-profi, elektroda) agree on 18, 26, 56, 63.
 
 ---
@@ -1392,6 +1394,11 @@ Everything else is settled from the code. These items need the car, a bench, or 
     check runs, the same MIL test gave only one brief irregular blink during that check and nothing visible afterwards
     although the bit kept toggling (twice, 3 and 10 cycles); cause open (cluster behaviour, med). Use the MIL only
     after the key-on lamp check.
+19. **Tachometer output = P8.7: confirmed 2026-12-21** (`projects/features/tach_test.py` with the engine stopped:
+    the needle stepped 1000-2000-3000-4000-5000-1000 rpm as driven, high). Original plan:
+    frequency meter on ECU pin 70 (or cluster black pin 21) at idle: ~25 Hz at 750 rpm, duty ~37 %; or
+    `projects/features/tach_test.py` (level-2 RAM routine, no flash write) toggles P8.7 at 1000-5000 rpm with the
+    engine stopped: watch the tach. Decides whether a feature switch can show a setting on the tach.
 
 ---
 

@@ -26,6 +26,9 @@ byte starts at 0 = two-step on at every ignition-on.
 --modes 3: the feature byte is a mode, 0 fuel cut / 1 spark cut / 2 off (0 at every ignition-on); a gesture steps it,
 the MIL answers mode + 1 blinks; TRIG clears the trigger only in mode 2; both coil-ISR spark-cut blocks of
 `build_two_step.py --cut spark` (0x114EF0, 0x11549C) are rebuilt with a mode check so they skip only in mode 1.
+--modes 4: --modes 3 plus the launch-rpm setting on the tachometer (5 presses; README "Launch rpm setting"): RAM
+launch rpm 0xE5B6 read by the coil blocks, fuel limit 0xE5B8 read by fuel_cut_logic 0x129CB4 / 0x129CBE, CC23 / P8.7
+tach drive with its ISR on vector 0x37.
 """
 import os
 import re
@@ -38,7 +41,21 @@ sys.path.insert(0, os.path.join(ROOT, "projects", "security_verifier"))
 import l2_payload as pl              # noqa: E402
 
 MODES = 2                            # 2: two-step on/off (on the car 2026-12-20); 3: fuel -> spark -> off (--modes 3)
-FIXTURES = {2: os.path.join(HERE, "feature_ghidra.s"), 3: os.path.join(HERE, "feature3_ghidra.s")}
+FIXTURES = {2: os.path.join(HERE, "feature_ghidra.s"), 3: os.path.join(HERE, "feature3_ghidra.s"),
+            4: os.path.join(HERE, "feature4_ghidra.s")}
+# --modes 4 = --modes 3 plus the launch-rpm setting shown on the tachometer (README "Launch rpm setting")
+SET, RPM_SET, FUEL_LIM, HALF, CAND, STAB, IDLE = 0xE5B5, 0xE5B6, 0xE5B8, 0xE5BA, 0xE5BC, 0xE5BD, 0xE5BE
+SET_PRESSES = 5
+RPM_MIN, RPM_STEP, RPM_STEPS = 2500, 100, 25      # 2500 .. 5000 rpm
+PEDAL_REST, PEDAL_PER_STEP, PEDAL_HYST = 16, 6, 3 # E26E (throttle above learned closed, raw): rest below 16
+HOLD_TICKS, SHOW_TICKS, IDLE_TICKS = 250, 250, 1250   # 2 s steady saves, 2 s shown afterwards, 10 s at rest leaves
+TACH_K = 3750000                                  # T8 ticks (4 us) per half period x rpm: f = rpm / 30 Hz
+T8, CC23, CCM5, CC23IC = 0xF052, 0xFE6E, 0xFF24, 0xF16E
+CC23IC_ON = 0x52                                  # IE, ILVL 4, GLVL 2 (a pair no other source uses)
+VEC_CC23, VEC_STOCK = 0x1102EC, bytes.fromhex("fa11ec02")      # vector 0x37: JMPS self (never enabled)
+FUEL_SITES = ((0x129CB4, "42f44227", "cmp r4,cal 0x2742 -> cmp r4,0xE5B8"),
+              (0x129CBE, "f2f44227", "mov r4,cal 0x2742 -> mov r4,0xE5B8"))
+BO_P8 = 0xEA
 CODE = 0x13F000                      # TRIG, then HOOK
 TRIG_SITE, TRIG_STOCK, TRIG_WOT = 0x13BA1C, bytes.fromhex("4a5b3651"), bytes.fromhex("4a363661")
 HOOK_SITE, HOOK_STOCK = 0x1388AA, bytes.fromhex("da12948f")
@@ -52,7 +69,7 @@ MIL_TIMING_STOCK = bytes.fromhex("007d7d0a")
 PRESSES = 3
 BO_FD6C, GPR_R4 = 0x36, 0xF4         # bit offsets
 BR = pl.BYTE_REG
-CC = {"UC": 0x0, "EQ": 0x2, "NE": 0x3, "NC": 0x9}
+CC = {"UC": 0x0, "EQ": 0x2, "NE": 0x3, "C": 0x8, "NC": 0x9, "ULE": 0xF, "UGT": 0xE}
 BO_FD50 = 0x28
 # --modes 3: both coil-ISR spark-cut blocks of `build_two_step.py --cut spark` get a mode check (spark only in mode 1).
 # Per coil: block start, CCx compare `cmp CCx,ref`, state compare `cmp rN,[state]`, `bset FD62.b`, skip `jmpa`
@@ -84,6 +101,27 @@ class Asm(pl.Asm):
     def cmpb_i3(self, rb, v): self.emit(2, lambda pc: [0x49, BR[rb] << 4 | v], "cmpb %s,#%d" % (rb, v))
     def movb_rr(self, d, s): self.emit(2, lambda pc: [0xF1, BR[d] << 4 | BR[s]], "movb %s,%s" % (d, s))
     def size(self): return sum(it[1] for it in self.items if it[0] == "ins")
+    def jmpa(self, cc, t): self.emit(4, lambda pc: [0xEA, CC[cc] << 4, self.labels[t] & 0xFF, self.labels[t] >> 8 & 0xFF], "jmpa cc_%s,%s" % (cc, t))  # ea 00 5c 53
+    def mov_mr(self, mem, n): self.emit(4, lambda pc: [0xF6, 0xF0 | n, mem & 0xFF, mem >> 8], "mov %04X,r%d" % (mem, n))
+    def add_rm(self, n, mem): self.emit(4, lambda pc: [0x02, 0xF0 | n, mem & 0xFF, mem >> 8], "add r%d,%04X" % (n, mem))
+    def add_mr(self, mem, n): self.emit(4, lambda pc: [0x04, 0xF0 | n, mem & 0xFF, mem >> 8], "add %04X,r%d" % (mem, n))
+    def add_ri(self, n, v): self.emit(4, lambda pc: [0x06, 0xF0 | n, v & 0xFF, v >> 8], "add r%d,#%04X" % (n, v))
+    def sub_ri(self, n, v): self.emit(4, lambda pc: [0x26, 0xF0 | n, v & 0xFF, v >> 8], "sub r%d,#%04X" % (n, v))
+    def cmp_ri(self, n, v): self.emit(4, lambda pc: [0x46, 0xF0 | n, v & 0xFF, v >> 8], "cmp r%d,#%04X" % (n, v))
+    def mulu(self, n, m): self.emit(2, lambda pc: [0x1B, n << 4 | m], "mulu r%d,r%d" % (n, m))        # 1b 52 @126e68
+    def divu(self, n): self.emit(2, lambda pc: [0x5B, n << 4 | n], "divu r%d" % n)                    # 4b = signed div
+    def divlu(self, n): self.emit(2, lambda pc: [0x7B, n << 4 | n], "divlu r%d" % n)                  # 7b 44 @126e54
+    def mov_mi(self, mem, v):                     # via r5 is not needed: `mov reg,#data16` for SFRs (e6 06 03 00 @126e4c)
+        self.emit(4, lambda pc: [0xE6, (mem - 0xFE00) // 2, v & 0xFF, v >> 8], "mov %04X,#%04X" % (mem, v))
+    def extr1(self): self.emit(2, lambda pc: [0xD1, 0x80], "extr #1")                                  # d1 80 @116d4c
+    def bfldl(self, reg, mask, val): self.emit(4, lambda pc: [0x0A, reg, mask, val], "bfldl %02X,#%02X,#%02X" % (reg, mask, val))  # 0a b6 3f 22
+    def bfldh(self, reg, mask, val): self.emit(4, lambda pc: [0x1A, reg, val, mask], "bfldh %02X,#%02X,#%02X" % (reg, mask, val))  # 1a 92 08 07
+    def calll(self, t): self.emit(4, lambda pc: [0xCA, 0x00, self.labels[t] & 0xFF, self.labels[t] >> 8 & 0xFF], "calla cc_UC,%s" % t)  # ca 00 e0 07 @1386
+    def mov_ri4(self, n, v): self.emit(2, lambda pc: [0xE0, v << 4 | n], "mov r%d,#%d" % (n, v))       # e0 0c @1384
+    def cmp_rr(self, n, m): self.emit(2, lambda pc: [0x40, n << 4 | m], "cmp r%d,r%d" % (n, m))
+    def push(self, n): self.emit(2, lambda pc: [0xEC, 0xF0 | n], "push r%d" % n)
+    def pop(self, n): self.emit(2, lambda pc: [0xFC, 0xF0 | n], "pop r%d" % n)
+    def reti(self): self.emit(2, lambda pc: [0xFB, 0x88], "reti")
 
 
 def build():
@@ -106,8 +144,21 @@ def build():
     for m in (FEAT, CNT, TMR):
         a.movb_mr(m, "RL4")
     a.movb_i4("RL4", 1); a.movb_mr(PREV, "RL4")         # a pedal held at power-up must be released first
+    if MODES == 4:
+        a.movb_i4("RL4", 0); a.movb_mr(SET, "RL4")
+        a.raw("d700 1000", "exts #0x10,#1"); a.raw("f2f4 e2a3", "mov r4,0xA3E2 (cal 0x23E2: launch rpm default)")
+        a.mov_mr(RPM_SET, 4)
     a.movb_i8("RL4", 0xA5); a.movb_mr(MAGIC, "RL4")
     a.label("ready")
+    if MODES == 4:
+        a.mov_rm(4, RPM_SET)                            # fuel-cut limit: launch rpm (mode 0), + 100 in spark mode
+        a.movb_rm("RL5", FEAT); a.cmpb_i3("RL5", 1); a.jmpr("NE", "flim")
+        a.add_ri(4, 100)
+        a.label("flim")
+        a.mov_mr(FUEL_LIM, 4)
+        a.movb_rm("RL4", SET); a.jmpr("EQ", "gesture")
+        a.jmpa("UC", "setmode")
+        a.label("gesture")
     a.mov_rm(4, 0xE444); a.jmpr("NE", "reset")         # engine turning
     a.jnb(BO_FD6C, 7, "reset")                          # ignition off
     a.movb_rm("RL4", PREV)
@@ -123,6 +174,10 @@ def build():
     a.movb_rm("RL4", TMR); a.jmpr("EQ", "tail")         # nothing pending
     a.subb_i3("RL4", 1); a.movb_mr(TMR, "RL4"); a.jmpr("NE", "tail")
     a.movb_rm("RL4", CNT); a.movb_i4("RL5", 0); a.movb_mr(CNT, "RL5")
+    if MODES == 4:
+        a.cmpb_i8("RL4", SET_PRESSES); a.jmpr("NE", "notset")
+        a.jmpa("UC", "enterset")
+        a.label("notset")
     a.cmpb_i8("RL4", PRESSES); a.jmpr("NE", "tail")
     if MODES == 2:
         a.movb_rm("RL4", FEAT); a.xorb_i3("RL4", 1); a.movb_mr(FEAT, "RL4")
@@ -144,8 +199,90 @@ def build():
     a.movb_i4("RL4", 1); a.movb_mr(PREV, "RL4")
     a.label("tail")
     a.jmps(PI_CTRL)
+    if MODES == 4:
+        rpm_set_code(a)
     code, listing = a.assemble()
     return code, listing, a.labels
+
+
+def rpm_set_code(a):
+    """--modes 4: the launch-rpm setting (entered from the gesture with SET_PRESSES presses) and the CC23 ISR."""
+    # ---- helpers
+    a.label("div6")                                     # r4 = min(r4 / 6, 25)
+    a.mov_mr(0xFE0E, 4); a.mov_ri(5, PEDAL_PER_STEP); a.divu(5); a.mov_rm(4, 0xFE0E)
+    a.label("clamp")
+    a.cmp_ri(4, RPM_STEPS); a.jmpr("ULE", "cl")
+    a.mov_ri(4, RPM_STEPS)
+    a.label("cl")
+    a.ret()
+    a.label("half")                                     # HALF = 3750000 / (2500 + 100 x CAND)
+    a.movb_rm("RL4", CAND); a.movbz(4, "RL4"); a.mov_ri(5, RPM_STEP); a.mulu(4, 5); a.mov_rm(4, 0xFE0E)
+    a.add_ri(4, RPM_MIN)
+    a.mov_mi(0xFE0C, TACH_K >> 16); a.mov_mi(0xFE0E, TACH_K & 0xFFFF); a.divlu(4)
+    a.mov_rm(4, 0xFE0E); a.mov_mr(HALF, 4)
+    a.ret()
+    a.label("enterset")
+    a.mov_rm(4, RPM_SET); a.sub_ri(4, RPM_MIN); a.jmpr("NC", "es1")
+    a.mov_ri4(4, 0)
+    a.label("es1")
+    a.mov_mr(0xFE0E, 4); a.mov_ri(5, RPM_STEP); a.divu(5); a.mov_rm(4, 0xFE0E)   # index = (rpm - 2500) / 100
+    a.calll("clamp")
+    a.movb_mr(CAND, "RL4")
+    a.movb_i4("RL4", 1); a.movb_mr(SET, "RL4")
+    a.movb_i4("RL4", 0); a.movb_mr(STAB, "RL4")
+    a.mov_ri4(4, 0); a.mov_mr(IDLE, 4)
+    a.calll("half")
+    a.mov_rm(4, T8); a.add_rm(4, HALF); a.mov_mr(CC23, 4)                       # first edge one half period ahead
+    a.extr1(); a.bfldl(0xB7, 0xFF, CC23IC_ON)                                    # CC23IC (ESFR 0xF16E)
+    a.bfldh(0x92, 0xF0, 0xD0)                                                    # CCM5: CC23 compare mode 1 on T8
+    a.jmpa("UC", "tail")
+    # ---- set mode, every 8 ms
+    a.label("setmode")
+    a.mov_rm(4, 0xE444); a.jmpr("NE", "setexit")       # engine turning
+    a.jnb(BO_FD6C, 7, "setexit")                        # ignition off
+    a.movb_rm("RL4", SET); a.cmpb_i3("RL4", 2); a.jmpr("NE", "selecting")
+    a.movb_rm("RL4", STAB); a.subb_i3("RL4", 1); a.movb_mr(STAB, "RL4")         # showing the saved value
+    a.jmpr("EQ", "setexit")
+    a.jmpa("UC", "tail")
+    a.label("selecting")
+    a.movb_rm("RL4", 0xE26E); a.movbz(4, "RL4")
+    a.cmp_ri(4, PEDAL_REST); a.jmpr("NC", "pressed")
+    a.mov_rm(5, IDLE); a.add_i3(5, 1); a.mov_mr(IDLE, 5)                        # at rest: count, keep the value
+    a.cmp_ri(5, IDLE_TICKS); a.jmpr("NC", "setexit")
+    a.movb_i4("RL5", 0); a.movb_mr(STAB, "RL5")
+    a.jmpa("UC", "tail")
+    a.label("pressed")
+    a.mov_ri4(5, 0); a.mov_mr(IDLE, 5)
+    a.sub_ri(4, PEDAL_REST); a.mov_rr(12, 4)            # r12 = pedal above rest
+    a.add_ri(4, PEDAL_HYST); a.calll("div6"); a.movb_rm("RL5", CAND)
+    a.movbz(13, "RL5"); a.cmp_rr(13, 4); a.jmpr("UGT", "move")                  # candidate above the upper band
+    a.mov_rr(4, 12); a.sub_ri(4, PEDAL_HYST); a.jmpr("NC", "lo")
+    a.mov_ri4(4, 0)
+    a.label("lo")
+    a.calll("div6"); a.cmp_rr(13, 4); a.jmpr("C", "move")                       # below the lower band
+    a.movb_rm("RL4", STAB); a.addb_i3("RL4", 1); a.movb_mr(STAB, "RL4")        # same value: steady time
+    a.cmpb_i8("RL4", HOLD_TICKS); a.jmpr("C", "settail")
+    a.mov_rr(4, 13); a.mov_ri(5, RPM_STEP); a.mulu(4, 5); a.mov_rm(4, 0xFE0E)  # r13 = candidate (div6 uses r5)
+    a.add_ri(4, RPM_MIN); a.mov_mr(RPM_SET, 4)                                   # saved: the launch rpm
+    a.movb_i4("RL4", 2); a.movb_mr(SET, "RL4")
+    a.movb_i8("RL4", SHOW_TICKS); a.movb_mr(STAB, "RL4")
+    a.label("settail")
+    a.jmpa("UC", "tail")
+    a.label("move")
+    a.mov_rr(4, 12); a.calll("div6"); a.movb_mr(CAND, "RL4")
+    a.movb_i4("RL4", 0); a.movb_mr(STAB, "RL4")
+    a.calll("half")
+    a.jmpa("UC", "tail")
+    a.label("setexit")
+    a.bfldh(0x92, 0xF0, 0x00)                                                    # CC23 off
+    a.extr1(); a.bfldl(0xB7, 0xFF, 0x00)                                         # CC23IC: IE and IR clear
+    a.bclr(BO_P8, 7)                                                             # tach line low
+    a.movb_i4("RL4", 0); a.movb_mr(SET, "RL4")
+    a.jmpa("UC", "tail")
+    # ---- CC23 interrupt: P8.7 toggled by the compare hardware; set the next edge
+    a.label("isr")
+    a.push(4); a.mov_rm(4, HALF); a.add_mr(CC23, 4); a.pop(4)
+    a.reti()
 
 
 def coil_block(coil):
@@ -154,7 +291,10 @@ def coil_block(coil):
     a = Asm(start)
     a.jnb(BO_FD50, 0, "done")                           # launch flag FD50.0 off -> normal spark
     a.movb_rm("RL0", FEAT); a.cmpb_i3("RL0", 1); a.jmpr("NE", "done")   # not spark mode -> normal spark
-    a.raw("d700 1000", "exts #0x10,#1"); a.raw("f2f0 e2a3", "mov r0,0xA3E2 (cal 0x23E2)")
+    if MODES == 4:
+        a.raw("f2f0 b6e5", "mov r0,0xE5B6 (launch rpm, RAM)")
+    else:
+        a.raw("d700 1000", "exts #0x10,#1"); a.raw("f2f0 e2a3", "mov r0,0xA3E2 (cal 0x23E2)")
     a.raw("42f0 38e4", "cmp r0,0xE438"); a.jmpr("NC", "done")          # rpm <= limit -> normal spark
     a.raw(cmp_cc, "cmp CCx,anchor"); a.jmpr("NE", "done")
     a.raw(cmp_state, "cmp rN,[state]"); a.jmpr("NE", "done")
@@ -180,11 +320,19 @@ def patch_bytes():
     """[(file offset, old bytes allowed, new bytes, meaning)]"""
     code, _, lab = build()
     coils = []
-    if MODES == 3:
+    if MODES >= 3:
         old = spark_blocks_two_step()
         for coil in "AB":
             coils.append((COILS[coil][0] - 0x100000, (old[coil],), coil_block(coil)[0],
-                          "coil %s ISR spark-cut block: skip only in mode 1 (spark), mode byte 0xE5B1" % coil))
+                          "coil %s ISR spark-cut block: skip only in mode 1 (spark), mode byte 0xE5B1" % coil
+                          + (", limit RAM 0xE5B6" if MODES == 4 else "")))
+    if MODES == 4:
+        isr = lab["isr"]
+        coils.append((VEC_CC23 - 0x100000, (VEC_STOCK,), bytes([0xFA, isr >> 16 & 0xFF, isr & 0xFF, isr >> 8 & 0xFF]),
+                      "vector 0x37 CC23INT: jmps ISR (tach drive edges)"))
+        for site, old_h, what in FUEL_SITES:
+            new = bytes.fromhex(old_h[:4] + "b8e5")
+            coils.append((site - 0x100000, (bytes.fromhex(old_h),), new, "second (launch) fuel limit: " + what))
     return coils + [
         (TRIG_SITE - 0x100000, (TRIG_WOT,), bytes([0xDA, lab["trig"] >> 16 & 0xFF, lab["trig"] & 0xFF, lab["trig"] >> 8 & 0xFF]),
          "two-step trigger: calls TRIG (WOT trigger gated by the feature byte)"),
@@ -238,7 +386,9 @@ def ghidra_fixture(img_path=None):
                               "-postScript", "Disasm.java", "%x" % CODE, str(n),
                               "-postScript", "Disasm.java", "%x" % TRIG_SITE, "1",
                               "-postScript", "Disasm.java", "%x" % HOOK_SITE, "1"] +
-                             sum((["-postScript", "Disasm.java", "%x" % COILS[c][0], "14"] for c in "AB" if MODES == 3), []),
+                             sum((["-postScript", "Disasm.java", "%x" % COILS[c][0], "14"] for c in "AB" if MODES >= 3), []) +
+                             sum((["-postScript", "Disasm.java", "%x" % a, "1"] for a in
+                                  ([VEC_CC23] + [x[0] for x in FUEL_SITES] if MODES == 4 else [])), []),
                              env=env, capture_output=True, text=True).stdout
     lines = [l.split("Disasm.java> ", 1)[1].replace(" (GhidraScript)", "").rstrip()
              for l in out.splitlines() if "Disasm.java> 1" in l]
@@ -276,6 +426,7 @@ class Car:
         img[0x8000 + 0x23E2:0x8000 + 0x23E4] = SPARK_LIMIT.to_bytes(2, "little")   # cal word: spark-cut rpm
         addrs = sorted(prog)
         self.e = eb.Emu(bytes(img), dict(prog), {a: b for a, b in zip(addrs, addrs[1:])})
+        extend_emu(self.e)
         self.blinks, self.pi_calls = [], 0
         e = self.e
         e.w16(0xFE10, 0xFC00)                               # some register bank
@@ -332,6 +483,32 @@ class Car:
         return out[0], e.r16(0xFD62)
 
 
+def extend_emu(e):
+    """Forms emu_boot.py does not run (it is shared with the flasher self-test, so it stays unchanged): extr (Ghidra
+    already prints the ESFR address), bfldl / bfldh, push / pop (a separate stack), reti (= ret)."""
+    base, saved = e.step, []
+
+    def step(mn, ops, npc, stack):
+        args = [o.strip() for o in ops.split(",")] if ops else []
+        if mn == "extr":
+            return None
+        if mn in ("bfldl", "bfldh"):
+            a, m, d = int(args[0], 16), int(args[1].lstrip("#"), 16), int(args[2].lstrip("#"), 16)
+            sh = 8 if mn == "bfldh" else 0
+            e.w16(a, (e.r16(a) & ~(m << sh)) | (d & m) << sh)
+            return None
+        if mn == "push":
+            saved.append(e.gpr(int(args[0][1:])))
+            return None
+        if mn == "pop":
+            e.sgpr(int(args[0][1:]), saved.pop())
+            return None
+        if mn == "reti":
+            return stack.pop()
+        return base(mn, ops, npc, stack)
+    e.step = step
+
+
 def press(car, times, hold=10, gap=25):
     for _ in range(times):
         car.tick(hold, wot=1)
@@ -355,6 +532,8 @@ def selftest():
           % ", ".join("0x%06X %d B" % (a, len(b)) for a, b in sorted(big.items())))
     if MODES == 3:
         return selftest3(prog, check) and ok
+    if MODES == 4:
+        return selftest3(prog, check) and selftest4(prog, check) and ok
     import emu_boot as eb
     nflag = eb.F_N
     car = Car(prog)
@@ -463,11 +642,81 @@ def selftest3(prog, check):
     return all(res)
 
 
+def selftest4(prog, check):
+    """--modes 4: the launch-rpm setting, the tach drive (CC23 + ISR) and the RAM limits read by the coil blocks and
+    the fuel-cut code."""
+    car = Car(prog)
+    e = car.e
+    res = []
+
+    def chk(c, t):
+        res.append(bool(c)); check(c, t)
+    e.w16(0x8000 + 0x23E2 + 0x100000 - 0x100000, 0)          # (cal lives in the image; Car wrote SPARK_LIMIT there)
+    e.mem[0x108000 + 0x23E2:0x108000 + 0x23E4] = (3500).to_bytes(2, "little")
+    car.tick(1, key=1, wot=0, rpm=0)
+    chk(e.r16(RPM_SET) == 3500 and e.r16(FUEL_LIM) == 3500 and e.r8(SET) == 0,
+        "power-up: launch rpm = cal 0x23E2 (3500), fuel limit 3500 in mode 0, set mode off")
+
+    def ccm():
+        return e.r16(CCM5) >> 12 & 0xF
+
+    def setpedal(raw, n):
+        e.w8(0xE26E, raw)
+        car.tick(n, wot=1 if raw > 158 else 0)
+    press(car, 5)
+    car.tick(WINDOW + 5, wot=0)
+    half = e.r16(HALF)
+    chk(e.r8(SET) == 1 and e.r8(CAND) == 10 and half == round(TACH_K / 3500) // 1 and ccm() == 0xD and
+        e.r16(CC23IC) & 0xFF == CC23IC_ON, "5 presses: set mode, tach shows 3500 (HALF %d = %d Hz), CC23 compare mode 1 "
+        "on T8, CC23IC 0x%02X" % (half, round(250000 / half / 2), e.r16(CC23IC) & 0xFF))
+    cc = e.r16(CC23)
+    e.call(build()[2]["isr"])
+    chk(e.r16(CC23) == (cc + half) & 0xFFFF and e.gpr(4) == e.gpr(4), "CC23 ISR: next edge one half period later")
+    # pedal to 4000: index 15 -> pedal above rest 90..95
+    setpedal(16 + 92, 1)
+    chk(e.r8(CAND) == 15 and e.r16(HALF) == TACH_K // 4000 and e.r8(SET) == 1,
+        "pedal at 4000: tach follows (HALF %d)" % e.r16(HALF))
+    setpedal(16 + 92 + 3, 100); setpedal(16 + 92 - 3, 100)
+    chk(e.r8(CAND) == 15, "pedal wobble of +-3 counts keeps 4000 (hysteresis)")
+    setpedal(16 + 92, HOLD_TICKS - 200 + 5)
+    chk(e.r8(SET) == 2 and e.r16(RPM_SET) == 4000, "held 2 s: saved, launch rpm 4000")
+    setpedal(0, SHOW_TICKS + 2)
+    chk(e.r8(SET) == 0 and ccm() == 0 and e.r16(CC23IC) & 0xFF == 0 and not e.r16(0xFFD4) >> 7 & 1,
+        "2 s later: tach off (CC23 disabled, CC23IC 0, P8.7 low)")
+    car.tick(1, wot=0)
+    chk(e.r16(FUEL_LIM) == 4000, "fuel limit follows: 4000 in mode 0")
+    press(car, 3); car.tick(WINDOW + 5, wot=0)
+    chk(e.r8(FEAT) == 1 and e.r16(FUEL_LIM) == 4100, "mode 1 spark: spark limit 4000, fuel backstop 4100")
+    for coil in "AB":
+        a, _ = car.coil(coil, 1, 4000); b, _ = car.coil(coil, 1, 4001)
+        chk(a == "spark" and b == "SKIP", "coil %s reads the RAM limit: 4000 spark, 4001 skip" % coil)
+    # rest timeout and engine start
+    press(car, 5); car.tick(WINDOW + 5, wot=0)
+    setpedal(16 + 6 * 20, 50)                                # moves to 4500, not held long enough
+    setpedal(0, IDLE_TICKS + 2)
+    chk(e.r8(SET) == 0 and e.r16(RPM_SET) == 4000, "10 s at rest: leaves without saving (still 4000)")
+    press(car, 5); car.tick(WINDOW + 5, wot=0)
+    setpedal(185, 10)
+    chk(e.r8(CAND) == RPM_STEPS, "pedal floored: 5000 (top of the range)")
+    car.tick(1, wot=0, rpm=300)
+    chk(e.r8(SET) == 0 and ccm() == 0 and e.r16(RPM_SET) == 4000, "engine cranking: set mode left at once, unchanged")
+    car.tick(1, wot=0, rpm=0)
+    e.w8(MAGIC, 0)
+    car.tick(1)
+    chk(e.r16(RPM_SET) == 3500, "next ignition-on (RAM magic lost): back to the calibration default 3500")
+    for site, old_h, _ in FUEL_SITES:
+        new = [n for o, _, n, _ in patch_bytes() if o == site - 0x100000][0]
+        chk(prog[site][1].endswith("0xe5b8"), "0x%06X decodes to `%s %s`" % (site, prog[site][0], prog[site][1]))
+    chk(prog[VEC_CC23] == ("jmps", "0x%x" % build()[2]["isr"]), "vector 0x37 -> ISR 0x%06X" % build()[2]["isr"])
+    print("ALL PASS" if all(res) else "FAILED")
+    return all(res)
+
+
 def main():
     global MODES
     if "--modes" in sys.argv:
         MODES = int(sys.argv[sys.argv.index("--modes") + 1])
-        assert MODES in (2, 3)
+        assert MODES in (2, 3, 4)
     if "--listing" in sys.argv:
         code, listing, lab = build()
         print("\n".join(listing))
@@ -486,7 +735,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--fill-like", help="the image on the car (keeps an unchanged program sector as on the chip)")
     ap.add_argument("--blink-ms", type=int, default=250, help="MIL blink on / off time (8 ms steps, stock 1000)")
-    ap.add_argument("--modes", type=int, choices=(2, 3), default=2, help="2: two-step on/off; 3: fuel -> spark -> off "
+    ap.add_argument("--modes", type=int, choices=(2, 3, 4), default=2, help="2: two-step on/off; 3: fuel -> spark -> off "
                     "(input built with build_two_step.py --cut spark)")
     a = ap.parse_args()
     img = bytearray(open(a.inp, "rb").read())

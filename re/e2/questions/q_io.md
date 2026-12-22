@@ -160,7 +160,7 @@ Init `DP8 = …|0xA1` → P8.0, P8.5, P8.7 outputs; `P8 = …|0x21`.
 | P8.0 | — | out | digital output via output-request framework; load unconfirmed | 0x117650 | low |
 | P8.1 | CC17 | in | **camshaft / phase input** (present, largely unused; phase taken from stored stop position) | 0x113EC6, 0x1136E8 | med |
 | P8.5 | — | out | digital output via output-request framework; load unconfirmed | 0x1175A6, 0x117620 | low |
-| P8.7 | — | out | toggled inside the crank ISR path (diagnostic / timing-sync strobe?) | 0x1136E8 `P8|0x80`, 0x113A6E, 0x113E02 | low |
+| P8.7 | 70 (tach, high: car 2026-12-21) | out | tachometer: set at each TDC (tooth 15/45/75/105), cleared 66° later (`subsys/crank_isr.md` §8) | 0x113872, 0x113AD0, 0x113E64 | high |
 
 ---
 
